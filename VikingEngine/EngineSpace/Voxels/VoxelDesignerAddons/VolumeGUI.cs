@@ -12,15 +12,9 @@ namespace VikingEngine.Voxels
     {
         List<Graphics.PolygonColor> gridPolys = new List<Graphics.PolygonColor>(64);
         Graphics.GeneratedObjColor model;
-        //Graphics.Mesh pencilMultiSelection;
         Graphics.Face[] faces;
         public VolumeGUI()
         {
-            //pencilMultiSelection = new Graphics.Mesh(LoadedMesh.cube_repeating, Vector3.Zero, Vector3.One,
-            //    TextureEffectType.Flat, SpriteName.EditorMultiSelection, Color.Purple);
-            //   //new Graphics.TextureEffect(TextureEffectType.Flat, SpriteName.EditorMultiSelection), 1f);
-            //pencilMultiSelection.Color = Color.White;
-            //pencilMultiSelection.Visible = false;
            faces  = Graphics.PolygonLib.createFaces(AbsVoxelDesigner.BlockScale * 1.01f);
         }
 
@@ -39,6 +33,7 @@ namespace VikingEngine.Voxels
                         break;
                     case PaintFillType.Select:
                         gridTexture = DataLib.SpriteCollection.Get(SpriteName.EditorDottedOutline_Select);
+                        color = Color.White;
                         break;
                     case PaintFillType.Delete:
                         gridTexture = DataLib.SpriteCollection.Get(SpriteName.EditorDottedOutline_Delete);
@@ -77,13 +72,6 @@ namespace VikingEngine.Voxels
                             {
                                 addface(CubeFace.Zpositive);
                             }
-                            //for (int faceIx = 0; faceIx < faces.Length; faceIx++)
-                            //{
-                            //    Graphics.Face faceCopy = faces[faceIx];
-                            //    faceCopy.Move(center);
-                            //    gridPolys.Add(new Graphics.PolygonColor(
-                            //        faceCopy, gridTexture, Color.Purple));
-                            //}
                             void addface(CubeFace face)
                             {
                                 Graphics.Face faceCopy = faces[(int)face];
@@ -107,20 +95,11 @@ namespace VikingEngine.Voxels
             {
                 hide();
             }
-            //pencilMultiSelection.Visible = volume.Volume() > 0;
-            //pencilMultiSelection.Color = Color.Purple;
-            //if (pencilMultiSelection.Visible)
-            //{
-            //    const float MultiSelAddRadius = 0.1f;
-            //    pencilMultiSelection.Position = volume.Center + offset;
-            //    pencilMultiSelection.Scale = (volume.Add.Vec + Vector3.One) + VectorExt.V3(MultiSelAddRadius * 2);
-            //}
         }
 
         public void hide()
         {
             model?.Visible = false;
-            //pencilMultiSelection.Visible = false;
         }
         
     }
