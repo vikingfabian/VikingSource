@@ -883,6 +883,10 @@ namespace VikingEngine.Voxels
 
         public void MakeThreadedStamp(VoxelObjListDataHD selectedVoxels, IntervalIntV3 updateArea, int frame)
         {
+            if (Settings.stampEmptyVoxels)
+            {
+                voxelProject.layers.Selected().GetFrame(frame).DeleteVolume(updateArea);                
+            }
             voxelProject.layers.Selected().GetFrame(frame).SafeAddVoxels(selectedVoxels.Voxels);
         }
 

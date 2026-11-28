@@ -62,6 +62,8 @@ namespace VikingEngine.Voxels
         public float pencilMoveSpeed = 1;
         public bool useBgGradient = true;
 
+        public bool stampEmptyVoxels = false;
+
         public FileSortSettings SortSettings = new FileSortSettings();
 
         public void WriteStream(System.IO.BinaryWriter w)
@@ -106,6 +108,15 @@ namespace VikingEngine.Voxels
                 scene.refreshColor(Ref.draw.ClrColor, useBgGradient);
             }
             return useBgGradient;
+        }
+
+        public bool StampEmptyProperty(object tag, bool set, bool value)
+        {
+            if (set)
+            {
+                stampEmptyVoxels = value;
+            }
+            return stampEmptyVoxels;
         }
     }
 }
