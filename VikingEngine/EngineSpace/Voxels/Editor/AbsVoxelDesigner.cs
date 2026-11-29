@@ -385,8 +385,6 @@ namespace VikingEngine.Voxels
             }
             else
             {
-                
-
                 cameraZoom(inputMap.zoom());
                 designerInterface.moveFreePencil(inputMap.pencilMovement(playerIndex, Settings.pencilMoveSpeed, out bool yMoveToggle), yMoveToggle);
                 

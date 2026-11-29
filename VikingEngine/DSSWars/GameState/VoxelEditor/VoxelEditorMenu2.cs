@@ -830,7 +830,7 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                 content.newLine();
                 content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.IconBuildStamp), new RbImage(SpriteName.VoxelEditorAllFrames), new RbText(DssRef.lang.Editor_StampAllFrames) }, new RbAction1Arg<int>(designer.LinkStampOnFrames, -1)));
                 content.newLine();
-                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(".Stamp empty blocks") }, designer.Settings.StampEmptyProperty));
+                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.Editor_StampEmpty) }, designer.Settings.StampEmptyProperty));
 
                 content.newParagraph();
                 content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.IconBuildRemove), new RbText(DssRef.lang.Editor_ClearAllFrames) }, new RbAction1Arg<bool>(designer.ClearSelectedAreaOnFrames, true)));
@@ -1148,9 +1148,11 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
             return menu == null;
         }
 
+        bool stopLoadingIconsFlag = false;
+
         void beginListProjectFiles()
         {
-
+            stopLoadingIconsFlag = false;
             RichBoxContent content = new RichBoxContent();
 
             HudLib.returnButton(content, menu, true, closeMenu);
@@ -1171,7 +1173,7 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                     listFilesMenu();
                 }));
 
-                //TopViewCamera modelView = null;
+                
 
                 FileIndex fileIndex_sp = fileIndex;
                 var menu_sp = menu;
@@ -1181,7 +1183,8 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                     //Generate all icons
                     foreach (var file in fileIndex_sp.Files)
                     {
-                        if (menu != null &&
+                        if (!stopLoadingIconsFlag &&
+                            menu != null &&
                             (menu_sp.CurrentMenuState == Page_ListFiles || menu_sp.CurrentMenuState == Page_Loading)
                             )
                         {
@@ -1207,38 +1210,6 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                                 catch
                                 { }
                             }
-                            //VoxelObjGridDataAnimHD animationFrames = new VoxelObjGridDataAnimHD();
-                            //BeginReadWrite.BinaryIO(false, path, null, animationFrames.ReadBinaryStream, null, false);
-                            //if (animationFrames.Frames != null)
-                            //{
-                            //    VoxelModel voxelObj = VoxelObjBuilder.BuildModelHD(animationFrames.Frames, Vector3.Zero);
-                            //    Vector3 modelGridSz = animationFrames.Frames[0].Size.Vec;
-
-                            //    new Timer.Action0ArgTrigger(renderModel);
-
-
-                            //    void renderModel()
-                            //    {
-                            //        const int Size = 32;
-
-                            //        RenderTargetImage target = new RenderTargetImage(Vector2.Zero, new Vector2(Size), ImageLayers.Foreground4, false);
-                            //        if (modelView == null)
-                            //        {
-                            //            modelView = new TopViewCamera(22, new Vector2(MathHelper.PiOver2 - 0.8f, MathHelper.PiOver4 + 0.12f),
-                            //                Size, Size);
-                            //        }
-                            //        modelView.LookTarget = modelGridSz * 0.5f;
-                            //        modelView.Time_Update(0);
-                            //        modelView.RecalculateMatrices();
-
-                            //        target.Camera = modelView;
-                            //        target.DrawImagesToTarget(null, new List<AbsDraw> { voxelObj }, true, 0);
-
-                            //        file.Tag = target.renderTarget;
-
-                            //        menu_sp.needRefresh = true;
-                            //    }
-                            //}
                         }
                         else
                         {
@@ -1279,7 +1250,8 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                     //Generate all icons
                     foreach (var file in fileIndex_sp.Files)
                     {
-                        if (menu != null &&
+                        if (!stopLoadingIconsFlag && 
+                        menu != null &&
                             (menu_sp.CurrentMenuState == Page_ListFiles || menu_sp.CurrentMenuState == Page_Loading)
                             )
                         {
@@ -1454,6 +1426,8 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
 
         void loadUserModelLink(string name, int type_0proj_1user_2retail, bool preview, bool combine)
         {
+            stopLoadingIconsFlag = true;
+
             //designer.loadOption_fromStorage = userModel;
             designer.loadOption_combine = combine;
             designer.loadOption_preview = preview;

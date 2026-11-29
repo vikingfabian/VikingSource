@@ -98,6 +98,11 @@ Performance
 * DSS now runs on Vulkan, which is more performant and modern than OpenGL (Uygar "Agent" Yilmaz)
 * Map terrain loading is now done on multiple CPU cores and runs smoother
 
+Voxel editor
+* Updated the interface
+* Improved model loading speed
+* Added stamp empty blocks option
+
 Other
 * 20 new songs added, made by Cosme Leites
 * 10 new build types
