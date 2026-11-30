@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using VikingEngine.DSSWars;
 
 namespace VikingEngine.Core.DSSWars.XP.TechTree
 {
@@ -31,8 +32,10 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
 
             //BUILDINGS
             NodeProperties[(int)TechNodeType.Logistics] = new TechNodeProperty("Logistics", SpriteName.WarsBuild_Logistics);
+            NodeProperties[(int)TechNodeType.Economics] = new TechNodeProperty("Economics", SpriteName.WarsBuild_Logistics);
             NodeProperties[(int)TechNodeType.CraftBuildings] = new TechNodeProperty("Craft Buildings", SpriteName.WarsBuild_Armory);
             NodeProperties[(int)TechNodeType.Logistics2] = new TechNodeProperty("Logistics 2", SpriteName.WarsBuild_Logistics);
+            NodeProperties[(int)TechNodeType.TingsHouse] = new TechNodeProperty(DssRef.todoLang.BuildingType_TingsHouse, SpriteName.WarsBuild_Logistics);
             NodeProperties[(int)TechNodeType.CityHall_village] = new TechNodeProperty("Village City Hall", SpriteName.WarsBuild_WorkerHuts);
             NodeProperties[(int)TechNodeType.CityHall_town] = new TechNodeProperty("Town City Hall", SpriteName.WarsBuild_WorkerHutLarge);
             NodeProperties[(int)TechNodeType.CityHall_capital] = new TechNodeProperty("Capital City Hall", SpriteName.WarsBuild_GreatHall);
@@ -40,9 +43,9 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             NodeProperties[(int)TechNodeType.Delivery] = new TechNodeProperty("Delivery", SpriteName.WarsBuild_Postal);
             NodeProperties[(int)TechNodeType.DeliveryUpgraded] = new TechNodeProperty("Delivery Upgraded", SpriteName.WarsBuild_PostalLevel3);
             NodeProperties[(int)TechNodeType.CommonHall] = new TechNodeProperty("Common Hall", SpriteName.WarsBuild_Tavern);
-            NodeProperties[(int)TechNodeType.LordSeat1] = new TechNodeProperty("Lord Seat 1", SpriteName.WarsCityHall);
-            NodeProperties[(int)TechNodeType.LordSeat2] = new TechNodeProperty("Lord Seat 2", SpriteName.WarsCityHall);
-            NodeProperties[(int)TechNodeType.LordSeat3] = new TechNodeProperty("Lord Seat 3", SpriteName.WarsCityHall);
+            //NodeProperties[(int)TechNodeType.LordSeat1] = new TechNodeProperty("Lord Seat 1", SpriteName.WarsCityHall);
+            //NodeProperties[(int)TechNodeType.LordSeat2] = new TechNodeProperty("Lord Seat 2", SpriteName.WarsCityHall);
+            //NodeProperties[(int)TechNodeType.LordSeat3] = new TechNodeProperty("Lord Seat 3", SpriteName.WarsCityHall);
             NodeProperties[(int)TechNodeType.Stakes] = new TechNodeProperty("Stakes", SpriteName.MissingImage);
             NodeProperties[(int)TechNodeType.WoodWall] = new TechNodeProperty("Wood Wall", SpriteName.WarsBuild_WoodWall);
             NodeProperties[(int)TechNodeType.StoneWall] = new TechNodeProperty("Stone Wall", SpriteName.WarsBuild_StoneWall);
@@ -53,18 +56,22 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             NodeProperties[(int)TechNodeType.CobblestoneRoad] = new TechNodeProperty("Cobblestone Road", SpriteName.DssMapTextureCobbleRoad1);
             NodeProperties[(int)TechNodeType.PavedRoad] = new TechNodeProperty("Paved Road", SpriteName.DssMapTexturePavedRoad1);
             NodeProperties[(int)TechNodeType.DecorRoad] = new TechNodeProperty("Decor Road", SpriteName.WarsBuild_Pavement);
+            NodeProperties[(int)TechNodeType.Statues] = new TechNodeProperty(DssRef.lang.DecorType_Statue, SpriteName.WarsBuild_Statue);
 
             //FARM
             NodeProperties[(int)TechNodeType.Trapper] = new TechNodeProperty("Trapper", SpriteName.WarsBuild_Trapper);
+            NodeProperties[(int)TechNodeType.AnimalTrainer] = new TechNodeProperty("Animal Trainer", SpriteName.WarsBuild_Trapper);
+            NodeProperties[(int)TechNodeType.WarAnimalTrainer] = new TechNodeProperty("War Animal Trainer", SpriteName.WarsBuild_Trapper);
+            NodeProperties[(int)TechNodeType.WildAnimalTrainer] = new TechNodeProperty("Wild Animal Trainer", SpriteName.WarsBuild_Trapper);
             NodeProperties[(int)TechNodeType.PenTier1] = new TechNodeProperty("Pen Tier 1", SpriteName.WarsBuild_BoarPen);
             NodeProperties[(int)TechNodeType.PenTier2] = new TechNodeProperty("Pen Tier 2", SpriteName.WarsBuild_PigPen);
             NodeProperties[(int)TechNodeType.DraftPen] = new TechNodeProperty("Draft Pen", SpriteName.WarsBuild_DraftHorsePen);
             NodeProperties[(int)TechNodeType.WarPen] = new TechNodeProperty("War Pen", SpriteName.WarsBuild_WarHorsePen);
             NodeProperties[(int)TechNodeType.WildPenTier1] = new TechNodeProperty("Wild Pen Tier 1", SpriteName.WarsBuild_WolfPen);
             NodeProperties[(int)TechNodeType.WildPenTier2] = new TechNodeProperty("Wild Pen Tier 2", SpriteName.WarsBuild_WargPen);
-            NodeProperties[(int)TechNodeType.WildWarPen] = new TechNodeProperty("Wild War Pen", SpriteName.WarsBuild_AlphaWargPen);
-            NodeProperties[(int)TechNodeType.BasePlant] = new TechNodeProperty("Base Plant", SpriteName.WarsBuild_WheatFarms);
-            NodeProperties[(int)TechNodeType.Hemp] = new TechNodeProperty("Hemp", SpriteName.WarsBuild_HempFarms);
+            NodeProperties[(int)TechNodeType.WildPenTier3] = new TechNodeProperty("Wild War Pen", SpriteName.WarsBuild_AlphaWargPen);
+            NodeProperties[(int)TechNodeType.BaseFarming] = new TechNodeProperty("Base Plant", SpriteName.WarsBuild_WheatFarms);
+            NodeProperties[(int)TechNodeType.AdvancedFarming] = new TechNodeProperty("Hemp", SpriteName.WarsBuild_HempFarms);
             NodeProperties[(int)TechNodeType.TreePlant] = new TechNodeProperty("Tree Plant", SpriteName.WarsBuild_TreeSeedlingHard);
             NodeProperties[(int)TechNodeType.UpgradedFarm] = new TechNodeProperty("Upgraded Farm", SpriteName.WarsBuild_WheatFarms);
             NodeProperties[(int)TechNodeType.GardenGrass] = new TechNodeProperty("Garden Grass", SpriteName.WarsBuild_GardenGrass);
@@ -89,7 +96,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             NodeProperties[(int)TechNodeType.shortsword] = new TechNodeProperty("Shortsword", SpriteName.WarsResource_ShortSword);
             NodeProperties[(int)TechNodeType.sword] = new TechNodeProperty("Sword", SpriteName.WarsResource_Sword);
             NodeProperties[(int)TechNodeType.longsword] = new TechNodeProperty("Longsword", SpriteName.WarsResource_Longsword);
-            NodeProperties[(int)TechNodeType.steelsword] = new TechNodeProperty("Steel Sword", SpriteName.MissingImage); // Not assigned in metalFieldStructure
+            //NodeProperties[(int)TechNodeType.steelsword] = new TechNodeProperty("Steel Sword", SpriteName.MissingImage); // Not assigned in metalFieldStructure
             NodeProperties[(int)TechNodeType.zweihänder] = new TechNodeProperty("Zweihänder", SpriteName.WarsResource_TwoHandSword);
             NodeProperties[(int)TechNodeType.HeaterShield] = new TechNodeProperty("Heater Shield", SpriteName.WarsResource_HeaterShield);
             NodeProperties[(int)TechNodeType.BucklerShield] = new TechNodeProperty("Buckler Shield", SpriteName.WarsResource_BucklerShield);

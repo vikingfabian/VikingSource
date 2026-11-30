@@ -45,6 +45,12 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                     bransches_all.Array[branschIx].inFieldIndex = fieldIx;
                     
                     var bransch = bransches_all[branschIx];
+#if DEBUG
+                    if (bransch.locked && bransch.childNodeLevel == 0)
+                    {
+                        throw new Exception();                  
+                    }
+#endif
                     for (int nodeIx = bransch.nodes.StartIndex; nodeIx < bransch.nodes.ExEndIndex; nodeIx++)
                     {
                         nodes_all[nodeIx].inBranschIndex = branschIx;
@@ -64,9 +70,22 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
-                            new TechTreeNode(TechNodeType.Logistics, 0.4 * dPoints),
+                            new TechTreeNode(TechNodeType.Logistics, 0.4 * dPoints)
+                            )
+                    };
+
+                    field.branshes.Add(ref bransches_all, branch);
+                }
+                
+                {
+                    var branch = new TechFieldBransch()
+                    {
+                        locked = true,
+                        childNodeLevel = 1,
+                        isOption = true,
+                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
                             new TechTreeNode(TechNodeType.CraftBuildings, 0.6 * dPoints),
-                            new TechTreeNode(TechNodeType.Logistics2, 1 * dPoints)
+                            new TechTreeNode(TechNodeType.CommonHall, 1 * dPoints)
                             )
                     };
 
@@ -77,6 +96,64 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                     var branch = new TechFieldBransch()
                     {
                         locked = true,
+                        childNodeLevel = 1,
+                        isOption = true,
+                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
+                            new TechTreeNode(TechNodeType.Economics, 1 * dPoints),
+                            new TechTreeNode(TechNodeType.Logistics2, 2 * dPoints),
+                            new TechTreeNode(TechNodeType.TingsHouse, 4 * dPoints)
+                            )
+                    };
+
+                    field.branshes.Add(ref bransches_all, branch);
+                }
+
+                {
+                    var branch = new TechFieldBransch()
+                    {
+                        locked = true,
+                        childNodeLevel = 1,
+                        isOption = true,
+                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
+                            new TechTreeNode(TechNodeType.NobelHouse, 2 * dPoints)
+                            )
+                    };
+
+                    field.branshes.Add(ref bransches_all, branch);
+                }
+
+                {
+                    var branch = new TechFieldBransch()
+                    {
+                        locked = true,
+                        childNodeLevel = 2,
+                        isOption = true,
+                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
+                            new TechTreeNode(TechNodeType.Embassy, 2.5 * dPoints)
+                            )
+                    };
+
+                    field.branshes.Add(ref bransches_all, branch);
+                }
+
+                {
+                    var branch = new TechFieldBransch()
+                    {
+                        locked = true,
+                        childNodeLevel = 2,
+                        isOption = true,
+                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
+                            new TechTreeNode(TechNodeType.Bank, 2.5 * dPoints)
+                            )
+                    };
+
+                    field.branshes.Add(ref bransches_all, branch);
+                }
+
+                {
+                    var branch = new TechFieldBransch()
+                    {
+                        locked = false,
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
@@ -92,7 +169,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                 {
                     var branch = new TechFieldBransch()
                     {
-                        locked = true,
+                        locked = false,
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
@@ -105,26 +182,26 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                     field.branshes.Add(ref bransches_all, branch);
                 }
 
-                {
-                    var branch = new TechFieldBransch()
-                    {
-                        locked = true,
-                        childNodeLevel = 0,
-                        isOption = true,
-                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
-                            new TechTreeNode(TechNodeType.CommonHall, 1 * dPoints),
-                            new TechTreeNode(TechNodeType.LordSeat1, 1.2 * dPoints),
-                            new TechTreeNode(TechNodeType.LordSeat2, 1.4 * dPoints),
-                            new TechTreeNode(TechNodeType.LordSeat3, 1.6 * dPoints)
-                            ),
-                    };
+                //{
+                //    var branch = new TechFieldBransch()
+                //    {
+                //        locked = false,
+                //        childNodeLevel = 0,
+                //        isOption = true,
+                //        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
+                //            new TechTreeNode(TechNodeType.CommonHall, 1 * dPoints),
+                //            new TechTreeNode(TechNodeType.LordSeat1, 1.2 * dPoints),
+                //            new TechTreeNode(TechNodeType.LordSeat2, 1.4 * dPoints),
+                //            new TechTreeNode(TechNodeType.LordSeat3, 1.6 * dPoints)
+                //            ),
+                //    };
 
-                    field.branshes.Add(ref bransches_all, branch);
-                }
+                //    field.branshes.Add(ref bransches_all, branch);
+                //}
                 {
                     var branch = new TechFieldBransch()
                     {
-                        locked = true,
+                        locked = false,
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
@@ -136,32 +213,33 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
 
                     field.branshes.Add(ref bransches_all, branch);
                 }
-                {
-                    var branch = new TechFieldBransch()
-                    {
-                        locked = true,
-                        childNodeLevel = 0,
-                        isOption = true,
-                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
-                            new TechTreeNode(TechNodeType.NobelHouse, 1 * dPoints),
-                            new TechTreeNode(TechNodeType.Embassy, 1.2 * dPoints),
-                            new TechTreeNode(TechNodeType.Bank, 1.4 * dPoints)
-                            ),
-                    };
+                //{
+                //    var branch = new TechFieldBransch()
+                //    {
+                //        locked = false,
+                //        childNodeLevel = 0,
+                //        isOption = true,
+                //        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
+                //            new TechTreeNode(TechNodeType.NobelHouse, 1 * dPoints),
+                //            new TechTreeNode(TechNodeType.Embassy, 1.2 * dPoints),
+                //            new TechTreeNode(TechNodeType.Bank, 1.4 * dPoints)
+                //            ),
+                //    };
 
-                    field.branshes.Add(ref bransches_all, branch);
-                }
+                //    field.branshes.Add(ref bransches_all, branch);
+                //}
                 {
                     var branch = new TechFieldBransch()
                     {
-                        locked = true,
+                        locked = false,
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
                             new TechTreeNode(TechNodeType.GravelRoad, 1 * dPoints),
                             new TechTreeNode(TechNodeType.CobblestoneRoad, 1.2 * dPoints),
                             new TechTreeNode(TechNodeType.PavedRoad, 1.4 * dPoints),
-                            new TechTreeNode(TechNodeType.DecorRoad, 1.8 * dPoints)
+                            new TechTreeNode(TechNodeType.DecorRoad, 1.8 * dPoints),
+                            new TechTreeNode(TechNodeType.Statues, 3 * dPoints)
                             ),
                     };
 
@@ -214,7 +292,22 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
                             new TechTreeNode(TechNodeType.WildPenTier1, 0.4 * dPoints),
                             new TechTreeNode(TechNodeType.WildPenTier2, 0.6 * dPoints),
-                            new TechTreeNode(TechNodeType.WildWarPen, 0.8 * dPoints)
+                            new TechTreeNode(TechNodeType.WildPenTier3, 0.8 * dPoints)
+                            ),
+                    };
+
+                    field.branshes.Add(ref bransches_all, branch);
+                }
+                {
+                    var branch = new TechFieldBransch()
+                    {
+                        locked = true,
+                        childNodeLevel = 1,
+                        isOption = true,
+                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
+                            new TechTreeNode(TechNodeType.AnimalTrainer, 0.4 * dPoints),
+                            new TechTreeNode(TechNodeType.WarAnimalTrainer, 0.6 * dPoints),
+                            new TechTreeNode(TechNodeType.WildAnimalTrainer, 0.8 * dPoints)
                             ),
                     };
 
@@ -224,12 +317,12 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                 {
                     var branch = new TechFieldBransch()
                     {
-                        locked = true,
+                        locked = false,
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
-                            new TechTreeNode(TechNodeType.BasePlant, 1 * dPoints),
-                            new TechTreeNode(TechNodeType.Hemp, 1.2 * dPoints),
+                            new TechTreeNode(TechNodeType.BaseFarming, 1 * dPoints),
+                            new TechTreeNode(TechNodeType.AdvancedFarming, 1.2 * dPoints),
                             new TechTreeNode(TechNodeType.TreePlant, 1.4 * dPoints),
                             new TechTreeNode(TechNodeType.UpgradedFarm, 0.6 * dPoints)
                             ),
@@ -240,7 +333,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                 {
                     var branch = new TechFieldBransch()
                     {
-                        locked = true,
+                        locked = false,
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
@@ -263,7 +356,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                 {
                     var branch = new TechFieldBransch()
                     {
-                        locked = true,
+                        locked = false,
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
@@ -280,7 +373,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                 {
                     var branch = new TechFieldBransch()
                     {
-                        locked = true,
+                        locked = false,
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
@@ -296,7 +389,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                 {
                     var branch = new TechFieldBransch()
                     {
-                        locked = true,
+                        locked = false,
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,

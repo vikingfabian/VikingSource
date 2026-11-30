@@ -44,114 +44,117 @@ namespace VikingEngine.DSSWars.Build
 
             if (!campSite && !logistics1)
             {
-                list.Add(BuildAndExpandType.Logistics);
+                add(BuildAndExpandType.Logistics);
             }
 
             if (!campSite && !economics)
             {
-                list.Add(BuildAndExpandType.Economics);
+                add(BuildAndExpandType.Economics);
             }
             if (godPowers || (!campSite && !city.buildingStructure.tingshouse))
             {
-                list.Add(BuildAndExpandType.TingsHouse);
+                add(BuildAndExpandType.TingsHouse);
             }
 
             if (logistics1)
             {
                 if (!manor && DssRef.storage.ruleset_instance.module_foodAndWater)
                 {
-                    list.Add(BuildAndExpandType.ManorLord);
+                    add(BuildAndExpandType.ManorLord);
                 }
                 if (godPowers || !city.buildingStructure.greatHall)
                 {
-                    list.Add(BuildAndExpandType.GreatHall);
+                    add(BuildAndExpandType.GreatHall);
                 }
 
-                list.Add(BuildAndExpandType.ExpansionHall_Lvl1);
-                list.Add(BuildAndExpandType.ExpansionHall_Lvl2);
-                list.Add(BuildAndExpandType.ExpansionHall_Lvl3);
-                list.Add(BuildAndExpandType.School);
-                list.Add(BuildAndExpandType.ResearchCenter);
-                list.Add(BuildAndExpandType.BookPress);
+                add(BuildAndExpandType.ExpansionHall_Lvl1);
+                add(BuildAndExpandType.ExpansionHall_Lvl2);
+                add(BuildAndExpandType.ExpansionHall_Lvl3);
+                add(BuildAndExpandType.School);
+                add(BuildAndExpandType.ResearchCenter);
+                add(BuildAndExpandType.BookPress);
             }
 
-            if (campSite)
-            {
-                list.Add(BuildAndExpandType.WorkerTent);
-            }
-            else
-            {
-                if (godPowers)
-                {
-                    list.Add(BuildAndExpandType.WorkerTent);
-                }
-                list.Add(BuildAndExpandType.WorkerHut);
-                if (logistics1)
-                {
-                    list.Add(BuildAndExpandType.WorkerHutLarge);
-                }
-            }
+            //if (campSite)
+            //{
+            //    add(BuildAndExpandType.WorkerTent);
+            //}
+            //else
+            //{
+            //    if (godPowers)
+            //    {
+            //        add(BuildAndExpandType.WorkerTent);
+            //    }
+            //    add(BuildAndExpandType.WorkerHut);
+            //    if (logistics1)
+            //    {
+            //        add(BuildAndExpandType.WorkerHutLarge);
+            //    }
+            //}
+            add(BuildAndExpandType.WorkerTent);
+            add(BuildAndExpandType.WorkerHut);
+            add(BuildAndExpandType.WorkerHutLarge);
 
-            list.Add(BuildAndExpandType.ServiceHouse_Small);
+            add(BuildAndExpandType.ServiceHouse_Small);
             if (logistics1)
             {
-                list.Add(BuildAndExpandType.ServiceHouse_Large);
+                add(BuildAndExpandType.ServiceHouse_Large);
             }
 
-            list.Add(BuildAndExpandType.SoldiersQuarter_Small);
+            add(BuildAndExpandType.SoldiersQuarter_Small);
             if (logistics1)
             {
-                list.Add(BuildAndExpandType.SoldiersQuarter_Large);
+                add(BuildAndExpandType.SoldiersQuarter_Large);
             }
 
-            list.Add(BuildAndExpandType.GuardHouse_Small);
+            add(BuildAndExpandType.GuardHouse_Small);
             if (logistics1)
             {
-                list.Add(BuildAndExpandType.GuardHouse_Large);
-                list.Add(BuildAndExpandType.ImmigrationTent);
+                add(BuildAndExpandType.GuardHouse_Large);
+                add(BuildAndExpandType.ImmigrationTent);
 
             }
 
             if (DssRef.storage.ruleset_instance.module_foodAndWater)
             {
-                list.Add(BuildAndExpandType.OrchardApple);
+                add(BuildAndExpandType.OrchardApple);
             }
             if (manor)
             {
-                list.Add(BuildAndExpandType.WheatFarm);
+                add(BuildAndExpandType.WheatFarm);
                 if (unlocks.building_upgradedFarm || godPowers)
                 {
-                    list.Add(BuildAndExpandType.WheatFarmUpgraded);
+                    add(BuildAndExpandType.WheatFarmUpgraded);
                 }
             }
 
-            list.Add(BuildAndExpandType.LinenFarm);
+            add(BuildAndExpandType.LinenFarm);
             if (unlocks.building_upgradedFarm)
             {
-                list.Add(BuildAndExpandType.LinenFarmUpgraded);
+                add(BuildAndExpandType.LinenFarmUpgraded);
             }
 
-            list.Add(BuildAndExpandType.RapeSeedFarm);
+            add(BuildAndExpandType.RapeSeedFarm);
             if (unlocks.building_upgradedFarm)
             {
-                list.Add(BuildAndExpandType.RapeSeedFarmUpgraded);
+                add(BuildAndExpandType.RapeSeedFarmUpgraded);
             }
 
             if (manor)
             {
                 if (unlocks.building_mixedFarms)
                 {
-                    list.Add(BuildAndExpandType.HempFarm);
+                    add(BuildAndExpandType.HempFarm);
                     if (unlocks.building_upgradedFarm)
                     {
-                        list.Add(BuildAndExpandType.HempFarmUpgraded);
+                        add(BuildAndExpandType.HempFarmUpgraded);
                     }
                 }
             }
 
             if (logistics1)
             {
-                list.Add(BuildAndExpandType.TrapperHut);
+                add(BuildAndExpandType.TrapperHut);
 
                 addAnimalPen(BuildAndExpandType.FowlPen, CityResourceIndex.Fowl, buildingStructure.FowlPen_count);
                 addAnimalPen(BuildAndExpandType.HenPen, CityResourceIndex.Hen, buildingStructure.HenPen_count);
@@ -211,235 +214,235 @@ namespace VikingEngine.DSSWars.Build
             if (buildingStructure.WoodCutter_count > 0 ||
                 godPowers)
             {
-                list.Add(BuildAndExpandType.TreeSeedlingSoft);
-                list.Add(BuildAndExpandType.TreeSeedlingHard);
+                add(BuildAndExpandType.TreeSeedlingSoft);
+                add(BuildAndExpandType.TreeSeedlingHard);
             }
 
 
             if (economics)
             {
-                list.Add(BuildAndExpandType.Postal);
-                list.Add(BuildAndExpandType.PostalLevel2);
-                list.Add(BuildAndExpandType.PostalLevel3);
-                list.Add(BuildAndExpandType.Recruitment);
-                list.Add(BuildAndExpandType.RecruitmentLevel2);
-                list.Add(BuildAndExpandType.RecruitmentLevel3);
+                add(BuildAndExpandType.Postal);
+                add(BuildAndExpandType.PostalLevel2);
+                add(BuildAndExpandType.PostalLevel3);
+                add(BuildAndExpandType.Recruitment);
+                add(BuildAndExpandType.RecruitmentLevel2);
+                add(BuildAndExpandType.RecruitmentLevel3);
 
                 if (!DssRef.storage.ruleset_instance.module_physicalGold)
                 {
-                    list.Add(BuildAndExpandType.GoldDeliveryLvl1);
-                    list.Add(BuildAndExpandType.GoldDeliveryLvl2);
-                    list.Add(BuildAndExpandType.GoldDeliveryLvl3);
+                    add(BuildAndExpandType.GoldDeliveryLvl1);
+                    add(BuildAndExpandType.GoldDeliveryLvl2);
+                    add(BuildAndExpandType.GoldDeliveryLvl3);
                 }
             }
 
             if (logistics1)
             {
-                list.Add(BuildAndExpandType.MaterialStorage);
-                list.Add(BuildAndExpandType.FoodStorage);
-                list.Add(BuildAndExpandType.WeaponStorage);
-                list.Add(BuildAndExpandType.ArmorStorage);
-                list.Add(BuildAndExpandType.AnimalStorage);
-                list.Add(BuildAndExpandType.Cesspit);
+                add(BuildAndExpandType.MaterialStorage);
+                add(BuildAndExpandType.FoodStorage);
+                add(BuildAndExpandType.WeaponStorage);
+                add(BuildAndExpandType.ArmorStorage);
+                add(BuildAndExpandType.AnimalStorage);
+                add(BuildAndExpandType.Cesspit);
 
-                list.Add(BuildAndExpandType.Storehouse);
-                list.Add(BuildAndExpandType.Tavern);
+                add(BuildAndExpandType.Storehouse);
+                add(BuildAndExpandType.Tavern);
                 if (manor)
                 {
-                    list.Add(BuildAndExpandType.Brewery);
+                    add(BuildAndExpandType.Brewery);
                 }
-                list.Add(BuildAndExpandType.WaterResovoir);
+                add(BuildAndExpandType.WaterResovoir);
 
-                list.Add(BuildAndExpandType.CoalPit);
+                add(BuildAndExpandType.CoalPit);
             }
 
-            list.Add(BuildAndExpandType.WaterWell);
+            add(BuildAndExpandType.WaterWell);
             //else
             //{
-            //    list.Add(BuildAndExpandType.FoodStorage);
+            //    add(BuildAndExpandType.FoodStorage);
             //}
 
-            list.Add(BuildAndExpandType.WorkBench);
+            add(BuildAndExpandType.WorkBench);
             if (manor && DssRef.storage.ruleset_instance.module_foodAndWater)
             {
-                list.Add(BuildAndExpandType.Cook);
+                add(BuildAndExpandType.Cook);
             }
 
             if (logistics1)
             {
-                list.Add(BuildAndExpandType.Butcher);
+                add(BuildAndExpandType.Butcher);
                 if (DssRef.storage.ruleset_instance.module_foodAndWater)
                 {
-                    list.Add(BuildAndExpandType.Smoker);
+                    add(BuildAndExpandType.Smoker);
 
                     if (biomRequirement(CityBiome.Desert))
                     {
-                        list.Add(BuildAndExpandType.Dryer);
-                        list.Add(BuildAndExpandType.DryingPan);
+                        add(BuildAndExpandType.Dryer);
+                        add(BuildAndExpandType.DryingPan);
                     }
                 }
             }
-            //list.Add(BuildAndExpandType.Cook);
+            //add(BuildAndExpandType.Cook);
 
-            list.Add(BuildAndExpandType.DigSite_Lvl1);
-            list.Add(BuildAndExpandType.Smelter);
-            list.Add(BuildAndExpandType.Foundry);
-            list.Add(BuildAndExpandType.Smith);
-            list.Add(BuildAndExpandType.Carpenter);
-            list.Add(BuildAndExpandType.Pottery);
+            add(BuildAndExpandType.DigSite_Lvl1);
+            add(BuildAndExpandType.Smelter);
+            add(BuildAndExpandType.Foundry);
+            add(BuildAndExpandType.Smith);
+            add(BuildAndExpandType.Carpenter);
+            add(BuildAndExpandType.Pottery);
 
 
 
             if (logistics1)
             {
-                list.Add(BuildAndExpandType.Armory);
-                list.Add(BuildAndExpandType.ShieldMaker);
+                add(BuildAndExpandType.Armory);
+                add(BuildAndExpandType.ShieldMaker);
             }
             if (unlocks.building_chemist)
             {
-                list.Add(BuildAndExpandType.Chemist);
+                add(BuildAndExpandType.Chemist);
             }
             if (unlocks.building_gunmaker)
             {
-                list.Add(BuildAndExpandType.Gunmaker);
+                add(BuildAndExpandType.Gunmaker);
             }
 
-            list.Add(BuildAndExpandType.SoldierBarracks);
-            list.Add(BuildAndExpandType.ArcherBarracks);
+            add(BuildAndExpandType.SoldierBarracks);
+            add(BuildAndExpandType.ArcherBarracks);
 
             if (logistics1)
             {
-                list.Add(BuildAndExpandType.WarmachineBarracks);
+                add(BuildAndExpandType.WarmachineBarracks);
             }
             if (unlocks.building_gunBarrack || godPowers)
             {
-                list.Add(BuildAndExpandType.GunBarracks);
+                add(BuildAndExpandType.GunBarracks);
             }
             if (unlocks.building_cannonBarrack ||
                 godPowers)
             {
-                list.Add(BuildAndExpandType.CannonBarracks);
+                add(BuildAndExpandType.CannonBarracks);
             }
 
-            list.Add(BuildAndExpandType.AnimalTrainer);
+            add(BuildAndExpandType.AnimalTrainer);
 
             if (logistics1)
             {
-                list.Add(BuildAndExpandType.WoodCutter);
-                list.Add(BuildAndExpandType.StoneCutter);
+                add(BuildAndExpandType.WoodCutter);
+                add(BuildAndExpandType.StoneCutter);
             }
 
             if (!campSite && unlocks.building_stoneBuildings)
             {
-                list.Add(BuildAndExpandType.Noblehouse);
+                add(BuildAndExpandType.Noblehouse);
 
                 if (buildingStructure.Noblehouse_count > 0 ||
                     godPowers)
                 {
-                    list.Add(BuildAndExpandType.Embassy);
+                    add(BuildAndExpandType.Embassy);
                 }
 
-                list.Add(BuildAndExpandType.Bank);
+                add(BuildAndExpandType.Bank);
                 if (buildingStructure.Bank_count > 0 ||
                     godPowers)
                 {
-                    list.Add(BuildAndExpandType.CoinMinter);
+                    add(BuildAndExpandType.CoinMinter);
                 }
             }
 
-            list.Add(BuildAndExpandType.DirtRoad);
-            list.Add(BuildAndExpandType.GravelRoad);
-            list.Add(BuildAndExpandType.CobblestoneRoad);
-            list.Add(BuildAndExpandType.PavedRoad);
+            add(BuildAndExpandType.DirtRoad);
+            add(BuildAndExpandType.GravelRoad);
+            add(BuildAndExpandType.CobblestoneRoad);
+            add(BuildAndExpandType.PavedRoad);
 
             if (logistics2)
             {
-                list.Add(BuildAndExpandType.PavementStreet);
-                list.Add(BuildAndExpandType.PavementFlower);
-                list.Add(BuildAndExpandType.PavementRectFlower);
-                list.Add(BuildAndExpandType.PavementLamp);
-                list.Add(BuildAndExpandType.PavementFountain);
+                add(BuildAndExpandType.PavementStreet);
+                add(BuildAndExpandType.PavementFlower);
+                add(BuildAndExpandType.PavementRectFlower);
+                add(BuildAndExpandType.PavementLamp);
+                add(BuildAndExpandType.PavementFountain);
 
-                list.Add(BuildAndExpandType.GardenGrass);
-                list.Add(BuildAndExpandType.GardenBird);
-                list.Add(BuildAndExpandType.GardenFourBushes);
-                list.Add(BuildAndExpandType.GardenLongTree);
-                list.Add(BuildAndExpandType.GardenWalledBush);
+                add(BuildAndExpandType.GardenGrass);
+                add(BuildAndExpandType.GardenBird);
+                add(BuildAndExpandType.GardenFourBushes);
+                add(BuildAndExpandType.GardenLongTree);
+                add(BuildAndExpandType.GardenWalledBush);
 
-                list.Add(BuildAndExpandType.Statue_Leader);
-                list.Add(BuildAndExpandType.Statue_Lion);
-                list.Add(BuildAndExpandType.Statue_Horse);
-                list.Add(BuildAndExpandType.Statue_Pillar);
+                add(BuildAndExpandType.Statue_Leader);
+                add(BuildAndExpandType.Statue_Lion);
+                add(BuildAndExpandType.Statue_Horse);
+                add(BuildAndExpandType.Statue_Pillar);
 
             }
             if (unlocks.building_stoneBuildings ||
                 godPowers)
             {
-                list.Add(BuildAndExpandType.Statue_ThePlayer);
+                add(BuildAndExpandType.Statue_ThePlayer);
             }
 
             if (godPowers || city.GetGroupedResource(ItemResourceType.Palisade).amount > 0)
             {
-                list.Add(BuildAndExpandType.Palisade);
+                add(BuildAndExpandType.Palisade);
             }
 
-            list.Add(BuildAndExpandType.DirtWall);
-            list.Add(BuildAndExpandType.DirtTower);
+            add(BuildAndExpandType.DirtWall);
+            add(BuildAndExpandType.DirtTower);
 
             if (logistics1)
             {   
-                list.Add(BuildAndExpandType.WoodWall);
-                list.Add(BuildAndExpandType.WoodTower);
-                list.Add(BuildAndExpandType.StoneWall);
-                list.Add(BuildAndExpandType.StoneTower);
-                list.Add(BuildAndExpandType.StoneWallGreen);
-                list.Add(BuildAndExpandType.StoneWallBlueRoof);
-                list.Add(BuildAndExpandType.StoneWallWoodHouse);
-                list.Add(BuildAndExpandType.StoneGate);
-                list.Add(BuildAndExpandType.StoneHouse);
-                list.Add(BuildAndExpandType.Stakes);
-                list.Add(BuildAndExpandType.CitySquare);
+                add(BuildAndExpandType.WoodWall);
+                add(BuildAndExpandType.WoodTower);
+                add(BuildAndExpandType.StoneWall);
+                add(BuildAndExpandType.StoneTower);
+                add(BuildAndExpandType.StoneWallGreen);
+                add(BuildAndExpandType.StoneWallBlueRoof);
+                add(BuildAndExpandType.StoneWallWoodHouse);
+                add(BuildAndExpandType.StoneGate);
+                add(BuildAndExpandType.StoneHouse);
+                add(BuildAndExpandType.Stakes);
+                add(BuildAndExpandType.CitySquare);
             }
 
-            //list.Add(BuildAndExpandType.CobbleStones);
-            list.Add(BuildAndExpandType.GardenMemoryStone);
+            //add(BuildAndExpandType.CobbleStones);
+            add(BuildAndExpandType.GardenMemoryStone);
 
             if (logistics1)
             {
-                list.Add(BuildAndExpandType.FlagPole_LongBanner);
-                list.Add(BuildAndExpandType.FlagPole_Banner);
-                list.Add(BuildAndExpandType.FlagPole_SlimBanner);
+                add(BuildAndExpandType.FlagPole_LongBanner);
+                add(BuildAndExpandType.FlagPole_Banner);
+                add(BuildAndExpandType.FlagPole_SlimBanner);
 
-                list.Add(BuildAndExpandType.FlagPole_Flag);
-                list.Add(BuildAndExpandType.FlagPole_FlagRound);
-                list.Add(BuildAndExpandType.FlagPole_FlagLarge);
-                list.Add(BuildAndExpandType.FlagPole_Streamer);
-                list.Add(BuildAndExpandType.FlagPole_Triangle);
+                add(BuildAndExpandType.FlagPole_Flag);
+                add(BuildAndExpandType.FlagPole_FlagRound);
+                add(BuildAndExpandType.FlagPole_FlagLarge);
+                add(BuildAndExpandType.FlagPole_Streamer);
+                add(BuildAndExpandType.FlagPole_Triangle);
 
                 if (DssRef.DlcSupporter.owned)
                 {
-                    list.Add(BuildAndExpandType.DiplomaticStatue_ThumbsUpWest);
-                    list.Add(BuildAndExpandType.DiplomaticStatue_ThumbsUpEast);
-                    list.Add(BuildAndExpandType.DiplomaticStatue_InsultWest);
-                    list.Add(BuildAndExpandType.DiplomaticStatue_InsultEast);
-                    list.Add(BuildAndExpandType.DiplomaticStatue_GoldenPoop);
+                    add(BuildAndExpandType.DiplomaticStatue_ThumbsUpWest);
+                    add(BuildAndExpandType.DiplomaticStatue_ThumbsUpEast);
+                    add(BuildAndExpandType.DiplomaticStatue_InsultWest);
+                    add(BuildAndExpandType.DiplomaticStatue_InsultEast);
+                    add(BuildAndExpandType.DiplomaticStatue_GoldenPoop);
                 }
             }
 
 
             if (DssRef.state.GodPowers())
             {
-                list.Add(BuildAndExpandType.TreeSoft);
-                list.Add(BuildAndExpandType.TreeHard);
-                list.Add(BuildAndExpandType.CoalMine);
-                list.Add(BuildAndExpandType.IronOreMine);
-                list.Add(BuildAndExpandType.TinOreMine);
-                list.Add(BuildAndExpandType.CopperOreMine);
-                list.Add(BuildAndExpandType.SilverOreMine);
-                list.Add(BuildAndExpandType.GoldOreMine);
-                list.Add(BuildAndExpandType.LeadOreMine);
-                list.Add(BuildAndExpandType.MithrilMine);
-                list.Add(BuildAndExpandType.SulfurMine);
+                add(BuildAndExpandType.TreeSoft);
+                add(BuildAndExpandType.TreeHard);
+                add(BuildAndExpandType.CoalMine);
+                add(BuildAndExpandType.IronOreMine);
+                add(BuildAndExpandType.TinOreMine);
+                add(BuildAndExpandType.CopperOreMine);
+                add(BuildAndExpandType.SilverOreMine);
+                add(BuildAndExpandType.GoldOreMine);
+                add(BuildAndExpandType.LeadOreMine);
+                add(BuildAndExpandType.MithrilMine);
+                add(BuildAndExpandType.SulfurMine);
             }
 
 
@@ -447,19 +450,34 @@ namespace VikingEngine.DSSWars.Build
             {
                 if (godPowers)
                 {
-                    list.Add(build);
+                    add(build);
                 }
                 else if (
                     (logistics1 && (buildingCount > 0 || city.GetGroupedResource(cityResourceType).amount > 0)) ||
                     StartupSettings.UnlockAllProgress)
                 {
-                    list.Add(build);
+                    add(build);
                 }
             }
 
             bool biomRequirement(CityBiome biom)
             {
                 return godPowers || biom == CityBiome.Default_Fields || city.cityBiome == biom || StartupSettings.UnlockAllProgress;
+            }
+
+            void add(BuildAndExpandType build)
+            {
+                if (build == BuildAndExpandType.WorkerHut)
+                {
+                    lib.DoNothing();
+                }
+                var tech = BuildLib.Get(build).techRequirement;
+                if (godPowers ||
+                    tech == Core.DSSWars.XP.TechTree.TechNodeType.NUM_NONE ||
+                    city.GetProgress(tech).points_bUnlocked_non_bComplete.Flag3)
+                {
+                    list.Add(build);
+                }
             }
         }
     }

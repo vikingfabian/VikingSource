@@ -85,19 +85,24 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
     enum TechNodeType : byte
     {
         //BUILDINGS
-        Logistics, CraftBuildings, Logistics2,
+        Logistics, 
+            CraftBuildings, CommonHall,
+            Economics, Logistics2, TingsHouse,
+            NobelHouse, 
+                Embassy, 
+                Bank,
         CityHall_village, CityHall_town, CityHall_capital,
         ImmigrantTent, Delivery, DeliveryUpgraded,
-        CommonHall, LordSeat1, LordSeat2, LordSeat3,
-        Stakes, WoodWall, StoneWall,
-        NobelHouse,Embassy, Bank,
-        GravelRoad, CobblestoneRoad, PavedRoad, DecorRoad,
+        //CommonHall, LordSeat1, LordSeat2, LordSeat3,
+        Stakes, WoodWall, StoneWall,        
+        GravelRoad, CobblestoneRoad, PavedRoad, DecorRoad, Statues,
 
         //FARM
         Trapper, 
             PenTier1, PenTier2, DraftPen, WarPen,
-            WildPenTier1, WildPenTier2, WildWarPen,
-        BasePlant, Hemp, TreePlant, UpgradedFarm,
+            WildPenTier1, WildPenTier2, WildPenTier3,
+            AnimalTrainer, WarAnimalTrainer, WildAnimalTrainer,
+        BaseFarming, AdvancedFarming, TreePlant, UpgradedFarm,
         GardenGrass, GardenPlants,
 
         //CAST
@@ -111,7 +116,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
        // mithrilProduction,
 
         ironCraft_base,
-        shortsword, sword, longsword, steelsword, zweihänder,
+        shortsword, sword, longsword, zweihänder,
 
         HeaterShield, BucklerShield, TowerShield,
 

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Delivery;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
@@ -29,6 +30,8 @@ namespace VikingEngine.DSSWars.Build
         public string name, description;
         public bool uniqueBuilding = false;
         public bool canAutoBuild;
+
+        public TechNodeType techRequirement = TechNodeType.NUM_NONE;
         public BuildCategoryTab buildCategory;
         public MapPaintToolCategory paintToolCategory;
         public float buildTimeSec;
@@ -43,10 +46,12 @@ namespace VikingEngine.DSSWars.Build
         public SpecialBuildRequirement specialBuildRequirement = SpecialBuildRequirement.None;
         public BuildingGroundRequirement groundRequirement;
 
-        public BuildOption(BuildAndExpandType buildType, TerrainMainType mainType, int subType, BuildingGroundRequirement groundRequirement, 
+        public BuildOption(BuildAndExpandType buildType, TerrainMainType mainType, int subType, 
+            BuildingGroundRequirement groundRequirement, 
             SpriteName sprite, 
             string name, string description,
-            CraftBlueprint blueprint, 
+            CraftBlueprint blueprint,
+            TechNodeType techRequirement,
             bool canAutoBuild, BuildCategoryTab buildCategory,
             BuildFilterTag filterTag1,
             BuildFilterTag filterTag2,
@@ -61,6 +66,7 @@ namespace VikingEngine.DSSWars.Build
             this.icon = sprite;
             this.buildType = buildType;
             this.blueprint = blueprint;
+            this.techRequirement = techRequirement;
             terrainType = new MapTile1_1(mainType, subType) { terrainAmount = 1 };
             //this.experienceType = experienceType;
             this.buildCategory = buildCategory;

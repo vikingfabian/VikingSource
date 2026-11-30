@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Reflection.Metadata;
 using System.Text;
+using VikingEngine.Core.DSSWars.Work;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Players;
@@ -44,10 +45,10 @@ namespace VikingEngine.DSSWars.Work
                 IconName.Item(item, out SpriteName itemIcon, out string itemName);
                 WorkPriority workPriority;
 
-                if (item == ItemResourceType.Food_G)
-                {
-                    lib.DoNothing();
-                }
+                //if (item == ItemResourceType.Food_G)
+                //{
+                //    lib.DoNothing();
+                //}
                 //GroupedResource groupedResource;
                 var itemp = ItemPropertyColl.Get(item);
                 listWork(itemp.work1);
@@ -63,25 +64,32 @@ namespace VikingEngine.DSSWars.Work
 
                         if (city != null)
                         {
-                            //groupedResource = city.GetGroupedResource(item);
-                            workPriority = city.workTemplate.Get(workPriorityType);
-
-                            useLimitProperty = (object tag, bool set, bool value) =>
+                            var prop = WorkPropertyColl.Get(workPriorityType);
+                            if (prop.techRequirement == Core.DSSWars.XP.TechTree.TechNodeType.NUM_NONE ||
+                                city.GetProgress(prop.techRequirement).points_bUnlocked_non_bComplete.Flag1)
                             {
-                                var res = city.workTemplate.Get(workPriorityType);
+                                workPriority = city.workTemplate.Get(workPriorityType);
 
-                                if (set)
+                                useLimitProperty = (object tag, bool set, bool value) =>
                                 {
-                                    res.useWorkerCountLimit = value;
+                                    var res = city.workTemplate.Get(workPriorityType);
 
-                                    city.workTemplate.Set(workPriorityType, res);
-                                }
-                                return res.useWorkerCountLimit;
-                            };
+                                    if (set)
+                                    {
+                                        res.useWorkerCountLimit = value;
+
+                                        city.workTemplate.Set(workPriorityType, res);
+                                    }
+                                    return res.useWorkerCountLimit;
+                                };
+                            }
+                            else
+                            {
+                                return;
+                            }
                         }
                         else
                         {
-                            //groupedResource = faction.GetRefResourceOverview(item);
                             workPriority = faction.workTemplate.Get(workPriorityType);
 
                             useLimitProperty = (object tag, bool set, bool value) =>
@@ -99,9 +107,9 @@ namespace VikingEngine.DSSWars.Work
                         }
 
                         content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
-                new RbImage(itemIcon),
-                new RbSpace(0.5f),
-                new RbImage(SpriteName.WarsIcon_WorkQueueTotal) },
+                            new RbImage(itemIcon),
+                            new RbSpace(0.5f),
+                            new RbImage(SpriteName.WarsIcon_WorkQueueTotal) },
                             useLimitProperty, new RbTooltip((RichBoxContent content, object tag) =>
                             {
                                 content.h1(DssRef.todoLang.Work_WorkerCount, HudLib.TitleColor_Head);

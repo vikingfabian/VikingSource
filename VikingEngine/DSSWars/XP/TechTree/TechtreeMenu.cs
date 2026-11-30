@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using System.Text;
 using VikingEngine.Core.Wand.Equipment;
 using VikingEngine.DSSWars;
+using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Players;
+using VikingEngine.DSSWars.Work;
 using VikingEngine.DSSWars.XP;
 using VikingEngine.EngineSpace.HUD.RichBox.Book;
 using VikingEngine.HUD.RichBox;
@@ -27,12 +29,12 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             field(fieldTab);
 
             content.newParagraph();
-            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText("Generalized research") }, city.GeneralizedResearchProperty, new RbTooltip_Text("Will research the low level tech first")));
+            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText("Generalized research") }, city.GeneralizedResearchProperty, new RbTooltip_Text(".Will research the low level tech first")));
 
             content.newParagraph();
             if (DssRef.state.GodPowers() || StartupSettings.EndlessResources)
             {
-                content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbText("+100", HudLib.GodPower_Color) },
+                content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbText("+100 (Debug button)", HudLib.GodPower_Color) },
                     new RbAction3Arg<TechFieldType, int, TechnologyGainReason>(city.addTechPoints2, fieldTab, 100, TechnologyGainReason.WorkerLevel)));
             }
 
@@ -73,7 +75,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                             
                             optionImg = new RbImage(node.type == research.selected ? SpriteName.WarsTechOptionYes : SpriteName.WarsTechOptionNo, 0.76f);
                             
-                            var buttonContent = new List<AbsRichBoxMember> { optionImg, new RbImage(TechNodePropertyLib.Get(node.type).sprite/*node.icon*/) };
+                            var buttonContent = new List<AbsRichBoxMember> { optionImg, new RbImage(TechNodePropertyLib.Get(node.type).sprite) };
                             if (node.type == research.parent)
                             {
                                 buttonContent.Add(new RbSpace());
@@ -113,6 +115,40 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             content.icontext(prop.sprite, prop.name);
             content.text($"Points: {progress.points_bUnlocked_non_bComplete.Value12Bit}/{node.pointsCost}");
 
+            content.newParagraph();
+            content.h2(DssRef.lang.Hud_PurchaseTitle_Gain, HudLib.TitleColor_Label);
+
+            for (BuildAndExpandType build = 0; build < BuildAndExpandType.NUM_NONE; build++)
+            {
+                var opt = BuildLib.Get(build);
+                if (opt != null && opt.techRequirement == node.type)
+                {
+                    content.newLine();
+                    HudLib.BulletPoint(content);
+                    content.Add(new RbImage(opt.icon));
+                    content.hspace();
+                    content.Add(new RbText(opt.name));
+                }
+            }
+
+            for (WorkPriorityType work = 0; work < WorkPriorityType.NUM_NONE; work++)
+            {
+                var workprop = Work.WorkPropertyColl.Get(work);
+                if (workprop.techRequirement == node.type)
+                {
+                    content.newLine();
+                    HudLib.BulletPoint(content);
+                    content.Add(new RbImage(workprop.icon1));
+                    content.hspace();
+                    if (workprop.icon2 != SpriteName.NO_IMAGE)
+                    {
+                        content.Add(new RbImage(workprop.icon2));
+                        content.hspace();
+                    }
+                    content.Add(new RbText(workprop.name));
+                }
+
+            }
         }
     }
 }

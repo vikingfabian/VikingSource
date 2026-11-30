@@ -1031,7 +1031,7 @@ namespace VikingEngine.DSSWars.GameObject
                         {
                             WorkPriority template = workTemplate.GetWorkPriority(item, out _, out WorkPriorityType priorityType);
                             
-                            if (template.unlocked &&  template.value > WorkTemplate.NoPrio)
+                            if (/*template.unlocked &&*/  template.value > WorkTemplate.NoPrio)
                             {
                                 ItemPropertyColl.Blueprint(item, out var bp1, out var bp2);
                                 bool available = bp1.available(this);

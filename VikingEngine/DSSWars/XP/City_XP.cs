@@ -189,12 +189,12 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void addTechPoints(WorkExperienceType experienceType, int gain, TechnologyGainReason reason)
         {
-            //old
-            TechnologyTreeType techType = technology.ExperienceToTechField(experienceType);
-            if (techType != TechnologyTreeType.NUM_NONE)
-            {
-                addTechPoints(techType, gain, reason);
-            }
+            ////old
+            //TechnologyTreeType techType = technology.ExperienceToTechField(experienceType);
+            //if (techType != TechnologyTreeType.NUM_NONE)
+            //{
+            //    addTechPoints(techType, gain, reason);
+            //}
 
             //new
             var field = TechTreeStructure.ExperienceToTechField(experienceType);

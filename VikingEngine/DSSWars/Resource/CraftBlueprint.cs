@@ -30,6 +30,7 @@ namespace VikingEngine.DSSWars.Resource
         int resultAmount2;
 
         public BuildAndExpandType requirement;
+        //public TechNodeType techRequirement = TechNodeType.NUM_NONE;
         public int tooltipId = -1;
         public WorkExperienceType experienceType;
         public ExperienceLevel levelRequirement;
@@ -37,11 +38,13 @@ namespace VikingEngine.DSSWars.Resource
 
         public int workTag = -1;
 
-        public TechNodeType techLock = TechNodeType.NUM_NONE;
+        //public TechNodeType techLock = TechNodeType.NUM_NONE;
 
-        public CraftBlueprint(CraftResultType resultType, int resultSubType, int resultAmount, UseResource[] resources, XP.WorkExperienceType experienceType, ExperienceLevel levelRequirement = ExperienceLevel.Beginner_1, BuildAndExpandType requirement = BuildAndExpandType.NUM_NONE)
+        public CraftBlueprint(CraftResultType resultType, int resultSubType, int resultAmount, UseResource[] resources, 
+            XP.WorkExperienceType experienceType, ExperienceLevel levelRequirement = ExperienceLevel.Beginner_1, 
+            BuildAndExpandType requirement = BuildAndExpandType.NUM_NONE/*, TechNodeType techRequirement = TechNodeType.NUM_NONE*/)
         {
-            //this.icon = icon;
+            //this.techRequirement = techRequirement;
             this.experienceType = experienceType;
             this.resultType = resultType;
             this.resultSubType1 = resultSubType;
@@ -98,19 +101,6 @@ namespace VikingEngine.DSSWars.Resource
             }
             return true;
         }
-
-        //public bool available(City city)
-        //{
-        //    foreach (var r in resources)
-        //    {
-        //        var res = city.GetGroupedResource(r.type);
-        //        if (res.amount  < r.amount)
-        //        {
-        //            return false;
-        //        }
-        //    }
-        //    return true;
-        //}
 
         public bool hasResources_ignorewater(City city)
         {
@@ -192,8 +182,6 @@ namespace VikingEngine.DSSWars.Resource
             {
                 city.AddGroupedResource(r.type, -r.amount);
             }
-
-            //return resultAmount1;
         }
 
         public int payResources_BuildAndUpgrade(City city)
@@ -232,15 +220,12 @@ namespace VikingEngine.DSSWars.Resource
             {
                 city.AddGroupedResource(r.type, r.amount);
             }
-
-            //return resultAmount;
         }
 
-        //string name()
         void iconName(int resultNumber, out SpriteName icon, out string name)
         {
 
-            int resultSubType; /*= resultNumber == 1? resultSubType1 : resultSubType2;*/
+            int resultSubType;
             int resultAmount;
 
             if (resultNumber == 1)
@@ -268,32 +253,6 @@ namespace VikingEngine.DSSWars.Resource
                     break;
             }
         }
-
-        //string name()
-        //{
-        //    switch (resultType)
-        //    {
-        //        case CraftResultType.Resource:
-        //            return LangLib.Item((ItemResourceType)resultSubType1);
-        //        case CraftResultType.Building:
-        //            return BuildLib.BuildOptions[resultSubType1].Label();
-        //    }
-
-        //    return TextLib.Error;
-        //}
-
-        //SpriteName icon()
-        //{
-        //    switch (resultType)
-        //    {
-        //        case CraftResultType.Resource:
-        //            return ResourceLib.Icon((ItemResourceType)resultSubType1);
-        //        case CraftResultType.Building:
-        //            return BuildLib.BuildOptions[resultSubType1].sprite;
-        //    }
-
-        //    return SpriteName.NO_IMAGE;
-        //}
 
         public void resultTypeToMenu(RichBoxContent content)
         {
@@ -335,25 +294,6 @@ namespace VikingEngine.DSSWars.Resource
                 content.space();
                 content.Add(new RbText(name));
             }
-            //foreach (var r in resources)
-            //{
-            //    IconName.Item(r.type, out SpriteName itemIcon, out string itemName);
-
-            //    if (!first)
-            //    {
-            //        content.Add(new RbImage(SpriteName.pjNumPlus));
-            //    }
-
-            //    var countText = new RbText(TextLib.TwoDecimal(r.amount / (float)resultAmount1));
-
-            //    content.Add(countText);
-            //    content.hspace();
-            //    content.Add(new RbImage(itemIcon));
-            //    content.hspace();
-            //    content.Add(new RbText(TextLib.LargeFirstLetter(itemName)));
-
-            //    first = false;
-            //}
         }
 
         public void toMenu(RichBoxContent content, City city, bool upgradeOnly = false, bool newLine = true, bool includeAvailable = true, bool outOfResourcesWarning = false, bool includeLevel = false)
@@ -544,7 +484,6 @@ namespace VikingEngine.DSSWars.Resource
             foreach (var r in resources)
             {
                 var cityResource = city.GetGroupedResource(r.type);
-                //bool safeGuard = city.foodSafeGuardIsActive(r.type);
                 cityResource.toMenu(content, r.type, ref reachedBuffer);
             }
 
@@ -555,16 +494,10 @@ namespace VikingEngine.DSSWars.Resource
                     if (!resources.Contains(r))
                     {
                         var cityResource = city.GetGroupedResource(r.type);
-                        //bool safeGuard = city.foodSafeGuardIsActive(r.type);
                         cityResource.toMenu(content, r.type, ref reachedBuffer);
                     }
                 }
             }
-
-            //if (reachedBuffer)
-            //{
-            //    GroupedResource.BufferIconInfo(content);
-            //}
         }
     }
 
@@ -581,24 +514,6 @@ namespace VikingEngine.DSSWars.Resource
             this.amount = amount;
         }
     }
-
-    //enum CraftRequirement
-    //{
-    //    None = 0,
-    //    Carpenter,
-    //    Brewery,
-    //    Smelter,
-    //    Smith,
-    //    ArmorSmith,
-    //    Foundry,
-    //    CoalPit,
-    //    CoinMaker,
-    //    Chemist,
-    //    Gunmaker,
-    //    Logistics1,
-    //    Logistics2,
-    //    Minter
-    //}
 
     enum CraftResultType
     {

@@ -243,7 +243,9 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 200),
                 new UseResource(ItemResourceType.Stone_G, 40)
             },
-            XP.WorkExperienceType.HouseBuilding
+            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1,
+            BuildAndExpandType.NUM_NONE
+
         );
 
         public static readonly CraftBlueprint WorkerHutLarge = new CraftBlueprint(
@@ -255,7 +257,8 @@ namespace VikingEngine.DSSWars.Build
             new UseResource(ItemResourceType.Wood_G, 300),
             new UseResource(ItemResourceType.Stone_G, 60)
            },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3,
+            BuildAndExpandType.NUM_NONE
        );
 
         public static readonly CraftBlueprint ManorLord = new CraftBlueprint(

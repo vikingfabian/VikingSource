@@ -33,7 +33,7 @@ namespace VikingEngine.Core.DSSWars.Data
         public WorkProfile(WorkPriorityType workType)
         {
             this.workType = workType;
-            workPriority.unlocked = true;
+            //workPriority.unlocked = true;
             bPriority = true;
         }
 
