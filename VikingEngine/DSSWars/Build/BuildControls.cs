@@ -818,8 +818,7 @@ namespace VikingEngine.DSSWars.Build
                     HudLib.Label(content, DssRef.lang.Work_OrderPrioTitle);
                     content.newLine();
                     city.workTemplate.Get(WorkPriorityType.buildOrders).toHud(WorkPriorityType.buildOrders, player, content, city, player.pfaction.GetFaction());
-                        // DssRef.lang.Build_Order, SpriteName.WarsHammer, SpriteName.warsBuildCategoryHouse, WorkPriorityType.buildOrders,
-                        // ItemResourceType.NONE);
+                        
                     content.newLine();
                     content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
                         new RbImage(SpriteName.WarsConstructBuildingIcon),
@@ -1012,6 +1011,11 @@ namespace VikingEngine.DSSWars.Build
             content.Add(new RichBoxScale(BuildButtonScale));
             content.newLine();
 
+            if (available.Count == 0)
+            {
+                content.text(DssRef.lang.Hud_EmptyList, HudLib.InfoYellow_Light);
+            }
+
             foreach (var opt in available)
             {
                 var build = BuildLib.BuildOptions[(int)opt];
@@ -1031,7 +1035,7 @@ namespace VikingEngine.DSSWars.Build
 
 
                 bool availableBuild = true;
-                switch (build.specialBuildRequirement)//opt == BuildAndExpandType.Logistics)
+                switch (build.specialBuildRequirement)
                 {
                     case SpecialBuildRequirement.FoodStorage:
                         availableBuild = city.CanBuildLogistics(1);
@@ -1519,6 +1523,9 @@ namespace VikingEngine.DSSWars.Build
 
                 case BuildAndExpandType.Smith:
                     mayCraftList(content, city, CraftList.SmithCraftTypes);
+                    break;
+                case BuildAndExpandType.Whitesmith:
+                    mayCraftList(content, city, CraftList.WhitesmithCraftTypes);
                     break;
 
                 case BuildAndExpandType.Gunmaker:

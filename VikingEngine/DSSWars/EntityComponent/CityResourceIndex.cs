@@ -169,8 +169,15 @@ namespace VikingEngine.DSSWars.EntityComponent
         public const int Boar = 115;
 
         public const int FineWood = 116;
+        public const int LockMechanic = 117;
+        public const int AdvancedLockMechanic = 118;
+        public const int FineLockMechanic = 119;
+
+        public const int Pike = 120;
+        public const int Lance = 121;
+        public const int Halberd = 122;
 
         // Reserve some indices
-        public const int COUNT = 122;
+        public const int COUNT = 124;
     }
 }

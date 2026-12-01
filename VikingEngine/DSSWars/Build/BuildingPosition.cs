@@ -26,6 +26,7 @@ namespace VikingEngine.DSSWars.Build
         public IntVector2 CoalPit_pos;
         public IntVector2 WorkBench_pos;
         public IntVector2 Smith_pos;
+        public IntVector2 Whitesmith_pos;
         public IntVector2 Carpenter_pos;
         public IntVector2 Orchard_pos;
         public IntVector2 WheatFarm_pos;
@@ -154,6 +155,7 @@ namespace VikingEngine.DSSWars.Build
                 case BuildAndExpandType.CoalPit: return CoalPit_pos;
                 case BuildAndExpandType.WorkBench: return WorkBench_pos;
                 case BuildAndExpandType.Smith: return Smith_pos;
+                case BuildAndExpandType.Whitesmith: return Whitesmith_pos;
                 case BuildAndExpandType.Carpenter: return Carpenter_pos;
 
                 case BuildAndExpandType.OrchardApple:

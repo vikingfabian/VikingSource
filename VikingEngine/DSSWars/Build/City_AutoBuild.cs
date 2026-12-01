@@ -474,33 +474,6 @@ namespace VikingEngine.DSSWars.GameObject
             }
         }
 
-        //public void autoAdjustResourcesToCitySize(bool prepareSettle)
-        //{
-        //    int multi = automationFocus == AutomationFocus.Food ? 5 : 1;
-
-        //    ref var res_food = ref GetRefGroupedResource(CityResoureIndex.food);
-        //    ref var res_rawFood = ref GetRefGroupedResource(CityResoureIndex.rawFood);
-        //    ref var res_fuel = ref GetRefGroupedResource(CityResoureIndex.fuel);
-
-        //    res_food.stockPileLimit = Bound.Min(workForce.amount / 100 * 100 + 200, DssConst.Logistics1FoodStorage) * multi;
-        //    res_rawFood.stockPileLimit = (workForce.amount / 300 * 100 + 100) * multi;
-        //    //res_fuel.stockPileLimit = res_rawFood.stockPileLimit;
-
-
-        //    //ref var res_wood = ref GetRefGroupedResource(CityResoureIndex.wood);
-        //    //ref var res_skin = ref GetRefGroupedResource(CityResoureIndex.skinLinnen);
-
-        //    //res_wood.stockPileLimit = WorldData.DefaultBuffer_Wood;
-        //    //res_skin.stockPileLimit = WorldData.DefaultBuffer_SkinLinnen;
-
-        //    //if (prepareSettle)
-        //    //{
-        //    //    res_food.stockPileLimit += Conscript.ConscriptDataLib.CraftSettlerFood;
-        //    //    res_wood.stockPileLimit += Conscript.ConscriptDataLib.CraftSettlerWood;
-        //    //    res_skin.stockPileLimit += Conscript.ConscriptDataLib.CraftSettlerSkinLinen;
-        //    //}
-        //}
-
         private void auto_addBuildingType(BuildAndExpandType buildType)
         {
             const int NoMaxLimit = 500;
@@ -687,6 +660,10 @@ namespace VikingEngine.DSSWars.GameObject
                         bBuild = haveResourcesToCraft(buildingStructure.Smith_count, maxCount, CraftList.SmithCraftTypes);
                         break;
 
+                    case BuildAndExpandType.Whitesmith:
+                        bBuild = haveResourcesToCraft(buildingStructure.Whitesmith_count, 1, CraftList.WhitesmithCraftTypes);
+                        break;
+
                     case BuildAndExpandType.Armory:
                         maxCount = 2;
                         bBuild = haveResourcesToCraft(buildingStructure.Armory_count, maxCount, CraftList.ArmoryCraftTypes);
@@ -704,7 +681,7 @@ namespace VikingEngine.DSSWars.GameObject
                         break;
 
                     case BuildAndExpandType.Butcher:
-                        bBuild = haveAnimalsToSlaughter();//haveResourcesToCraft(buildingStructure.Butcher_count, maxCount, CraftList.ButcherAnimalTypes);
+                        bBuild = haveAnimalsToSlaughter();
                         maxCount = 1;
                         break;
 
@@ -734,11 +711,10 @@ namespace VikingEngine.DSSWars.GameObject
                     case BuildAndExpandType.Bank:
                         maxCount = 1;
                         break;
+
                     case BuildAndExpandType.CoinMinter:
                         maxCount = 1;
                         break;
-
-
 
                     case BuildAndExpandType.Noblehouse:
                         chance = 20;
@@ -766,20 +742,9 @@ namespace VikingEngine.DSSWars.GameObject
                         maxCount = 1;
                         break;
 
-                    //case BuildAndExpandType.WaterWell:
-                    //    chance = 10;
-                    //    break;
                     case BuildAndExpandType.WaterResovoir:
                         chance = 10;
                         break;
-
-
-                        //case BuildAndExpandType.HenPen:
-                        //case BuildAndExpandType.PigPen:
-
-                        //    break;
-
-
                 }
 
                 if (bBuild)
@@ -953,6 +918,8 @@ namespace VikingEngine.DSSWars.GameObject
             // Crafting: Construction & Tools
             workTemplate.setWorkPrio(WorkPriorityType.craftPalisade, 0);
             workTemplate.setWorkPrio(WorkPriorityType.craftToolkit, 1);
+            workTemplate.setWorkPrio(WorkPriorityType.craftLockMechanic, 1);
+            workTemplate.setWorkPrio(WorkPriorityType.craftAdvancedLockMechanic, 2);
             workTemplate.setWorkPrio(WorkPriorityType.craftContainer, 1);
 
             // Crafting: Wagons

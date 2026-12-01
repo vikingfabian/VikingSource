@@ -36,6 +36,7 @@ namespace VikingEngine.DSSWars.Build
         CoalPit,
         WorkBench,
         Smith,
+        Whitesmith,
         Carpenter,
 
         OrchardApple,

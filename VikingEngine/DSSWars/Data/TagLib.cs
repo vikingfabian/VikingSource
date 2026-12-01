@@ -276,6 +276,7 @@ namespace VikingEngine.DSSWars.Data
         BuildAndExpandType.DigSite_Lvl1,
 
         BuildAndExpandType.Smith,
+        BuildAndExpandType.Whitesmith,
         BuildAndExpandType.Carpenter,
         BuildAndExpandType.WheatFarm,
         BuildAndExpandType.LinenFarm,

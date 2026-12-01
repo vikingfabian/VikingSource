@@ -299,8 +299,17 @@ namespace VikingEngine.DSSWars.Resource
                         case SoldierAbility.AntiCavalry:
                             name = DssRef.lang.Conscript_Ability_AntiCavalry;
                             break;
+                        case SoldierAbility.SlaughterCavalry:
+                            name = ".Slaughter Cavalry";
+                            break;
+                        case SoldierAbility.MountedBonus:
+                            name = ".Mounted bonus damage";
+                            break;
                         case SoldierAbility.AntiPlateArmor:
                             name = DssRef.todoLang.Conscript_Ability_AntiPlate;
+                            break;
+                        case SoldierAbility.SwordWeakness:
+                            name = ".Sword Weakness";
                             break;
                         case SoldierAbility.ArrowWeakness:
                             name = DssRef.todoLang.Conscript_Ability_ArrowWeakness;

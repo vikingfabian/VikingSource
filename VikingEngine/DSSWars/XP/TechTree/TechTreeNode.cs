@@ -116,15 +116,18 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
        // mithrilProduction,
 
         ironCraft_base,
+
         shortsword, sword, longsword, zweihänder,
 
         HeaterShield, BucklerShield, TowerShield,
+
+        Pike, Lance, Halberd,
 
         heavyPaddedArmor, lightIronArmor, heavyIronArmor, steelarmor, warhammer, heavySteelarmor,
 
         mechanics_base, 
         wagon4, wagonClosed, ironwagon, steelwagon,
-        toolkit, NutLockMechanic, MatchLockMechanic,
+        toolkit, LockMechanic, AdvancedLockMechanic,
 
         //WOOD
         woodBase, //container

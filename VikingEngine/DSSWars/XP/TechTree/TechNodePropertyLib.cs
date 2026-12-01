@@ -113,8 +113,8 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             NodeProperties[(int)TechNodeType.ironwagon] = new TechNodeProperty("Iron Wagon", SpriteName.WarsResource_WagonIron);
             NodeProperties[(int)TechNodeType.steelwagon] = new TechNodeProperty("Steel Wagon", SpriteName.WarsResource_WagonSteel);
             NodeProperties[(int)TechNodeType.toolkit] = new TechNodeProperty("Toolkit", SpriteName.WarsResource_Toolkit);
-            NodeProperties[(int)TechNodeType.NutLockMechanic] = new TechNodeProperty("Nut Lock Mechanic", SpriteName.MissingImage);
-            NodeProperties[(int)TechNodeType.MatchLockMechanic] = new TechNodeProperty("Match Lock Mechanic", SpriteName.MissingImage);
+            NodeProperties[(int)TechNodeType.LockMechanic] = new TechNodeProperty("Lock mechanic", SpriteName.MissingImage);
+            NodeProperties[(int)TechNodeType.AdvancedLockMechanic] = new TechNodeProperty("Advanced lock mechanic", SpriteName.MissingImage);
 
             //WOOD
             NodeProperties[(int)TechNodeType.woodBase] = new TechNodeProperty("Wood Base", SpriteName.WarsBuild_Carpenter);

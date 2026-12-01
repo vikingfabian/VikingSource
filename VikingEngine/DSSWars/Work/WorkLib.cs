@@ -46,6 +46,8 @@ namespace VikingEngine.DSSWars.Work
         WorkPriorityType.craftContainer,
         WorkPriorityType.craftPalisade,
         WorkPriorityType.craftToolkit,
+        WorkPriorityType.craftLockMechanic,
+        WorkPriorityType.craftAdvancedLockMechanic,
         WorkPriorityType.craftWagon2Wheel,
         WorkPriorityType.craftWagon4Wheel,
         WorkPriorityType.craftWagonClosed,

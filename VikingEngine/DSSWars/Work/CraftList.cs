@@ -18,11 +18,17 @@ namespace VikingEngine.DSSWars.Work
         public static readonly ItemResourceType[] SmithCraftTypes = {
             ItemResourceType.BronzeSword,
             ItemResourceType.ShortSword, ItemResourceType.Sword, ItemResourceType.LongSword,
-            ItemResourceType.HandSpear,
+            ItemResourceType.HandSpear,ItemResourceType.Pike,ItemResourceType.Lance,ItemResourceType.Halberd,
             ItemResourceType.Warhammer, ItemResourceType.TwoHandSword, /*ItemResourceType.KnightsLance,*/
             ItemResourceType.MithrilSword,
             ItemResourceType.Steel,
+        };
+        public static readonly ItemResourceType[] WhitesmithCraftTypes = {
+
             ItemResourceType.Toolkit,
+            ItemResourceType.LockMechanic,
+            ItemResourceType.AdvancedLockMechanic,
+
         };
 
         public static readonly ItemResourceType[] GunmakerCraftTypes = {
@@ -138,6 +144,7 @@ namespace VikingEngine.DSSWars.Work
 
                 new KeyValuePair<BuildAndExpandType, ItemResourceType[]>( BuildAndExpandType.Smelter, SmelterCraftTypes ),
                 new KeyValuePair<BuildAndExpandType, ItemResourceType[]>( BuildAndExpandType.Smith, SmithCraftTypes ),
+                new KeyValuePair<BuildAndExpandType, ItemResourceType[]>( BuildAndExpandType.Whitesmith, WhitesmithCraftTypes ),
                 new KeyValuePair<BuildAndExpandType, ItemResourceType[]>( BuildAndExpandType.ShieldMaker, ShieldMakerCraftTypes ),
                 new KeyValuePair<BuildAndExpandType, ItemResourceType[]>( BuildAndExpandType.Gunmaker, GunmakerCraftTypes ),
                 new KeyValuePair<BuildAndExpandType, ItemResourceType[]>( BuildAndExpandType.Armory, ArmoryCraftTypes ),

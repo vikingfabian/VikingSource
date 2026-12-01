@@ -1,10 +1,11 @@
-﻿using System;
+﻿using Sentry.Protocol;
+using Steamworks;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Steamworks;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.LootFest.GO.Characters.Monsters;
 using VikingEngine.ToGG.Commander.UnitsData;
@@ -52,6 +53,7 @@ namespace VikingEngine.DSSWars.Presentation
         public string BuildingType_AnimalTrainer => "Water well";
         public string BuildingType_AnimalTrainer_Description => "Will allow soldiers to conscript with animals";
 
+        public string BuildingType_Whitesmith => "Whitesmith";
         public string BuildingType_ExpansionHall => "Lords seat";
         public string ExpandTerritory_Description => "Will expand you city territory";
         public string BuildingType_SoldiersQuarter => "Soldiers quarter";
@@ -99,10 +101,16 @@ namespace VikingEngine.DSSWars.Presentation
         public string WaterDepth => "Ground water depth";
         public string WaterDepth_Description => "Water collecting time is increased by {0} per depth level";
 
+        public string Resource_TypeName_Lance => "Lance";
+        public string Resource_TypeName_Halberd => "Halberd";
+
         public string Resource_RequestDelivery => "Request delivery";
         public string Resource_RequestDelivery_Description => "Will affect auto delivery from other cities";
+        public string Resource_TypeName_LockMechanic => "Lock mechanic";
+        public string Resource_TypeName_AdvancedLockMechanic => "Advanced lock mechanic";
 
 
+        public string Work_CollectWater => "Collect water";
         public string Work_WorkerCount => "Max worker count";
         public string Work_WorkerCount_Description => "Limit how many workers who will do the same task.";
 

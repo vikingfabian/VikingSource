@@ -1063,9 +1063,6 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                         HudLib.blueprintButton(city, player, content, CraftResourceLib.CoolingFluid);
                     }
 
-                    
-
-
                     city.GetGroupedResource(CityResourceIndex.Container).toMenu(content, ItemResourceType.Container, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.Container_wood, CraftResourceLib.Container_clay);
 
@@ -1074,6 +1071,12 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
                     city.GetGroupedResource(CityResourceIndex.Toolkit).toMenu(content, ItemResourceType.Toolkit, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.Toolkit);
+
+                    city.GetGroupedResource(CityResourceIndex.LockMechanic).toMenu(content, ItemResourceType.LockMechanic, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.LockMechanic);
+
+                    city.GetGroupedResource(CityResourceIndex.AdvancedLockMechanic).toMenu(content, ItemResourceType.AdvancedLockMechanic, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.AdvancedLockMechanic);
 
                     city.GetGroupedResource(CityResourceIndex.Wagon2Wheel).toMenu(content, ItemResourceType.Wagon2Wheel, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.Wagon2Wheel);

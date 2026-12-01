@@ -294,6 +294,12 @@ namespace VikingEngine.DSSWars.Build
                 BuildCategoryTab.General, BuildFilterTag.Craft, BuildFilterTag.Weapons, BuildFilterTag.Metals,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
 
+            new BuildOption(BuildAndExpandType.Whitesmith, TerrainMainType.Building, (int)TerrainBuildingType.Work_Whitesmith, BuildingGroundRequirement.BuildLight,
+                SpriteName.MissingImage, DssRef.todoLang.BuildingType_Whitesmith, DssRef.lang.BuildingType_Smith_Description,
+                CraftBuildingLib.Whitesmith, TechNodeType.mechanics_base, true,
+                BuildCategoryTab.General, BuildFilterTag.Craft, BuildFilterTag.Weapons, BuildFilterTag.Metals,
+                MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
+
             new BuildOption(BuildAndExpandType.Carpenter, TerrainMainType.Building, (int)TerrainBuildingType.Carpenter, BuildingGroundRequirement.BuildLight,
                 SpriteName.WarsBuild_Carpenter, DssRef.lang.BuildingType_Carpenter, DssRef.lang.BuildingType_Carpenter_Description,
                 CraftBuildingLib.Carpenter, TechNodeType.woodBase, true,

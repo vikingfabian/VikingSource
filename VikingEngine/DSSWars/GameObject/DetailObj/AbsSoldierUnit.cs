@@ -1533,33 +1533,38 @@ namespace VikingEngine.DSSWars.GameObject
         void attack_applyAbilities(AbsSoldierUnit target, bool isMelee, float blockReduce, ref int damage)
         {
             float defenderParry = target.soldierData.parry * blockReduce;
-            
-            if (group != null)
+
+
+            if (target.soldierData.unitFilter.Contains(UnitFilterType.Animal))
             {
-                if (group.soldierConscript.conscript.specialization == SpecializationType.AntiCavalry &&
-                   target.soldierData.unitFilter.Contains(UnitFilterType.Animal))
+                if (group != null && group.soldierConscript.conscript.specialization == SpecializationType.AntiCavalry)
                 {
                     damage = MathExt.MultiplyInt(DssConst.AntiCavalryBonusMultiply, damage);
                 }
-                
-                if (soldierData.abilities.Get((int)SoldierAbility.AntiPlateArmor) && target.bPlateArmor())
+                if (soldierData.abilities.Get((int)SoldierAbility.AntiCavalry))
                 {
-                    damage = MathExt.MultiplyInt(4, damage);
-                    defenderParry -= 25;
+                    damage = MathExt.MultiplyInt(DssConst.AntiCavalryBonusMultiply, damage);
+                    defenderParry -= 2;
+                }
+                if (soldierData.abilities.Get((int)SoldierAbility.SlaughterCavalry))
+                {
+                    damage = MathExt.MultiplyInt(DssConst.SlaughterCavalryBonusMultiply, damage);
+                    defenderParry -= 5;
                 }
             }
 
+            if (soldierData.abilities.Get((int)SoldierAbility.AntiPlateArmor) && target.bPlateArmor())
+            {
+                damage = MathExt.MultiplyInt(4, damage);
+                defenderParry -= 25;
+            }
+            
             if (isMelee)
             {
                 if (target.soldierData.abilities.Get((int)SoldierAbility.AntiSpear) && bSpear())
                 {
                     defenderParry += 50;
                 }
-
-                //if (soldierData.abilities.Get((int)SoldierAbility.DefenceBreak))
-                //{
-                //    target.battleData?.BreakBlocking();
-                //}
 
                 const float MaxishParry = 75;
                 const float MaxParryChance = 0.8f;

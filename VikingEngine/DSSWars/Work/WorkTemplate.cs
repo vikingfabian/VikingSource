@@ -585,6 +585,10 @@ namespace VikingEngine.DSSWars.Work
         craftPalisade,
         craftContainer,
         craftToolkit,
+        craftLockMechanic,
+        craftAdvancedLockMechanic,
+        craftFineLockMechanic,
+
         craftWagon2Wheel,
         craftWagon4Wheel,
         craftWagonClosed,
@@ -600,6 +604,9 @@ namespace VikingEngine.DSSWars.Work
         craftSword,
         craftLongSword,
         craftHandSpear,
+        craftPike,
+        craftLance,
+        craftHalberd,
 
         craftWarhammer,
         craftTwoHandSword,

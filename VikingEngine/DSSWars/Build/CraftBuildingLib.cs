@@ -1029,6 +1029,17 @@ namespace VikingEngine.DSSWars.Build
            },
             XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
        );
+        public static readonly CraftBlueprint Whitesmith = new CraftBlueprint(
+            CraftResultType.Building,
+            (int)Build.BuildAndExpandType.Whitesmith,
+            1,
+            new UseResource[]
+            {
+                new UseResource(ItemResourceType.Wood_G, 5),
+                new UseResource(ItemResourceType.Iron_G, CraftSmith_IronUse + 5),
+            },
+            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+        );
 
         public static readonly CraftBlueprint Cook = new CraftBlueprint(
             CraftResultType.Building,

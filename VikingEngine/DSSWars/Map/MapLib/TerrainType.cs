@@ -149,7 +149,7 @@ namespace VikingEngine.DSSWars.Map.MapLib
         Work_Bench,
         Work_CoalPit,
         Work_Smith,
-        
+        Work_Whitesmith,
         Tavern,
         
         Postal,

@@ -288,6 +288,7 @@ namespace VikingEngine.DSSWars.Build
             add(BuildAndExpandType.Smelter);
             add(BuildAndExpandType.Foundry);
             add(BuildAndExpandType.Smith);
+            add(BuildAndExpandType.Whitesmith);
             add(BuildAndExpandType.Carpenter);
             add(BuildAndExpandType.Pottery);
 

@@ -424,9 +424,33 @@ namespace VikingEngine.DSSWars.Resource
                },
                XP.WorkExperienceType.CraftMetal,
                XP.ExperienceLevel.Beginner_1,
-                Build.BuildAndExpandType.Smith
+                Build.BuildAndExpandType.Whitesmith
            );
 
+        public static readonly CraftBlueprint LockMechanic = new CraftBlueprint(
+                CraftResultType.Resource,
+                (int)ItemResourceType.LockMechanic,
+               1,
+               new UseResource[]
+               {
+                    new UseResource(ItemResourceType.Iron_G, 1),
+               },
+               XP.WorkExperienceType.CraftMetal,
+               XP.ExperienceLevel.Beginner_1,
+                Build.BuildAndExpandType.Whitesmith
+           );
+        public static readonly CraftBlueprint AdvancedLockMechanic = new CraftBlueprint(
+                CraftResultType.Resource,
+                (int)ItemResourceType.AdvancedLockMechanic,
+                1,
+                new UseResource[]
+                {
+            new UseResource(ItemResourceType.Iron_G, 1),
+                },
+                XP.WorkExperienceType.CraftMetal,
+                XP.ExperienceLevel.Beginner_1,
+                Build.BuildAndExpandType.Whitesmith
+            );
 
         public static readonly CraftBlueprint Container_wood = new CraftBlueprint(
                 CraftResultType.Resource,
@@ -674,6 +698,60 @@ namespace VikingEngine.DSSWars.Resource
             XP.ExperienceLevel.Beginner_1,
            Build.BuildAndExpandType.Smith
        );
+
+        public static readonly CraftBlueprint PikeIron = new CraftBlueprint(
+            CraftResultType.Resource,
+            (int)ItemResourceType.Pike,
+            1,
+            new UseResource[]
+            {
+                new UseResource(ItemResourceType.FineWood_G, 15),
+                new UseResource(ItemResourceType.Iron_G, 1),
+            },
+            XP.WorkExperienceType.CraftMetal,
+             XP.ExperienceLevel.Beginner_1,
+            Build.BuildAndExpandType.Smith
+        );
+        public static readonly CraftBlueprint PikeBronze = new CraftBlueprint(
+                    CraftResultType.Resource,
+                    (int)ItemResourceType.Pike,
+                    1,
+                    new UseResource[]
+                    {
+                new UseResource(ItemResourceType.FineWood_G, 15),
+                new UseResource(ItemResourceType.Bronze, 1),
+                    },
+                    XP.WorkExperienceType.CraftMetal,
+                     XP.ExperienceLevel.Beginner_1,
+                    Build.BuildAndExpandType.Smith
+                );
+        public static readonly CraftBlueprint Lance = new CraftBlueprint(
+            CraftResultType.Resource,
+            (int)ItemResourceType.Lance,
+            1,
+            new UseResource[]
+            {
+                new UseResource(ItemResourceType.FineWood_G, 10),
+                new UseResource(ItemResourceType.Iron_G, 2),
+            },
+            XP.WorkExperienceType.CraftMetal,
+             XP.ExperienceLevel.Beginner_1,
+            Build.BuildAndExpandType.Smith
+        );
+        public static readonly CraftBlueprint Halberd = new CraftBlueprint(
+                    CraftResultType.Resource,
+                    (int)ItemResourceType.Halberd,
+                    1,
+                    new UseResource[]
+                    {
+                new UseResource(ItemResourceType.FineWood_G, 4),
+                new UseResource(ItemResourceType.Iron_G, 5),
+                    },
+                    XP.WorkExperienceType.CraftMetal,
+                     XP.ExperienceLevel.Beginner_1,
+                    Build.BuildAndExpandType.Smith
+                );
+
 
         public static readonly CraftBlueprint MithrilSword = new CraftBlueprint(
             CraftResultType.Resource,

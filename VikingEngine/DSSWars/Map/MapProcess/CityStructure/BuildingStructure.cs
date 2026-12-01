@@ -37,6 +37,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
         public int CoalPit_count;
         public int WorkBench_count;
         public int Smith_count;
+        public int Whitesmith_count;
         public int Carpenter_count;
         public int Orchard_count;
         public int WheatFarm_count;
@@ -155,6 +156,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                 case BuildAndExpandType.CoalPit: return CoalPit_count;
                 case BuildAndExpandType.WorkBench: return WorkBench_count;
                 case BuildAndExpandType.Smith: return Smith_count;
+                case BuildAndExpandType.Whitesmith: return Whitesmith_count;
                 case BuildAndExpandType.Carpenter: return Carpenter_count;
 
                 case BuildAndExpandType.OrchardApple: return Orchard_count;
@@ -380,6 +382,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                 case BuildAndExpandType.CoalPit: CoalPit_count += add; break;
                 case BuildAndExpandType.WorkBench: WorkBench_count += add; break;
                 case BuildAndExpandType.Smith: Smith_count += add; break;
+                case BuildAndExpandType.Whitesmith: Whitesmith_count += add; break;
                 case BuildAndExpandType.Carpenter: Carpenter_count += add; break;
 
                 case BuildAndExpandType.OrchardApple:

@@ -490,6 +490,21 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                 {
                     var branch = new TechFieldBransch()
                     {
+                        locked = true,
+                        childNodeLevel = 1,
+                        isOption = true,
+                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
+                            new TechTreeNode(TechNodeType.Pike, 0.4 * dPoints),
+                            new TechTreeNode(TechNodeType.Lance, 1 * dPoints),
+                            new TechTreeNode(TechNodeType.Halberd, 3 * dPoints)
+                            ),
+                    };
+
+                    field.branshes.Add(ref bransches_all, branch);
+                }
+                {
+                    var branch = new TechFieldBransch()
+                    {
                         locked = false,
                         childNodeLevel = 0,
                         isOption = true,
@@ -525,8 +540,8 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
                             new TechTreeNode(TechNodeType.toolkit, 2 * dPoints),
-                            new TechTreeNode(TechNodeType.NutLockMechanic, 4 * dPoints),
-                            new TechTreeNode(TechNodeType.MatchLockMechanic, 5 * dPoints)
+                            new TechTreeNode(TechNodeType.LockMechanic, 4 * dPoints),
+                            new TechTreeNode(TechNodeType.AdvancedLockMechanic, 5 * dPoints)
                             ),
                     };
 
