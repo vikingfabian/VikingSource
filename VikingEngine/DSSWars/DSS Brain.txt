@@ -40,6 +40,10 @@ Map editor 2.0
 * Icon editor: Allows fast editing in 1/16 scale
 * Height map: Load images and use them to generate the world
 
+Steam workshop integration
+x Share city profiles, heightmaps, maps, saves and flags
+x Official workshop content is available for download
+
 Fog of war
 * The fog dont represent eye sight like most games, instead its the area you recieve information from
 * Idle armies will scout the sourronding area

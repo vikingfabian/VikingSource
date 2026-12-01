@@ -1195,7 +1195,7 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                             {
                                 try
                                 {
-                                    using (FileStream stream = new FileStream(path.CompleteLocalPath(false), FileMode.Open))
+                                    using (FileStream stream = new FileStream(path.CompletePath(false), FileMode.Open))
                                     {
                                         Texture2D texture;
                                         using (Graphics.GpuResourceSync.Acquire())

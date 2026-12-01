@@ -125,7 +125,7 @@ namespace VikingEngine.DataStream
             //Automatically find empty/corrupt files, remove and find the next one
             string path;
 
-            if (file.Storage && file.UseTimeMark)
+            if (file.pathArea == FilePathArea.Storage && file.UseTimeMark)
             {
                 List<string> files = GetTimeMarkedStoragePaths(file);
                 if (files.Count == 0)
@@ -186,7 +186,7 @@ namespace VikingEngine.DataStream
             //            stream?.Dispose();
 
             byte[] data = null;
-            if ((OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()) && !file.Storage)
+            if ((OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()) && file.Content)
             {
                 if (TryReadAndroidContentAsset(path, out data))
                 {

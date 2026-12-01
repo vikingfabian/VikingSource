@@ -19,13 +19,13 @@ namespace VikingEngine.DSSWars.Map.Map2
     {        
 
         public const string MapSavesRoot = "Icon maps";        
-        const string FileEnd = ".icm";
+        public const string FileEnd = ".icm";
 
         public FilePath SavePath(string saveFileName, out FilePath path, out FilePath iconPath)
         {
             saveFileName = FilePath.SanitizeFileName(saveFileName);
-            path = new FilePath(MapSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder + FilePath.Dir + saveFileName, saveFileName, FileEnd, true, false);
-            iconPath = new FilePath(MapSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder + FilePath.Dir + saveFileName, "icon", ".png", true, false);
+            path = new FilePath(MapSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder + FilePath.Dir + saveFileName, saveFileName, FileEnd,  FilePathArea.Storage, false);
+            iconPath = new FilePath(MapSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder + FilePath.Dir + saveFileName, "icon", ".png", FilePathArea.Storage, false);
             return path;
         }
 

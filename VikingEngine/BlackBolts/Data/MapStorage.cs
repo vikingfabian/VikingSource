@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using VikingEngine.DataStream;
 using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Players.Profile;
@@ -27,7 +28,7 @@ namespace VikingEngine.Core.BlackBolts.Data
                 folder = Ref.steam.UserCloudPath + DataStream.FilePath.Dir + folder;
             }
             return new DataStream.FilePath(folder,
-                BlackRef.missionSetup.missionName, ".bbs", playerStorage);
+                BlackRef.missionSetup.missionName, ".bbs", playerStorage ? FilePathArea.Storage : FilePathArea.Content, false);
         }
 
         public void Save()

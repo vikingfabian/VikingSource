@@ -206,7 +206,7 @@ namespace VikingEngine.LootFest.BlockMap
             {
                 Directory.CreateDirectory(filePath.CompleteDirectory);
             }
-            filePath.Storage = PlatformSettings.DevBuild;
+            filePath.pathArea = PlatformSettings.DevBuild ? FilePathArea.Storage : FilePathArea.Content;
             DataStream.BeginReadWrite.BinaryIO(save, filePath, write, read, callback, threaded);
         }
 

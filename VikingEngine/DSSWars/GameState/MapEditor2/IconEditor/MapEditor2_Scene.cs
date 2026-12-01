@@ -276,7 +276,8 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
                 content.space();
                 content.Add(new RbText(DssRef.lang.Hud_SaveCompleted));
 
-                messages.Add(content);
+                Ref.update.AddSyncAction(new SyncAction1Arg<RichBoxContent>(messages.Add, content));
+                //messages.Add(content);
             }
 
             if (process == ProcessState.WorkshopUploadSave)
@@ -288,7 +289,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             else
             {
                 //display.onProcessComplete();
-                endProcess();
+                Ref.update.AddSyncAction(endProcess);
                 
             }
             //        break;
@@ -302,14 +303,14 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 
             var result = new SteamWrapping.WorkshopItem()
             {
-                itemName = iconMeta.name,
+                title = iconMeta.name,
                 //itemDescription = "none",
-                itempath = path,
+                folderPath = path,
                 iconpath = iconPath,
-                itemTags = new List<string>() { VikingEngine.DSSWars.Data.DssWorkshop.IconMap_Tag },
+                tags = new List<string>() { Data.DssWorkshop.IconMap_Tag },
             };
 
-            result.itemDescription =
+            result.description =
                 $"{generator.generateSettings.mapScale.SizeString()}. {string.Format(HudLib.EngineVersionString, Engine.LoadContent.EngineVersion)}.";
 
             return result;

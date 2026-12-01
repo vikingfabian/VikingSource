@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using VikingEngine.PJ;
 using VikingEngine.Voxels;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxTokenParser;
 
 namespace VikingEngine.DataStream
 {
@@ -36,23 +38,42 @@ namespace VikingEngine.DataStream
         /// set to null if the path is exact (ex: when path is searched)
         /// </remark>
         public string FileEnd; //must include "."
-        public bool Storage;
+        //public bool Storage;
         public bool Content
         {
-            get { return !Storage; }
+            get { return pathArea == FilePathArea.Content; }
         }
+        public bool Storage
+        {
+            get { return pathArea == FilePathArea.Storage; }
+        }
+        public FilePathArea pathArea;
+
         public int NumVersionsStacking; //normally one
         public bool UseTimeMark;
 
         public FilePath()
         { }
         public FilePath(string directoryPath)
-            : this(directoryPath, null, null, true, 1, true)
+            : this(directoryPath, null, null, FilePathArea.DirectPath, 1, true)
         { }
 
         public FilePath(string directoryPath, string fileName, string fileEnd)
-            : this(directoryPath, fileName, fileEnd, true, 1, true)
+            : this(directoryPath, fileName, fileEnd, FilePathArea.Storage, 1, true)
         { }
+
+        public FilePath(string directoryPath, string fileName, string fileEnd, FilePathArea pathArea)
+            : this(directoryPath, fileName, fileEnd, pathArea, 1, true)
+        { }
+        public FilePath(string directoryPath, string fileName, string fileEnd, FilePathArea pathArea, bool useVersionNumber)
+            : this(directoryPath, fileName, fileEnd, pathArea, 1, useVersionNumber)
+        { }
+
+        public FilePath(string directoryPath, string fileName, string fileEnd, FilePathArea pathArea, int numVersions, bool useVersionNumber)
+        {
+            this.UseTimeMark = useVersionNumber;
+            LocalDirectoryPath = directoryPath; FileName = fileName; FileEnd = fileEnd; this.pathArea = pathArea; NumVersionsStacking = numVersions;
+        }
 
         public FilePath(string directoryPath, string fileName, string fileEnd, bool storage)
             : this(directoryPath, fileName, fileEnd, storage, 1, true)
@@ -64,7 +85,7 @@ namespace VikingEngine.DataStream
         public FilePath(string directoryPath, string fileName, string fileEnd, bool storage, int numVersions, bool useVersionNumber)
         {
             this.UseTimeMark = useVersionNumber;
-            LocalDirectoryPath = directoryPath; FileName = fileName; FileEnd = fileEnd; Storage = storage; NumVersionsStacking = numVersions;
+            LocalDirectoryPath = directoryPath; FileName = fileName; FileEnd = fileEnd; this.pathArea = storage ? FilePathArea.Storage : FilePathArea.Content; NumVersionsStacking = numVersions;
         }
 
         public string CompletePath(bool save)
@@ -89,26 +110,41 @@ namespace VikingEngine.DataStream
             }
         }
 
-        public string CompleteLocalPath(bool save)
-        {
-            string folder;
-            if (TextLib.HasValue(LocalDirectoryPath))
-            {
-                folder = LocalDirectoryPath + Dir;
-            }
-            else
-            {
-                folder = "";
-            }
+        //public string CompleteLocalPath(bool save)
+        //{
+        //    string folder;
+        //    if (TextLib.HasValue(LocalDirectoryPath))
+        //    {
+        //        folder = LocalDirectoryPath + Dir;
+        //    }
+        //    else
+        //    {
+        //        folder = "";
+        //    }
             
-            return folder + FileName + FileEnd;
-        }
+        //    return folder + FileName + FileEnd;
+        //}
 
         public string CompleteDirectory
         {
             get
             {
-                string result = Storage ? StorageDirectory() : Engine.LoadContent.Content.RootDirectory;
+                string result;
+                
+                switch (pathArea)
+                {
+                    case FilePathArea.Storage:
+                        result = StorageDirectory();
+                        break;
+                    case FilePathArea.Content:
+                        result = Engine.LoadContent.Content.RootDirectory;
+                        break;
+                    case FilePathArea.DirectPath:
+                        return LocalDirectoryPath;
+
+                    default:
+                        throw new ArgumentOutOfRangeException("FilePathArea not handled: " + pathArea.ToString());
+                }
 
                 if (TextLib.HasValue(LocalDirectoryPath))
                 {
@@ -134,7 +170,7 @@ namespace VikingEngine.DataStream
         /// </summary>
         public static FilePath FromString(string fullpath)
         {
-            FilePath result = new FilePath() { Storage = true };
+            FilePath result = new FilePath() { pathArea = FilePathArea.Storage };
             var fileNameAndEnd = Path.GetFileName(fullpath).Split('.');
             result.FileName = fileNameAndEnd[0];
             result.FileEnd = "." + fileNameAndEnd[1];
@@ -198,13 +234,14 @@ namespace VikingEngine.DataStream
 
         public string[] listFilesInDir()
         {
-            if (Storage)
+            if (pathArea == FilePathArea.Content)
             {
-                return FileToDiskManager.SearchFilesInStorageDir(this, true);
+                return DataLib.SaveLoad.FilesInContentDir(LocalDirectoryPath);
             }
             else
             {
-                return DataLib.SaveLoad.FilesInContentDir(LocalDirectoryPath);
+
+                return FileToDiskManager.SearchFilesInStorageDir(this, true);
             }
         }
         public static List<FilePath> ListFilesInStorageDir2(FilePath searchPattern)
@@ -218,7 +255,6 @@ namespace VikingEngine.DataStream
                 
                 foreach (var f in files)
                 {
-
                     if (string.CompareOrdinal(searchPattern.FileEnd, 0, f, f.Length - searchPattern.FileEnd.Length, searchPattern.FileEnd.Length) == 0)
                     {
                         list.Add(FilePath.FromString(f));
@@ -227,6 +263,24 @@ namespace VikingEngine.DataStream
             }
 
             return list;
+        }
+
+        public void FindWorkshopFile(string fileEnd)
+        { 
+            this.FileEnd = fileEnd;
+            if (Directory.Exists(LocalDirectoryPath))
+            {
+                string filePath = Directory.EnumerateFiles(LocalDirectoryPath, $"*{fileEnd}").FirstOrDefault();
+                if (string.IsNullOrEmpty(filePath))
+                {
+                    FileName = null;
+                }
+                else
+                {
+                    var fileNameAndEnd = Path.GetFileName(filePath).Split('.');
+                    FileName = fileNameAndEnd[0];
+                }
+            }
         }
 
         public void CheckFileLength()
@@ -268,4 +322,12 @@ namespace VikingEngine.DataStream
         }
     }
     
+
+    public enum FilePathArea
+    {
+        Storage,
+        Content,
+        DirectPath,
+
+    }
 }

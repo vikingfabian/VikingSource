@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using VikingEngine.DataStream;
 using VikingEngine.HUD;
 
 namespace VikingEngine.LootFest
@@ -102,7 +103,7 @@ namespace VikingEngine.LootFest
                 (!save && !PlatformSettings.DevBuild))
             {
                 //Load from content
-                path.Storage = false;
+                path.pathArea = FilePathArea.Content;
                 path.LocalDirectoryPath = "Lootfest";
             }
             DataStream.BeginReadWrite.BinaryIO(save, path, write, read, null, save);

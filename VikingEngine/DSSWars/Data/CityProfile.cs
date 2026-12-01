@@ -349,7 +349,7 @@ namespace VikingEngine.Core.DSSWars.Data
         public FilePath ProfilePath(Guid_8char id)
         {
             string saveFileName = $"city profile_{id}";
-            FilePath path = new FilePath(ProfileSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder, saveFileName, FileEnd, true, false);
+            FilePath path = new FilePath(ProfileSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder, saveFileName, FileEnd, FilePathArea.Storage, false);
             if (id != Guid_8char.Empty)
             {
                 path.LocalDirectoryPath += FilePath.Dir + saveFileName;
@@ -370,7 +370,7 @@ namespace VikingEngine.Core.DSSWars.Data
         public FilePath MetaPath()
         {
             string saveFileName = $"city profiles_meta";
-            FilePath path = new FilePath(ProfileSavesRoot, saveFileName, ".pmt", true, false);
+            FilePath path = new FilePath(ProfileSavesRoot, saveFileName, ".pmt", FilePathArea.Storage, false);
             return path;
         }
 

@@ -38,7 +38,7 @@ namespace VikingEngine
 
             try
             {
-                using (FileStream stream = new FileStream(iconPath.CompleteLocalPath(true), FileMode.Create))
+                using (FileStream stream = new FileStream(iconPath.CompletePath(true), FileMode.Create))
                 {
                     //renderModel().SaveAsPng(stream, Size, Size);
                     using (GpuResourceSync.Acquire())

@@ -964,7 +964,7 @@ namespace VikingEngine.DSSWars
 
         void createBanners(VectorRect bgArea)
         {
-            float rightPos = bgArea.PercentToPosition(new Vector2(0.12f)).X;
+            float rightPos = bgArea.PercentToPosition(new Vector2(0.15f)).X;
             banner(SpriteName.SupportDlcBanner, DssRef.DlcSupporter.owned);
             banner(SpriteName.GooBanner, DssRef.FromGloryToGoo.owned);
 

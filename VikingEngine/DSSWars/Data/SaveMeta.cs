@@ -351,7 +351,7 @@ namespace VikingEngine.DSSWars.Data
             }
             else if (playmap != null)
             {
-                return new DataStream.FilePath(PlayMapDir, playmap, FileEnd, false);
+                return new DataStream.FilePath(PlayMapDir, playmap, FileEnd,  FilePathArea.Content);
             }
             else
             {
