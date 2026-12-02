@@ -54,6 +54,11 @@ namespace VikingEngine.DSSWars.Data
 
         public List<int> mutedSongs = new List<int>();
 
+        //public void SelectPlayer(LocalPlayerStorage)
+        //{ 
+            
+        //}
+
         public GameStorage(bool publicStorage)
         {
             if (publicStorage)

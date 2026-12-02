@@ -218,6 +218,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 var flag = new FlagAndColor();
                 DataStream.BeginReadWrite.BinaryIO(false, filePath, null, flag.read, null, false);
+                
                 userFlagDesigns.Add(flag);
             }
 

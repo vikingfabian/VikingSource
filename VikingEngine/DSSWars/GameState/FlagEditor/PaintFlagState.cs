@@ -360,7 +360,7 @@ namespace VikingEngine.DSSWars.GameState.FlagEditor
             new ExitToLobby(true);
             //DssRef.storage.flagStorage.Save(profileIx);
             //profile.metaData = new FlagMetaData() { id = Guid_8char.ContentId(profileIx) };
-            DssRef.storage.flagStorage.save2(profile, profile.flagDesign.CreateTexture(profile), null);
+            DssRef.storage.flagStorage.save2(profile, profile.flagDesign.CreateTexture_2x(profile), null);
         }
 
         public void SaveComplete(bool save, int player, bool completed, byte[] value)

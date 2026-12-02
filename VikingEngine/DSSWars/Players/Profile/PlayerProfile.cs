@@ -263,7 +263,11 @@ namespace VikingEngine.DSSWars.Players.Profile
             //}
             //else
             //{ 
-                flag.read(r);
+            if (flag == null)
+            {
+                flag = new FlagAndColor();
+            }
+            flag.read(r);
             //}
 
             city1 = hasCity1 ? StreamLib.ReadString(r) : null;

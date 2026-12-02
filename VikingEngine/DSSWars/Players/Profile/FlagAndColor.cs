@@ -88,7 +88,12 @@ namespace VikingEngine.DSSWars.Players.Profile
             }
         }
         public FlagAndColor()
-        { 
+        {
+            //metaData = new FlagMetaData()
+            //{
+            //    id = Guid_8char.NewId(),
+            //    pathArea = FilePathArea.Storage
+            //};
         }
         public FlagAndColor(FactionType factiontype, int defaultContentIndex, WorldMetaData worldMeta, int factionIndex = -1)
         {

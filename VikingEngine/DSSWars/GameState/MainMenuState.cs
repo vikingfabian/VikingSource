@@ -6,7 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-
+using System.Net.NetworkInformation;
 using VikingEngine.DataStream;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Data;
@@ -87,7 +87,7 @@ namespace VikingEngine.DSSWars
         const string UnderMenu_leaderboards = "leaderboard";
 
 const string UnderMenu_ListFlags = "list_flags";
-        
+        const string UnderMenu_EditFlagsOptions = "selectFlagEditOptions";
         SaveStateMeta loadGame = null;
         MessageGroup_Editor messages;
 
@@ -589,6 +589,9 @@ const string UnderMenu_ListFlags = "list_flags";
                     listAndEditFlag(DssRef.storage.localPlayers.First(), listFlagsInEditor);
                     break;
 
+                //case UnderMenu_EditFlagsOptions:
+                    
+                //    break;
                 default:
                     networkSettingsMenu.refresh();
                     break;
@@ -2134,6 +2137,16 @@ const string UnderMenu_ListFlags = "list_flags";
                                 };
                 options.Build(content, SpriteName.NO_IMAGE, null, underMenu);
             }
+
+            content.newLine();
+            var flag = DssRef.storage.profileStorage.profiles[playerData.profileIndex].flag;
+            content.Add(new ArtButton(RbButtonStyle.Primary, 
+                HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember>() {
+                            new RbTexture(flag.flagDesign.CreateTexture(flag)),//new RbImage(SpriteName.VoxelEditorColorCube, 0.9f),
+                            new RbSpace(),
+                            new RbText(".Browse flags")}, false),
+                new RbAction2Arg<LocalPlayerStorage, bool>(listAndEditFlag, playerData, false), new RbTooltip_Text(DssRef.lang.FlagEditor_Description), !PlatformSettings.STEAM_DEMO)
+            { fillWidth = false });
         }
         void selectProfileLink(int playerNumber, int profile)
         {
@@ -2191,6 +2204,7 @@ const string UnderMenu_ListFlags = "list_flags";
                 profile.character = DssRef.storage.characterStorage.profiles[charIx];
                 DssRef.storage.characterStorage.selectedIx = charIx;
             }
+            //DssRef.storage.flagStorage.selected = profile.flag;
             DssRef.storage.profileStorage.SetSelected(profile);
             DssRef.storage.profileStorage.SaveSelected();
             //DssRef.storage.Save(null);
@@ -2212,9 +2226,11 @@ const string UnderMenu_ListFlags = "list_flags";
         }
 
 
-        bool listFlagsInEditor;
+        bool listFlagsInEditor = true;
         void listAndEditFlag(/*RichBoxContent content,*/ LocalPlayerStorage playerData, bool editor)
         {
+            DssRef.storage.selectedPlayer = playerData.index;
+
             listFlagsInEditor = editor;
             if (underMenu.menuStack.LastOrDefault() != UnderMenu_ListFlags)
             {
@@ -2244,8 +2260,7 @@ const string UnderMenu_ListFlags = "list_flags";
             }
             else
             {
-                listFlags(flagStorageList.userFlagDesigns);
-                
+                listFlags(flagStorageList.userFlagDesigns);                
             }
             content.newLine();
                 content.Add(new ArtButton(RbButtonStyle.Primary,
@@ -2254,7 +2269,7 @@ const string UnderMenu_ListFlags = "list_flags";
                 new RbSpace(0.5f),
                 new RbImage(SpriteName.WarsHudIconEditor),
                 new RbSpace(0.5f),
-                new RbText("Create new") }, null));
+                new RbText("Create new") }, new RbAction2Arg<FlagAndColor, bool>(openFlagEditor, null, false)));
 
             if (flagStorageList != null && Ref.steam.isInitialized)
             {
@@ -2312,14 +2327,14 @@ const string UnderMenu_ListFlags = "list_flags";
                     {
                         var texture = flags[i].flagDesign.CreateTexture(flags[i]);
                         AbsRbAction clickAction;
-                        if (editor)
-                        {
+                        //if (editor)
+                        //{
                             clickAction = new RbAction1Arg<FlagAndColor>(selectFlagEditOptions, flags[i]);
-                        }
-                        else
-                        {
-                            clickAction = new RbAction2Arg<int, bool>(selectFlagLink, i, editor);
-                        }
+                        //}
+                        //else
+                        //{
+                            //clickAction = new RbAction2Arg<int, bool>(selectFlagLink, i, editor);
+                        //}
                         content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbTexture(texture) }, clickAction, null));
                     }
                     content.Add(new RichBoxScale());
@@ -2339,7 +2354,7 @@ const string UnderMenu_ListFlags = "list_flags";
         void selectFlagEditOptions(FlagAndColor flag)
         {
 
-            underMenu.menuStack.Add("selectFlagEditOptions");
+            underMenu.menuStack.Add(UnderMenu_EditFlagsOptions);
 
             RichBoxContent content = new RichBoxContent();
             HudLib.returnButton(content, underMenu, true, null);
@@ -2351,11 +2366,26 @@ const string UnderMenu_ListFlags = "list_flags";
             content.Add(new RbTexture(texture));
             content.hspace();
             content.Add(new RbText("Edit options", HudLib.TitleColor_Head));
+            content.text(flag.metaData.id.ToString(), HudLib.SecondaryTextColor);
 
             content.newParagraph();
             bool mayEdit = flag.metaData.pathArea == FilePathArea.Content;
 
-            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.Lobby_FlagSelectTitle) }, null, null));
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.Lobby_FlagSelectTitle) }, 
+                new RbAction(()=>
+                {
+                    DssRef.storage.flagStorage.selected = flag;
+                    var playerData = DssRef.storage.localPlayers[DssRef.storage.selectedPlayer];
+                    DssRef.storage.profileStorage.selectedIx = playerData.profileIndex;
+                    
+                    PlayerProfile profile = DssRef.storage.profileStorage.Selected();
+                    profile.flag = flag;
+                    DssRef.storage.profileStorage.SetSelected(profile);
+                    DssRef.storage.profileStorage.SaveSelected();
+
+                    underMenu.menuBack();
+                    underMenu.menuBack();
+                }), null));
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
                 new RbImage(SpriteName.WarsHudIconEditor),
@@ -2371,7 +2401,21 @@ const string UnderMenu_ListFlags = "list_flags";
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
                 new RbImage(SpriteName.EditorRemoveCross),
-                new RbSpace(0.5f),new RbText(DssRef.lang.Hud_Delete) }, null, null, flag.metaData.pathArea == FilePathArea.Storage));
+                new RbSpace(0.5f),new RbText(DssRef.lang.Hud_Delete) }, new RbAction(() => {
+
+                    for (int i = 0; i < flagStorageList.userFlagDesigns.Count; i++)
+                    {
+                        if (flagStorageList.userFlagDesigns[i] == flag)
+                        {
+                            flagStorageList.userFlagDesigns.RemoveAt(i);
+                            break;
+                        }
+                    }
+                    DssRef.storage.flagStorage.SavePath2(flag.metaData, out var path, out _);
+                    Directory.Delete(path.CompleteDirectory, true);
+
+                    underMenu.menuBack();
+               }), null, flag.metaData.pathArea == FilePathArea.Storage));
 
             if (Ref.steam.isInitialized)
             {
@@ -2417,10 +2461,15 @@ const string UnderMenu_ListFlags = "list_flags";
         }
         void openFlagEditor(FlagAndColor flag, bool asCopy)
         {
-            if (asCopy)
+            if (flag == null)
+            {
+                flag = new FlagAndColor( FactionType.Player, -1, null);
+            }
+            else if (asCopy)
             {
                 flag = flag.Clone();
             }
+            arraylib.RemoveLast(underMenu.menuStack);
             storeMenuStack();
 
             int p = -1;
