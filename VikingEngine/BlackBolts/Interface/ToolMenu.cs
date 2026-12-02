@@ -195,11 +195,11 @@ namespace VikingEngine.Core.BlackBolts.Interface
 
 
 
-#if DEBUG
-            content.newLine();
-            content.Add(new RbButton(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Lobby_Editor_VoxelEditor) },
-                new RbAction(() => { new StartEditor(0, true, EditorType.Voxel); })));
-#endif
+//#if DEBUG
+//            content.newLine();
+//            content.Add(new RbButton(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Lobby_Editor_VoxelEditor) },
+//                new RbAction(() => { new StartEditor(0, true, EditorType.Voxel); })));
+//#endif
 
             menu.Refresh(content);
         }

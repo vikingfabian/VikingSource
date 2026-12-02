@@ -22,7 +22,7 @@ namespace VikingEngine.DSSWars.GameState.CharacterCreator
         CharacterPreviewType previewType;
         VectorRect area;
 
-        public int flagIndex;
+        //public int flagIndex;
         public int characterIndex;
         bool mouseDown = false;
         int viewFrame = 0;
@@ -35,7 +35,7 @@ namespace VikingEngine.DSSWars.GameState.CharacterCreator
         public CharacterPreview(VectorRect screenArea, CharacterPreviewType previewType) 
         {
             characterIndex = DssRef.storage.characterStorage.selectedIx;
-            this.flagIndex = DssRef.storage.flagStorage.selectedIx;
+            //this.flagIndex = DssRef.storage.flagStorage.selectedIx;
             this.previewType = previewType;
             screenArea.Round();
             this.area = screenArea;
@@ -65,10 +65,10 @@ namespace VikingEngine.DSSWars.GameState.CharacterCreator
             Frame = Bound.SetRollover(Frame + lib.BoolToLeftRight(forward), 0, FrameCount-1);
         }
 
-        public CharacterPreview(int characterIndex, int flagIndex, Vector2 size)
+        public CharacterPreview(int characterIndex, /*int flagIndex, */Vector2 size)
         {
             this.characterIndex = characterIndex;
-            this.flagIndex = flagIndex;
+            //this.flagIndex = flagIndex;
             this.previewType = CharacterPreviewType.Soldier;
             size.Round();
             Init(size, false);
@@ -105,7 +105,7 @@ namespace VikingEngine.DSSWars.GameState.CharacterCreator
             {
                 case CharacterPreviewType.Soldier:
                     zoom = 140;
-                    return characterModelBuilder.buildModel(new Players.Profile.PlayerProfile(characterIndex, flagIndex),
+                    return characterModelBuilder.buildModel(new Players.Profile.PlayerProfile(characterIndex/*, flagIndex*/),
                     soldierModelData);
 
                 case CharacterPreviewType.RideAnimal:

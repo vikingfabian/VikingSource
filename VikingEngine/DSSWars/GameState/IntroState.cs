@@ -203,7 +203,7 @@ namespace VikingEngine.DSSWars
         override protected void asyncStorageLoading(ref int part)
         {  
 
-            DssRef.storage = new Data.GameStorage();
+            new Data.GameStorage(true);
 
 #if !ANDROID
             DssRef.storage.Load();

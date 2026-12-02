@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection.Metadata;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DataLib;
@@ -697,9 +698,16 @@ namespace VikingEngine.DSSWars
             content.Add(button);
         }
 
-        public static new List<AbsRichBoxMember> AddMoreArrowToButton(List<AbsRichBoxMember> buttonContent)
+        public static new List<AbsRichBoxMember> AddMoreArrowToButton(List<AbsRichBoxMember> buttonContent, bool fillWidth = true)
         {
-            buttonContent.Add(new RbTab(MoreArrowTabbing));
+            if (fillWidth)
+            {
+                buttonContent.Add(new RbTab(MoreArrowTabbing));
+            }
+            else
+            {
+                buttonContent.Add(new RbSpace());
+            }
             buttonContent.Add(new RbImage(moreOptArrow, MoreArrowScale, MenuMoreOptionsArrowCol));
             return buttonContent;
         }

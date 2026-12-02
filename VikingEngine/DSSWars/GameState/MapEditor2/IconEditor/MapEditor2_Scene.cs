@@ -88,8 +88,6 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 
                                 messages.Add(content);
 
-                                //--
-                                //display.onProcessComplete();
                                 endProcess();
                             }
                         }

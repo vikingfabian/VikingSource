@@ -54,10 +54,12 @@ namespace VikingEngine.DSSWars.Data
 
         public List<int> mutedSongs = new List<int>();
 
-        public GameStorage()
+        public GameStorage(bool publicStorage)
         {
-            //DssRef.storage = this;
-
+            if (publicStorage)
+            {
+                DssRef.storage = this;
+            }
             flagStorage = new FlagStorage();
             characterStorage = new CharacterStorage();
             profileStorage = new ProfileStorage();
@@ -118,7 +120,7 @@ namespace VikingEngine.DSSWars.Data
                 {
                     meta.Load();
                 }
-                flagStorage.Load();
+                //flagStorage.Load();
                 characterStorage.Load();
                 profileStorage.Load();
                 cityProfileStorage.Load();
@@ -263,7 +265,7 @@ namespace VikingEngine.DSSWars.Data
             catch (Exception e)
             {
                 fileCheck.exception = e;
-                DssRef.storage = new Data.GameStorage();
+                new Data.GameStorage(true);
                 DssRef.difficulty = new Difficulty();
                 Ref.netsett = new NetworkSettings();    
             }

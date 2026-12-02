@@ -1,18 +1,19 @@
-﻿using System;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using VikingEngine.Graphics;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
-using VikingEngine.HUD;
-using VikingEngine.LootFest.Map.HDvoxel;
-using VikingEngine.Input;
-using Microsoft.Xna.Framework.Graphics;
-using VikingEngine.Engine;
-using static VikingEngine.PJ.Bagatelle.BagatellePlayState;
-using VikingEngine.ToGG.ToggEngine.GO;
 using VikingEngine.DSSWars.Players.Profile;
+using VikingEngine.Engine;
+using VikingEngine.Graphics;
+using VikingEngine.HUD;
+using VikingEngine.Input;
+using VikingEngine.LootFest.Map.HDvoxel;
+using VikingEngine.ToGG.ToggEngine.GO;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using static VikingEngine.PJ.Bagatelle.BagatellePlayState;
 
 
 namespace VikingEngine.DSSWars.GameState.FlagEditor
@@ -20,10 +21,9 @@ namespace VikingEngine.DSSWars.GameState.FlagEditor
     class PaintFlagState : Engine.GameState, IStreamIOCallback
     {
         InputMap keyboardInput, controllerInput;
-        int profileIx;
+        //int profileIx;
         public FlagAndColor profile;
         public ProfileColorType selectedColorType;
-        //public FlagDesign file;
         Grid2D<Image> imageGrid;
         Vector2 start;
         public VectorRect paintArea;
@@ -40,7 +40,7 @@ namespace VikingEngine.DSSWars.GameState.FlagEditor
         public List<FlagAndColor> undoHistory = new List<FlagAndColor>();
         public List<FlagAndColor> redoHistory = new List<FlagAndColor>();
 
-        public PaintFlagState(int profileIx, bool bController)
+        public PaintFlagState(FlagAndColor flag, bool bController)
             : base(false)
         {
             XGuide.UnjoinAll();
@@ -52,10 +52,9 @@ namespace VikingEngine.DSSWars.GameState.FlagEditor
             controllerInput = new InputMap(player);
             controllerInput.xboxSetup();
 
-            this.profileIx = profileIx;
-            profile = DssRef.storage.flagStorage.flagDesigns[profileIx].Clone();
+            //this.profileIx = profileIx;
+            profile = flag;//DssRef.storage.flagStorage.defaultFlagDesigns[profileIx].Clone();
             undoHistory.Add(profile.Clone());
-            //file = profile.flagDesign;
 
             //GRID
             float gridW = Screen.SafeArea.Height * 0.6f;
@@ -96,7 +95,6 @@ namespace VikingEngine.DSSWars.GameState.FlagEditor
 
             hud = new PaintFlagHud(XGuide.GetPlayer(player), keyboardInput, this);
             setColorType(ProfileColorType.Main);
-            //new Timer.AsynchActionTrigger(load_asynch, true);
             new Interface.EditorBackground();
 
             updateImageGrid();
@@ -229,10 +227,6 @@ namespace VikingEngine.DSSWars.GameState.FlagEditor
                         }
                     }
                 }
-                //if (controllerInput.Select.DownEvent_AnyInstance)
-                //{
-
-                //}
 
                 if (XInput.KeyDownEvent(Buttons.DPadUp))
                 {
@@ -287,8 +281,6 @@ namespace VikingEngine.DSSWars.GameState.FlagEditor
                 }
             }
             layout.End();
-
-
         }
 
         void loadFactionFlag(FactionType factionType)
@@ -363,28 +355,18 @@ namespace VikingEngine.DSSWars.GameState.FlagEditor
             DssRef.stats.saveCustomFlag.addOne();
 
             //EXIT
-            DssRef.storage.flagStorage.flagDesigns[profileIx] = profile;
+            //DssRef.storage.flagStorage.defaultFlagDesigns[profileIx] = profile;
             //new LobbyState();
             new ExitToLobby(true);
-            DssRef.storage.flagStorage.Save(profileIx);
+            //DssRef.storage.flagStorage.Save(profileIx);
+            //profile.metaData = new FlagMetaData() { id = Guid_8char.ContentId(profileIx) };
+            DssRef.storage.flagStorage.save2(profile, profile.flagDesign.CreateTexture(profile), null);
         }
 
         public void SaveComplete(bool save, int player, bool completed, byte[] value)
         {
+
         }
-
-
-        //void moveImage()
-        //{
-        //    GuiLayout layout = new GuiLayout(DssRef.lang.ProfileEditor_MoveImage, menuSystem.menu, GuiLayoutMode.MultipleColumns, null);
-        //    {
-        //        new GuiTextButton(DssRef.lang.ProfileEditor_MoveImageLeft, null, new GuiAction1Arg<IntVector2>(moveOption, IntVector2.Left), true, layout);
-        //        new GuiTextButton(DssRef.lang.ProfileEditor_MoveImageRight, null, new GuiAction1Arg<IntVector2>(moveOption, IntVector2.Right), true, layout);
-        //        new GuiTextButton(DssRef.lang.ProfileEditor_MoveImageUp, null, new GuiAction1Arg<IntVector2>(moveOption, IntVector2.NegativeY), true, layout);
-        //        new GuiTextButton(DssRef.lang.ProfileEditor_MoveImageDown, null, new GuiAction1Arg<IntVector2>(moveOption, IntVector2.PositiveY), true, layout);
-        //    }
-        //    layout.End();
-        //}
 
         public void moveOption(IntVector2 dir)
         {

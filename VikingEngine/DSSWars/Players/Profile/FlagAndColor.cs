@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Text;
 using System.Threading;
+using VikingEngine.DataStream;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.EngineSpace.HUD.RichBox.Artistic;
 using VikingEngine.Graphics;
@@ -19,6 +20,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 {
     class FlagAndColor
     {
+        public FlagMetaData metaData;
+
         public static readonly int ColorCount = (int)ProfileColorType.NUM;
         public static readonly ColorRange AiColorRange = new ColorRange(new Color(new Vector3(0.1f)), new Color(new Vector3(0.9f)));
 
@@ -51,7 +54,7 @@ namespace VikingEngine.DSSWars.Players.Profile
             BlockHD.JointBack = BlockHD.ToBlockValue(new Color(128, 0, 170), BlockHD.ReplaceMaterial); //blue purple
         }
 
-        public int StorageIndex;
+        //public int StorageIndex;
         public Color col0_Main;
         public Color col1_Detail1;
         public Color col2_Detail2;
@@ -84,11 +87,21 @@ namespace VikingEngine.DSSWars.Players.Profile
                 return col + 40;
             }
         }
-
-        public FlagAndColor(FactionType factiontype, int index, WorldMetaData worldMeta, int factionIndex = -1)
+        public FlagAndColor()
+        { 
+        }
+        public FlagAndColor(FactionType factiontype, int defaultContentIndex, WorldMetaData worldMeta, int factionIndex = -1)
         {
-            this.StorageIndex = index;
-            
+            if (defaultContentIndex >= 0)
+            {
+                metaData = new FlagMetaData()
+                {
+                    id = Guid_8char.ContentId(defaultContentIndex),
+                    pathArea = FilePathArea.Content
+                };
+            }
+            //this.StorageIndex = index;
+
             switch (factiontype)
             {
                 case FactionType.DefaultAi:
@@ -112,7 +125,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.Player:
                     {
-                        switch (index)
+                        switch (defaultContentIndex)
                         {
                             case 0:
                                 col0_Main = Color.Blue;
@@ -208,8 +221,9 @@ namespace VikingEngine.DSSWars.Players.Profile
 
         public FlagAndColor Clone()
         {
-            FlagAndColor clonedData = new FlagAndColor(FactionType.Player, StorageIndex, null)
+            FlagAndColor clonedData = new FlagAndColor(FactionType.Player, -1, null)
             {
+                metaData = new FlagMetaData(),
                 col0_Main = col0_Main,
                 col1_Detail1 = col1_Detail1,
                 col2_Detail2 = col2_Detail2,
@@ -364,7 +378,7 @@ namespace VikingEngine.DSSWars.Players.Profile
         }
         public void Button(GuiLayout layout, IGuiAction action, bool moreArrow)
         {
-            var button = new GuiIconTextButton(SpriteName.MissingImage, string.Format( DssRef.lang.Lobby_FlagNumbered ,StorageIndex+1),
+            var button = new GuiIconTextButton(SpriteName.MissingImage, string.Format( DssRef.lang.Lobby_FlagNumbered , metaData.name),
                 null, action, moreArrow, layout);
 
             button.icon.Texture=flagDesign.CreateTexture(this);
@@ -377,7 +391,7 @@ namespace VikingEngine.DSSWars.Players.Profile
             DropDownOption result = new DropDownOption();
             result.Add(new RbTexture(flagDesign.CreateTexture(this)));
             result.Add(new RbSpace());
-            result.Add(new RbText(string.Format(DssRef.lang.Lobby_FlagNumbered, StorageIndex + 1)));
+            result.Add(new RbText(string.Format(DssRef.lang.Lobby_FlagNumbered, metaData.name/*StorageIndex + 1*/)));
             return result;
         }
 
@@ -406,10 +420,12 @@ namespace VikingEngine.DSSWars.Players.Profile
             flagDesign.read(r);
         }
 
-        const int Version = 4;
+        const int Version = 5;
         public void write(System.IO.BinaryWriter w)
         {
-            w.Write(Version); // Current version is 4
+            w.Write(Version); 
+
+            metaData.id.write(w);
 
             StreamLib.WriteColorStream_3B(w, col0_Main);
             StreamLib.WriteColorStream_3B(w, col1_Detail1);
@@ -429,6 +445,20 @@ namespace VikingEngine.DSSWars.Players.Profile
         {
             int version = r.ReadInt32();
             if (version > Version) { return; }
+
+            if (version >= 5)
+            {
+                metaData.id = Guid_8char.Read(r);
+            }
+            else
+            {
+                metaData = new FlagMetaData()
+                {
+                    id = Guid_8char.NewId(),
+                };
+            }
+            metaData.pathArea = FilePathArea.Storage;
+
 
             col0_Main = StreamLib.ReadColorStream_3B(r);
             col1_Detail1 = StreamLib.ReadColorStream_3B(r);

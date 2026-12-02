@@ -43,11 +43,11 @@ namespace VikingEngine.DSSWars.Players.Profile
             return string.Format(DssRef.lang.Lobby_CharacterCreationNumbered, TextLib.IndexToString(StorageIndex));
         }
 
-        public DropDownOption RbButton(int flagIndex, bool rotating)
+        public DropDownOption RbButton(/*int flagIndex,*/ bool rotating)
         {
             DropDownOption result = new DropDownOption();
             //result.Add(new RbTexture(flag.flagDesign.CreateTexture(flag)));
-            result.Add(new CharacterRichBoxIcon(StorageIndex, flagIndex, rotating));
+            result.Add(new CharacterRichBoxIcon(StorageIndex, /*flagIndex,*/ rotating));
             result.Add(new RbSpace());
             result.Add(new RbText(string.Format(DssRef.lang.Lobby_CharacterCreationNumbered, StorageIndex + 1)));
             return result;

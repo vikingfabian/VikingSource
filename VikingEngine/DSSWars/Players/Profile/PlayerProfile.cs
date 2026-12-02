@@ -32,12 +32,14 @@ namespace VikingEngine.DSSWars.Players.Profile
         public PlayerProfile(int index)
         { 
             StorageIndex = index;
+            
+            flag = DssRef.storage.flagStorage.defaultFlagDesigns[index < DssRef.storage.flagStorage.defaultFlagDesigns.Count? index : 0];
         }
 
         public PlayerProfile(int characterIx, int flagIx)
         {
             character = DssRef.storage.characterStorage.profiles[characterIx];
-            flag = DssRef.storage.flagStorage.flagDesigns[flagIx];
+            flag = DssRef.storage.flagStorage.defaultFlagDesigns[flagIx];
         }
 
         public PlayerProfile(FactionType factiontype, WorldMetaData worldMeta, int factionIndex)
@@ -64,20 +66,20 @@ namespace VikingEngine.DSSWars.Players.Profile
 
         public void refreshProfiles(int index)
         {
-            if (flag == null)
-            {
-                int flagIx = index;
-                if (flagIx >= DssRef.storage.flagStorage.flagDesigns.Count)
-                {
-                    flagIx = 0;
-                }
+            //if (flag == null)
+            //{
+            //    int flagIx = index;
+            //    if (flagIx >= DssRef.storage.flagStorage.flagDesigns.Count)
+            //    {
+            //        flagIx = 0;
+            //    }
 
-                flag = DssRef.storage.flagStorage.flagDesigns[flagIx];
-            }
-            else
-            { 
-                flag = DssRef.storage.flagStorage.flagDesigns[flag.StorageIndex];
-            }
+            //    flag = DssRef.storage.flagStorage.flagDesigns[flagIx];
+            //}
+            //else
+            //{ 
+            //    flag = DssRef.storage.flagStorage.flagDesigns[flag.StorageIndex];
+            //}
 
             if (character.StorageIndex < 0)
             {
@@ -173,7 +175,7 @@ namespace VikingEngine.DSSWars.Players.Profile
             {
                 character.read(r);
             }
-            flag.StorageIndex = -1;
+            //flag.StorageIndex = -1;
             character.StorageIndex = -1;
         }
 
@@ -182,7 +184,7 @@ namespace VikingEngine.DSSWars.Players.Profile
             
                 w.Write(Version);
 
-                bool customFlag = flag.StorageIndex >= 0;
+                bool customFlag = true;//flag.StorageIndex >= 0;
                 bool customCharacter = character.StorageIndex >= 0;
 
                 EightBit bools = new EightBit(
@@ -207,14 +209,14 @@ namespace VikingEngine.DSSWars.Players.Profile
                     character.write(w);
                 }
 
-                if (customFlag)
-                {
-                    w.Write((ushort)flag.StorageIndex);
-                }
-                else
-                {
+                //if (customFlag)
+                //{
+                //    w.Write((ushort)flag.StorageIndex);
+                //}
+                //else
+                //{
                     flag.write(w);
-                }
+                //}
 
                 if (TextLib.HasValue(city1)) StreamLib.WriteString(w, city1);
                 if (TextLib.HasValue(city2)) StreamLib.WriteString(w, city2);
@@ -232,7 +234,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
             EightBit bools = new EightBit(r);
             bool customCharacter = bools.Get(0);
-            bool customFlag = bools.Get(1);
+            //bool customFlag = bools.Get(1);
 
             bool hasCity1 = bools.Get(2);
             bool hasCity2 = bools.Get(3);
@@ -251,18 +253,18 @@ namespace VikingEngine.DSSWars.Players.Profile
                 character.read(r);
             }
 
-            if (customFlag)
-            {
-                int index = r.ReadUInt16();
-                if (arraylib.InBound(DssRef.storage.flagStorage.flagDesigns, index))
-                {
-                    flag = DssRef.storage.flagStorage.flagDesigns[index];
-                }
-            }
-            else
-            { 
+            //if (customFlag)
+            //{
+            //    int index = r.ReadUInt16();
+            //    if (arraylib.InBound(DssRef.storage.flagStorage.flagDesigns, index))
+            //    {
+            //        flag = DssRef.storage.flagStorage.flagDesigns[index];
+            //    }
+            //}
+            //else
+            //{ 
                 flag.read(r);
-            }
+            //}
 
             city1 = hasCity1 ? StreamLib.ReadString(r) : null;
             city2 = hasCity2 ? StreamLib.ReadString(r) : null;

@@ -58,6 +58,17 @@ namespace VikingEngine
             return new Guid_8char(new string(buffer));
         }
 
+        public static Guid_8char ContentId(int index)
+        {
+            if (index < 0 || index > 99_999_999)
+                throw new ArgumentOutOfRangeException(nameof(index), "Index must be between 0 and 99,999,999.");
+
+            Span<char> buffer = stackalloc char[IdLength];
+            index.TryFormat(buffer, out _, "D8");
+
+            return new Guid_8char(new string(buffer));
+        }
+
         // Override ToString to return the actual string value
         public override string ToString() => _value ?? new string('0', IdLength);
 
