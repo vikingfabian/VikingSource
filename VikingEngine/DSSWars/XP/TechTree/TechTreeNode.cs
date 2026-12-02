@@ -58,8 +58,8 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
 
     enum TechFieldType
     {
-        Buildings,
-        FarmsAndAnimals,
+        Build,
+        Farm,
         Casting,
         MetalWork,
         Wood,

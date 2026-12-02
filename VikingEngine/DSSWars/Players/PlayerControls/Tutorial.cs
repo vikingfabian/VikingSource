@@ -10,6 +10,7 @@ using System.Security.AccessControl;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Communication;
 using VikingEngine.DSSWars.Conscript;
@@ -795,7 +796,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                         content.Add(new RbText(catapultCaption));
                         //TwoBools fletcherPracticeWait_skillToHud_sound = TwoBools.False;
 
-                        LangLib.ExperienceType(XP.WorkExperienceType.Fletcher, out string fletcherCaption, out SpriteName fletcherIcon);
+                        LangLib.ExperienceType(TechFieldType.Wood, out string fletcherCaption, out SpriteName fletcherIcon);
                         content.iconicontext(HudLib.CheckImage(fletcherPracticeWait_skillToHud_sound.Value1), SpriteName.HudPinIcon, DssRef.lang.Tutorial_AddPin);
                         content.space();
                         content.Add(new RbText(DssRef.lang.Experience_Title));
@@ -957,7 +958,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
 
                     content.iconicontext(HudLib.CheckImage(educateBurner_educateFuel.completed), SpriteName.WarsBuild_School, DssRef.lang.Hud_Produce);
                     content.space();
-                    LangLib.ExperienceType(XP.WorkExperienceType.CraftFuel, out var xpName, out var xpIcon);
+                    LangLib.ExperienceType(TechFieldType.Chemistry, out var xpName, out var xpIcon);
                     content.Add(new RbImage(xpIcon));
                     content.Add(new RbText(xpName));
                     HudLib.BulletSeperationPoint(content);
@@ -978,7 +979,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
 
                     buildOrder(produceSword_buildSmith_sound.Value1, BuildAndExpandType.Smith);
 
-                    LangLib.ExperienceType(XP.WorkExperienceType.CraftMetal, out string smithCaption, out SpriteName smithIcon);
+                    LangLib.ExperienceType(TechFieldType.MetalWork, out string smithCaption, out SpriteName smithIcon);
                     content.newLine();
                     content.Add(new RbImage(HudLib.CheckImage(produceSword_level2smith_sound.Value1)));
                     content.space();
@@ -1013,7 +1014,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                     content.Add(new RbText(DssRef.lang.UnitType_City));
 
 
-                    LangLib.ExperienceType(XP.WorkExperienceType.CraftArmor, out string armorerCaption, out SpriteName armorerIcon);
+                    LangLib.ExperienceType(TechFieldType.MetalWork, out string armorerCaption, out SpriteName armorerIcon);
                     content.newLine();
                     content.Add(new RbImage(HudLib.CheckImage(produceMail_level2Armorer_sound.Value1)));
                     content.space();
@@ -1715,7 +1716,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
 
                             if (!educateBurner_buildSchool.Value1 && hasBuildOrder(BuildAndExpandType.School))
                             {
-                                educateBurner_level2Count = city.cityExperienceLevels.levels_CraftFuel.Practitioner_2_count;
+                                educateBurner_level2Count = city.cityExperienceLevels.levels_Chemistry.Practitioner_2_count;
                                 educateBurner_buildSchool.Value1 = true;
                                 onPartSuccess();
                             }
@@ -1745,8 +1746,8 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                             }
 
                             check(ref educateBurner_educateFuel,
-                                city.cityExperienceLevels.levels_CraftFuel.Max() >= XP.ExperienceLevel.Practitioner_2 &&
-                                city.cityExperienceLevels.levels_CraftFuel.Practitioner_2_count > educateBurner_level2Count);
+                                city.cityExperienceLevels.levels_Chemistry.Max() >= XP.ExperienceLevel.Practitioner_2 &&
+                                city.cityExperienceLevels.levels_Chemistry.Practitioner_2_count > educateBurner_level2Count);
                            
                         }
                     }
@@ -1990,7 +1991,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                             }
                             //TwoBools fletcherPracticeWait_skillToHud_sound = TwoBools.False;
                             if (!fletcherPracticeWait_skillToHud_sound.Value1 &&
-                                player.hud.HasPin(new HudPin(XP.WorkExperienceType.Fletcher)))
+                                player.hud.HasPin(new HudPin(TechFieldType.Wood)))
                             {
                                 fletcherPracticeWait_skillToHud_sound.Value1 = true;
                                 onPartSuccess();
@@ -2004,7 +2005,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                             }
                             //TwoBools fletcherPracticeWait_fletcherLevel2_sound = TwoBools.False;
                             if (!fletcherPracticeWait_fletcherLevel2_sound.Value1 &&
-                                city.cityExperienceLevels.levels_Fletcher.Max() >= XP.ExperienceLevel.Practitioner_2)
+                                city.cityExperienceLevels.levels_Wood.Max() >= XP.ExperienceLevel.Practitioner_2)
                             {
                                 fletcherPracticeWait_fletcherLevel2_sound.Value1 = true;
                                 onPartSuccess();
@@ -2382,7 +2383,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                         {
                             ////    ProduceMail,
                             //TwoBools produceMail_level2Armorer_sound = TwoBools.False;
-                            if (city.cityExperienceLevels.levels_CraftArmor.Max() >= XP.ExperienceLevel.Practitioner_2)
+                            if (city.cityExperienceLevels.levels_CraftMetal.Max() >= XP.ExperienceLevel.Practitioner_2)
                             {
                                 if (!produceMail_level2Armorer_sound.Value1)
                                 {

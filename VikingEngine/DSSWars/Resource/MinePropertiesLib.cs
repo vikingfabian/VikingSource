@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Map.MapProcess;
@@ -13,7 +14,7 @@ namespace VikingEngine.Core.DSSWars.Resource
 {
     struct MineProperties
     {
-        public WorkExperienceType xp;
+        public TechFieldType xp;
         public ItemResourceType resourceType;
         public int mineAmount;
 
@@ -22,7 +23,7 @@ namespace VikingEngine.Core.DSSWars.Resource
         public bool hasExtractLimit;
 
         public MineProperties(
-        WorkExperienceType xp,
+        TechFieldType xp,
         ItemResourceType resourceType,
         int mineAmount,
         bool needDigSite,
@@ -44,104 +45,104 @@ namespace VikingEngine.Core.DSSWars.Resource
         {
             mines = new MineProperties[(int)TerrainMineType.NUM_NONE];
 
-            mines[(int)TerrainMineType.BogIron] = new MineProperties(WorkExperienceType.Mining, ItemResourceType.IronOre_G,
+            mines[(int)TerrainMineType.BogIron] = new MineProperties(TechFieldType.Casting, ItemResourceType.IronOre_G,
                 TerrainContent.DefaultMineAmount, true, true);
             // Non-mine / water / exploration sub-terrains (needDigSite = false, hasExtractLimit = false)
-            mines[(int)TerrainMineType.PointOfInterest] = new MineProperties(WorkExperienceType.Mining, ItemResourceType.NONE, 0, false, false);
-            mines[(int)TerrainMineType.Explored1] = new MineProperties(WorkExperienceType.Mining, ItemResourceType.NONE, 0, false, false);
-            mines[(int)TerrainMineType.Explored2] = new MineProperties(WorkExperienceType.Mining, ItemResourceType.NONE, 0, false, false);
-            mines[(int)TerrainMineType.ExploredFully] = new MineProperties(WorkExperienceType.Mining, ItemResourceType.NONE, 0, false, false);
-            mines[(int)TerrainMineType.ClosedMine] = new MineProperties(WorkExperienceType.Mining, ItemResourceType.NONE, 0, false, false);
-            mines[(int)TerrainMineType.WaterNaturalSpring] = new MineProperties(WorkExperienceType.Mining, ItemResourceType.NONE, 0, false, false);
-            mines[(int)TerrainMineType.WaterWell] = new MineProperties(WorkExperienceType.Mining, ItemResourceType.NONE, 0, false, false);
+            mines[(int)TerrainMineType.PointOfInterest] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
+            mines[(int)TerrainMineType.Explored1] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
+            mines[(int)TerrainMineType.Explored2] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
+            mines[(int)TerrainMineType.ExploredFully] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
+            mines[(int)TerrainMineType.ClosedMine] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
+            mines[(int)TerrainMineType.WaterNaturalSpring] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
+            mines[(int)TerrainMineType.WaterWell] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
 
             // Extractable mine / resource nodes (needDigSite = true, hasExtractLimit = true)
             mines[(int)TerrainMineType.BogIron] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.IronOre_G,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.ClayPit] = new MineProperties(
-                WorkExperienceType.StoneCutter,
+                TechFieldType.Build,
                 ItemResourceType.Clay,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.Salt] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.Salt,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.Sulfur] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.Sulfur,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.Coal] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.Coal,
                 TerrainContent.MineAmount_Coal,
                 true,
                 true);
 
             mines[(int)TerrainMineType.StoneBlock] = new MineProperties(
-                WorkExperienceType.StoneCutter,
+                TechFieldType.Build,
                 ItemResourceType.Brick,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.IronOre] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.IronOre_G,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.TinOre] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.TinOre,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.CopperOre] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.CopperOre,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.SilverOre] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.SilverOre,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.GoldOre] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.GoldOre,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.LeadOre] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.LeadOre,
                 TerrainContent.DefaultMineAmount,
                 true,
                 true);
 
             mines[(int)TerrainMineType.Mithril] = new MineProperties(
-                WorkExperienceType.Mining,
+                TechFieldType.Casting,
                 ItemResourceType.RawMithril,
                 TerrainContent.DefaultMineAmount,
                 true,

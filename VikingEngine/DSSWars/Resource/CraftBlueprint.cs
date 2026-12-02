@@ -32,7 +32,7 @@ namespace VikingEngine.DSSWars.Resource
         public BuildAndExpandType requirement;
         //public TechNodeType techRequirement = TechNodeType.NUM_NONE;
         public int tooltipId = -1;
-        public WorkExperienceType experienceType;
+        public TechFieldType experienceType;
         public ExperienceLevel levelRequirement;
         public CraftBlueprint upgradeFrom = null;
 
@@ -41,7 +41,7 @@ namespace VikingEngine.DSSWars.Resource
         //public TechNodeType techLock = TechNodeType.NUM_NONE;
 
         public CraftBlueprint(CraftResultType resultType, int resultSubType, int resultAmount, UseResource[] resources, 
-            XP.WorkExperienceType experienceType, ExperienceLevel levelRequirement = ExperienceLevel.Beginner_1, 
+            TechFieldType experienceType, ExperienceLevel levelRequirement = ExperienceLevel.Beginner_1, 
             BuildAndExpandType requirement = BuildAndExpandType.NUM_NONE/*, TechNodeType techRequirement = TechNodeType.NUM_NONE*/)
         {
             //this.techRequirement = techRequirement;

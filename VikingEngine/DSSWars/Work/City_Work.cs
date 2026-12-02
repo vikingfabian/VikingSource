@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.EntityComponent;
@@ -167,7 +168,7 @@ namespace VikingEngine.DSSWars.GameObject
                         {
                             for (int xpIx = 0; xpIx <= 1; ++xpIx)
                             {
-                                var exp = arraylib.RandomListMember(XpLib.ExperienceTypes);
+                                var exp = (TechFieldType)Ref.peRnd.Int((int)TechFieldType.NUM_NONE); //arraylib.RandomListMember(XpLib.ExperienceTypes);
                                 var lvl = (ExperienceLevel)cityExperienceLevels.Get(exp).maxLevel;
                                 if (lvl >= ExperienceLevel.Expert_3)
                                 {
@@ -248,12 +249,12 @@ namespace VikingEngine.DSSWars.GameObject
                         {                            
                             exitCount--;
                             mayExitCount++;
-                            status.createWorkOrder(WorkType.Exit, -1, 0, WorkExperienceType.NUM_NONE,  WorkPriorityType.NUM_NONE, -1, citySquareSubtilePos/*WP.ToSubTilePos_Centered(tilePos)*/, this);
+                            status.createWorkOrder(WorkType.Exit, -1, 0, TechFieldType.NUM_NONE,  WorkPriorityType.NUM_NONE, -1, citySquareSubtilePos/*WP.ToSubTilePos_Centered(tilePos)*/, this);
                         }
                         else if (status.carry.amount > 0)
                         {
                             CityStructureProcess.WorkInstance.updateIfNew(this, workerStatuses.Count);
-                            status.createWorkOrder(WorkType.DropOff, -1, 0, WorkExperienceType.Transport, WorkPriorityType.NUM_NONE, -1, CityStructureProcess.WorkInstance.storePosition(status.subTileEnd), this);
+                            status.createWorkOrder(WorkType.DropOff, -1, 0, TechFieldType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, CityStructureProcess.WorkInstance.storePosition(status.subTileEnd), this);
                         }
                         else if (status.energy < 0 && workTeamsTotalCount <= 1)
                         {
@@ -262,14 +263,14 @@ namespace VikingEngine.DSSWars.GameObject
                         else if (status.energy < 0 && (resourceAmount(CityResourceIndex.food) > 0 || faction.hasGold(1, this)))
                         {
                             CityStructureProcess.WorkInstance.updateIfNew(this, workerStatuses.Count);
-                            status.createWorkOrder(WorkType.Eat, -1, 0, WorkExperienceType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, CityStructureProcess.WorkInstance.eatPosition(status.subTileEnd), this);
+                            status.createWorkOrder(WorkType.Eat, -1, 0, TechFieldType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, CityStructureProcess.WorkInstance.eatPosition(status.subTileEnd), this);
                         }
                         else if (status.energy <= DssConst.Worker_Starvation)
                         {
                             --workTeamsTotalCount;
                             --workForce.amount;
 
-                            status.createWorkOrder(WorkType.Starving, -1, 0, WorkExperienceType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, citySquareSubtilePos/*WP.ToSubTilePos_Centered(tilePos)*/, this);
+                            status.createWorkOrder(WorkType.Starving, -1, 0, TechFieldType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, citySquareSubtilePos/*WP.ToSubTilePos_Centered(tilePos)*/, this);
                         }
                         else
                         {
@@ -311,7 +312,7 @@ namespace VikingEngine.DSSWars.GameObject
                         checkMaxWorkerCount(work.workPriority) &&
                         work_isFreeTile(work.subTile))
                     {
-                        WorkExperienceType experienceType = WorkLib.WorkToExperienceType(work.work, work.subWork, work.workBonus, work.subTile, this,
+                        TechFieldType experienceType = WorkLib.WorkToExperienceType(work.work, work.subWork, work.workBonus, work.subTile, this,
                            out ExperienceLevel requiredLvl, out int xpRequired, out int maxXp);
 
                         if (requiredLvl == ExperienceLevel.Beginner_1 || requiredLvl <= (ExperienceLevel)cityExperienceLevels.Get(experienceType).maxLevel)
@@ -1168,72 +1169,73 @@ namespace VikingEngine.DSSWars.GameObject
 
         WorkerStatus newGameWorkerSkills(WorkerStatus newWorker)
         {
-            newWorker.setXpFor(WorkExperienceType.Farm, DssConst.WorkXpToLevel);
-            //newWorker.xpType1 = WorkExperienceType.Farm;
+            //newWorker.setXpFor(TechFieldType.Farm, DssConst.WorkXpToLevel);
+            //newWorker.xpType1 = TechFieldType.Farm;
             //newWorker.xp1 = DssConst.WorkXpToLevel;
 
-            if (Bound.IsWithin(workerStatuses.Count, 1, 2))
+            //if (Bound.IsWithin(workerStatuses.Count, 1, 2))
+            //{
+            //    if (Ref.rnd.Chance(0.4f))
+            //    {
+            //        //newWorker.xpType2 = arraylib.RandomListMember(XpLib.ExperienceTypes);
+            //        //newWorker.xp2 = DssConst.WorkXpToLevel;
+            //        newWorker.setXpFor(arraylib.RandomListMember(XpLib.ExperienceTypes), DssConst.WorkXpToLevel);
+            //    }
+            //}
+            //else if (workerStatuses.Count == 3 && pfaction.TryGetFaction(out var f) && f.mainCity == this)
+            //{
+            //    //newWorker.xpType2 = TechFieldType.HouseBuilding;
+            //    //newWorker.xp2 = (byte)DssConst.WorkLevel_Expert;
+            //    newWorker.setXpFor(TechFieldType.HouseBuilding, DssConst.WorkXpToLevel);
+            //}
+            //else 
+            if (workerStatuses.Count == 4)
             {
-                if (Ref.rnd.Chance(0.4f))
-                {
-                    //newWorker.xpType2 = arraylib.RandomListMember(XpLib.ExperienceTypes);
-                    //newWorker.xp2 = DssConst.WorkXpToLevel;
-                    newWorker.setXpFor(arraylib.RandomListMember(XpLib.ExperienceTypes), DssConst.WorkXpToLevel);
-                }
-            }
-            else if (workerStatuses.Count == 3 && pfaction.TryGetFaction(out var f) && f.mainCity == this)
-            {
-                //newWorker.xpType2 = WorkExperienceType.HouseBuilding;
-                //newWorker.xp2 = (byte)DssConst.WorkLevel_Expert;
-                newWorker.setXpFor(WorkExperienceType.HouseBuilding, DssConst.WorkXpToLevel);
-            }
-            else if (workerStatuses.Count == 4)
-            {
-                WorkExperienceType cultureWork = WorkExperienceType.NUM_NONE;
+                TechFieldType cultureWork = TechFieldType.NUM_NONE;
                 switch (cityCulture)
                 {
                     case CityCulture.FertileGround:
-                        cultureWork = WorkExperienceType.Farm;
+                        cultureWork = TechFieldType.Farm;
                         break;
                     //case CityCulture.:
-                    //    cultureWork = WorkExperienceType.AnimalCare;
+                    //    cultureWork = TechFieldType.AnimalCare;
                     //    break;
                     case CityCulture.Armorsmith:
-                        cultureWork = WorkExperienceType.CraftArmor;
+                        cultureWork = TechFieldType.MetalWork;
                         break;
                     case CityCulture.Brewmaster:
-                        cultureWork = WorkExperienceType.Chemistry;
+                        cultureWork = TechFieldType.Chemistry;
                         break;
                     case CityCulture.PitMasters:
-                        cultureWork = WorkExperienceType.CraftFuel;
+                        cultureWork = TechFieldType.Chemistry;
                         break;
                     case CityCulture.BronzeCasters:
                     case CityCulture.Smelters:
-                        cultureWork = WorkExperienceType.Smelting;
+                        cultureWork = TechFieldType.Casting;
                         break;
                     case CityCulture.Builders:
-                        cultureWork = WorkExperienceType.HouseBuilding;
+                        cultureWork = TechFieldType.Build;
                         break;
                     case CityCulture.Miners:
-                        cultureWork = WorkExperienceType.Mining;
+                        cultureWork = TechFieldType.Casting;
                         break;
-                    case CityCulture.Networker:
-                        cultureWork = WorkExperienceType.Transport;
-                        break;
+                    //case CityCulture.Networker:
+                    //    cultureWork = TechFieldType.n;
+                    //    break;
                     case CityCulture.Archers:
-                        cultureWork = WorkExperienceType.Fletcher;
+                        cultureWork = TechFieldType.Wood;
                         break;
                     case CityCulture.Stonemason:
-                        cultureWork = WorkExperienceType.StoneCutter;
+                        cultureWork = TechFieldType.Build;
                         break;
                     case CityCulture.SiegeEngineer:
                     case CityCulture.Woodcutters:
-                        cultureWork = WorkExperienceType.WoodWork;
+                        cultureWork = TechFieldType.Wood;
                         break;
 
                 }
 
-                if (cultureWork != WorkExperienceType.NUM_NONE)
+                if (cultureWork != TechFieldType.NUM_NONE)
                 {
                     if (Ref.rnd.Chance(0.5f))
                     {
@@ -1242,15 +1244,15 @@ namespace VikingEngine.DSSWars.GameObject
                         newWorker.setXpFor(cultureWork, DssConst.WorkXpToLevel);
                     }
                 }
-                else
-                {
-                    if (Ref.rnd.Chance(0.05f))
-                    {
-                        //newWorker.xpType2 = arraylib.RandomListMember(XpLib.ExperienceTypes);
-                        //newWorker.xp2 = (byte)DssConst.WorkLevel_Expert;
-                        newWorker.setXpFor(arraylib.RandomListMember(XpLib.ExperienceTypes), DssConst.WorkXpToLevel);
-                    }
-                }
+                //else
+                //{
+                //    if (Ref.rnd.Chance(0.05f))
+                //    {
+                //        //newWorker.xpType2 = arraylib.RandomListMember(XpLib.ExperienceTypes);
+                //        //newWorker.xp2 = (byte)DssConst.WorkLevel_Expert;
+                //        newWorker.setXpFor(arraylib.RandomListMember(XpLib.ExperienceTypes), DssConst.WorkXpToLevel);
+                //    }
+                //}
             }
 
             return newWorker;
@@ -1469,7 +1471,7 @@ namespace VikingEngine.DSSWars.GameObject
             return !prio.useWorkerCountLimit || CurrentWorkerCount[(int)priorityType] < prio.workerCountLimit;
         }
 
-        public void debug_addOneMaster(WorkExperienceType type)
+        public void debug_addOneMaster(TechFieldType type)
         {
             for (int i = 0; i < workerStatuses.Count; i++)
             {

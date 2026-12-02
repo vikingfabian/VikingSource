@@ -7,6 +7,7 @@ using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Interface;
@@ -689,7 +690,7 @@ namespace VikingEngine.DSSWars.Work
             {
                 args.content.newParagraph();
                 Color? fontColor = DssRef.difficulty.GodPowers()? HudLib.GodPower_Color : null;
-                foreach (var exp in XpLib.ExperienceTypes)
+                for (TechFieldType exp = 0; exp < TechFieldType.NUM_NONE; exp++) //foreach (var exp in XpLib.ExperienceTypes)
                 {
                     LangLib.ExperienceType(exp, out string text, out SpriteName icon);
                     
@@ -701,8 +702,8 @@ namespace VikingEngine.DSSWars.Work
                         new RbText(text, fontColor),
                     };
 
-                    args.content.Add(new ArtButton(RbButtonStyle.GodPower, buttonContent, new RbAction1Arg<WorkExperienceType>(
-                        (WorkExperienceType xp) =>
+                    args.content.Add(new ArtButton(RbButtonStyle.GodPower, buttonContent, new RbAction1Arg<TechFieldType>(
+                        (TechFieldType xp) =>
                     {
                         var current = status.getXpFor(xp);
                         int maxAdd = DssConst.WorkLevel_Master - current.xp;

@@ -5,6 +5,7 @@ using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Data.GameSetup;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Resource;
 
 namespace VikingEngine.DSSWars.Build
@@ -18,7 +19,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.TreeSoft,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint TreeHard = new CraftBlueprint(
@@ -26,7 +27,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.TreeHard,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         //public static readonly CraftBlueprint StonesMine = new CraftBlueprint(
@@ -34,7 +35,7 @@ namespace VikingEngine.DSSWars.Build
         //    (int)Build.BuildAndExpandType.StonesMine,
         //    1,
         //    new UseResource[] { },
-        //    XP.WorkExperienceType.Farm
+        //    TechFieldType.FarmsAndAnimals
         //);
 
         public static readonly CraftBlueprint CoalMine = new CraftBlueprint(
@@ -42,7 +43,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.CoalMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint StoneBlockMine = new CraftBlueprint(
@@ -50,7 +51,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.StoneBlockMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint IronOreMine = new CraftBlueprint(
@@ -58,7 +59,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.IronOreMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint TinOreMine = new CraftBlueprint(
@@ -66,7 +67,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.TinOreMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint CopperOreMine = new CraftBlueprint(
@@ -74,7 +75,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.CopperOreMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint SilverOreMine = new CraftBlueprint(
@@ -82,7 +83,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.SilverOreMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint GoldOreMine = new CraftBlueprint(
@@ -90,7 +91,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.GoldOreMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint LeadOreMine = new CraftBlueprint(
@@ -98,7 +99,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.LeadOreMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint MithrilMine = new CraftBlueprint(
@@ -106,7 +107,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.MithrilMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint SulfurMine = new CraftBlueprint(
@@ -114,7 +115,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.SulfurMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint SaltMine = new CraftBlueprint(
@@ -122,7 +123,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.SaltMine,
             1,
             new UseResource[] { },
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
 
 
@@ -139,7 +140,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.Wood_G, 1),
                     new UseResource(ItemResourceType.Stone_G, 1)
                 },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
             );
 
         public static readonly CraftBlueprint ExpansionHall_Lvl2 = new CraftBlueprint(
@@ -151,7 +152,7 @@ namespace VikingEngine.DSSWars.Build
             new UseResource(ItemResourceType.Wood_G, 1),
             new UseResource(ItemResourceType.Stone_G, 1)
                 },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
             );
 
         public static readonly CraftBlueprint ExpansionHall_Lvl3 = new CraftBlueprint(
@@ -163,7 +164,7 @@ namespace VikingEngine.DSSWars.Build
             new UseResource(ItemResourceType.Wood_G, 1),
             new UseResource(ItemResourceType.Stone_G, 1)
                 },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
             );
 
         public static readonly CraftBlueprint CraftEconomics = new CraftBlueprint(
@@ -176,7 +177,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Gold, 50),
                 new UseResource(ItemResourceType.Stone_G, 30)
            },
-           XP.WorkExperienceType.HouseBuilding,
+           TechFieldType.Build,
             XP.ExperienceLevel.Beginner_1
        );
         public static readonly CraftBlueprint CraftTingsHouse = new CraftBlueprint(
@@ -189,7 +190,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Brick, 50),
                 new UseResource(ItemResourceType.Wood_G, 50)
                   },
-                  XP.WorkExperienceType.HouseBuilding,
+                  TechFieldType.Build,
                    XP.ExperienceLevel.Beginner_1
               );
 
@@ -203,7 +204,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 20),
                 new UseResource(ItemResourceType.Stone_G, 30)
             },
-            XP.WorkExperienceType.HouseBuilding,
+            TechFieldType.Build,
              XP.ExperienceLevel.Beginner_1
             //,
              //BuildAndExpandType.f
@@ -217,7 +218,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.ServiceMen, 4),
                 new UseResource(ItemResourceType.Container, 10),
                 new UseResource(ItemResourceType.Brick, 10)
-            }, XP.WorkExperienceType.HouseBuilding,
+            }, TechFieldType.Build,
              XP.ExperienceLevel.Beginner_1,
             Build.BuildAndExpandType.Logistics
         );
@@ -231,7 +232,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 60),
                 new UseResource(ItemResourceType.SkinLinen_G, 30),
             },
-            XP.WorkExperienceType.Transport
+            TechFieldType.Build
         );
 
         public static readonly CraftBlueprint WorkerHut = new CraftBlueprint(
@@ -243,7 +244,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 200),
                 new UseResource(ItemResourceType.Stone_G, 40)
             },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1,
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1,
             BuildAndExpandType.NUM_NONE
 
         );
@@ -257,7 +258,7 @@ namespace VikingEngine.DSSWars.Build
             new UseResource(ItemResourceType.Wood_G, 300),
             new UseResource(ItemResourceType.Stone_G, 60)
            },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3,
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3,
             BuildAndExpandType.NUM_NONE
        );
 
@@ -270,7 +271,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 40),
                 new UseResource(ItemResourceType.Stone_G, 40),
            },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+           TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
        );
 
         public static readonly CraftBlueprint GreatHall = new CraftBlueprint(
@@ -283,7 +284,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Brick, 60),
                 new UseResource(ItemResourceType.Iron_G, 10)
            },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+           TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
        );
 
         public static readonly CraftBlueprint Tavern = new CraftBlueprint(
@@ -296,7 +297,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 100),
                 new UseResource(ItemResourceType.Brick, 20)
             },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+            TechFieldType.Build, XP.ExperienceLevel.Expert_3
         );
 
         public static readonly CraftBlueprint Storehouse = new CraftBlueprint(
@@ -309,7 +310,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 60),
                 new UseResource(ItemResourceType.Brick, 40)
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
        );
 
         public static readonly CraftBlueprint Brewery = new CraftBlueprint(
@@ -321,7 +322,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 60),
                 new UseResource(ItemResourceType.Iron_G, 5)
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
         public static readonly CraftBlueprint Brewery_Bronze = new CraftBlueprint(
             CraftResultType.Building,
@@ -332,7 +333,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 60),
                 new UseResource(ItemResourceType.Bronze, 5)
            },
-            XP.WorkExperienceType.Cook, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
 
         public static readonly CraftBlueprint Postal = new CraftBlueprint(
@@ -344,7 +345,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                 new UseResource(ItemResourceType.Wood_G, 60),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
        );
 
         public static readonly CraftBlueprint Postal_Level2 = new CraftBlueprint(
@@ -355,7 +356,7 @@ namespace VikingEngine.DSSWars.Build
            {
                 new UseResource(ItemResourceType.Wagon2Wheel, 1),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
        )
         { upgradeFrom = Postal };
 
@@ -367,7 +368,7 @@ namespace VikingEngine.DSSWars.Build
            {
                 new UseResource(ItemResourceType.Wagon4Wheel, 1),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
        )
         { upgradeFrom = Postal };
 
@@ -381,7 +382,7 @@ namespace VikingEngine.DSSWars.Build
         new UseResource(ItemResourceType.Wood_G, 50),
         new UseResource(ItemResourceType.SkinLinen_G, 10)
             },
-            XP.WorkExperienceType.HouseBuilding
+            TechFieldType.Build
         );
 
         public static readonly CraftBlueprint Recruitment_Level2 = new CraftBlueprint(
@@ -392,7 +393,7 @@ namespace VikingEngine.DSSWars.Build
            {
                 new UseResource(ItemResourceType.Wagon2Wheel, 1),
            },
-           XP.WorkExperienceType.HouseBuilding
+           TechFieldType.Build
         )
         { upgradeFrom = Recruitment };
 
@@ -408,7 +409,7 @@ namespace VikingEngine.DSSWars.Build
             new UseResource(ItemResourceType.Wood_G, 20),
             new UseResource(ItemResourceType.Stone_G, 40),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
        );
 
         public static readonly CraftBlueprint GoldDelivery_Level2 = new CraftBlueprint(
@@ -420,7 +421,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Iron_G, 5),
                 new UseResource(ItemResourceType.Wagon2Wheel, 1),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+            TechFieldType.Build, XP.ExperienceLevel.Expert_3
        )
         {  upgradeFrom = GoldDelivery };
 
@@ -433,7 +434,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Steel, 5),
                 new UseResource(ItemResourceType.Wagon4Wheel, 1),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+            TechFieldType.Build, XP.ExperienceLevel.Expert_3
        )
         { upgradeFrom = GoldDelivery };
 
@@ -446,7 +447,7 @@ namespace VikingEngine.DSSWars.Build
           {
                 new UseResource(ItemResourceType.Wagon4Wheel, 1),
           },
-          XP.WorkExperienceType.HouseBuilding
+          TechFieldType.Build
        )
         { upgradeFrom = Recruitment };
 
@@ -460,7 +461,7 @@ namespace VikingEngine.DSSWars.Build
         new UseResource(ItemResourceType.Wood_G, 80),
         new UseResource(ItemResourceType.Stone_G, 20)
             },
-            XP.WorkExperienceType.HouseBuilding
+            TechFieldType.Build
         );
 
         public static readonly CraftBlueprint ArcherBarracks = new CraftBlueprint(
@@ -473,7 +474,7 @@ namespace VikingEngine.DSSWars.Build
         new UseResource(ItemResourceType.Wood_G, 80),
         new UseResource(ItemResourceType.Stone_G, 20)
             },
-                    XP.WorkExperienceType.HouseBuilding
+                    TechFieldType.Build
             );
 
         public static readonly CraftBlueprint WarmachineBarracks = new CraftBlueprint(
@@ -486,7 +487,7 @@ namespace VikingEngine.DSSWars.Build
         new UseResource(ItemResourceType.Wood_G, 80),
         new UseResource(ItemResourceType.Stone_G, 20)
                     },
-                    XP.WorkExperienceType.HouseBuilding
+                    TechFieldType.Build
                 );
 
         public static readonly CraftBlueprint GunBarracks = new CraftBlueprint(
@@ -499,7 +500,7 @@ namespace VikingEngine.DSSWars.Build
         new UseResource(ItemResourceType.Wood_G, 40),
         new UseResource(ItemResourceType.Brick, 20)
                     },
-                    XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+                    TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
                 );
         public static readonly CraftBlueprint CannonBarracks = new CraftBlueprint(
                             CraftResultType.Building,
@@ -511,7 +512,7 @@ namespace VikingEngine.DSSWars.Build
         new UseResource(ItemResourceType.Wood_G, 30),
         new UseResource(ItemResourceType.Brick, 30)
                             },
-                            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+                            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
                         );
         public static readonly CraftBlueprint AnimalTrainer = new CraftBlueprint(
                                     CraftResultType.Building,
@@ -522,7 +523,7 @@ namespace VikingEngine.DSSWars.Build
                                        new UseResource(ItemResourceType.ServiceMen, 1),
                                         new UseResource(ItemResourceType.Wood_G, 40),
                                     },
-                                    XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+                                    TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
                                 );
 
         //public static readonly CraftBlueprint KnightsBarracks = new CraftBlueprint(
@@ -535,7 +536,7 @@ namespace VikingEngine.DSSWars.Build
         //            new UseResource(ItemResourceType.Wood_Group, 20),
         //            new UseResource(ItemResourceType.Stone_G, 100)
         //         },
-        //          XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+        //          TechFieldType.Buildings, XP.ExperienceLevel.Expert_3
         //    );
         public static readonly CraftBlueprint BoarPen = new CraftBlueprint(
            CraftResultType.Building,
@@ -546,7 +547,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.Boar, DssConst.PenBreedingStockCount),
                 new UseResource(ItemResourceType.Wood_G, 20),
-           }, XP.WorkExperienceType.AnimalCare
+           }, TechFieldType.Farm
        );
 
         public static readonly CraftBlueprint FowlPen = new CraftBlueprint(
@@ -558,7 +559,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.Fowl, DssConst.PenBreedingStockCount),
                 new UseResource(ItemResourceType.Wood_G, 20),
-            }, XP.WorkExperienceType.AnimalCare
+            }, TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint PigPen = new CraftBlueprint(
@@ -570,7 +571,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.Pig, DssConst.PenBreedingStockCount),
                 new UseResource(ItemResourceType.Wood_G, 20),
-           }, XP.WorkExperienceType.AnimalCare
+           }, TechFieldType.Farm
        );
 
         public static readonly CraftBlueprint HenPen = new CraftBlueprint(
@@ -582,7 +583,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.Hen, DssConst.PenBreedingStockCount),
                 new UseResource(ItemResourceType.Wood_G, 20),
-            }, XP.WorkExperienceType.AnimalCare
+            }, TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint DogCage = new CraftBlueprint(
@@ -594,7 +595,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.Dog, DssConst.PenBreedingStockCount),
                 new UseResource(ItemResourceType.Iron_G, 10),
-           }, XP.WorkExperienceType.AnimalCare
+           }, TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint HoundCage = new CraftBlueprint(
@@ -606,7 +607,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.Hound, DssConst.PenBreedingStockCount),
                 new UseResource(ItemResourceType.Iron_G, 20),
-           }, XP.WorkExperienceType.AnimalCare
+           }, TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint OxenPen = new CraftBlueprint(
@@ -618,7 +619,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.Oxen, DssConst.PenBreedingStockCount),
                 new UseResource(ItemResourceType.Wood_G, 20),
-           }, XP.WorkExperienceType.AnimalCare
+           }, TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint KineOxenPen = new CraftBlueprint(
@@ -630,7 +631,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.KineOxen, DssConst.PenBreedingStockCount),
                 new UseResource(ItemResourceType.Wood_G, 40),
-           }, XP.WorkExperienceType.AnimalCare
+           }, TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint PonyPen = new CraftBlueprint(
@@ -642,7 +643,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.Pony, DssConst.PenBreedingStockCount),
                 new UseResource(ItemResourceType.Wood_G, 20),
-           }, XP.WorkExperienceType.AnimalCare
+           }, TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint HorsePen = new CraftBlueprint(
@@ -654,7 +655,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.Horse, DssConst.PenBreedingStockCount),
             new UseResource(ItemResourceType.Wood_G, 20),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
         public static readonly CraftBlueprint WarHorsePen = new CraftBlueprint(
@@ -666,7 +667,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 2),
                new UseResource(ItemResourceType.WarHorse, DssConst.PenBreedingStockCount),
             new UseResource(ItemResourceType.Wood_G, 20),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
         public static readonly CraftBlueprint DraftHorsePen = new CraftBlueprint(
@@ -678,7 +679,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 2),
                new UseResource(ItemResourceType.DraftHorse, DssConst.PenBreedingStockCount),
             new UseResource(ItemResourceType.Wood_G, 20),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
         public static readonly CraftBlueprint WildPigPen = new CraftBlueprint(
@@ -690,7 +691,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.WildPig, DssConst.PenBreedingStockCount),
             new UseResource(ItemResourceType.Wood_G, 20),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
         public static readonly CraftBlueprint WildHogPen = new CraftBlueprint(
@@ -702,7 +703,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 1),
                new UseResource(ItemResourceType.WildHog, DssConst.PenBreedingStockCount),
             new UseResource(ItemResourceType.Wood_G, 20),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
         public static readonly CraftBlueprint WarHogPen = new CraftBlueprint(
@@ -714,7 +715,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 2),
                new UseResource(ItemResourceType.WarHog, DssConst.PenBreedingStockCount),
             new UseResource(ItemResourceType.Wood_G, 20),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
         public static readonly CraftBlueprint StagHogPen = new CraftBlueprint(
@@ -726,7 +727,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.ServiceMen, 2),
                new UseResource(ItemResourceType.StagHog, DssConst.PenBreedingStockCount),
             new UseResource(ItemResourceType.Wood_G, 20),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
         public static readonly CraftBlueprint WolfCage = new CraftBlueprint(
@@ -738,7 +739,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.ServiceMen, 1),
                     new UseResource(ItemResourceType.Wolf, DssConst.PenBreedingStockCount),
                     new UseResource(ItemResourceType.Iron_G, 10),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
         public static readonly CraftBlueprint WargCage = new CraftBlueprint(
@@ -750,7 +751,7 @@ namespace VikingEngine.DSSWars.Build
                    new UseResource(ItemResourceType.ServiceMen, 2),
                    new UseResource(ItemResourceType.Warg, DssConst.PenBreedingStockCount),
                     new UseResource(ItemResourceType.Iron_G, 20),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
         public static readonly CraftBlueprint AlphaWargCage = new CraftBlueprint(
@@ -762,7 +763,7 @@ namespace VikingEngine.DSSWars.Build
                    new UseResource(ItemResourceType.ServiceMen, 4),
                    new UseResource(ItemResourceType.AlphaWarg, DssConst.PenBreedingStockCount),
                     new UseResource(ItemResourceType.Iron_G, 40),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
 
@@ -775,7 +776,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.ServiceMen, 1),
                     new UseResource(ItemResourceType.WildCat, DssConst.PenBreedingStockCount),
                     new UseResource(ItemResourceType.Wood_G, 20),
-                 }, XP.WorkExperienceType.AnimalCare
+                 }, TechFieldType.Farm
              );
 
         public static readonly CraftBlueprint LionCage = new CraftBlueprint(
@@ -787,7 +788,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.ServiceMen, 2),
                     new UseResource(ItemResourceType.Lion, DssConst.PenBreedingStockCount),
                     new UseResource(ItemResourceType.Iron_G, 20),
-                 }, XP.WorkExperienceType.AnimalCare
+                 }, TechFieldType.Farm
              );
 
         public static readonly CraftBlueprint WarLionCage = new CraftBlueprint(
@@ -799,7 +800,7 @@ namespace VikingEngine.DSSWars.Build
                    new UseResource(ItemResourceType.ServiceMen, 4),
                    new UseResource(ItemResourceType.WarLion, DssConst.PenBreedingStockCount),
                     new UseResource(ItemResourceType.Iron_G, 40),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
         public static readonly CraftBlueprint ElephantCage = new CraftBlueprint(
@@ -811,7 +812,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.ServiceMen, 1),
                     new UseResource(ItemResourceType.Elephant, DssConst.PenBreedingStockCount),
                     new UseResource(ItemResourceType.Stone_G, 10),
-                 }, XP.WorkExperienceType.AnimalCare
+                 }, TechFieldType.Farm
              );
 
         public static readonly CraftBlueprint WarElephantCage = new CraftBlueprint(
@@ -823,7 +824,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.ServiceMen, 2),
                     new UseResource(ItemResourceType.WarElephant, DssConst.PenBreedingStockCount),
                     new UseResource(ItemResourceType.Stone_G, 20),
-                 }, XP.WorkExperienceType.AnimalCare
+                 }, TechFieldType.Farm
              );
 
         public static readonly CraftBlueprint OliphantCage = new CraftBlueprint(
@@ -835,7 +836,7 @@ namespace VikingEngine.DSSWars.Build
                    new UseResource(ItemResourceType.ServiceMen, 4),
                    new UseResource(ItemResourceType.Oliphant, DssConst.PenBreedingStockCount),
                     new UseResource(ItemResourceType.Brick, 20),
-                }, XP.WorkExperienceType.AnimalCare
+                }, TechFieldType.Farm
             );
 
 
@@ -850,7 +851,7 @@ namespace VikingEngine.DSSWars.Build
             CraftResultType.Building,
             (int)Build.BuildAndExpandType.WheatFarm,
             1,
-            FarmResources, XP.WorkExperienceType.Farm
+            FarmResources, TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint WheatFarm_Gold = new CraftBlueprint(
@@ -861,14 +862,14 @@ namespace VikingEngine.DSSWars.Build
             {
                 new UseResource(ItemResourceType.Gold, DssConst.FoodGoldValue_BlackMarket * 3),
                 new UseResource(ItemResourceType.Water_G, 2),
-            }, XP.WorkExperienceType.Farm
+            }, TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint WheatFarmUpgrade = new CraftBlueprint(
             CraftResultType.Building,
             (int)Build.BuildAndExpandType.WheatFarmUpgraded,
             1, new UseResource[] { new UseResource(ItemResourceType.Toolkit, 1) },
-            XP.WorkExperienceType.Farm, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Farm, XP.ExperienceLevel.Practitioner_2
         )
         { upgradeFrom = WheatFarm };
 
@@ -880,7 +881,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.SkinLinen_G, 4),
                 new UseResource(ItemResourceType.Water_G, 2)
             ], 
-             XP.WorkExperienceType.Farm
+             TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint LinenFarm_Gold = new CraftBlueprint(
@@ -891,14 +892,14 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Gold, 20),
                 new UseResource(ItemResourceType.Water_G, 2)
             ],
-             XP.WorkExperienceType.Farm
+             TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint LinenFarmUpgrade = new CraftBlueprint(
             CraftResultType.Building,
             (int)Build.BuildAndExpandType.LinenFarmUpgraded,
             1, new UseResource[] { new UseResource(ItemResourceType.Toolkit, 1) },
-            XP.WorkExperienceType.Farm, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Farm, XP.ExperienceLevel.Practitioner_2
         )
         { upgradeFrom = LinenFarm };
 
@@ -910,7 +911,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.SkinLinen_G, 2),
                 new UseResource(ItemResourceType.Fuel_G, 2),
                 new UseResource(ItemResourceType.Water_G, 2)
-            ], XP.WorkExperienceType.Farm
+            ], TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint HempFarm_Gold = new CraftBlueprint(
@@ -920,14 +921,14 @@ namespace VikingEngine.DSSWars.Build
             [
                 new UseResource(ItemResourceType.Gold, 25),
                 new UseResource(ItemResourceType.Water_G, 2)
-            ], XP.WorkExperienceType.Farm
+            ], TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint HempFarmUpgrade = new CraftBlueprint(
             CraftResultType.Building,
             (int)Build.BuildAndExpandType.HempFarmUpgraded,
             1, new UseResource[] { new UseResource(ItemResourceType.Toolkit, 1) },
-            XP.WorkExperienceType.Farm, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Farm, XP.ExperienceLevel.Practitioner_2
         )
         { upgradeFrom = HempFarm };
 
@@ -936,7 +937,7 @@ namespace VikingEngine.DSSWars.Build
             (int)Build.BuildAndExpandType.RapeSeedFarm,
             1,
             [new UseResource(ItemResourceType.Fuel_G, 4), new UseResource(ItemResourceType.Water_G, 2)],
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
         public static readonly CraftBlueprint RapeseedFarm_Gold = new CraftBlueprint(
             CraftResultType.Building,
@@ -944,13 +945,13 @@ namespace VikingEngine.DSSWars.Build
             1,
             [   new UseResource(ItemResourceType.Gold, 20),
                 new UseResource(ItemResourceType.Water_G, 2)],
-            XP.WorkExperienceType.Farm
+            TechFieldType.Farm
         );
         public static readonly CraftBlueprint RapeseedFarmUpgrade = new CraftBlueprint(
             CraftResultType.Building,
             (int)Build.BuildAndExpandType.RapeSeedFarm,
             1, new UseResource[] { new UseResource(ItemResourceType.Toolkit, 1) },
-            XP.WorkExperienceType.Farm, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Farm, XP.ExperienceLevel.Practitioner_2
         )
         { upgradeFrom = RapeseedFarm };
 
@@ -963,7 +964,7 @@ namespace VikingEngine.DSSWars.Build
             {
                 new UseResource(ItemResourceType.Wood_G, 2),
                 new UseResource(ItemResourceType.Water_G, 20),
-            }, XP.WorkExperienceType.Farm
+            }, TechFieldType.Farm
         );
         public static readonly CraftBlueprint TreeSeedlingSoft_Gold = new CraftBlueprint(
            CraftResultType.Building,
@@ -973,7 +974,7 @@ namespace VikingEngine.DSSWars.Build
            {
                 new UseResource(ItemResourceType.Gold, 10),
                 new UseResource(ItemResourceType.Water_G, 20),
-           }, XP.WorkExperienceType.Farm
+           }, TechFieldType.Farm
        );
 
         public static readonly CraftBlueprint TreeSeedlingHard = new CraftBlueprint(
@@ -984,7 +985,7 @@ namespace VikingEngine.DSSWars.Build
             {
                 new UseResource(ItemResourceType.FineWood_G, 2),
                 new UseResource(ItemResourceType.Water_G, 50),
-            }, XP.WorkExperienceType.Farm
+            }, TechFieldType.Farm
         );
         public static readonly CraftBlueprint TreeSeedlingHard_Gold = new CraftBlueprint(
            CraftResultType.Building,
@@ -994,7 +995,7 @@ namespace VikingEngine.DSSWars.Build
            {
                 new UseResource(ItemResourceType.Gold, 10),
                 new UseResource(ItemResourceType.Water_G, 50),
-           }, XP.WorkExperienceType.Farm
+           }, TechFieldType.Farm
        );
 
         public static readonly CraftBlueprint Orchard = new CraftBlueprint(
@@ -1005,7 +1006,7 @@ namespace VikingEngine.DSSWars.Build
             {
                 new UseResource(ItemResourceType.Food_G, 6),
                 new UseResource(ItemResourceType.Water_G, 30),
-            }, XP.WorkExperienceType.Farm
+            }, TechFieldType.Farm
         );
         public static readonly CraftBlueprint Orchard_Gold = new CraftBlueprint(
             CraftResultType.Building,
@@ -1015,7 +1016,7 @@ namespace VikingEngine.DSSWars.Build
             {
                 new UseResource(ItemResourceType.Gold, DssConst.FoodGoldValue_BlackMarket * 6),
                 new UseResource(ItemResourceType.Water_G, 30),
-            }, XP.WorkExperienceType.Farm
+            }, TechFieldType.Farm
         );
 
         public static readonly CraftBlueprint Smith = new CraftBlueprint(
@@ -1027,7 +1028,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 10),
                new UseResource(ItemResourceType.Iron_G, CraftSmith_IronUse),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
        );
         public static readonly CraftBlueprint Whitesmith = new CraftBlueprint(
             CraftResultType.Building,
@@ -1038,7 +1039,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 5),
                 new UseResource(ItemResourceType.Iron_G, CraftSmith_IronUse + 5),
             },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
 
         public static readonly CraftBlueprint Cook = new CraftBlueprint(
@@ -1051,7 +1052,7 @@ namespace VikingEngine.DSSWars.Build
                //new UseResource(ItemResourceType.Stone_G, 10),
                new UseResource(ItemResourceType.Iron_G, 5),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
 
         public static readonly CraftBlueprint Cook_Copper = new CraftBlueprint(
@@ -1064,7 +1065,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Stone_G, 10),
                new UseResource(ItemResourceType.Copper, 5),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
 
         public const int WorkBenchIronCount = 2;
@@ -1078,7 +1079,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 20),
                new UseResource(ItemResourceType.Iron_G, WorkBenchIronCount),
            },
-            XP.WorkExperienceType.HouseBuilding
+            TechFieldType.Build
         );
 
         public static readonly CraftBlueprint WorkBench_Bronze = new CraftBlueprint(
@@ -1090,7 +1091,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 10),
                new UseResource(ItemResourceType.Bronze, 2),
            },
-            XP.WorkExperienceType.HouseBuilding
+            TechFieldType.Build
         );
 
         public static readonly CraftBlueprint CoalPit = new CraftBlueprint(
@@ -1101,7 +1102,7 @@ namespace VikingEngine.DSSWars.Build
            {
                new UseResource(ItemResourceType.Stone_G, 15),
            },
-            XP.WorkExperienceType.HouseBuilding
+            TechFieldType.Build
         );
 
         public static readonly CraftBlueprint Carpenter = new CraftBlueprint(
@@ -1113,7 +1114,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 20),
                new UseResource(ItemResourceType.Iron_G, 8),
            },
-            XP.WorkExperienceType.HouseBuilding
+            TechFieldType.Build
         );
         public static readonly CraftBlueprint Carpenter_Bronze = new CraftBlueprint(
                    CraftResultType.Building,
@@ -1124,7 +1125,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 20),
                new UseResource(ItemResourceType.Bronze, 8),
                   },
-                   XP.WorkExperienceType.HouseBuilding
+                   TechFieldType.Build
                );
 
         public static readonly CraftBlueprint Armory = new CraftBlueprint(
@@ -1137,7 +1138,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Stone_G, 30),
 
            },
-            XP.WorkExperienceType.HouseBuilding
+            TechFieldType.Build
         );
 
             public static readonly CraftBlueprint ShieldMaker = new CraftBlueprint(
@@ -1150,7 +1151,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Stone_G, 30),
 
            },
-            XP.WorkExperienceType.HouseBuilding
+            TechFieldType.Build
         );
 
         public static readonly CraftBlueprint Pottery = new CraftBlueprint(
@@ -1162,7 +1163,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 20),
                new UseResource(ItemResourceType.Stone_G, 8),
           },
-           XP.WorkExperienceType.HouseBuilding
+           TechFieldType.Build
        );
         public static readonly CraftBlueprint DryingPan = new CraftBlueprint(
            CraftResultType.Building,
@@ -1172,7 +1173,7 @@ namespace VikingEngine.DSSWars.Build
           {
                new UseResource(ItemResourceType.Stone_G, 20),
           },
-           XP.WorkExperienceType.HouseBuilding
+           TechFieldType.Build
        );
         public static readonly CraftBlueprint Butcher = new CraftBlueprint(
            CraftResultType.Building,
@@ -1183,7 +1184,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 20),
                new UseResource(ItemResourceType.Iron_G, 8),
           },
-           XP.WorkExperienceType.HouseBuilding
+           TechFieldType.Build
        );
         public static readonly CraftBlueprint Smoker = new CraftBlueprint(
            CraftResultType.Building,
@@ -1194,7 +1195,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 20),
                new UseResource(ItemResourceType.Iron_G, 8),
           },
-           XP.WorkExperienceType.HouseBuilding
+           TechFieldType.Build
        );
 
 
@@ -1208,7 +1209,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Stone_G, 30),
                
            },
-            XP.WorkExperienceType.HouseBuilding
+            TechFieldType.Build
         );
 
         public static readonly CraftBlueprint DigSite1 = new CraftBlueprint(
@@ -1219,7 +1220,7 @@ namespace VikingEngine.DSSWars.Build
           {
                new UseResource(ItemResourceType.Wood_G, 20),
           },
-           XP.WorkExperienceType.HouseBuilding
+           TechFieldType.Build
        );
 
         public static readonly CraftBlueprint Smelter = new CraftBlueprint(
@@ -1230,7 +1231,7 @@ namespace VikingEngine.DSSWars.Build
            {
                new UseResource(ItemResourceType.Brick, 15),
            },
-            XP.WorkExperienceType.HouseBuilding
+            TechFieldType.Build
         );
 
         public static readonly CraftBlueprint TrapperHut = new CraftBlueprint(
@@ -1243,7 +1244,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 30),
                new UseResource(ItemResourceType.SkinLinen_G, 5),
                    },
-                    XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+                    TechFieldType.Build, XP.ExperienceLevel.Beginner_1
                 );
 
         public static readonly CraftBlueprint WoodCutter = new CraftBlueprint(
@@ -1256,7 +1257,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 30),
                new UseResource(ItemResourceType.Stone_G, 5),
                    },
-                    XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+                    TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
                 );
 
         public static readonly CraftBlueprint StoneCutter = new CraftBlueprint(
@@ -1269,7 +1270,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 10),
                new UseResource(ItemResourceType.Stone_G, 20),
                    },
-                    XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+                    TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
                 );
 
         public static readonly CraftBlueprint Bank = new CraftBlueprint(
@@ -1283,7 +1284,7 @@ namespace VikingEngine.DSSWars.Build
                         new UseResource(ItemResourceType.Wood_G, 50),
                         new UseResource(ItemResourceType.Brick, 50)
                    },
-                    XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+                    TechFieldType.Build, XP.ExperienceLevel.Expert_3
                 );
 
         public static readonly CraftBlueprint CoinMinter = new CraftBlueprint(
@@ -1295,7 +1296,7 @@ namespace VikingEngine.DSSWars.Build
                    new UseResource(ItemResourceType.Wood_G, 10),
                    new UseResource(ItemResourceType.Iron_G, CraftSmith_IronUse),
               },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
       );
 
 
@@ -1310,7 +1311,7 @@ namespace VikingEngine.DSSWars.Build
                         new UseResource(ItemResourceType.Wood_G, 50),
                         new UseResource(ItemResourceType.Brick, 50)
                    },
-                    XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+                    TechFieldType.Build, XP.ExperienceLevel.Expert_3
                 );
 
         public static readonly CraftBlueprint WaterWell = new CraftBlueprint(
@@ -1321,7 +1322,7 @@ namespace VikingEngine.DSSWars.Build
                   {
                     new UseResource(ItemResourceType.Brick, 20),
                   },
-                  XP.WorkExperienceType.Mining
+                  TechFieldType.Casting
                );
 
         public static readonly CraftBlueprint WaterResovoir = new CraftBlueprint(
@@ -1332,7 +1333,7 @@ namespace VikingEngine.DSSWars.Build
                    {
                new UseResource(ItemResourceType.FineWood_G, 40),
                    },
-                    XP.WorkExperienceType.HouseBuilding
+                    TechFieldType.Build
                 );
       
                 
@@ -1344,7 +1345,7 @@ namespace VikingEngine.DSSWars.Build
                    {
                new UseResource(ItemResourceType.Brick, 20),
                    },
-                    XP.WorkExperienceType.HouseBuilding
+                    TechFieldType.Build
                 );
         public static readonly CraftBlueprint Chemist = new CraftBlueprint(
                     CraftResultType.Building,
@@ -1357,7 +1358,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.Bronze, 30),
 
                    },
-                    XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+                    TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
                 );
 
         public static readonly CraftBlueprint Gunmaker = new CraftBlueprint(
@@ -1371,7 +1372,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.Iron_G, 10),
 
                    },
-                    XP.WorkExperienceType.HouseBuilding
+                    TechFieldType.Build
                 );
 
         public static readonly CraftBlueprint School = new CraftBlueprint(
@@ -1385,7 +1386,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.Stone_G, 20),
 
                    },
-                    XP.WorkExperienceType.HouseBuilding
+                    TechFieldType.Build
                 );
 
         public static readonly CraftBlueprint NobleHouse = new CraftBlueprint(
@@ -1398,7 +1399,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 100),
                 new UseResource(ItemResourceType.Brick, 100)
             },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+            TechFieldType.Build, XP.ExperienceLevel.Expert_3
         );
 
 
@@ -1410,7 +1411,7 @@ namespace VikingEngine.DSSWars.Build
            {
                new UseResource(ItemResourceType.Stone_G, 1),
            },
-           XP.WorkExperienceType.StoneCutter
+           TechFieldType.Build
        );
         public static readonly CraftBlueprint GravelRoad = new CraftBlueprint(
                     CraftResultType.Building,
@@ -1420,7 +1421,7 @@ namespace VikingEngine.DSSWars.Build
                    {
                new UseResource(ItemResourceType.Stone_G, 5),
                    },
-                   XP.WorkExperienceType.StoneCutter
+                   TechFieldType.Build
                );
         public static readonly CraftBlueprint CobblestoneRoad = new CraftBlueprint(
                     CraftResultType.Building,
@@ -1431,7 +1432,7 @@ namespace VikingEngine.DSSWars.Build
                         new UseResource(ItemResourceType.Stone_G, 10),
                        new UseResource(ItemResourceType.Brick, 5),
                    },
-                   XP.WorkExperienceType.StoneCutter
+                   TechFieldType.Build
                );
         public static readonly CraftBlueprint PavedRoad = new CraftBlueprint(
                     CraftResultType.Building,
@@ -1442,7 +1443,7 @@ namespace VikingEngine.DSSWars.Build
                        new UseResource(ItemResourceType.Stone_G, 30),
                        new UseResource(ItemResourceType.Brick, 10),
                    },
-                   XP.WorkExperienceType.StoneCutter
+                   TechFieldType.Build
                );
 
         public static readonly CraftBlueprint PavementStreet = new CraftBlueprint(
@@ -1454,7 +1455,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Stone_G, 20),
                 new UseResource(ItemResourceType.Brick, 20),
            },
-            XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
        );
         public static readonly CraftBlueprint PavementFlower = new CraftBlueprint(
             CraftResultType.Building,
@@ -1466,7 +1467,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Stone_G, 20),
                 new UseResource(ItemResourceType.Brick, 20),
            },
-            XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
        );
 
         public static readonly CraftBlueprint Statue = new CraftBlueprint(
@@ -1478,7 +1479,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Stone_G, 500),
                new UseResource(ItemResourceType.Iron_G, 50),
            },
-            XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Master_4
+            TechFieldType.Build, XP.ExperienceLevel.Master_4
        );
 
         const int StorageContainerCost = 20;
@@ -1492,7 +1493,7 @@ namespace VikingEngine.DSSWars.Build
            {
                new UseResource(ItemResourceType.Container, StorageContainerCost),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
 
         public static readonly CraftBlueprint FoodStorage = new CraftBlueprint(
@@ -1504,7 +1505,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Container, StorageContainerCost),
                new UseResource(ItemResourceType.Salt, StorageQuarterCost),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
         public static readonly CraftBlueprint WeaponStorage = new CraftBlueprint(
             CraftResultType.Building,
@@ -1515,7 +1516,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Container, StorageContainerCost),
                new UseResource(ItemResourceType.Iron_G, StorageQuarterCost),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
         public static readonly CraftBlueprint ArmorStorage = new CraftBlueprint(
             CraftResultType.Building,
@@ -1525,7 +1526,7 @@ namespace VikingEngine.DSSWars.Build
            {
                new UseResource(ItemResourceType.Container, StorageContainerCost),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
         public static readonly CraftBlueprint AnimalStorage = new CraftBlueprint(
             CraftResultType.Building,
@@ -1536,7 +1537,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Container, StorageContainerCost),
                new UseResource(ItemResourceType.RawFood_G, StorageContainerCost),
            },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
         public static readonly CraftBlueprint Cesspit = new CraftBlueprint(
            CraftResultType.Building,
@@ -1546,7 +1547,7 @@ namespace VikingEngine.DSSWars.Build
           {
                 new UseResource(ItemResourceType.Brick, 10),
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+           TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
 
         public static readonly CraftBlueprint DirtWall = new CraftBlueprint(
@@ -1558,7 +1559,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 20),
                 new UseResource(ItemResourceType.Stone_G, 20),
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+           TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
 
         public static readonly CraftBlueprint DirtTower = new CraftBlueprint(
@@ -1570,7 +1571,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 25),
                 new UseResource(ItemResourceType.Stone_G, 25),
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+           TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
 
         public static readonly CraftBlueprint Stakes = new CraftBlueprint(
@@ -1582,7 +1583,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Wood_G, 10),
 
           },
-           XP.WorkExperienceType.WoodWork, XP.ExperienceLevel.Beginner_1
+           TechFieldType.Wood, XP.ExperienceLevel.Beginner_1
         );
 
         public static readonly CraftBlueprint Palisade = new CraftBlueprint(
@@ -1594,7 +1595,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Palisade, 4),
 
           },
-           XP.WorkExperienceType.Transport, XP.ExperienceLevel.Beginner_1
+           TechFieldType.NUM_NONE, XP.ExperienceLevel.Beginner_1
         );
 
         public static readonly CraftBlueprint WoodWall = new CraftBlueprint(
@@ -1607,7 +1608,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Stone_G, 20),
 
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+           TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
         );
         public static readonly CraftBlueprint WoodTower = new CraftBlueprint(
            CraftResultType.Building,
@@ -1619,7 +1620,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Stone_G, 30),
 
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+           TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
         );
         public static readonly CraftBlueprint StoneWall = new CraftBlueprint(
            CraftResultType.Building,
@@ -1630,7 +1631,7 @@ namespace VikingEngine.DSSWars.Build
               new UseResource(ItemResourceType.Wood_G, 20),
                 new UseResource(ItemResourceType.Brick, 50)
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3
         );
         public static readonly CraftBlueprint StoneTower = new CraftBlueprint(
            CraftResultType.Building,
@@ -1641,7 +1642,7 @@ namespace VikingEngine.DSSWars.Build
               new UseResource(ItemResourceType.Wood_G, 40),
                 new UseResource(ItemResourceType.Brick, 80)
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3
         );
         public static readonly CraftBlueprint StoneWallGreen = new CraftBlueprint(
            CraftResultType.Building,
@@ -1652,7 +1653,7 @@ namespace VikingEngine.DSSWars.Build
               new UseResource(ItemResourceType.Wood_G, 40),
                 new UseResource(ItemResourceType.Brick, 80)
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3
         );
         public static readonly CraftBlueprint StoneWallBlueRoof = new CraftBlueprint(
            CraftResultType.Building,
@@ -1663,7 +1664,7 @@ namespace VikingEngine.DSSWars.Build
               new UseResource(ItemResourceType.Wood_G, 40),
                 new UseResource(ItemResourceType.Brick, 80)
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3
         );
         public static readonly CraftBlueprint StoneWallWoodHouse = new CraftBlueprint(
            CraftResultType.Building,
@@ -1674,7 +1675,7 @@ namespace VikingEngine.DSSWars.Build
               new UseResource(ItemResourceType.Wood_G, 40),
                 new UseResource(ItemResourceType.Brick, 80)
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3
         );
         public static readonly CraftBlueprint StoneGate = new CraftBlueprint(
            CraftResultType.Building,
@@ -1686,7 +1687,7 @@ namespace VikingEngine.DSSWars.Build
               new UseResource(ItemResourceType.Wood_G, 20),
                 new UseResource(ItemResourceType.Brick, 50)
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3
           
         );
         public static readonly CraftBlueprint StoneHouse = new CraftBlueprint(
@@ -1698,7 +1699,7 @@ namespace VikingEngine.DSSWars.Build
               new UseResource(ItemResourceType.Wood_G, 20),
               new UseResource(ItemResourceType.Brick, 50)
           },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3
         );
         public static readonly CraftBlueprint PavementLamp = new CraftBlueprint(
            CraftResultType.Building,
@@ -1710,7 +1711,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Fuel_G, 20),
 
           },
-           XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Expert_3
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3
         );
         public static readonly CraftBlueprint PavemenFountain = new CraftBlueprint(
            CraftResultType.Building,
@@ -1722,7 +1723,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Water_G, 8),
 
           },
-           XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Master_4
+           TechFieldType.Build, XP.ExperienceLevel.Master_4
         );
         public static readonly CraftBlueprint PavementRectFlower = new CraftBlueprint(
            CraftResultType.Building,
@@ -1732,7 +1733,7 @@ namespace VikingEngine.DSSWars.Build
           {
                 new UseResource(ItemResourceType.Stone_G, 20),
           },
-           XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Expert_3
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3
         );
         public static readonly CraftBlueprint CitySquare = new CraftBlueprint(
            CraftResultType.Building,
@@ -1742,7 +1743,7 @@ namespace VikingEngine.DSSWars.Build
           {
                new UseResource(ItemResourceType.Brick, 10),
           },
-           XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Practitioner_2
+           TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
         );
         public static readonly CraftBlueprint GardenFourBushes = new CraftBlueprint(
            CraftResultType.Building,
@@ -1754,7 +1755,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.RawFood_G, 2),
                new UseResource(ItemResourceType.Wood_G, 6),
           },
-           XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Beginner_1
+           TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
         public static readonly CraftBlueprint GardenLongTree = new CraftBlueprint(
            CraftResultType.Building,
@@ -1766,7 +1767,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.RawFood_G, 2),
                new UseResource(ItemResourceType.Wood_G, 6),
           },
-           XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Beginner_1
+           TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
         public static readonly CraftBlueprint GardenWalledBush = new CraftBlueprint(
            CraftResultType.Building,
@@ -1778,7 +1779,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.RawFood_G, 2),
                new UseResource(ItemResourceType.Wood_G, 6),
           },
-           XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Practitioner_2
+           TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
         );
 
         //public static readonly CraftBlueprint SmallCityHouse = new CraftBlueprint(
@@ -1789,7 +1790,7 @@ namespace VikingEngine.DSSWars.Build
         //  {
         //       new UseResource(ItemResourceType.Gold, 1),
         //  },
-        //   XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Beginner_1
+        //   TechFieldType.Buildings, XP.ExperienceLevel.Beginner_1
         //);
         //public static readonly CraftBlueprint BigCityHouse = new CraftBlueprint(
         //   CraftResultType.Building,
@@ -1799,7 +1800,7 @@ namespace VikingEngine.DSSWars.Build
         //  {
         //       new UseResource(ItemResourceType.Gold, 1),
         //  },
-        //   XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Beginner_1
+        //   TechFieldType.Buildings, XP.ExperienceLevel.Beginner_1
         //);
         
         //public static readonly CraftBlueprint CobbleStones = new CraftBlueprint(
@@ -1810,7 +1811,7 @@ namespace VikingEngine.DSSWars.Build
         //  {
         //       new UseResource(ItemResourceType.Stone_G, 5),
         //  },
-        //   XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Beginner_1
+        //   TechFieldType.Buildings, XP.ExperienceLevel.Beginner_1
         //);
 
         public static readonly CraftBlueprint GardenGrass = new CraftBlueprint(
@@ -1823,7 +1824,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.RawFood_G, 2),
 
          },
-          XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Beginner_1
+          TechFieldType.Build, XP.ExperienceLevel.Beginner_1
        );
 
         public static readonly CraftBlueprint GardenBird = new CraftBlueprint(
@@ -1836,7 +1837,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Water_G, 4),
                new UseResource(ItemResourceType.RawFood_G, 8),
          },
-          XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Beginner_1
+          TechFieldType.Build, XP.ExperienceLevel.Beginner_1
        );
 
 
@@ -1848,7 +1849,7 @@ namespace VikingEngine.DSSWars.Build
         {
                new UseResource(ItemResourceType.Gold, 1),
         },
-         XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Practitioner_2
+         TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
       );
         public static readonly CraftBlueprint Statue_Leader = new CraftBlueprint(
          CraftResultType.Building,
@@ -1859,7 +1860,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Stone_G, 400),
                new UseResource(ItemResourceType.Iron_G, 50),
            },
-            XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Master_4
+            TechFieldType.Build, XP.ExperienceLevel.Master_4
        );
         public static readonly CraftBlueprint Statue_Lion = new CraftBlueprint(
          CraftResultType.Building,
@@ -1870,7 +1871,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Stone_G, 300),
                new UseResource(ItemResourceType.Iron_G, 10),
            },
-            XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Master_4
+            TechFieldType.Build, XP.ExperienceLevel.Master_4
        );
         public static readonly CraftBlueprint Statue_Horse = new CraftBlueprint(
          CraftResultType.Building,
@@ -1881,7 +1882,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Stone_G, 300),
                new UseResource(ItemResourceType.Iron_G, 10),
            },
-            XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Master_4
+            TechFieldType.Build, XP.ExperienceLevel.Master_4
        );
         public static readonly CraftBlueprint Statue_Pillar = new CraftBlueprint(
          CraftResultType.Building,
@@ -1892,7 +1893,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Stone_G, 300),
                new UseResource(ItemResourceType.Iron_G, 10),
            },
-            XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Expert_3
+            TechFieldType.Build, XP.ExperienceLevel.Expert_3
        );
 
         public static readonly CraftBlueprint DiplomaticStatueUpW = new CraftBlueprint(
@@ -1904,7 +1905,7 @@ namespace VikingEngine.DSSWars.Build
                    new UseResource(ItemResourceType.Stone_G, 300),
                    new UseResource(ItemResourceType.Iron_G, 10),
                },
-                XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Expert_3
+                TechFieldType.Build, XP.ExperienceLevel.Expert_3
            );
 
         public static readonly CraftBlueprint DiplomaticStatueUpE = DiplomaticStatueUpW.Clone(
@@ -1929,7 +1930,7 @@ namespace VikingEngine.DSSWars.Build
                    new UseResource(ItemResourceType.Stone_G, 100),
                    new UseResource(ItemResourceType.Gold, 200),
               },
-               XP.WorkExperienceType.StoneCutter, XP.ExperienceLevel.Practitioner_2
+               TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
           );
 
         public static readonly CraftBlueprint FlagPole_LongBanner = new CraftBlueprint(
@@ -1942,7 +1943,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.SkinLinen_G, 5),
                 new UseResource(ItemResourceType.FineWood_G, 6),
         },
-         XP.WorkExperienceType.CraftArmor, XP.ExperienceLevel.Expert_3
+         TechFieldType.MetalWork, XP.ExperienceLevel.Expert_3
       );
 
         public static readonly CraftBlueprint FlagPole_Flag = new CraftBlueprint(
@@ -1955,7 +1956,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.SkinLinen_G, 5),
                 new UseResource(ItemResourceType.FineWood_G, 6),
         },
-         XP.WorkExperienceType.CraftArmor, XP.ExperienceLevel.Expert_3
+         TechFieldType.MetalWork, XP.ExperienceLevel.Expert_3
       );
 
 
@@ -1970,7 +1971,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.SkinLinen_G, 5),
                 new UseResource(ItemResourceType.FineWood_G, 6),
         },
-         XP.WorkExperienceType.CraftArmor, XP.ExperienceLevel.Expert_3
+         TechFieldType.MetalWork, XP.ExperienceLevel.Expert_3
       );
 
         public static readonly CraftBlueprint FlagPole_SlimBanner = new CraftBlueprint(
@@ -1983,7 +1984,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.SkinLinen_G, 5),
                 new UseResource(ItemResourceType.FineWood_G, 6),
         },
-         XP.WorkExperienceType.CraftArmor, XP.ExperienceLevel.Expert_3
+         TechFieldType.MetalWork, XP.ExperienceLevel.Expert_3
       );
 
         public static readonly CraftBlueprint FlagPole_FlagRound = new CraftBlueprint(
@@ -1996,7 +1997,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.SkinLinen_G, 5),
                 new UseResource(ItemResourceType.FineWood_G, 6),
         },
-         XP.WorkExperienceType.CraftArmor, XP.ExperienceLevel.Expert_3
+         TechFieldType.MetalWork, XP.ExperienceLevel.Expert_3
       );
         public static readonly CraftBlueprint FlagPole_FlagLarge = new CraftBlueprint(
          CraftResultType.Building,
@@ -2008,7 +2009,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.SkinLinen_G, 5),
                 new UseResource(ItemResourceType.FineWood_G, 6),
         },
-         XP.WorkExperienceType.CraftArmor, XP.ExperienceLevel.Expert_3
+         TechFieldType.MetalWork, XP.ExperienceLevel.Expert_3
       );
         public static readonly CraftBlueprint FlagPole_Streamer = new CraftBlueprint(
          CraftResultType.Building,
@@ -2020,7 +2021,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.SkinLinen_G, 5),
                 new UseResource(ItemResourceType.FineWood_G, 6),
         },
-         XP.WorkExperienceType.CraftArmor, XP.ExperienceLevel.Expert_3
+         TechFieldType.MetalWork, XP.ExperienceLevel.Expert_3
       );
         public static readonly CraftBlueprint FlagPole_Triangle = new CraftBlueprint(
          CraftResultType.Building,
@@ -2033,7 +2034,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.FineWood_G, 6),
 
         },
-         XP.WorkExperienceType.CraftArmor, XP.ExperienceLevel.Expert_3
+         TechFieldType.MetalWork, XP.ExperienceLevel.Expert_3
       );
 
         public static readonly CraftBlueprint CityHall_Village = new CraftBlueprint(
@@ -2046,7 +2047,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Gold, 500),
                 new UseResource(ItemResourceType.Wood_G, 50),
             },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
             );
 
         public static readonly CraftBlueprint CityHall_Town = new CraftBlueprint(
@@ -2060,7 +2061,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 30),
                 new UseResource(ItemResourceType.Brick, 50)
             },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
             );
 
         public static readonly CraftBlueprint CityHall_Capital = new CraftBlueprint(
@@ -2074,7 +2075,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 10),
                 new UseResource(ItemResourceType.Brick, 75)
            },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+           TechFieldType.Build, XP.ExperienceLevel.Beginner_1
            );
 
 
@@ -2088,7 +2089,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.Wood_G, 200),
                     new UseResource(ItemResourceType.Stone_G, 40)
                 },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
             );
 
         public static readonly CraftBlueprint ServiceHouse_Large = new CraftBlueprint(
@@ -2101,7 +2102,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.Wood_G, 100),
                     new UseResource(ItemResourceType.Brick, 100)
                 },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+            TechFieldType.Build, XP.ExperienceLevel.Expert_3
             );
 
         public static readonly CraftBlueprint SoldiersQuarter_Small = new CraftBlueprint(
@@ -2113,7 +2114,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.Wood_G, 1),
                     new UseResource(ItemResourceType.Stone_G, 1)
                 },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
             );
         public static readonly CraftBlueprint SoldiersQuarter_Large = new CraftBlueprint(
                     CraftResultType.Building,
@@ -2124,7 +2125,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.Wood_G, 1),
                     new UseResource(ItemResourceType.Stone_G, 1)
                         },
-                    XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+                    TechFieldType.Build, XP.ExperienceLevel.Beginner_1
                     );
 
 
@@ -2137,7 +2138,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.Wood_G, 140),
                     new UseResource(ItemResourceType.Stone_G, 30)
                 },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
             );
 
         public static readonly CraftBlueprint GuardHouse_Large = new CraftBlueprint(
@@ -2149,7 +2150,7 @@ namespace VikingEngine.DSSWars.Build
                     new UseResource(ItemResourceType.Wood_G, 60),
                     new UseResource(ItemResourceType.Brick, 60)
                },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Expert_3
+           TechFieldType.Build, XP.ExperienceLevel.Expert_3
            );
 
         public static readonly CraftBlueprint ImmigrationTent = new CraftBlueprint(
@@ -2161,7 +2162,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.SkinLinen_G, 80),
                 new UseResource(ItemResourceType.Wood_G, 60)
             },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Beginner_1
+            TechFieldType.Build, XP.ExperienceLevel.Beginner_1
            );
 
         public static readonly CraftBlueprint ResearchCenter = new CraftBlueprint(
@@ -2174,7 +2175,7 @@ namespace VikingEngine.DSSWars.Build
                new UseResource(ItemResourceType.Bronze, 40),
                 new UseResource(ItemResourceType.Brick, 150)
            },
-           XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+           TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
         );
         
         public static readonly CraftBlueprint BookPress = new CraftBlueprint(
@@ -2188,7 +2189,7 @@ namespace VikingEngine.DSSWars.Build
                 new UseResource(ItemResourceType.Wood_G, 100),
            
             },
-            XP.WorkExperienceType.HouseBuilding, XP.ExperienceLevel.Practitioner_2
+            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
         );
 
     }

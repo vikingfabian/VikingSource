@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Xml.Schema;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DataLib;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Resource;
@@ -151,7 +152,7 @@ namespace VikingEngine.DSSWars.Map.MapLib
                 texture = new SpriteVariantCount(SpriteName.DssMapTextureGrass1, 3),
                 sidetexture = new SpriteVariantCount(SpriteName.WhiteArea_LFtiles),
                 TerraformFromTimeSec = 10,
-                TerraformToXp = XP.WorkExperienceType.HouseBuilding,
+                TerraformToXp = TechFieldType.Build,
             };
 
             GroundProperties[(int)GroundType.Fertile] = new GroundTypeProperties()
@@ -197,8 +198,8 @@ namespace VikingEngine.DSSWars.Map.MapLib
                 TerraformToCost = new CraftBlueprint(CraftResultType.NoSet, 0, 0,
                     new UseResource[] {
                         new UseResource( ItemResourceType.Brick, 5)
-                    }, XP.WorkExperienceType.NUM_NONE),
-                TerraformToXp = XP.WorkExperienceType.StoneCutter,
+                    }, TechFieldType.NUM_NONE),
+                TerraformToXp = TechFieldType.Build,
             };
 
             GroundProperties[(int)GroundType.MadeField] = new GroundTypeProperties()
@@ -213,7 +214,7 @@ namespace VikingEngine.DSSWars.Map.MapLib
                 texture = new SpriteVariantCount(SpriteName.DssMapTextureGrass1, 3),
                 sidetexture = new SpriteVariantCount(SpriteName.WhiteArea_LFtiles),
                 TerraformFromTimeSec = 60,
-                TerraformToXp = XP.WorkExperienceType.Farm,
+                TerraformToXp = TechFieldType.Farm,
             };
 
             GroundProperties[(int)GroundType.Rubble] = new GroundTypeProperties()
@@ -307,8 +308,8 @@ namespace VikingEngine.DSSWars.Map.MapLib
                 TerraformToCost = new CraftBlueprint(CraftResultType.NoSet, 0, 0,
                     new UseResource[] {
                         new UseResource( ItemResourceType.Salt, 5)
-                    }, XP.WorkExperienceType.NUM_NONE),
-                TerraformToXp = XP.WorkExperienceType.CraftFuel,
+                    }, TechFieldType.NUM_NONE),
+                TerraformToXp = TechFieldType.Chemistry,
             };
 
             GroundProperties[(int)GroundType.Hardpan] = new GroundTypeProperties()
@@ -359,7 +360,7 @@ namespace VikingEngine.DSSWars.Map.MapLib
         public ItemResource TerraformFromRest;
         public CraftBlueprint TerraformToCost;
 
-        public XP.WorkExperienceType TerraformToXp;
+        public TechFieldType TerraformToXp;
     }
 
     enum GroundCanBuildType

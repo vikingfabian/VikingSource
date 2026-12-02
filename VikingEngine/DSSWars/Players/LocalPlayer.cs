@@ -100,7 +100,7 @@ namespace VikingEngine.DSSWars.Players
         //public FloatingInt mercenaryMarket = new FloatingInt() { value = DssLib.MercenaryPurchaseCount * 2 };
 
         public CityProfileMenuTab cityProfileTab = 0;
-        public TechFieldType techFieldTab = TechFieldType.Buildings;
+        public TechFieldType techFieldTab = TechFieldType.Build;
         public MenuTab factionTab = MenuTab.NUM_NONE;
         public MenuTab cityTab;
         public MenuTab armyTab = MapObjMenu.ArmyTabs[0];

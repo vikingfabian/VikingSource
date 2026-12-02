@@ -10,25 +10,25 @@ namespace VikingEngine.DSSWars.XP
 {
     static class XpLib
     {
-        public static WorkExperienceType[] ExperienceTypes =
-        {
-            WorkExperienceType.Farm,
-            WorkExperienceType.AnimalCare,
-            WorkExperienceType.HouseBuilding,
-            WorkExperienceType.WoodWork,
-            WorkExperienceType.StoneCutter,
-            WorkExperienceType.Mining,
-            WorkExperienceType.Transport,
-            WorkExperienceType.Cook,
-            WorkExperienceType.Fletcher,
-            WorkExperienceType.Smelting,
-            WorkExperienceType.CastMetal,
-            WorkExperienceType.CraftMetal,
-            WorkExperienceType.CraftArmor,
-            //WorkExperienceType.CraftWeapon,
-            WorkExperienceType.CraftFuel,
-            WorkExperienceType.Chemistry,
-        };
+        //public static WorkExperienceType[] ExperienceTypes =
+        //{
+        //    WorkExperienceType.Farm,
+        //    WorkExperienceType.AnimalCare,
+        //    WorkExperienceType.HouseBuilding,
+        //    WorkExperienceType.WoodWork,
+        //    WorkExperienceType.StoneCutter,
+        //    WorkExperienceType.Mining,
+        //    WorkExperienceType.Transport,
+        //    WorkExperienceType.Cook,
+        //    WorkExperienceType.Fletcher,
+        //    WorkExperienceType.Smelting,
+        //    WorkExperienceType.CastMetal,
+        //    WorkExperienceType.CraftMetal,
+        //    WorkExperienceType.CraftArmor,
+        //    //WorkExperienceType.CraftWeapon,
+        //    WorkExperienceType.CraftFuel,
+        //    WorkExperienceType.Chemistry,
+        //};
 
         public static TechnologyUnlock Unlock;
 
@@ -47,20 +47,20 @@ namespace VikingEngine.DSSWars.XP
             return DssRef.lang.Resource_TypeName_BlackPowder;
         }
 
-        public static void AdjustVersion80Skill(ref WorkExperienceType experienceType)
-        {
-            if (experienceType >= WorkExperienceType.CraftFuel)
-            {
-                if (experienceType == WorkExperienceType.CraftFuel)
-                {
-                    experienceType = WorkExperienceType.CraftMetal;
-                }
-                else
-                {
-                    --experienceType;
-                }
-            }
-        }
+        //public static void AdjustVersion80Skill(ref WorkExperienceType experienceType)
+        //{
+        //    if (experienceType >= WorkExperienceType.CraftFuel)
+        //    {
+        //        if (experienceType == WorkExperienceType.CraftFuel)
+        //        {
+        //            experienceType = WorkExperienceType.CraftMetal;
+        //        }
+        //        else
+        //        {
+        //            --experienceType;
+        //        }
+        //    }
+        //}
 
     }
 

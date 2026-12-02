@@ -25,7 +25,7 @@ namespace VikingEngine.DSSWars
         public TechTreeNodeProgress_City[] city_techNodes;
         public FieldResearch[] city_researchNode_inField;
 
-        const int WorkerXpCOUNT = (int)WorkExperienceType.NUM_NONE;
+        const int WorkerXpCOUNT = (int)TechFieldType.NUM_NONE;
         int nextXpIndex = 0;
         bool[] WorkXpInUse;
         public StructList<WorkExperience> workerXp;
@@ -93,7 +93,7 @@ namespace VikingEngine.DSSWars
             }
         }
 
-        public WorkExperience GetWorkXp(int index, WorkExperienceType type)
+        public WorkExperience GetWorkXp(int index, TechFieldType type)
         {
 #if DEBUG
             if (!workerXp.InBound_Array(index * WorkerXpCOUNT + (int)type))
@@ -109,7 +109,7 @@ namespace VikingEngine.DSSWars
 
             return empty;
         }
-        public void SetWorkXp(int index, WorkExperienceType type, byte xp)
+        public void SetWorkXp(int index, TechFieldType type, byte xp)
         {
 #if DEBUG
             if (!workerXp.InBound_Array(index * WorkerXpCOUNT + (int)type))
@@ -121,7 +121,7 @@ namespace VikingEngine.DSSWars
         }
 
         WorkExperience empty = new WorkExperience();
-        public ref WorkExperience GetRefWorkXp(int index, WorkExperienceType type)
+        public ref WorkExperience GetRefWorkXp(int index, TechFieldType type)
         {
             int arrayIx = index * WorkerXpCOUNT + (int)type;
 #if DEBUG
@@ -182,9 +182,9 @@ namespace VikingEngine.DSSWars
             return score;
         }
 
-        public List<(WorkExperience xp, WorkExperienceType type)> listWorkXp(int index)
+        public List<(WorkExperience xp, TechFieldType type)> listWorkXp(int index)
         {
-            var xpPairs = new List<(WorkExperience xp, WorkExperienceType type)>(8);
+            var xpPairs = new List<(WorkExperience xp, TechFieldType type)>(8);
 
             int start = index * WorkerXpCOUNT;
 
@@ -192,7 +192,7 @@ namespace VikingEngine.DSSWars
             {
                 if (workerXp.Array[i + start].xp >= DssConst.WorkXpToLevel)
                 {
-                    xpPairs.Add(new (workerXp.Array[i + start], (WorkExperienceType)i));
+                    xpPairs.Add(new (workerXp.Array[i + start], (TechFieldType)i));
                 }
             }
             

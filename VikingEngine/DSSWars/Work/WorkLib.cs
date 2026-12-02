@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net.Security;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DataLib;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.GameObject;
@@ -181,24 +182,24 @@ namespace VikingEngine.DSSWars.Work
             };
 
 
-            WorkToXPTable = new byte[(int)WorkExperienceType.NUM_NONE];
-            //WorkToXPTable[(int)WorkExperienceType.NUM_NONE] = byte.MaxValue;
-            WorkToXPTable[(int)WorkExperienceType.Farm] = DssConst.DefaultWorkXpGain;
-            WorkToXPTable[(int)WorkExperienceType.AnimalCare] = DssConst.DefaultWorkXpGain;
-            WorkToXPTable[(int)WorkExperienceType.HouseBuilding] = (byte)(DssConst.DefaultWorkXpGain * 2);
-            WorkToXPTable[(int)WorkExperienceType.WoodWork] = DssConst.DefaultWorkXpGain;
-            WorkToXPTable[(int)WorkExperienceType.StoneCutter] = DssConst.DefaultWorkXpGain;
-            WorkToXPTable[(int)WorkExperienceType.Mining] = DssConst.DefaultWorkXpGain;
-            WorkToXPTable[(int)WorkExperienceType.Transport] = 2;
-            WorkToXPTable[(int)WorkExperienceType.Cook] = 2;
-            WorkToXPTable[(int)WorkExperienceType.Fletcher] = DssConst.DefaultWorkXpGain;
-            WorkToXPTable[(int)WorkExperienceType.Smelting] = DssConst.DefaultWorkXpGain;
-            WorkToXPTable[(int)WorkExperienceType.CastMetal] = DssConst.DefaultWorkXpGain;
-            WorkToXPTable[(int)WorkExperienceType.CraftMetal] = DssConst.DefaultWorkXpGain;
-            WorkToXPTable[(int)WorkExperienceType.CraftArmor] = DssConst.DefaultWorkXpGain;
-            //WorkToXPTable[(int)WorkExperienceType.CraftWeapon] = DssConst.DefaultWorkXpGain;
-            WorkToXPTable[(int)WorkExperienceType.CraftFuel] = 2;
-            WorkToXPTable[(int)WorkExperienceType.Chemistry] = DssConst.DefaultWorkXpGain;
+            WorkToXPTable = new byte[(int)TechFieldType.NUM_NONE];
+            //WorkToXPTable[(int)TechFieldType.NUM_NONE] = byte.MaxValue;
+            WorkToXPTable[(int)TechFieldType.Farm] = DssConst.DefaultWorkXpGain;
+            //WorkToXPTable[(int)TechFieldType.AnimalCare] = DssConst.DefaultWorkXpGain;
+            WorkToXPTable[(int)TechFieldType.Build] = (byte)(DssConst.DefaultWorkXpGain * 2);
+            WorkToXPTable[(int)TechFieldType.Wood] = DssConst.DefaultWorkXpGain;
+            //WorkToXPTable[(int)TechFieldType.Stone] = DssConst.DefaultWorkXpGain;
+            //WorkToXPTable[(int)TechFieldType.Mining] = DssConst.DefaultWorkXpGain;
+            //WorkToXPTable[(int)TechFieldType.Transport] = 2;
+            //WorkToXPTable[(int)TechFieldType.Cook] = 2;
+            //WorkToXPTable[(int)TechFieldType.Fletcher] = DssConst.DefaultWorkXpGain;
+            //WorkToXPTable[(int)TechFieldType.Smelting] = DssConst.DefaultWorkXpGain;
+            WorkToXPTable[(int)TechFieldType.Casting] = DssConst.DefaultWorkXpGain;
+            WorkToXPTable[(int)TechFieldType.MetalWork] = DssConst.DefaultWorkXpGain;
+            //WorkToXPTable[(int)TechFieldType.CraftArmor] = DssConst.DefaultWorkXpGain;
+            ////WorkToXPTable[(int)TechFieldType.CraftWeapon] = DssConst.DefaultWorkXpGain;
+            //WorkToXPTable[(int)TechFieldType.CraftFuel] = 2;
+            WorkToXPTable[(int)TechFieldType.Chemistry] = DssConst.DefaultWorkXpGain;
 
 
 #if DEBUG
@@ -212,10 +213,10 @@ namespace VikingEngine.DSSWars.Work
 #endif
         }
 
-        public static WorkExperienceType WorkToExperienceType(WorkType work, int workSubType, byte bonus, IntVector2 subTileEnd, City city, 
+        public static TechFieldType WorkToExperienceType(WorkType work, int workSubType, byte bonus, IntVector2 subTileEnd, City city, 
             out ExperienceLevel requiredLvl, out int requiredXp, out int maxXp)
         {
-            WorkExperienceType gainXpType = WorkExperienceType.NUM_NONE;
+            TechFieldType gainXpType = TechFieldType.NUM_NONE;
             maxXp = int.MaxValue;
             requiredXp = 0;
             requiredLvl = ExperienceLevel.Beginner_1;
@@ -232,17 +233,17 @@ namespace VikingEngine.DSSWars.Work
                                 case TerrainSubFoilType.TreeSoft:
                                 case TerrainSubFoilType.TreeHard:
                                 case TerrainSubFoilType.DryWood:
-                                    gainXpType = WorkExperienceType.WoodWork;
+                                    gainXpType = TechFieldType.Wood;
                                     break;
 
                                 case TerrainSubFoilType.LargeStones:
                                 case TerrainSubFoilType.SmallStones:
                                     //case TerrainSubFoilType.ClayPit:
-                                    gainXpType = WorkExperienceType.StoneCutter;
+                                    gainXpType = TechFieldType.Build;
                                     break;
 
                                     //case TerrainSubFoilType.BogIron:
-                                    //    gainXpType = WorkExperienceType.Mining;
+                                    //    gainXpType = TechFieldType.Mining;
                                     //    break;
 
 
@@ -252,23 +253,23 @@ namespace VikingEngine.DSSWars.Work
                     break;
 
                 case WorkType.GatherFarm:
-                    gainXpType = WorkExperienceType.Farm;
+                    gainXpType = TechFieldType.Farm;
                     break;
                 //case WorkType.Till:
-                //    gainXp = WorkExperienceType.Farm;
+                //    gainXp = TechFieldType.Farm;
                 //    break;
 
                 case WorkType.Plant:
-                    gainXpType = WorkExperienceType.Farm;
+                    gainXpType = TechFieldType.Farm;
                     break;
 
                 case WorkType.PickUpProduce:
-                    gainXpType = WorkExperienceType.AnimalCare;
+                    gainXpType = TechFieldType.Farm;
                     break;
 
                 case WorkType.DropOff:
                 case WorkType.PickUpResource:
-                    gainXpType = WorkExperienceType.Transport;
+                    gainXpType = TechFieldType.NUM_NONE;
                     break;
 
                 case WorkType.Mine:
@@ -280,14 +281,14 @@ namespace VikingEngine.DSSWars.Work
                             {
                                 case TerrainMineType.ClayPit:
                                 case TerrainMineType.StoneBlock:
-                                    gainXpType = WorkExperienceType.StoneCutter;
+                                    gainXpType = TechFieldType.Build;
                                     break;
                                 case TerrainMineType.WaterWell:
                                 case TerrainMineType.WaterNaturalSpring:
-                                    gainXpType = WorkExperienceType.Transport;
+                                    gainXpType = TechFieldType.NUM_NONE;
                                     break;
                                 default:
-                                    gainXpType = WorkExperienceType.Mining;
+                                    gainXpType = TechFieldType.Casting;
                                     break;
                             }
 
@@ -296,7 +297,7 @@ namespace VikingEngine.DSSWars.Work
                     break;
 
                 case WorkType.Explore:
-                    gainXpType = WorkExperienceType.Mining;
+                    gainXpType = TechFieldType.Casting;
                     break;
 
                 case WorkType.Craft:
@@ -315,7 +316,7 @@ namespace VikingEngine.DSSWars.Work
                     break;
 
                 case WorkType.School:
-                    gainXpType = (WorkExperienceType)workSubType;
+                    gainXpType = (TechFieldType)workSubType;
                     maxXp = bonus * DssConst.WorkXpToLevel;
                     //lock (city.schoolBuildings)
                     //{

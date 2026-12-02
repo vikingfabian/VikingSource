@@ -487,45 +487,45 @@ namespace VikingEngine.DSSWars.XP
             }
         }
 
-        public TechnologyTreeType ExperienceToTechField(WorkExperienceType experienceType)
-        {
-            switch (experienceType)
-            {
-                case WorkExperienceType.HouseBuilding:
-                case WorkExperienceType.StoneCutter:
-                    return TechnologyTreeType.advancedBuilding;
+        //public TechnologyTreeType ExperienceToTechField(WorkExperienceType experienceType)
+        //{
+        //    switch (experienceType)
+        //    {
+        //        case WorkExperienceType.HouseBuilding:
+        //        case WorkExperienceType.StoneCutter:
+        //            return TechnologyTreeType.advancedBuilding;
 
-                case WorkExperienceType.Farm:
-                case WorkExperienceType.AnimalCare:
-                    return TechnologyTreeType.advancedFarming;
+        //        case WorkExperienceType.Farm:
+        //        case WorkExperienceType.AnimalCare:
+        //            return TechnologyTreeType.advancedFarming;
 
-                case WorkExperienceType.Mining:
-                case WorkExperienceType.Smelting:
-                case WorkExperienceType.CastMetal:
-                    return TechnologyTreeType.advancedCasting;
+        //        case WorkExperienceType.Mining:
+        //        case WorkExperienceType.Smelting:
+        //        case WorkExperienceType.CastMetal:
+        //            return TechnologyTreeType.advancedCasting;
                
-                case WorkExperienceType.CraftMetal:
-                //case WorkExperienceType.CraftWeapon:
-                case WorkExperienceType.CraftArmor:
-                    return (iron.points < XpLib.Unlock.IronUnlock)
-                        ? TechnologyTreeType.iron
-                        : TechnologyTreeType.steel;
+        //        case WorkExperienceType.CraftMetal:
+        //        //case WorkExperienceType.CraftWeapon:
+        //        case WorkExperienceType.CraftArmor:
+        //            return (iron.points < XpLib.Unlock.IronUnlock)
+        //                ? TechnologyTreeType.iron
+        //                : TechnologyTreeType.steel;
 
-                case WorkExperienceType.WoodWork:
-                case WorkExperienceType.Fletcher:
-                    return TechnologyTreeType.catapult;
+        //        case WorkExperienceType.WoodWork:
+        //        case WorkExperienceType.Fletcher:
+        //            return TechnologyTreeType.catapult;
 
-                case WorkExperienceType.CraftFuel:
-                case WorkExperienceType.Chemistry:
-                    return (blackPowder.points < XpLib.Unlock.BlackPowderUnlock)
-                        ? TechnologyTreeType.blackPowder
-                        : TechnologyTreeType.gunPowder;
+        //        case WorkExperienceType.CraftFuel:
+        //        case WorkExperienceType.Chemistry:
+        //            return (blackPowder.points < XpLib.Unlock.BlackPowderUnlock)
+        //                ? TechnologyTreeType.blackPowder
+        //                : TechnologyTreeType.gunPowder;
 
-                default:
-                    return TechnologyTreeType.NUM_NONE;
-                    //throw new ArgumentOutOfRangeException(nameof(experienceType), $"Unhandled experience type: {experienceType}");
-            }
-        }
+        //        default:
+        //            return TechnologyTreeType.NUM_NONE;
+        //            //throw new ArgumentOutOfRangeException(nameof(experienceType), $"Unhandled experience type: {experienceType}");
+        //    }
+        //}
 
 
         public static int PercentProgress(int value)

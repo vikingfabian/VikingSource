@@ -60,7 +60,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
         }
         void buildingFieldStructure(double dPoints)
         {
-            var field = new TechTreeField() { techField = TechFieldType.Buildings };
+            var field = new TechTreeField() { techField = TechFieldType.Build };
             {
                 field.branshes = new PartialList2<TechFieldBransch>(bransches_all);
                 {
@@ -251,7 +251,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
 
         void farmFieldStructure(double dPoints)
         {
-            var field = new TechTreeField() { techField = TechFieldType.FarmsAndAnimals };
+            var field = new TechTreeField() { techField = TechFieldType.Farm };
             {
                 field.branshes = new PartialList2<TechFieldBransch>(bransches_all);
                 {
@@ -749,41 +749,41 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             }
         }
 
-        public static TechFieldType ExperienceToTechField(WorkExperienceType experienceType)
-        {
-            switch (experienceType)
-            {
-                case WorkExperienceType.HouseBuilding:
-                case WorkExperienceType.StoneCutter:
-                    return TechFieldType.Buildings;
+        //public static TechFieldType ExperienceToTechField(WorkExperienceType experienceType)
+        //{
+        //    switch (experienceType)
+        //    {
+        //        case WorkExperienceType.HouseBuilding:
+        //        case TechFieldType.Buildings:
+        //            return TechFieldType.Buildings;
 
-                case WorkExperienceType.Farm:
-                case WorkExperienceType.AnimalCare:
-                    return TechFieldType.FarmsAndAnimals;
+        //        case WorkExperienceType.Farm:
+        //        case WorkExperienceType.AnimalCare:
+        //            return TechFieldType.FarmsAndAnimals;
 
-                case WorkExperienceType.Mining:
-                case WorkExperienceType.Smelting:
-                case WorkExperienceType.CastMetal:
-                    return TechFieldType.Casting;
+        //        case WorkExperienceType.Mining:
+        //        case WorkExperienceType.Smelting:
+        //        case WorkExperienceType.CastMetal:
+        //            return TechFieldType.Casting;
 
-                case WorkExperienceType.CraftMetal:
-                //case WorkExperienceType.CraftWeapon:
-                case WorkExperienceType.CraftArmor:
-                    return TechFieldType.MetalWork;
+        //        case WorkExperienceType.CraftMetal:
+        //        //case WorkExperienceType.CraftWeapon:
+        //        case WorkExperienceType.CraftArmor:
+        //            return TechFieldType.MetalWork;
 
-                case WorkExperienceType.WoodWork:
-                case WorkExperienceType.Fletcher:
-                    return TechFieldType.Wood;
+        //        case WorkExperienceType.WoodWork:
+        //        case WorkExperienceType.Fletcher:
+        //            return TechFieldType.Wood;
 
-                case WorkExperienceType.CraftFuel:
-                case WorkExperienceType.Chemistry:
-                    return TechFieldType.Chemistry;
+        //        case WorkExperienceType.CraftFuel:
+        //        case WorkExperienceType.Chemistry:
+        //            return TechFieldType.Chemistry;
 
-                default:
-                    return TechFieldType.NUM_NONE;
-                    //throw new ArgumentOutOfRangeException(nameof(experienceType), $"Unhandled experience type: {experienceType}");
-            }
-        }
+        //        default:
+        //            return TechFieldType.NUM_NONE;
+        //            //throw new ArgumentOutOfRangeException(nameof(experienceType), $"Unhandled experience type: {experienceType}");
+        //    }
+        //}
     }
 
 }

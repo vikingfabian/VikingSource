@@ -87,7 +87,7 @@ namespace VikingEngine.DSSWars.Build
             return filterTag == filterTag1 ||  filterTag == filterTag2 || filterTag ==filterTag3;
         }
 
-        public WorkExperienceType experienceType() 
+        public TechFieldType experienceType() 
         {
             return blueprint.experienceType;
         }

@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.Reflection.Metadata;
-
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DataLib;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
@@ -528,7 +528,7 @@ namespace VikingEngine.DSSWars
             content.newParagraph();
         }
 
-        public static void Experience(RichBoxContent content, XP.WorkExperienceType exp, XP.ExperienceLevel level)
+        public static void Experience(RichBoxContent content, TechFieldType exp, XP.ExperienceLevel level)
         {
             LangLib.ExperienceType(exp, out string expName, out SpriteName expIcon);
             content.Add(new RbImage(expIcon));

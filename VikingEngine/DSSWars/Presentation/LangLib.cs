@@ -8,6 +8,7 @@ using System.Net.Security;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
@@ -573,76 +574,76 @@ namespace VikingEngine.DSSWars.Presentation
                 name = DssRef.lang.BuildingType_Bookpress;
             }
         }
-        public static void ExperienceType(WorkExperienceType type, out string name, out SpriteName icon)
+        public static void ExperienceType(TechFieldType type, out string name, out SpriteName icon)
         {
             switch (type)
             {
-                case WorkExperienceType.NUM_NONE:
+                case TechFieldType.NUM_NONE:
                     name = DssRef.lang.Hud_None;
                     icon = SpriteName.BluePrintSquareFull;
                     break;
 
-                case WorkExperienceType.Farm:
+                case TechFieldType.Farm:
                     name = DssRef.lang.ExperienceType_Farm;
                     icon = SpriteName.WarsWorkFarm;
                     break;
-                case WorkExperienceType.AnimalCare:
-                    name = DssRef.lang.ExperienceType_AnimalCare;
-                    icon = SpriteName.WarsBuild_HenPen;
-                    break;
-                case WorkExperienceType.HouseBuilding:
+                //case WorkExperienceType.AnimalCare:
+                //    name = DssRef.lang.ExperienceType_AnimalCare;
+                //    icon = SpriteName.WarsBuild_HenPen;
+                //    break;
+                case TechFieldType.Build:
                     name = DssRef.lang.ExperienceType_HouseBuilding;
                     icon = SpriteName.WarsHammer;
                     break;
-                case WorkExperienceType.WoodWork:
+                case TechFieldType.Wood:
                     name = DssRef.lang.ExperienceType_WoodWork;
                     icon = SpriteName.WarsResource_Wood;
                     break;
-                case WorkExperienceType.StoneCutter:
-                    name = DssRef.lang.ExperienceType_StoneCutter;
-                    icon = SpriteName.WarsResource_Stone;
-                    break;
-                case WorkExperienceType.Mining:
-                    name = DssRef.lang.ExperienceType_Mining;
-                    icon = SpriteName.WarsWorkMine;
-                    break;
-                case WorkExperienceType.Transport:
-                    name = DssRef.lang.ExperienceType_Transport;
-                    icon = SpriteName.WarsWorkMove;
-                    break;
-                case WorkExperienceType.Cook:
-                    name = DssRef.lang.ExperienceType_Cook;
-                    icon = SpriteName.WarsResource_Food;
-                    break;
-                case WorkExperienceType.Fletcher:
-                    name = DssRef.lang.ExperienceType_Fletcher;
-                    icon = SpriteName.WarsFletcherArrowIcon;
-                    break;
-                case WorkExperienceType.Smelting:
-                    name = DssRef.lang.ExperienceType_RefineOre;
-                    icon = SpriteName.WarsWorkSmelting;
-                    break;
-                case WorkExperienceType.CastMetal:
-                    name = DssRef.lang.ExperienceType_Casting;
-                    icon = SpriteName.WarsResource_Bronze;
-                    break;
-                case WorkExperienceType.CraftMetal:
+                //case WorkExperienceType.StoneCutter:
+                //    name = DssRef.lang.ExperienceType_StoneCutter;
+                //    icon = SpriteName.WarsResource_Stone;
+                //    break;
+                case TechFieldType.MetalWork:
                     name = DssRef.lang.ExperienceType_CraftMetal;
                     icon = SpriteName.WarsBuild_Smith;
                     break;
-                case WorkExperienceType.CraftArmor:
-                    name = DssRef.lang.ExperienceType_CraftArmor;
-                    icon = SpriteName.WarsResource_IronArmor;
+                //case WorkExperienceType.Transport:
+                //    name = DssRef.lang.ExperienceType_Transport;
+                //    icon = SpriteName.WarsWorkMove;
+                //    break;
+                //case WorkExperienceType.Cook:
+                //    name = DssRef.lang.ExperienceType_Cook;
+                //    icon = SpriteName.WarsResource_Food;
+                //    break;
+                //case WorkExperienceType.Fletcher:
+                //    name = DssRef.lang.ExperienceType_Fletcher;
+                //    icon = SpriteName.WarsFletcherArrowIcon;
+                //    break;
+                //case WorkExperienceType.Smelting:
+                //    name = DssRef.lang.ExperienceType_RefineOre;
+                //    icon = SpriteName.WarsWorkSmelting;
+                //    break;
+                case TechFieldType.Casting:
+                    name = DssRef.lang.ExperienceType_Casting;
+                    icon = SpriteName.WarsResource_Bronze;
                     break;
+                //case WorkExperienceType.CraftMetal:
+                //    name = DssRef.lang.ExperienceType_CraftMetal;
+                //    icon = SpriteName.WarsBuild_Smith;
+                //    break;
+                //case WorkExperienceType.CraftArmor:
+                //    name = DssRef.lang.ExperienceType_CraftArmor;
+                //    icon = SpriteName.WarsResource_IronArmor;
+                //    break;
                 //case WorkExperienceType.CraftWeapon:
                 //    name = DssRef.lang.ExperienceType_CraftWeapon;
                 //    icon = SpriteName.WarsResource_Sword;
                 //    break;
-                case WorkExperienceType.CraftFuel:
-                    name = DssRef.lang.ExperienceType_CraftFuel;
-                    icon = SpriteName.WarsResource_Fuel;
-                    break;
-                case WorkExperienceType.Chemistry:
+                //case WorkExperienceType.CraftFuel:
+                //    name = DssRef.lang.ExperienceType_CraftFuel;
+                //    icon = SpriteName.WarsResource_Fuel;
+                //    break;
+                case TechFieldType.Chemistry:
                     name = DssRef.lang.BuildingType_Chemist;
                     icon = SpriteName.WarsBuild_Chemist;
                     break;

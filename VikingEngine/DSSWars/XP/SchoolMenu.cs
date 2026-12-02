@@ -5,12 +5,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Conscript;
-using VikingEngine.DSSWars.Interface.Component;
 using VikingEngine.DSSWars.GameObject;
+using VikingEngine.DSSWars.Interface.Component;
 using VikingEngine.DSSWars.Players;
-using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Presentation;
+using VikingEngine.DSSWars.Resource;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.LootFest.Players;
@@ -25,6 +26,7 @@ namespace VikingEngine.DSSWars.XP
         ProgressQue que = new ProgressQue();
         public void ToHud(City city, LocalPlayer player, RichBoxContent content)
         {
+            /*
             content.newLine();
 
             this.city = city;
@@ -45,7 +47,7 @@ namespace VikingEngine.DSSWars.XP
                 HudLib.Label(content, DssRef.lang.Experience_Title);
                 content.newLine();
 
-                foreach (var exp in XpLib.ExperienceTypes)
+                for (TechFieldType tech =0; tech < TechFieldType.NUM_NONE; tech++)
                 {
                     LangLib.ExperienceType(exp, out string text, out SpriteName icon);
                     var buttonContent = new List<AbsRichBoxMember>()
@@ -158,6 +160,7 @@ namespace VikingEngine.DSSWars.XP
                     }
                 }
             }
+            */
         }
 
         void queueToAll(int count)
@@ -168,7 +171,7 @@ namespace VikingEngine.DSSWars.XP
                 {
                     var status = city.schoolBuildings[i];
 
-                    if (status.learnExperience != WorkExperienceType.NUM_NONE)
+                    if (status.learnExperience != TechFieldType.NUM_NONE)
                     {
                         if (count == 1)
                         {
@@ -189,7 +192,7 @@ namespace VikingEngine.DSSWars.XP
             city.selectedSchool = index;
         }
 
-        void experienceClick(WorkExperienceType exp)
+        void experienceClick(TechFieldType exp)
         {
             SchoolStatus currentStatus = city.schoolBuildings[city.selectedSchool];
             currentStatus.learnExperience = exp;
@@ -213,7 +216,7 @@ namespace VikingEngine.DSSWars.XP
         void expTooltip(RichBoxContent content, object tag)//WorkExperienceType exp)
         {
 
-            WorkExperienceType exp = (WorkExperienceType)tag;
+            TechFieldType exp = (TechFieldType)tag;
            // RichBoxContent content = new RichBoxContent();
             content.h2(DssRef.lang.Experience_TopExperience).overrideColor = HudLib.TitleColor_Label;
             

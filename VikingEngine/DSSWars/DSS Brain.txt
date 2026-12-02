@@ -39,6 +39,7 @@ Map editor 2.0
 * Node editor to give more control over the world shape
 * Icon editor: Allows fast editing in 1/16 scale
 * Height map: Load images and use them to generate the world
+* Detail editor: Full control to change any tile on the map
 
 Steam workshop integration
 x Share city profiles, heightmaps, maps, saves and flags
@@ -69,7 +70,7 @@ Tech tree 2.0
 * Each city now have six tech trees, and deeper progression options.
 * Resources and building have a more gradual unlock rate.
 * This also replaces worker XP restrictions, that have been removed.
-x Worker XP have been simplified to follow the six research fields.
+* Worker XP have been simplified to follow the six research fields.
 
 Land survey
 * Your workers much search the map for resource pools
@@ -98,7 +99,7 @@ Performance
 * Reduced menu render calls (Uygar "Agent" Yilmaz)
 * Flags are changed to linears arrays
 * Flag textures are only created once and share one big texture
-* Compressed the memory size of resources
+* Reduced the (RAM) memory size of resources
 * Map saves are done in a squre pattern for higher compression
 
 (Vulkan)

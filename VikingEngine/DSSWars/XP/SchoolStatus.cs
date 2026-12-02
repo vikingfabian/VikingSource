@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
@@ -20,7 +21,7 @@ namespace VikingEngine.DSSWars.XP
         public const ExperienceLevel MaxLevel = ExperienceLevel.Expert_3;
         public const int MaxQue = 5;
 
-        public WorkExperienceType learnExperience;
+        public TechFieldType learnExperience;
         public ExperienceLevel toLevel;
         public TimeInGameCountdown countdown;
         public int idAndPosition;
@@ -42,7 +43,7 @@ namespace VikingEngine.DSSWars.XP
         public void readGameState(System.IO.BinaryReader r, int subVersion)
         {
             idAndPosition = r.ReadInt32();
-            learnExperience = (WorkExperienceType)r.ReadByte();
+            learnExperience = (TechFieldType)r.ReadByte();
             toLevel = (ExperienceLevel)r.ReadByte();
             que = r.ReadByte();
         }
