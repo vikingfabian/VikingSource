@@ -19,6 +19,7 @@ using VikingEngine.DSSWars.UserGeneratedContent;
 using VikingEngine.Engine;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.Network;
+using VikingEngine.SteamWrapping;
 using VikingEngine.ToGG;
 using static VikingEngine.PJ.Bagatelle.BagatellePlayState;
 
@@ -47,7 +48,7 @@ namespace VikingEngine.DSSWars.Data
 
         const int SaveClientStateCount = 10;
         SaveClientIterations clientSaves = new SaveClientIterations(SaveClientStateCount);
-
+        List<SaveStateMeta> workshopItems = null;
 
         public void CreateImportFolders()
         {
@@ -111,38 +112,91 @@ namespace VikingEngine.DSSWars.Data
         /// Go through all files and restore the collection
         /// </summary>
         public void RefreshSaveMeta()
-        {
-           
+        {           
             new Timer.AsynchActionTrigger(Async_RefreshSaveMeta, true);
+            workshopItems = null;
+            listSaves(true, out _);
         }
         public void Async_RefreshSaveMeta()
         {
             var newsaves = new SaveIterations(saveCount);
+            
+
             FilePath rootPath = new FilePath( SaveStateMeta.SavesFolderFullPath, null, SaveStateMeta.MetaEnd, FilePathArea.Storage, false);
             var list = FilePath.ListFilesInStorageDir2(rootPath);
             for (int i = 0; i < list.Count; ++i)
             {
-                var filePath = list[i];
-                filePath.FileName = SaveStateMeta.MetaName;
-                filePath.FileEnd = SaveStateMeta.MetaEnd;
-
-                if (filePath.Exists())
+                if (asyncReadMeta(list[i], out SaveStateMeta meta))
                 {
-                    var meta = new SaveStateMeta();
-                    DataStream.FileToDiskManager.TryReadBinaryIO(filePath, meta.read);
                     newsaves.AddSave(meta);
                 }
             }
 
             saves = newsaves;
-            var menuState = Ref.gamestate as MainMenuState;
-            if (menuState != null)
-            {
-                menuState.RefreshMenuCall();
-            }
+            (Ref.gamestate as MainMenuState)?.RefreshMenuCall();
+            
 
             Save(null);
         }
+
+        bool asyncReadMeta(FilePath filePath, out SaveStateMeta meta)
+        {
+            filePath.FileName = SaveStateMeta.MetaName;
+            filePath.FileEnd = SaveStateMeta.MetaEnd;
+
+            if (filePath.Exists())
+            {
+                meta = new SaveStateMeta();
+                DataStream.FileToDiskManager.TryReadBinaryIO(filePath, meta.read);
+                return true;
+            }
+            meta = null;
+            return false;
+        }
+        void async_ListWorkshopItems(List<SubscribedWorkshopItem> items)
+        {
+            var list = new List<SaveStateMeta>(items.Count);
+            //workshopFlagDesigns = new List2<FlagAndColor>(items.Count);
+            for (int i = 0; i < items.Count; ++i)
+            {
+                var filePath = items[i].item.folderPath;
+                if (asyncReadMeta(filePath, out SaveStateMeta meta))
+                {
+                    meta.customSave = items[i].item.title;
+                    meta.workshopItemPath = filePath.LocalDirectoryPath;
+                    list.Add(meta);
+                    
+                }
+            }
+            (Ref.gamestate as MainMenuState)?.RefreshMenuCall();
+
+            workshopItems = list;
+            //callback.loadFlagsCallback(playerData, editor);
+        }
+
+        public List<SaveStateMeta> listSaves(bool loadWorkshop, out List<SaveStateMeta> workshop)
+        {
+            if (workshopItems == null && loadWorkshop)
+            {
+                
+                Ref.steam.QuerySubscribedItems(OnSubscribedItemsLoaded, DssWorkshop.Save_Tag);
+            }
+
+            List<SaveStateMeta> allSaves = saves.saves.ToList();
+
+            var sortedSaveStates = allSaves.OrderBy(state => state.saveDate).Reverse().ToList();
+
+            workshop = workshopItems;
+            return sortedSaveStates;
+        }
+        void OnSubscribedItemsLoaded(bool success, List<SubscribedWorkshopItem> items, int totalPages)
+        {
+            new Timer.Asynch1ArgTrigger<List<SubscribedWorkshopItem>>(async_ListWorkshopItems, items, true);
+                      
+        }
+
+
+
         public bool LoadClient(PFaction faction)
         {
             double latestTimeDiff = double.MaxValue;
@@ -179,20 +233,7 @@ namespace VikingEngine.DSSWars.Data
         }
 
 
-        public List<SaveStateMeta> listSaves()
-        {
-            List<SaveStateMeta> allSaves = saves.saves.ToList();
-
-            //foreach (var state in saves.saves)
-            //{
-            //    allSaves.Add(state);
-                
-            //}
-          
-            var sortedSaveStates = allSaves.OrderBy(state => state.saveDate).Reverse().ToList();
-
-            return sortedSaveStates;
-        }
+       
 
         public int NextSaveIndex(bool auto)
         {
@@ -364,7 +405,8 @@ namespace VikingEngine.DSSWars.Data
         const int Version = 6;
         public int metaVersion = Version;
         public int stateVersion= SaveGamestate.Version;
-        
+
+        public string workshopItemPath = null;
         public bool autosave;
         public int index;
 
@@ -406,10 +448,23 @@ namespace VikingEngine.DSSWars.Data
         void filepath(int index, string customSave, out FilePath path, out FilePath metapath, out FilePath iconPath)
         {
             string folderName = string.IsNullOrEmpty(customSave) ? "quicksave_" + index : customSave;
-            path = new FilePath(SavesFolderFullPath + FilePath.Dir + folderName, 
-                FileName, FileEnd, FilePathArea.Storage, false);
-            metapath = new FilePath(path.LocalDirectoryPath, MetaName, MetaEnd, FilePathArea.Storage, false);
-            iconPath = new FilePath(path.LocalDirectoryPath, "icon", ".png", FilePathArea.Storage, false);
+
+            
+            if (workshopItemPath != null)
+            {
+                path = new FilePath(workshopItemPath,
+                    FileName, FileEnd, FilePathArea.DirectPath, false);
+                
+            }
+            else
+            {
+                path = new FilePath(SavesFolderFullPath + FilePath.Dir + folderName,
+                    FileName, FileEnd, FilePathArea.Storage, false);
+            }
+
+            
+            metapath = new FilePath(path.LocalDirectoryPath, MetaName, MetaEnd, path.pathArea, false);
+            iconPath = new FilePath(path.LocalDirectoryPath, "icon", ".png", path.pathArea, false);
         }
 
         public string TitleString()

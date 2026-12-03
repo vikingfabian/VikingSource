@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection.Metadata;
 using System.Text;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars;
 using VikingEngine.HUD.RichBox;
@@ -244,7 +245,14 @@ namespace VikingEngine.SteamWrapping
             }
 
         }
-
+        public void browseToHud(RichBoxContent content, string tag)
+        {
+            content.newLine();
+            content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.SteamIcon, 0.8f), new RbSpace(),
+                new RbText("Browse") }, new RbAction1Arg<string>(Ref.steam.OpenWorkshopFilteredByTag, tag),
+                new RbTooltip_Text(DssRef.lang.Steam_OpenSteamOverlay), true));
+        }
         public void optionsToHud(RichBoxContent content, bool bugReportOption)
         {
             if (isInitialized)

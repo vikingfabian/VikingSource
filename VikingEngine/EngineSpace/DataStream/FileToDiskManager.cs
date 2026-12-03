@@ -359,7 +359,15 @@ namespace VikingEngine.DataStream
 
         public static bool FileExists(FilePath file)
         {
-            if (file.Storage)
+            if (file.Content)
+            {
+                if (OperatingSystem.IsAndroid())
+                {
+                    return AndroidContentAssetExists(file.CompletePath(false));
+                }
+                return DataLib.SaveLoad.FilesInContentDir(file.LocalDirectoryPath).Length > 0;
+            }
+            else
             {
                 if (file.UseTimeMark)
                 {
@@ -369,14 +377,6 @@ namespace VikingEngine.DataStream
                 {
                     return File.Exists(file.CompletePath(false));
                 }
-            }
-            else
-            {
-                if (OperatingSystem.IsAndroid())
-                {
-                    return AndroidContentAssetExists(file.CompletePath(false));
-                }
-                return DataLib.SaveLoad.FilesInContentDir(file.LocalDirectoryPath).Length > 0;
             }
         }
 

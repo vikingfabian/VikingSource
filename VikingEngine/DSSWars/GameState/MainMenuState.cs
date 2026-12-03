@@ -254,7 +254,7 @@ namespace VikingEngine.DSSWars
             //}
 
 #endif
-            var saves = DssRef.storage.meta.listSaves();
+            var saves = DssRef.storage.meta.listSaves(false, out _);
             if (arraylib.HasMembers(saves))
             {
                 saves.First().BeginLoadIcon();
@@ -342,9 +342,9 @@ namespace VikingEngine.DSSWars
                 case UnderMenu_ListSaves:
                     listSaves();
                     break;
-                case UnderMenu_ListSavesForExport:
-                    exportSave_listsaves2();
-                    break;
+                //case UnderMenu_ListSavesForExport:
+                //    exportSave_listsaves2();
+                //    break;
 
                 case UnderMenu_DemoModes:
                     demoModesPage();
@@ -1180,7 +1180,7 @@ namespace VikingEngine.DSSWars
             //    content.Add(btn);
             //}
 #else
-            var saves = DssRef.storage.meta.listSaves();
+            var saves = DssRef.storage.meta.listSaves(false,out _);
             if (arraylib.HasMembers(saves))
             {
                 content.newLine();
@@ -2287,11 +2287,12 @@ namespace VikingEngine.DSSWars
                 content.h2(".Workshop", HudLib.TitleColor_Label2);
                 listFlags(flagStorageList.workshopFlagDesigns);
 
-                content.newLine();
-                content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
-                new RbImage(SpriteName.SteamIcon, 0.8f), new RbSpace(),
-                new RbText("Browse") }, new RbAction1Arg<string>(Ref.steam.OpenWorkshopFilteredByTag, DssWorkshop.Flag_Tag),
-                    new RbTooltip_Text(DssRef.lang.Steam_OpenSteamOverlay), true));
+                Ref.steam.browseToHud(content, DssWorkshop.Flag_Tag);
+                //content.newLine();
+                //content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                //new RbImage(SpriteName.SteamIcon, 0.8f), new RbSpace(),
+                //new RbText("Browse") }, new RbAction1Arg<string>(Ref.steam.OpenWorkshopFilteredByTag, DssWorkshop.Flag_Tag),
+                //    new RbTooltip_Text(DssRef.lang.Steam_OpenSteamOverlay), true));
                 
                 content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember>{
                     new RbImage(SpriteName.WarsHudIconReset),
@@ -2442,8 +2443,9 @@ namespace VikingEngine.DSSWars
                     Ref.steam.BeginUpload(DssRef.storage.flagStorage.WorkshopItemSetup(flag.metaData));
 
                 }), null, flag.metaData.pathArea == FilePathArea.Storage));
-                content.newLine();
-                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Display upload") }, Ref.steam.DisplayAfterUploadProperty, null) { enabled = flag.metaData.pathArea == FilePathArea.Storage });
+                //content.newLine();
+                //content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Display upload") }, Ref.steam.DisplayAfterUploadProperty, null) { enabled = flag.metaData.pathArea == FilePathArea.Storage });
+                Ref.steam.optionsToHud(content, false);
             }
 
             underMenu.Refresh(content);
@@ -3313,10 +3315,11 @@ namespace VikingEngine.DSSWars
 
         void listSaves()
         {
-            var saves = DssRef.storage.meta.listSaves();
+            var saves = DssRef.storage.meta.listSaves(true, out var workshopItems);
 
             RichBoxContent content = new RichBoxContent();
             //HudLib.returnButton(content, underMenu, true, null);
+            content.h1(/*SpriteName.WarsHudIconOpen, */DssRef.lang.GameMenu_LoadState, HudLib.TitleColor_Head);
 
             for (int i = 0; i < saves.Count; ++i)
             {
@@ -3355,7 +3358,45 @@ namespace VikingEngine.DSSWars
                             new RbImage(SpriteName.EditorRemoveCross),
                     }, new RbAction(DssRef.storage.meta.RefreshSaveMeta)));
             }
+            if (Ref.steam.isInitialized)
+            {
+                content.newParagraph();                
+                Ref.steam.optionsToHud(content, true);
 
+
+                content.newParagraph();
+                content.h2("Steam workshop", HudLib.TitleColor_Head2);
+                Ref.steam.browseToHud(content, DssWorkshop.Save_Tag);
+
+                if (arraylib.HasMembers(workshopItems))
+                {
+                    //content.newParagraph();
+                    foreach (var item in workshopItems)
+                    {
+                        item.BeginLoadIcon();
+
+                        content.newLine();
+                        var btn = new ArtButton(RbButtonStyle.Primary, HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember> {
+                        new RbImage(SpriteName.SteamIcon),
+                        new RbSpace(0.5f),
+                        new RbImage(SpriteName.WarsHudIconOpen),
+                        new RbSpace(),
+                        new RbText(item.TitleString()),
+                        new RbSpace()
+                        //new RbTab(MoreArrowTabbing),
+                        //moreArrow,
+                    }, true),
+                        new RbAction1Arg<SaveStateMeta>(loadFileClick, item),
+                        new RbTooltip(item.toolTip));
+                        btn.fillWidth = true;
+                        content.Add(btn);
+                    }
+                }
+                else if (Ref.steam.isInitialized && workshopItems == null)
+                {
+                    content.text(DssRef.lang.Hud_Loading, HudLib.InfoYellow_Light);
+                }
+            }
             content.newParagraph();
             content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember>{
                     new RbImage(SpriteName.WarsHudIconReset),
@@ -3363,7 +3404,7 @@ namespace VikingEngine.DSSWars
                     new RbText("Reload")},
                    new RbAction(DssRef.storage.meta.RefreshSaveMeta)));
 
-            Ref.steam.optionsToHud(content, true);
+            
             //content.newLine();
             //content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { 
             //    new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Display upload") }, 
@@ -3422,29 +3463,29 @@ namespace VikingEngine.DSSWars
         //    }
         //    layout.End();
         //}
-        void exportSave_listsaves2()
-        {
-            RichBoxContent content = new RichBoxContent();
-            HudLib.returnButton(content, underMenu, true, null);
-            var saves = DssRef.storage.meta.listSaves();
+        //void exportSave_listsaves2()
+        //{
+        //    RichBoxContent content = new RichBoxContent();
+        //    HudLib.returnButton(content, underMenu, true, null);
+        //    var saves = DssRef.storage.meta.listSaves();
 
-            for (int i = 0; i < saves.Count; ++i)
-            {
-                var save = saves[i];
-                var btn = new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
-                    new RbImage(SpriteName.WarsHudIconExport),
-                    new RbSpace(),
-                    new RbText(save.TitleString()),
-                    },
-                    new RbAction1Arg<SaveStateMeta>(exportSaveSelected, save),
-                    new RbTooltip(save.toolTip));
+        //    for (int i = 0; i < saves.Count; ++i)
+        //    {
+        //        var save = saves[i];
+        //        var btn = new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+        //            new RbImage(SpriteName.WarsHudIconExport),
+        //            new RbSpace(),
+        //            new RbText(save.TitleString()),
+        //            },
+        //            new RbAction1Arg<SaveStateMeta>(exportSaveSelected, save),
+        //            new RbTooltip(save.toolTip));
 
-                //btn.fillWidth = true;
-                content.Add(btn);
-            }
+        //        //btn.fillWidth = true;
+        //        content.Add(btn);
+        //    }
             
-            underMenu.Refresh(content);
-        }
+        //    underMenu.Refresh(content);
+        //}
 
         void exportSaveSelected(SaveStateMeta saveMeta)
         {
