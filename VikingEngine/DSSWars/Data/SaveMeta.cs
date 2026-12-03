@@ -1,14 +1,23 @@
-﻿using Microsoft.Xna.Framework.Content;
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.Xna.Framework.Content;
+using Microsoft.Xna.Framework.Graphics;
 using Steamworks;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.DSSWars.Presentation;
+using VikingEngine.DSSWars.UserGeneratedContent;
+using VikingEngine.Engine;
+using VikingEngine.HUD.RichBox;
 using VikingEngine.Network;
 using VikingEngine.ToGG;
 using static VikingEngine.PJ.Bagatelle.BagatellePlayState;
@@ -17,49 +26,51 @@ namespace VikingEngine.DSSWars.Data
 {
     class SaveMeta
     {
-        const int Version = 3;
+        const int Version = 5;
 
         //const int SaveStateCount = 10;
         //const int AutoSaveCount = 10;
-        const int saveCount = 10;
-        public const string ImportSaveFolder = "Import Save";
-        public const string ImportHeightMap = "Height Map";
+        public const int saveCount = 20;
+
+        
+        //public const string ImportSaveFolder = "Import Save";
+        public const string ImportHeightMap = "Height map";
         SaveIterations saves;
-        SaveIterations autosaves;
+        //SaveIterations namedsaves;
 
 
-        DataStream.FilePath importSavePath = new DataStream.FilePath(ImportSaveFolder, null, SaveStateMeta.FileEnd);
+        //DataStream.FilePath importSavePath = new DataStream.FilePath(ImportSaveFolder, null, SaveStateMeta.FileEnd);
         DataStream.FilePath heightmapSavePath = new DataStream.FilePath(ImportHeightMap, null, null);
-        DataStream.FilePath path = new DataStream.FilePath(Ref.steam.UserCloudPath, $"DSS_savemeta_v{SaveGamestate.Version}", ".mta");
+        DataStream.FilePath path = new DataStream.FilePath(SaveStateMeta.RootFolder + FilePath.Dir + Ref.steam.UserCloudPath , $"Save_collection_meta", ".scm");
 
         public GameOverResultCollection gameOverResultCollection = null;
 
-        const int SaveClientStateCount = 20;
+        const int SaveClientStateCount = 10;
         SaveClientIterations clientSaves = new SaveClientIterations(SaveClientStateCount);
 
 
         public void CreateImportFolders()
         {
-            System.IO.Directory.CreateDirectory(importSavePath.CompleteDirectory);
+            //System.IO.Directory.CreateDirectory(importSavePath.CompleteDirectory);
             System.IO.Directory.CreateDirectory(heightmapSavePath.CompleteDirectory);
 
         }
 
-        public List<FilePath> ListSaveImports()
-        {
-            return FilePath.ListFilesInStorageDir2(importSavePath);
-            //var files = System.IO.Directory.GetFiles(importSavePath.CompleteDirectory);
-            //List<string> list = new List<string>();
-            //foreach (var f in files)
-            //{
-            //    if (f.Contains(SaveStateMeta.FileEnd))
-            //    { 
-            //        list.Add(f);
-            //    }
-            //}
+        //public List<FilePath> ListSaveImports()
+        //{
+        //    return FilePath.ListFilesInStorageDir2(importSavePath);
+        //    //var files = System.IO.Directory.GetFiles(importSavePath.CompleteDirectory);
+        //    //List<string> list = new List<string>();
+        //    //foreach (var f in files)
+        //    //{
+        //    //    if (f.Contains(SaveStateMeta.FileEnd))
+        //    //    { 
+        //    //        list.Add(f);
+        //    //    }
+        //    //}
 
-            //return list;
-        }
+        //    //return list;
+        //}
 
         public List<string> ListHeightMaps()
         {
@@ -83,19 +94,7 @@ namespace VikingEngine.DSSWars.Data
         public SaveMeta()
         {
             saves = new SaveIterations(saveCount);
-            autosaves = new SaveIterations(saveCount);
         }
-
-        //public int SaveCount
-        //{
-        //    get { return saveCount; }
-        //    set
-        //    {
-        //        saveCount = value;
-        //        saves.AdjustLength(saveCount);
-        //        autosaves.AdjustLength(saveCount);
-        //    }
-        //}
 
         public void Save(IStreamIOCallback callBack)
         {
@@ -107,6 +106,43 @@ namespace VikingEngine.DSSWars.Data
             DataStream.FileToDiskManager.TryReadBinaryIO(path, read);
         }
 
+        
+        /// <summary>
+        /// Go through all files and restore the collection
+        /// </summary>
+        public void RefreshSaveMeta()
+        {
+           
+            new Timer.AsynchActionTrigger(Async_RefreshSaveMeta, true);
+        }
+        public void Async_RefreshSaveMeta()
+        {
+            var newsaves = new SaveIterations(saveCount);
+            FilePath rootPath = new FilePath( SaveStateMeta.SavesFolderFullPath, null, SaveStateMeta.MetaEnd, FilePathArea.Storage, false);
+            var list = FilePath.ListFilesInStorageDir2(rootPath);
+            for (int i = 0; i < list.Count; ++i)
+            {
+                var filePath = list[i];
+                filePath.FileName = SaveStateMeta.MetaName;
+                filePath.FileEnd = SaveStateMeta.MetaEnd;
+
+                if (filePath.Exists())
+                {
+                    var meta = new SaveStateMeta();
+                    DataStream.FileToDiskManager.TryReadBinaryIO(filePath, meta.read);
+                    newsaves.AddSave(meta);
+                }
+            }
+
+            saves = newsaves;
+            var menuState = Ref.gamestate as MainMenuState;
+            if (menuState != null)
+            {
+                menuState.RefreshMenuCall();
+            }
+
+            Save(null);
+        }
         public bool LoadClient(PFaction faction)
         {
             double latestTimeDiff = double.MaxValue;
@@ -145,23 +181,14 @@ namespace VikingEngine.DSSWars.Data
 
         public List<SaveStateMeta> listSaves()
         {
-            List<SaveStateMeta> allSaves = new List<SaveStateMeta>();
+            List<SaveStateMeta> allSaves = saves.saves.ToList();
 
-            foreach (var state in saves.saves)
-            {
-                if (state != null)
-                {
-                    allSaves.Add(state);
-                }
-            }
-            foreach (var state in autosaves.saves)
-            {
-                if (state != null)
-                {
-                    allSaves.Add(state);
-                }
-            }
-
+            //foreach (var state in saves.saves)
+            //{
+            //    allSaves.Add(state);
+                
+            //}
+          
             var sortedSaveStates = allSaves.OrderBy(state => state.saveDate).Reverse().ToList();
 
             return sortedSaveStates;
@@ -169,7 +196,7 @@ namespace VikingEngine.DSSWars.Data
 
         public int NextSaveIndex(bool auto)
         {
-           return (auto ? autosaves : saves).nextIndex;
+           return saves.nextIndex;
         }
 
         public int NextClientSaveIndex()
@@ -179,7 +206,7 @@ namespace VikingEngine.DSSWars.Data
 
         public void AddSave(SaveStateMeta save, IStreamIOCallback callback)
         {
-            (save.autosave ? autosaves : saves).AddSave(save);
+            saves.AddSave(save);
             Save(callback);
         }
         public void AddSave(ClientSaveMeta save)
@@ -196,7 +223,7 @@ namespace VikingEngine.DSSWars.Data
 
             saves.write(w);
 
-            autosaves.write(w); 
+            //autosaves.write(w); 
 
             clientSaves.write(w);
 
@@ -221,14 +248,12 @@ namespace VikingEngine.DSSWars.Data
                 //autosaves = new SaveIterations(saveCount);
 
                 saves.read(r, version);
-                autosaves.read(r, version);
+                //autosaves.read(r, version);
 
-                if (version >= 3)
-                { 
-                    clientSaves.read(r, version);
+                clientSaves.read(r, version);
 
-                    Debug.ReadCheck(r);
-                }
+                Debug.ReadCheck(r);
+                
 
                 fileCheck.end();
             }
@@ -246,64 +271,67 @@ namespace VikingEngine.DSSWars.Data
     class SaveIterations
     {
         public int nextIndex = 0;
-        public SaveStateMeta[] saves;
+        public List2<SaveStateMeta> saves;
 
         public SaveIterations(int length)
         {
-            saves = new SaveStateMeta[length];
+            saves = new List2<SaveStateMeta>(length);
         }
 
-        public void AdjustLength(int length)
-        {
-            if (length != saves.Length)
-            {
-                SaveStateMeta[] newSaves = new SaveStateMeta[length];
-                for (int i = 0; i < saves.Length && i < newSaves.Length; i++)
-                {
-                    newSaves[i] = saves[i];
-                }
-                saves = newSaves;
-            }
-        }
 
         public void AddSave(SaveStateMeta save)
         {
-            saves[Bound.Set(save.index, 0, saves.Length -1)] = save;
-            nextIndex = save.index + 1;
-            if (nextIndex >= saves.Length)
-            { 
-                nextIndex = 0;
+            bool replaced = false;
+
+            if (string.IsNullOrEmpty(save.customSave))
+            {
+                for (int i = 0; i < saves.Count; i++)
+                {
+                    if (saves[i] != null && saves[i].index == save.index)
+                    {
+                        saves[i] = save;
+                        replaced = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!replaced)
+            {
+                saves.Add(save);
+            }
+
+            if (string.IsNullOrEmpty(save.customSave))
+            {
+                nextIndex = save.index + 1;
+                if (nextIndex >= SaveMeta.saveCount)
+                {
+                    nextIndex = 0;
+                }
             }
         }
 
         public void write(System.IO.BinaryWriter w)
         {
             w.Write((byte)nextIndex);
-            w.Write((byte)saves.Length);
+            w.Write((ushort)saves.Count);
             
             foreach (var state in saves)
-            {
-                w.Write(state != null);
-                if (state != null)
-                {
-                    state.write(w);
-                }
+            {   
+                state.write(w);
             }
         }
         public void read(System.IO.BinaryReader r, int version)
         {
             nextIndex = r.ReadByte();
-            int length = r.ReadByte();
+            int count = r.ReadUInt16();
             
-            for (int i = 0; i < length; i++)
+            for (int i = 0; i < count; i++)
             {
-                if (r.ReadBoolean())
+                var state = new SaveStateMeta(r);
+                if (state.stateVersion == SaveGamestate.Version)
                 {
-                    var state = new SaveStateMeta(r);
-                    if (state.stateVersion == SaveGamestate.Version)
-                    {
-                        saves[i] = state;
-                    }
+                    saves.Add(state);
                 }
             }
 
@@ -312,10 +340,15 @@ namespace VikingEngine.DSSWars.Data
 
     class SaveStateMeta : IStreamIOCallback
     {
-        public static readonly string PlayMapDir = DssLib.ContentDir + "PlayMap" + DataStream.FilePath.Dir;
+        //public static readonly string PlayMapDir = DssLib.ContentDir + "PlayMap" + DataStream.FilePath.Dir;
 
-        const int Version = 6;
+        
+        public static readonly string RootFolder = $"Game saves_ver{SaveGamestate.Version}";
         public const string FileEnd = ".sav";
+        public const string FileName = "GameSave";
+        public const string MetaName = "meta";
+        public const string MetaEnd = ".mta";
+
         public DateTime saveDate;
         public TimeSpan playTime;
         public int localPlayerCount = 1;
@@ -327,53 +360,112 @@ namespace VikingEngine.DSSWars.Data
         /// Only for file preview
         /// </summary>
         public GameRuleset ruleset;
-        //public float setting_foodMulti = -1;
-        //public float setting_waterMulti = -1;
-        //public float setting_childMulti = -1;
-        //public float setting_craftMulti = -1;
 
+        const int Version = 6;
         public int metaVersion = Version;
         public int stateVersion= SaveGamestate.Version;
         
         public bool autosave;
         public int index;
+
+        public string customSave = null;
         public string playmap = null;
         public string import = null;
         public bool importedWorld = false;
 
-        public WorldMetaData worldmeta = null;
+        public Texture2D icon = null;
 
-        DataStream.FilePath filepath(bool auto, int index)
+        public WorldMetaData worldmeta = null;
+        public SaveStateMeta(bool autosave, string customSave)
         {
-            if (import != null)
+            this.customSave = customSave;
+            saveDate = DateTime.Now;
+            playTime = DssRef.time.TotalIngameTime();
+            localPlayerCount = DssRef.state.localPlayers.Count;
+
+            difficulty = DssRef.difficulty.TotalDifficulty();
+            gameMode = DssRef.difficulty.setting_gameMode;
+            worldmeta = DssRef.world.metaData;
+
+            this.autosave = autosave;
+            this.index = DssRef.storage.meta.NextSaveIndex(autosave);
+        }
+        public SaveStateMeta(System.IO.BinaryReader r)
+        {
+            read(r);
+        }
+
+        public void Path(out FilePath path, out FilePath metapath, out FilePath iconPath)
+        {
+            filepath(index, customSave, out path, out metapath, out iconPath);  
+        }
+
+        public static readonly string SavesFolderFullPath =Ref.steam.UserCloudPath + FilePath.Dir + RootFolder + FilePath.Dir + UGClib.WorkshopSavesLocalFolder + FilePath.Dir;
+
+        
+        void filepath(int index, string customSave, out FilePath path, out FilePath metapath, out FilePath iconPath)
+        {
+            string folderName = string.IsNullOrEmpty(customSave) ? "quicksave_" + index : customSave;
+            path = new FilePath(SavesFolderFullPath + FilePath.Dir + folderName, 
+                FileName, FileEnd, FilePathArea.Storage, false);
+            metapath = new FilePath(path.LocalDirectoryPath, MetaName, MetaEnd, FilePathArea.Storage, false);
+            iconPath = new FilePath(path.LocalDirectoryPath, "icon", ".png", FilePathArea.Storage, false);
+        }
+
+        public string TitleString()
+        {
+            if (string.IsNullOrEmpty(customSave))
             {
-                return new DataStream.FilePath(SaveMeta.ImportSaveFolder, TextLib.RemoveEnding(import, FileEnd.Length), FileEnd);
-            }
-            else if (playmap != null)
-            {
-                return new DataStream.FilePath(PlayMapDir, playmap, FileEnd,  FilePathArea.Content);
+                return DssRef.lang.Hud_Save + " " + index.ToString();
             }
             else
             {
-                return new DataStream.FilePath(Ref.steam.UserCloudPath, string.Format("DSS_{0}savestate{1}_v{2}", auto ? "auto_" : string.Empty, index, stateVersion), FileEnd);
+                return customSave;
             }
         }
 
-        public DataStream.FilePath Path => filepath(autosave, index);
-
-
-        public string TitleString()
-        { 
-            return (autosave? DssRef.lang.GameMenu_AutoSave : DssRef.lang.Hud_Save) + " " + index.ToString();
+        public void BeginLoadIcon()
+        {
+            if (icon == null)
+            {
+                new Timer.AsynchActionTrigger(async_loadIcon, true);                
+            }
         }
+        void async_loadIcon()
+        {
+            Path(out FilePath path, out FilePath metapath, out FilePath iconPath);
+            if (iconPath.Exists())
+            {
+                //DataStream.FileToDiskManager.TryReadBinaryIO(iconPath, readIcon);
+               icon = StreamLib.loadPngTexture(iconPath);
+            }
+        }
+
+        public void uploadSteamWorkshop()
+        {
+            Path(out FilePath path, out FilePath metapath, out FilePath iconPath);
+            var item = new SteamWrapping.WorkshopItem()
+            {
+                title = TitleString(),
+                folderPath = path,
+                iconpath = iconPath,
+                tags = new List<string>() { DssWorkshop.Save_Tag },
+                description =
+                    InfoString() + ". " + string.Format(HudLib.EngineVersionString, Engine.LoadContent.EngineVersion),
+            };
+
+            Ref.steam.BeginUpload(item);
+        }
+
+
         public string InfoString()
         {
-            string playTime = HudLib.TimeSpan_LongText(this.playTime);//Engine.LoadContent.CheckCharsSafety(this.playTime.ToString(), LoadedFont.Regular);
+            string playTime = HudLib.TimeSpan_LongText(this.playTime);
             string result = string.Empty;
             if (gameMode != GameModeMainType.NUM)
             {
                 LangLib.GameModeText(gameMode, out string caption, out _);
-                result += string.Format(DssRef.lang.Language_ItemCount_Colon,DssRef.lang.Settings_GameMode, caption) + Environment.NewLine;
+                result += string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_GameMode, caption) + Environment.NewLine;
             }
             result += string.Format(DssRef.lang.EndGameStatistics_Time, playTime) + Environment.NewLine;
             if (autosave)
@@ -389,10 +481,10 @@ namespace VikingEngine.DSSWars.Data
 
             //if (setting_foodMulti > 0)
             //{
-                result += string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_FoodMultiplier, TextLib.OneDecimal(ruleset.setting_foodMulti)) + Environment.NewLine +
-                    string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_WaterMultiplier, TextLib.OneDecimal(ruleset.setting_waterMulti)) + Environment.NewLine +
-                    string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_ChildMultiplier, TextLib.OneDecimal(ruleset.setting_childMulti)) + Environment.NewLine +
-                    string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_CraftMultiplier, TextLib.OneDecimal(ruleset.setting_craftMulti)) + Environment.NewLine;
+            //result += string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_FoodMultiplier, TextLib.OneDecimal(ruleset.setting_foodMulti)) + Environment.NewLine +
+            //    string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_WaterMultiplier, TextLib.OneDecimal(ruleset.setting_waterMulti)) + Environment.NewLine +
+            //    string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_ChildMultiplier, TextLib.OneDecimal(ruleset.setting_childMulti)) + Environment.NewLine +
+            //    string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_CraftMultiplier, TextLib.OneDecimal(ruleset.setting_craftMulti)) + Environment.NewLine;
 
             //}
 
@@ -402,14 +494,61 @@ namespace VikingEngine.DSSWars.Data
             }
 
             result += " [" + HudLib.Date(saveDate) + "]";
-            
+
             return result;
         }
 
-        public string ExportString()
+
+        public void toolTip(RichBoxContent content, object tag)
         {
-            return FilePath.SanitizeFileName( Path.FileName + "_" + string.Format(DssRef.lang.EndGameStatistics_Time, playTime) + "_" + string.Format(DssRef.lang.Settings_DifficultyLevel, difficulty) + "_seed" + worldmeta.worldId.seed);
+            string playTime = HudLib.TimeSpan_LongText(this.playTime);
+            //string result = string.Empty;
+            if (gameMode != GameModeMainType.NUM)
+            {
+                LangLib.GameModeText(gameMode, out string caption, out _);
+                content.text( string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_GameMode, caption));
+            }
+            content.text(string.Format(DssRef.lang.EndGameStatistics_Time, playTime));
+            if (autosave)
+            {
+                content.text(DssRef.lang.GameMenu_AutoSave + Environment.NewLine);
+            }
+
+            if (worldmeta != null)
+            {
+                content.text(string.Format(DssRef.lang.Settings_TotalDifficulty, difficulty));
+                   content.text( DssRef.lang.Lobby_MapSizeTitle + ": " + worldmeta.mapScale.SizeString());
+            }
+
+            //if (setting_foodMulti > 0)
+            //{
+            //result += string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_FoodMultiplier, TextLib.OneDecimal(ruleset.setting_foodMulti)) + Environment.NewLine +
+            //    string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_WaterMultiplier, TextLib.OneDecimal(ruleset.setting_waterMulti)) + Environment.NewLine +
+            //    string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_ChildMultiplier, TextLib.OneDecimal(ruleset.setting_childMulti)) + Environment.NewLine +
+            //    string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Settings_CraftMultiplier, TextLib.OneDecimal(ruleset.setting_craftMulti)) + Environment.NewLine;
+
+            //}
+
+            if (localPlayerCount > 1)
+            {
+                content.text(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Lobby_LocalMultiplayerEdit, localPlayerCount) );
+            }
+
+            content.text("[" + HudLib.Date(saveDate) + "]");
+
+            if (icon != null)
+            {
+                content.newLine();
+                var iconTex = new RbTexture(icon);
+                iconTex.LargeSizeSetup(1f);
+                content.Add(iconTex);
+            }
         }
+
+        //public string ExportString()
+        //{
+        //    return FilePath.SanitizeFileName( Path.FileName + "_" + string.Format(DssRef.lang.EndGameStatistics_Time, playTime) + "_" + string.Format(DssRef.lang.Settings_DifficultyLevel, difficulty) + "_seed" + worldmeta.worldId.seed);
+        //}
 
         public SaveStateMeta()
         {            
@@ -435,23 +574,7 @@ namespace VikingEngine.DSSWars.Data
             worldmeta = DssRef.world.metaData;
         }
 
-        public SaveStateMeta(bool autosave)
-        {
-            saveDate = DateTime.Now;
-            playTime = DssRef.time.TotalIngameTime();
-            localPlayerCount = DssRef.state.localPlayers.Count;
-            
-            difficulty = DssRef.difficulty.TotalDifficulty();
-            gameMode = DssRef.difficulty.setting_gameMode;
-            worldmeta = DssRef.world.metaData;
-
-            this.autosave = autosave;
-            this.index = DssRef.storage.meta.NextSaveIndex(autosave);
-        }
-        public SaveStateMeta(System.IO.BinaryReader r)
-        {
-            read(r);
-        }
+        
 
         public void write(System.IO.BinaryWriter w)
         {        
@@ -462,12 +585,9 @@ namespace VikingEngine.DSSWars.Data
             w.Write((byte)gameMode);
 
             ruleset.write(w, true);
-            //w.Write(setting_foodMulti);
-            //w.Write(setting_waterMulti);
-            //w.Write(setting_childMulti);
-            //w.Write(setting_craftMulti);
-
+           
             w.Write(autosave);
+            StreamLib.WriteString2(w, customSave);
             w.Write((byte)index);
             w.Write(saveDate.Ticks); 
             w.Write(playTime.Ticks);
@@ -492,21 +612,13 @@ namespace VikingEngine.DSSWars.Data
             if (metaVersion > Version) { return; }
 
             stateVersion = r.ReadInt32();
-
-
             gameMode = (GameModeMainType)r.ReadByte();
 
-
             ruleset.read(r, true);
-                //setting_foodMulti = r.ReadSingle();
-                //setting_waterMulti = r.ReadSingle();
-                //setting_childMulti = r.ReadSingle();
-                //setting_craftMulti = r.ReadSingle();
-           
-
-           
-                autosave = r.ReadBoolean();
-                index = r.ReadByte();
+                          
+            autosave = r.ReadBoolean();
+            customSave = StreamLib.ReadString2(r);
+            index = r.ReadByte();
             
 
             saveDate = new DateTime(r.ReadInt64());
@@ -519,9 +631,7 @@ namespace VikingEngine.DSSWars.Data
 
             importedWorld = r.ReadBoolean();
             
-
-             Debug.ReadCheck(r);
-            
+            Debug.ReadCheck(r);            
         }
 
         public int CompareTo(SaveStateMeta other)
@@ -531,10 +641,10 @@ namespace VikingEngine.DSSWars.Data
             return saveDate.CompareTo(other.saveDate);
         }
 
-        public void loadImportMeta()
-        {
-            DataStream.BeginReadWrite.BinaryIO(false, Path, null, readMetaOnly, this, true);
-        }
+        //public void loadImportMeta()
+        //{
+        //    DataStream.BeginReadWrite.BinaryIO(false, Path, null, readMetaOnly, this, true);
+        //}
 
         public void SaveComplete(bool save, int player, bool completed, byte[] value) 
         {

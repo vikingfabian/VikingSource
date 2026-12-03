@@ -1,25 +1,31 @@
-﻿using System;
+﻿using Microsoft.Xna.Framework.Graphics;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.AccessControl;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Interface.MapObjMenu;
+using VikingEngine.HUD.RichBox;
 
 
 namespace VikingEngine.DSSWars.Data
 {
     class SaveGamestate : AbsUpdateable, IStreamIOCallback
     {
-        public const int Version = 13;
-        public const int SubVersion = 155; 
+        public const int Version = 14;
+        public const int SubVersion = 155;
 
         MemoryStreamHandler memoryStream = new MemoryStreamHandler();
+        MemoryStreamHandler metamemoryStream = new MemoryStreamHandler();
+        Texture2D icon;
 
         bool dataReady = false;
+        bool metaReady = false;
         public bool complete = false;
         ObjectPointerCollection pointers;
         SaveStateMeta meta;
@@ -46,6 +52,7 @@ namespace VikingEngine.DSSWars.Data
                 {
                     var w = memoryStream.GetWriter();
                     writeGameState(w);
+
                     dataReady = true;
                 }
                 catch (Exception e)
@@ -53,13 +60,33 @@ namespace VikingEngine.DSSWars.Data
                     DebugExtensions.BlueScreen.ThreadException = e;
                 }
             });
+            Task.Factory.StartNew(() =>
+            {
+                try
+                {
+                    var w = metamemoryStream.GetWriter();
+                    meta.write(w);
+
+                    metaReady = true;
+                }
+                catch (Exception e)
+                {
+                    DebugExtensions.BlueScreen.ThreadException = e;
+                }
+            });
+
+            icon = Ref.draw.ShrinkTexture(DssRef.state.LocalHost().minimapPixelTexture.texture, 720, 512, DssRef.state.LocalHost().unitsPixelTexture.texture);
+
+            //iconReady = true;
+            
         }
 
         public void load()
         {
             DssRef.difficulty.setting_gameMode = meta.gameMode;
             DssRef.state.importedWorld = meta.importedWorld;
-            DataStream.BeginReadWrite.BinaryIO(false, meta.Path, null, readGameState, this, true);
+            meta.Path(out FilePath path, out FilePath metapath, out FilePath iconPath);
+            DataStream.BeginReadWrite.BinaryIO(false, path, null, readGameState, this, true);
         }
 
         public void SaveComplete(bool save, int player, bool completed, byte[] value)
@@ -139,14 +166,9 @@ namespace VikingEngine.DSSWars.Data
             
 
             //STATE
-            if (version.sub < 79)
-            {
-                DssRef.storage.read(r, true);
-            }
-            else
-            {
-               DssRef.storage.readGameSetup(r);
-            }
+            
+            DssRef.storage.readGameSetup(r);
+            
 
             MapObjMenu.InitGame();
             Debug.ReadCheck(r);
@@ -164,12 +186,17 @@ namespace VikingEngine.DSSWars.Data
 
         public override void Time_Update(float time_ms)
         {
-            if (dataReady)
+            if (dataReady && metaReady)
             { 
                 dataReady = false;
-                var path = meta.Path;
+                metaReady = false;
+                meta.Path(out FilePath path, out FilePath metapath, out FilePath iconPath);
+                
                 System.IO.Directory.CreateDirectory(path.CompleteDirectory);
+
                 new WriteByteArray(path, memoryStream, this);
+                new WriteByteArray(metapath, metamemoryStream, this);
+                StreamLib.saveTextureAsPNG(icon, iconPath);
             }
         }
 

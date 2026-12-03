@@ -2,10 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection.Metadata;
 using System.Text;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars;
 using VikingEngine.HUD.RichBox;
+using VikingEngine.HUD.RichBox.Artistic;
 
 namespace VikingEngine.SteamWrapping
 {
@@ -32,7 +34,7 @@ namespace VikingEngine.SteamWrapping
         private OnSubscribedItemsLoaded _onSubscribedItemsLoaded;
 
         bool displayAfterUpload = true;
-
+        public bool isBugReport = false;
         public bool DisplayAfterUploadProperty(object tag, bool set, bool value)
         {
             if (set)
@@ -40,6 +42,14 @@ namespace VikingEngine.SteamWrapping
                 displayAfterUpload = value;
             }
             return displayAfterUpload;
+        }
+        public bool BugReportProperty(object tag, bool set, bool value)
+        {
+            if (set)
+            {
+                isBugReport = value;
+            }
+            return isBugReport;
         }
 
         PublishedFileId_t previusUpload = PublishedFileId_t.Invalid;
@@ -64,8 +74,12 @@ namespace VikingEngine.SteamWrapping
             SteamFriends.ActivateGameOverlayToWebPage(url);
         }
         public void BeginUpload(WorkshopItem workShopItem)
-        { 
-
+        {
+            if (isBugReport)
+            {
+                workShopItem.SetupAsBugReport();
+                isBugReport = false;
+            }
             if (workshopUploadState == WorkshopUploadState.Uploading)
             {
                 throw new Exception("Workshop upload is already in progress");
@@ -231,6 +245,24 @@ namespace VikingEngine.SteamWrapping
 
         }
 
+        public void optionsToHud(RichBoxContent content, bool bugReportOption)
+        {
+            if (isInitialized)
+            {
+                content.newLine();
+                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Display upload") },
+                    DisplayAfterUploadProperty, null)
+                { enabled = true });
+
+                content.newLine();
+                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Send as bug report") },
+                    BugReportProperty, null)
+                { enabled = true });
+            }
+        }
+
         /// <summary>
         /// Queries the user's subscribed items, optionally filtering by required or excluded tags.
         /// Example: QuerySubscribedItems(onComplete, requiredTag: "Maps", excludedTag: "SaveFiles");
@@ -341,6 +373,7 @@ namespace VikingEngine.SteamWrapping
     }
     public struct WorkshopItem
     {
+        public const string BugReport_Tag = "Bug  report";
         /// <summary>
         /// tags will place items in a category
         /// </summary>
@@ -371,6 +404,13 @@ namespace VikingEngine.SteamWrapping
             path.FileName = "workshop_id";
             path.FileEnd = ".txt";
             return path;
+        }
+
+        public void SetupAsBugReport()
+        {
+            title = "*BUG REPORT* " + title;
+            description = "BUG REPORT FOR THE DEVELOPER: [please describe the issue]" + Environment.NewLine + description;
+            tags.Add(BugReport_Tag);
         }
     }
     public struct SubscribedWorkshopItem

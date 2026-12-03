@@ -133,7 +133,6 @@ namespace VikingEngine.DSSWars.Players
 
         public FactionPixelTexture factionPixelTexture;
         public FactionPixelTexture minimapPixelTexture;
-
         public UnitsPixelTexture unitsPixelTexture;
         public int BlackMarketCount = 500;
         public int PrevCityCount = 1;
@@ -1980,6 +1979,7 @@ namespace VikingEngine.DSSWars.Players
         public MapDetailLayerType mapLayer()
         {
             if (MapLayerManager.CameraIndexToView == null ||
+                playerData.view.ScreenIndex < 0 ||
                 MapLayerManager.CameraIndexToView[playerData.view.ScreenIndex] == null)
             {
                 return MapDetailLayerType.Layer2_Mid;

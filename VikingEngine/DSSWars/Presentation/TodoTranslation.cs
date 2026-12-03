@@ -20,6 +20,11 @@ namespace VikingEngine.DSSWars.Presentation
 
     partial class TodoTranslation
     {
+        public string Hud_QuickSave => "Quick save";
+        public string Hud_QuickSave_Description => "These saves are recycled. Map saves are huge and could fill up your hard drive";
+        public string Hud_SaveAs => "Save As";
+        public string Hud_SaveAs_Description => "Name a protected save file";
+
         public string Hud_TotalIncomePerMinute => "Total income/minute";
         public string Tab_Market => "Market";
 

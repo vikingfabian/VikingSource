@@ -33,14 +33,10 @@ namespace VikingEngine
         {
             iconPath.FileEnd = ".png";
 
-
-            //const int Size = 64;
-
             try
             {
                 using (FileStream stream = new FileStream(iconPath.CompletePath(true), FileMode.Create))
                 {
-                    //renderModel().SaveAsPng(stream, Size, Size);
                     using (GpuResourceSync.Acquire())
                     {
                         texture.SaveAsPng(stream, texture.Width, texture.Height);
@@ -54,7 +50,34 @@ namespace VikingEngine
 #endif
             }
         }
+        public static Texture2D loadPngTexture(FilePath iconPath)
+        {
+            iconPath.FileEnd = ".png";
 
+            try
+            {
+                string path = iconPath.CompletePath(false);
+                if (!File.Exists(path))
+                {
+                    return null;
+                }
+
+                using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read))
+                {
+                    using (GpuResourceSync.Acquire())
+                    {
+                        return Texture2D.FromStream(Draw.graphicsDeviceManager.GraphicsDevice, stream);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+#if DEBUG
+                throw;
+#endif
+                return null;
+            }
+        }
         public static float ReadFloatFromPercentU16(BinaryReader r, float max)
         {
             ushort encoded = r.ReadUInt16();

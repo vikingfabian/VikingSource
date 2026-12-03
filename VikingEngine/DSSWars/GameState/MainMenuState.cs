@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DataStream;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Data;
@@ -86,7 +87,7 @@ namespace VikingEngine.DSSWars
         const string UnderMenu_GameOverResults_View = "gameresults_view";
         const string UnderMenu_leaderboards = "leaderboard";
 
-const string UnderMenu_ListFlags = "list_flags";
+        const string UnderMenu_ListFlags = "list_flags";
         const string UnderMenu_EditFlagsOptions = "selectFlagEditOptions";
         SaveStateMeta loadGame = null;
         MessageGroup_Editor messages;
@@ -164,10 +165,10 @@ const string UnderMenu_ListFlags = "list_flags";
             }
 
 #if DEBUG
-            for (int i = 0; i < 20; ++i)
-            {
-                StreamLib.TestGrowingWriter_UShort(Ref.rnd.Int(1000000000));
-            }
+            //for (int i = 0; i < 20; ++i)
+            //{
+            //    StreamLib.TestGrowingWriter_UShort(Ref.rnd.Int(1000000000));
+            //}
             //SpottedArray<TestClass> list = new SpottedArray<TestClass>();
 
             //for (int i = 0; i < 10; i++)
@@ -253,7 +254,11 @@ const string UnderMenu_ListFlags = "list_flags";
             //}
 
 #endif
-
+            var saves = DssRef.storage.meta.listSaves();
+            if (arraylib.HasMembers(saves))
+            {
+                saves.First().BeginLoadIcon();
+            }
             FirstTimeLoad = false;
         }
 
@@ -280,10 +285,16 @@ const string UnderMenu_ListFlags = "list_flags";
             }
         }
 
+        public void RefreshMenuCall()
+        {
+            if (underMenu != null)
+            {
+                underMenu.needRefresh = true;
+            }
+        }
+
         void refreshUnderMenu()
         {
-            
-
             switch (underMenu.menuStack.LastOrDefault())
             {
                 case UnderMenu_NewGame:
@@ -300,7 +311,7 @@ const string UnderMenu_ListFlags = "list_flags";
                 case GameMenuSystem.UnderMenu_Options_Mouse:
                 case GameMenuSystem.UnderMenu_Options_Keyboard:
                 case GameMenuSystem.UnderMenu_Options_Keyboard_Key:
-                    GameMenuSystem.refreshPage(underMenu, true, out _);
+                    new GameMenuSystem().refreshPage(underMenu, true, out _);
                     break;
 
                 case UnderMenu_GameOverResults:
@@ -329,7 +340,7 @@ const string UnderMenu_ListFlags = "list_flags";
                     break;
 
                 case UnderMenu_ListSaves:
-                    listSaves2();
+                    listSaves();
                     break;
                 case UnderMenu_ListSavesForExport:
                     exportSave_listsaves2();
@@ -1181,7 +1192,7 @@ const string UnderMenu_ListFlags = "list_flags";
                     new RbText(DssRef.lang.GameMenu_ContinueFromSave, HudLib.Color_SuperPrimary/*, new Color(165, 144, 82)*/),
                     //new RbTab(MoreArrowTabbing),
                 },
-                new RbAction1Arg<SaveStateMeta>(continueFromSave, saves[0]), new RbTooltip_Text(saves[0].InfoString()));
+                new RbAction1Arg<SaveStateMeta>(continueFromSave, saves[0]), new RbTooltip(saves[0].toolTip));
                 btn.fillWidth = true;
                 content.Add(btn);
             }
@@ -2823,7 +2834,13 @@ const string UnderMenu_ListFlags = "list_flags";
         //    return DssRef.storage.runTutorial;
         //}
 
-        
+        //public void refreshUnderMenu()
+        //{
+        //    if (underMenu != null)
+        //    {
+        //        underMenu.Refresh();
+        //    }
+        //}
 
         void refreshSplitScreen()
         {
@@ -3294,7 +3311,7 @@ const string UnderMenu_ListFlags = "list_flags";
             underMenu.OpenMenu(content, UnderMenu_GameOverResults_View);
         }
 
-        void listSaves2()
+        void listSaves()
         {
             var saves = DssRef.storage.meta.listSaves();
 
@@ -3303,8 +3320,8 @@ const string UnderMenu_ListFlags = "list_flags";
 
             for (int i = 0; i < saves.Count; ++i)
             {
-                var save = saves[i];
-
+                var savemeta = saves[i];
+                savemeta.BeginLoadIcon();
                 content.newLine();
 
                 //var moreArrow = new RbImage(moreOptArrow, MoreArrowScale);
@@ -3313,28 +3330,55 @@ const string UnderMenu_ListFlags = "list_flags";
                 var btn = new ArtButton(RbButtonStyle.Primary, HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember> {
                         new RbImage(SpriteName.WarsHudIconOpen),
                         new RbSpace(),
-                        new RbText(save.TitleString()),
+                        new RbText(savemeta.TitleString()),
+                        new RbSpace()
                         //new RbTab(MoreArrowTabbing),
                         //moreArrow,
-                    }),
-                    new RbAction1Arg<SaveStateMeta>(loadFileClick, save), 
-                    new RbTooltip_Text(save.InfoString()));
+                    }, false),
+                    new RbAction1Arg<SaveStateMeta>(loadFileClick, savemeta),
+                    new RbTooltip(savemeta.toolTip));
 
-                btn.fillWidth = true;
+                //btn.fillWidth = true;
                 content.Add(btn);
+
+                content.space();
+                if (Ref.steam.isInitialized)
+                {
+                    content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember>{
+                        new RbImage(SpriteName.SteamIcon),
+                        new RbSpace(0.5f),
+                        new RbImage(SpriteName.WarsHudIconExport),                        
+                    }, new RbAction(savemeta.uploadSteamWorkshop), new RbTooltip_Text("Upload to Steam workshop")));
+                }
+
+                content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember>{
+                            new RbImage(SpriteName.EditorRemoveCross),
+                    }, new RbAction(DssRef.storage.meta.RefreshSaveMeta)));
             }
 
             content.newParagraph();
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember>{
+                    new RbImage(SpriteName.WarsHudIconReset),
+                    new RbSpace(0.5f),
+                    new RbText("Reload")},
+                   new RbAction(DssRef.storage.meta.RefreshSaveMeta)));
 
-            SaveStateMeta exportPath = new SaveStateMeta();
-            exportPath.import = " ";
-            var tooltip = new RbTooltip_Text(string.Format(DssRef.lang.ExportImportDescription, exportPath.Path.CompleteDirectory));
+            Ref.steam.optionsToHud(content, true);
+            //content.newLine();
+            //content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { 
+            //    new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Display upload") }, 
+            //    Ref.steam.DisplayAfterUploadProperty, null) { enabled = true });
 
-            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconExport), new RbSpace() ,new RbText(DssRef.lang.Lobby_ExportSave) },
-                new RbAction2Arg<string, StackOption>(openUnderMenu, UnderMenu_ListSavesForExport, StackOption.Stack), tooltip));
-            
-            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconImport), new RbSpace(), new RbText(DssRef.lang.Lobby_ImportSave) },
-                new RbAction(importSaves2), tooltip));
+
+            //SaveStateMeta exportPath = new SaveStateMeta();
+            //exportPath.import = " ";
+            //var tooltip = new RbTooltip_Text(string.Format(DssRef.lang.ExportImportDescription, exportPath.Path.CompleteDirectory));
+
+            //content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconExport), new RbSpace() ,new RbText(DssRef.lang.Lobby_ExportSave) },
+            //    new RbAction2Arg<string, StackOption>(openUnderMenu, UnderMenu_ListSavesForExport, StackOption.Stack), tooltip));
+
+            //content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconImport), new RbSpace(), new RbText(DssRef.lang.Lobby_ImportSave) },
+            //    new RbAction(importSaves2), tooltip));
 
             //new GuiSectionSeparator(layout);
             //new GuiTextButton(DssRef.lang.Lobby_ExportSave, string.Format(DssRef.lang.Lobby_ExportSave_Description, SaveMeta.ImportSaveFolder), exportSave_listsaves, true, layout);
@@ -3393,9 +3437,9 @@ const string UnderMenu_ListFlags = "list_flags";
                     new RbText(save.TitleString()),
                     },
                     new RbAction1Arg<SaveStateMeta>(exportSaveSelected, save),
-                    new RbTooltip_Text(save.InfoString()));
+                    new RbTooltip(save.toolTip));
 
-                btn.fillWidth = true;
+                //btn.fillWidth = true;
                 content.Add(btn);
             }
             
@@ -3404,6 +3448,7 @@ const string UnderMenu_ListFlags = "list_flags";
 
         void exportSaveSelected(SaveStateMeta saveMeta)
         {
+            /*
             SaveStateMeta exportPath = new SaveStateMeta();
             //exportPath.storageSetup();
             exportPath.import = saveMeta.ExportString();
@@ -3418,6 +3463,7 @@ const string UnderMenu_ListFlags = "list_flags";
             content.Add(new RbText(exportPath.Path.CompletePath(true), HudLib.InfoYellow_Light));
             messages.Add(content);
             //mainMenu2();
+            */
         }
 
         bool importSavesMenu = false;
@@ -3453,9 +3499,9 @@ const string UnderMenu_ListFlags = "list_flags";
 
         void loadSaveImportsList_async2()
         {
-            var list = DssRef.storage.meta.ListSaveImports();
+            //var list = DssRef.storage.meta.ListSaveImports();
 
-            new Timer.Action1ArgTrigger<List<FilePath>>(listImports2, list);
+            //new Timer.Action1ArgTrigger<List<FilePath>>(listImports2, list);
         }
 
         

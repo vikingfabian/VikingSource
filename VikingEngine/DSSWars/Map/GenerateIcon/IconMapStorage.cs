@@ -25,7 +25,7 @@ namespace VikingEngine.DSSWars.Map.Map2
         {
             saveFileName = FilePath.SanitizeFileName(saveFileName);
             path = new FilePath(MapSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder + FilePath.Dir + saveFileName, saveFileName, FileEnd,  FilePathArea.Storage, false);
-            iconPath = new FilePath(MapSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder + FilePath.Dir + saveFileName, "icon", ".png", FilePathArea.Storage, false);
+            iconPath = new FilePath(path.LocalDirectoryPath, "icon", ".png", FilePathArea.Storage, false);
             return path;
         }
 

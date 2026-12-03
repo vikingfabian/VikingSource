@@ -848,7 +848,7 @@ namespace VikingEngine.DSSWars
             {
                 if (cutScene == null)
                 {
-                    new SaveScene(true);
+                    new SaveScene(true, null);
                 }
             }
             AutoSaveTimeStamp.setNow();

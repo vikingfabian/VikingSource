@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DataStream;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Data;
@@ -75,7 +76,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                 saveFileName = string.Empty;
             }
             path = new FilePath(MapSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder + FilePath.Dir + saveFileName, saveFileName, FileEnd, FilePathArea.Storage, false);
-            iconPath = new FilePath(MapSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder + FilePath.Dir + saveFileName, "icon", ".png", FilePathArea.Storage, false);
+            iconPath = new FilePath(path.LocalDirectoryPath, "icon", ".png", FilePathArea.Storage, false);
             return path;
         }
 
@@ -88,7 +89,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                 title = metaData.name,
                 folderPath = path,
                 iconpath = iconPath,
-                tags = new List<string>() { Data.DssWorkshop.Flag_Tag },
+                tags = new List<string>() { DssWorkshop.Flag_Tag },
                 description =
                     $"Flag design. {string.Format(HudLib.EngineVersionString, Engine.LoadContent.EngineVersion)}.",
             };
@@ -229,7 +230,7 @@ namespace VikingEngine.DSSWars.Players.Profile
         {
             if (Ref.steam.isInitialized)
             {
-                Ref.steam.QuerySubscribedItems(OnSubscribedItemsLoaded, Data.DssWorkshop.Flag_Tag, null);
+                Ref.steam.QuerySubscribedItems(OnSubscribedItemsLoaded, DssWorkshop.Flag_Tag, null);
             }
             else
             {

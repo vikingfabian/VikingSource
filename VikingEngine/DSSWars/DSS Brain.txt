@@ -119,6 +119,7 @@ Other
 * Truce timer is pinned to hud
 * Made the dark horde slow and idle
 * All animal pens have double upkeep, and predators have meat upkeep
+* Saves are now in two categories, quicksaves and named saves. 
 
 Black Bolt Industries
 * Made an evil factory puzzle game in a one week game jam. Available as extra content.

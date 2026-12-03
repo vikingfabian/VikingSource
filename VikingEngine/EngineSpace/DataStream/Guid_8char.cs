@@ -25,6 +25,10 @@ namespace VikingEngine
 
         public void write(System.IO.BinaryWriter w)
         {
+            if (string.IsNullOrEmpty(_value))
+            {
+                _value = Empty._value;
+            }
             w.Write(_value.ToCharArray());
         }
         public static Guid_8char Read(System.IO.BinaryReader r)

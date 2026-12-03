@@ -8,6 +8,7 @@ using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Map.Generate;
 using VikingEngine.DSSWars.Map.Map2;
@@ -305,7 +306,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
                 //itemDescription = "none",
                 folderPath = path,
                 iconpath = iconPath,
-                tags = new List<string>() { Data.DssWorkshop.IconMap_Tag },
+                tags = new List<string>() { DssWorkshop.IconMap_Tag },
             };
 
             result.description =

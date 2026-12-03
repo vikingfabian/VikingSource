@@ -7,8 +7,8 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DataStream;
-using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameState.MapEditor;
 using VikingEngine.DSSWars.Interface.MapObjMenu;
 using VikingEngine.DSSWars.Map.Generate;
@@ -759,7 +759,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             state.process = ProcessState.Loading;
             menu.Refresh(content);
 
-            Ref.steam.QuerySubscribedItems(OnWorkshopSubscribedItemsLoaded, Data.DssWorkshop.IconMap_Tag);
+            Ref.steam.QuerySubscribedItems(OnWorkshopSubscribedItemsLoaded, DssWorkshop.IconMap_Tag);
 
         }
 
