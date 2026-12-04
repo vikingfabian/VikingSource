@@ -1181,7 +1181,30 @@ namespace VikingEngine.DSSWars
                 btn.fillWidth = true;
                 content.Add(btn);
             }
-           
+
+            if (DssRef.DlcSupporter.owned)
+            {
+                content.newParagraph();
+                content.text("Supporter bonus: Advisor sound", HudLib.TitleColor_Label);
+                DropDownBuilder advisorDropdown = new DropDownBuilder("advisor_sound");
+                {
+                    for (int i = 0; i < (int)AdvisorSoundType.NUM; i++)
+                    {
+                        AdvisorSoundType type = (AdvisorSoundType)i;
+                        bool isSelected = DssRef.storage.advisorSoundType == (AdvisorSoundType)type;
+                        advisorDropdown.AddOption(type.ToString(), isSelected, false, new RbAction1Arg<AdvisorSoundType>((AdvisorSoundType selected) =>
+                        {
+                            DssRef.storage.advisorSoundType = selected;
+                            SoundLib.LoadAdvisorSounds(true);
+                            topMenu.CloseDropDown();
+                        }, type), null);
+
+                    }
+                }
+                advisorDropdown.Build(content, SpriteName.NO_IMAGE, "Sound", topMenu);
+
+            }
+
 #endif
             content.newParagraph();
             {
@@ -2834,6 +2857,11 @@ namespace VikingEngine.DSSWars
                 {
                     refreshUnderMenu();
                 }
+            }
+
+            if (topMenu.needRefresh)
+            {
+                mainMenu();
             }
 
             if (networkMenu != null)

@@ -50,6 +50,8 @@ namespace VikingEngine.DSSWars.Data
         public GameRuleset ruleset = new GameRuleset();
         public GameRuleset ruleset_instance = new GameRuleset();
 
+        public AdvisorSoundType advisorSoundType = AdvisorSoundType.Default;
+
         public List<int> mutedSongs = new List<int>();
 
         public GameStorage()
@@ -155,7 +157,7 @@ namespace VikingEngine.DSSWars.Data
             }
             DataStream.BeginReadWrite.BinaryIO(true, path, write, null, callBack, true);
         }
-        public const int Version = 39;
+        public const int Version = 40;
         public void writeGameSetup(System.IO.BinaryWriter w)
         {
             w.Write(Version);
@@ -204,6 +206,8 @@ namespace VikingEngine.DSSWars.Data
                 w.Write(s);
             }
             w.Write(blockImportAchievements);
+
+            w.Write((byte)advisorSoundType);
 
             Debug.WriteCheck(w);
             
@@ -299,6 +303,11 @@ namespace VikingEngine.DSSWars.Data
                 if (version >= 30)
                 {
                     blockImportAchievements = r.ReadBoolean();
+                }
+
+                if (version >= 40)
+                {
+                    advisorSoundType = (AdvisorSoundType)r.ReadByte();
                 }
 
                 Debug.ReadCheck(r);

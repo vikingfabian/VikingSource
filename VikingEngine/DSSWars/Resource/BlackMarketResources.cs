@@ -55,7 +55,8 @@ namespace VikingEngine.DSSWars.Resource
 
         public static void AiPurchaseUpdate(City city, Faction faction)
         {
-            if (city != null && city.pfaction.GetFaction().GetGold(city) > 1000000) 
+            if (faction != null && city != null && 
+                city.pfaction.GetFaction().GetGold(city) > 1000000) 
             {
                 for (int i = 0; i < 3; i++)
                 {
