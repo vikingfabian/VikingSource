@@ -67,10 +67,10 @@ namespace VikingEngine.DSSWars.Players.Profile
         public Color col8_Leader = Color.SaddleBrown;
 
         public FlagDesign flagDesign;
+        public MoralSide moralSide = MoralSide.Neutral;
+        public PlayerRelation playerRelation = PlayerRelation.Neutral;
         public FactionFlavorType factionFlavorType = FactionFlavorType.Other;
-
-        public CharacterProfile character = new CharacterProfile();
-
+        public int defaultAggressionLevel = AbsPlayer.AggressionLevel0_Passive;
         public Sprite sprite;
 
         public void autoAltColor()
@@ -512,6 +512,40 @@ namespace VikingEngine.DSSWars.Players.Profile
         Tunic, 
         Pants, 
         Leader,
+        NUM
+    }
+
+    enum FactionFlavorType : byte
+    {
+        Other,
+        Horse,
+        Mountain,
+        Noble,
+        Sea,
+        Forest,
+        Mystical,
+        Warrior,
+        People,
+        Desert,
+        City,
+    }
+
+    enum MoralSide
+    {
+        Neutral,
+        Light,
+        Dark,
+
+        NUM
+    }
+
+    enum PlayerRelation
+    { 
+        Good,
+        Neutral,
+        Enemy,
+        Nemesis,
+
         NUM
     }
 }

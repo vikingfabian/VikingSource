@@ -12,6 +12,7 @@ using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Event;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.LootFest.Players;
 
 namespace VikingEngine.DSSWars.Players
@@ -187,7 +188,7 @@ namespace VikingEngine.DSSWars.Players
                             var nFaction = nCity.pfaction.GetFaction();
                             if (nFaction != null &&
                                 nFaction != pfaction.GetFaction() &&
-                                nFaction.diplomaticSide != DiplomaticSide.Light &&
+                                nFaction.diplomaticSide != MoralSide.Light &&
                                 !DssRef.world.diplomacy.PositiveRelationWithPlayer(nFaction))
                             {
                                 if (servantFactions == null)

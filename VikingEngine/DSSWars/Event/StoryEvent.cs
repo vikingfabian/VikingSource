@@ -11,6 +11,7 @@ using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Players;
+using VikingEngine.DSSWars.Players.Profile;
 
 namespace VikingEngine.DSSWars.Event
 {
@@ -473,7 +474,7 @@ namespace VikingEngine.DSSWars.Event
                         var player = check.pfaction.GetPlayer();
                         if (player != null &&
                             player.IsBot() &&
-                            player.pfaction.GetFaction().diplomaticSide != DiplomaticSide.Dark &&
+                            player.pfaction.GetFaction().player.profile.flag.moralSide != MoralSide.Dark &&
                             check.cityType < CityType.Capital &&
                             DssRef.world.diplomacy.GetRelation(check.pfaction, p.pfaction).Relation >= RelationType.RelationType0_Neutral)
                         {
@@ -1251,7 +1252,7 @@ namespace VikingEngine.DSSWars.Event
                 }
 
                 if (DssRef.world.diplomacy.NegativeRelationWithPlayer(factionC.sel) ||
-                    factionC.sel.diplomaticSide == DiplomaticSide.Dark)
+                    factionC.sel.diplomaticSide == MoralSide.Dark)
                 {
                     darkLordAllies.Add(factionC.sel.pfaction);
                 }

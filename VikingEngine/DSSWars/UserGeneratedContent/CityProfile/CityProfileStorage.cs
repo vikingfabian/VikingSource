@@ -226,6 +226,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
 
             Ref.steam.QuerySubscribedItems(OnSubscribedItemsLoaded, DssWorkshop.CityProfile_Tag, null);
         }
+
         void OnSubscribedItemsLoaded(bool success, List<SubscribedWorkshopItem> items, int totalPages)
         {
             profiles.AddCapacity(items.Count);

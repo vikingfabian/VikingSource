@@ -14,20 +14,26 @@ namespace VikingEngine.DSSWars.Players.Profile
 {
     struct PlayerProfile
     {
-        public const int MaxNamedCityCount = 4;
+        //public const int MaxNamedCityCount = 4;
 
         //public int characterIndex;
+        public Guid_8char id = Guid_8char.Null;
+
         public string name;
+        public string workshopPath = null;
         public CharacterProfile character = new CharacterProfile(-1);
         public FlagAndColor flag;
-
-        public string city1;
-        public string city2;
-        public string city3;
-        public string city4;
+        public FlatArray_Three<string> cityNames = new FlatArray_Three<string>();
+        //public string city1;
+        //public string city2;
+        //public string city3;
+        //public string city4;
 
         public int StorageIndex = -1;
         public bool casualControls = false;
+        public bool useCustomProfile = true;
+        public bool customProfile => id.HasValue();
+        public bool needsSave = false;
 
         public PlayerProfile(int index)
         { 
@@ -103,43 +109,44 @@ namespace VikingEngine.DSSWars.Players.Profile
             return result;
         }
 
-        public void AddCity(string cityName)
-        {
-            if (string.IsNullOrEmpty(city1))
-                city1 = cityName;
-            else if (string.IsNullOrEmpty(city2))
-                city2 = cityName;
-            else if (string.IsNullOrEmpty(city3))
-                city3 = cityName;
-            else if (string.IsNullOrEmpty(city4))
-                city4 = cityName;
-            else
-                throw new InvalidOperationException("Maximum of 4 cities already assigned.");
-        }
+        //public void AddCity(string cityName)
+        //{
+        //    if (string.IsNullOrEmpty(city1))
+        //        city1 = cityName;
+        //    else if (string.IsNullOrEmpty(city2))
+        //        city2 = cityName;
+        //    else if (string.IsNullOrEmpty(city3))
+        //        city3 = cityName;
+        //    else if (string.IsNullOrEmpty(city4))
+        //        city4 = cityName;
+        //    else
+        //        throw new InvalidOperationException("Maximum of 4 cities already assigned.");
+        //}
 
         public void RenameCity(int index, string newName)
         {
-            switch (index)
-            {
-                case 0: city1 = newName; break;
-                case 1: city2 = newName; break;
-                case 2: city3 = newName; break;
-                case 3: city4 = newName; break;
-                default: throw new ArgumentOutOfRangeException(nameof(index), "Index must be between 0 and 3.");
-            }
+            cityNames[index] = newName;
+            //switch (index)
+            //{
+            //    case 0: city1 = newName; break;
+            //    case 1: city2 = newName; break;
+            //    case 2: city3 = newName; break;
+            //    case 3: city4 = newName; break;
+            //    default: throw new ArgumentOutOfRangeException(nameof(index), "Index must be between 0 and 3.");
+            //}
         }
 
-        public void RemoveCity(int index)
-        {
-            switch (index)
-            {
-                case 0: city1 = null; break;
-                case 1: city2 = null; break;
-                case 2: city3 = null; break;
-                case 3: city4 = null; break;
-                default: throw new ArgumentOutOfRangeException(nameof(index), "Index must be between 0 and 3.");
-            }
-        }
+        //public void RemoveCity(int index)
+        //{
+        //    //switch (index)
+        //    //{
+        //    //    case 0: city1 = null; break;
+        //    //    case 1: city2 = null; break;
+        //    //    case 2: city3 = null; break;
+        //    //    case 3: city4 = null; break;
+        //    //    default: throw new ArgumentOutOfRangeException(nameof(index), "Index must be between 0 and 3.");
+        //    //}
+        //}
 
         const int Version = 3;
 
@@ -190,10 +197,10 @@ namespace VikingEngine.DSSWars.Players.Profile
                 EightBit bools = new EightBit(
                     customCharacter,
                     customFlag,
-                    TextLib.HasValue(city1),
-                    TextLib.HasValue(city2),
-                    TextLib.HasValue(city3),
-                    TextLib.HasValue(city4),
+                    //TextLib.HasValue(city1),
+                    //TextLib.HasValue(city2),
+                    //TextLib.HasValue(city3),
+                    //TextLib.HasValue(city4),
                     TextLib.HasValue(name),
                     casualControls);
 
@@ -218,10 +225,10 @@ namespace VikingEngine.DSSWars.Players.Profile
                     flag.write(w);
                 //}
 
-                if (TextLib.HasValue(city1)) StreamLib.WriteString(w, city1);
-                if (TextLib.HasValue(city2)) StreamLib.WriteString(w, city2);
-                if (TextLib.HasValue(city3)) StreamLib.WriteString(w, city3);
-                if (TextLib.HasValue(city4)) StreamLib.WriteString(w, city4);
+                //if (TextLib.HasValue(city1)) StreamLib.WriteString(w, city1);
+                //if (TextLib.HasValue(city2)) StreamLib.WriteString(w, city2);
+                //if (TextLib.HasValue(city3)) StreamLib.WriteString(w, city3);
+                //if (TextLib.HasValue(city4)) StreamLib.WriteString(w, city4);
                 if (TextLib.HasValue(name)) StreamLib.WriteString(w, name);
             
         }
@@ -270,20 +277,20 @@ namespace VikingEngine.DSSWars.Players.Profile
             flag.read(r);
             //}
 
-            city1 = hasCity1 ? StreamLib.ReadString(r) : null;
-            city2 = hasCity2 ? StreamLib.ReadString(r) : null;
-            city3 = hasCity3 ? StreamLib.ReadString(r) : null;
-            city4 = hasCity4 ? StreamLib.ReadString(r) : null;
+            //city1 = hasCity1 ? StreamLib.ReadString(r) : null;
+            //city2 = hasCity2 ? StreamLib.ReadString(r) : null;
+            //city3 = hasCity3 ? StreamLib.ReadString(r) : null;
+            //city4 = hasCity4 ? StreamLib.ReadString(r) : null;
             name = hasName ? StreamLib.ReadString(r) : null;
             
             
         }
 
-        public int NamedCityCount =>
-            (string.IsNullOrEmpty(city1) ? 0 : 1) +
-            (string.IsNullOrEmpty(city2) ? 0 : 1) +
-            (string.IsNullOrEmpty(city3) ? 0 : 1) +
-            (string.IsNullOrEmpty(city4) ? 0 : 1);
+        //public int NamedCityCount =>
+        //    (string.IsNullOrEmpty(city1) ? 0 : 1) +
+        //    (string.IsNullOrEmpty(city2) ? 0 : 1) +
+        //    (string.IsNullOrEmpty(city3) ? 0 : 1) +
+        //    (string.IsNullOrEmpty(city4) ? 0 : 1);
 
        
 

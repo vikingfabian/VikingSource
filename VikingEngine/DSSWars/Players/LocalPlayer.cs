@@ -29,6 +29,7 @@ using VikingEngine.DSSWars.Map.MapModels;
 using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.DSSWars.Players.Orders;
 using VikingEngine.DSSWars.Players.PlayerControls;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Stockpile;
 using VikingEngine.DSSWars.Work;
@@ -302,7 +303,7 @@ namespace VikingEngine.DSSWars.Players
                 profile.casualControls &= Ref.netsett.remoteHostSettings.hostSettings.allowCasualControls;
             }
             
-            pfaction.GetFaction().diplomaticSide = DiplomaticSide.Light;
+            profile.flag.moralSide = MoralSide.Light;
 
             InputMap input = new InputMap(playerindex);
             input.setInputSource(pStorage.inputSource);

@@ -6,6 +6,7 @@ using System.Reflection.Metadata;
 using System.Text;
 using System.Xml.Schema;
 using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
+using VikingEngine.Core.DSSWars.UserGeneratedContent.CustomFaction;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Map.Generate;
@@ -51,7 +52,7 @@ namespace VikingEngine.DSSWars.Data
         public GameRuleset ruleset_instance = new GameRuleset();
 
         public CityProfileStorage cityProfileStorage = new CityProfileStorage();
-
+        public CustomPlayerProfileStorage customPlayerStorage = new CustomPlayerProfileStorage();
         public List<int> mutedSongs = new List<int>();
 
         //public void SelectPlayer(LocalPlayerStorage)
@@ -129,7 +130,7 @@ namespace VikingEngine.DSSWars.Data
                 characterStorage.Load();
                 profileStorage.Load();
                 cityProfileStorage.Load();
-            
+                customPlayerStorage.Load();
         }
 
        

@@ -11,6 +11,7 @@ using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Players.Command;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.XP;
 using VikingEngine.LootFest.Players;
@@ -63,9 +64,8 @@ namespace VikingEngine.DSSWars.Players
         {
             base.writeGameState(w, isNetClient);
 
-           //w.Write(IsPlayerNeighbor);
             w.Write((byte)aggressionLevel);
-            //w.Write(protectedPlayer);  
+
             var bools = new EightBit(IsPlayerNeighbor, protectedFromBotAttacks, personality_loner, protectedFromDelete, mayAttackPlayer);
             bools.write(w);
 
@@ -148,21 +148,18 @@ namespace VikingEngine.DSSWars.Players
                     techSetup();
                     name = DssRef.lang.FactionName_Ellium;
                     aggressionLevel = AggressionLevel1_RevengeOnly;
-                    faction.diplomaticSide = DiplomaticSide.Light;
                     break;
                 case FactionType.GrakPushdug:
                     defaultSetup();
                     techSetup();
                     name = DssRef.lang.FactionName_GrakPushdug;
                     aggressionLevel = AggressionLevel2_RandomAttacks;
-                    faction.diplomaticSide = DiplomaticSide.Dark;
                     break;
                 case FactionType.Draugost:
                     defaultSetup();
                     techSetup();
                     name = DssRef.lang.FactionName_Draugost;
                     aggressionLevel = AggressionLevel1_RevengeOnly;
-                    faction.diplomaticSide = DiplomaticSide.None;
                     break;
 
                 case FactionType.AerimAngren:
@@ -170,7 +167,6 @@ namespace VikingEngine.DSSWars.Players
                     techSetup();
                     name = DssRef.lang.FactionName_AerimAngren;
                     aggressionLevel = AggressionLevel1_RevengeOnly;
-                    faction.diplomaticSide = DiplomaticSide.Light;
                     break;
 
                 case FactionType.DragonGem:
@@ -679,7 +675,6 @@ namespace VikingEngine.DSSWars.Players
 
                 case FactionType.DarkLord:
                     aiConscript = AiConscript.Orcs;
-                    faction.diplomaticSide = DiplomaticSide.Dark;
                     aggressionLevel = AggressionLevel3_FocusedAttacks;
                     faction.growthMultiplier = 1.5f;
                     name = DssRef.lang.FactionName_DarkLord;
@@ -704,7 +699,6 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {
-                        faction.diplomaticSide = DiplomaticSide.Dark;
                         aggressionLevel = AggressionLevel3_FocusedAttacks;
                         faction.growthMultiplier = 1.5f;
                         faction.viewOnLargeMap = true;
@@ -719,7 +713,6 @@ namespace VikingEngine.DSSWars.Players
 
                 case FactionType.Barbarians:
                     aiConscript = AiConscript.Orcs;
-                    faction.diplomaticSide = DiplomaticSide.Dark;
 
                     DssRef.settings.Faction_Barbarian = faction.pfaction;
                     protectedFromDelete = true;
@@ -739,7 +732,6 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {
-                        faction.diplomaticSide = DiplomaticSide.Dark;
                         DssRef.settings.Faction_UnitedKingdom = faction.pfaction;
                         aggressionLevel = AggressionLevel1_RevengeOnly;
                         
@@ -760,7 +752,6 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {
-                        faction.diplomaticSide = DiplomaticSide.Light;
 
                         personality_loner = true;
                         aggressionLevel = AggressionLevel1_RevengeOnly;
@@ -794,7 +785,6 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {   
-                        faction.diplomaticSide = DiplomaticSide.Light;
                         aggressionLevel = AggressionLevel3_FocusedAttacks;
                      
                         techSetup();
@@ -845,7 +835,6 @@ namespace VikingEngine.DSSWars.Players
 
                 case FactionType.SouthHara:
                     aiConscript = AiConscript.Orcs;
-                    faction.diplomaticSide = DiplomaticSide.Dark;
                     DssRef.settings.Faction_SouthHara = faction.pfaction;
                     protectedFromDelete = true;
 
@@ -867,7 +856,6 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {
-                        faction.diplomaticSide = DiplomaticSide.Dark;
                         DssRef.settings.Faction_DyingMonger = faction.pfaction;
 
                         aggressionLevel = AggressionLevel1_RevengeOnly;
@@ -881,7 +869,6 @@ namespace VikingEngine.DSSWars.Players
                     break;
 
                 case FactionType.DyingHate:
-                    faction.diplomaticSide = DiplomaticSide.Dark;
                     DssRef.settings.Faction_DyingHate = faction.pfaction;
 
                     aggressionLevel = AggressionLevel1_RevengeOnly;
@@ -897,7 +884,6 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {
-                        faction.diplomaticSide = DiplomaticSide.Dark;
                         DssRef.settings.Faction_DyingDestru = faction.pfaction;
 
                         aggressionLevel = AggressionLevel1_RevengeOnly;
@@ -914,7 +900,6 @@ namespace VikingEngine.DSSWars.Players
                     techSetup();
                     name = DssRef.lang.FactionName_BramblebrookHill;
                     aggressionLevel = AggressionLevel0_Passive;
-                    faction.diplomaticSide = DiplomaticSide.Light;
                     mayAttackPlayer = false;
                     break;
                 case FactionType.Tumblehill:
@@ -922,7 +907,6 @@ namespace VikingEngine.DSSWars.Players
                     techSetup();
                     name = DssRef.lang.FactionName_Tumblehill;
                     aggressionLevel = AggressionLevel0_Passive;
-                    faction.diplomaticSide = DiplomaticSide.Light;
                     mayAttackPlayer = false;
                     break;
 
@@ -961,30 +945,35 @@ namespace VikingEngine.DSSWars.Players
                     chance *= 0.75f;
                 }
 
-                if (chance < 0.08)
+                if (profile.customProfile)
                 {
-                    aggressionLevel = AggressionLevel3_FocusedAttacks;
-                }
-                else if (chance < 0.25)
-                {
-                    aggressionLevel = AggressionLevel2_RandomAttacks;
-                }
-                else if (chance < 0.4)
-                {
-                    aggressionLevel = AggressionLevel1_RevengeOnly;
+                    aggressionLevel = profile.flag.defaultAggressionLevel;
                 }
                 else
                 {
-                    aggressionLevel = AggressionLevel0_Passive;
+                    if (chance < 0.08)
+                    {
+                        aggressionLevel = AggressionLevel3_FocusedAttacks;
+                    }
+                    else if (chance < 0.25)
+                    {
+                        aggressionLevel = AggressionLevel2_RandomAttacks;
+                    }
+                    else if (chance < 0.4)
+                    {
+                        aggressionLevel = AggressionLevel1_RevengeOnly;
+                    }
+                    else
+                    {
+                        aggressionLevel = AggressionLevel0_Passive;
+                    }
                 }
-
                 if (faction.mainCity != null)
                 {
                     switch (profile.flag.factionFlavorType)
                     {
 
                         case FactionFlavorType.Forest:
-                            faction.diplomaticSide = DiplomaticSide.Light;
                             aggressionLevel = AggressionLevel1_RevengeOnly;
                             personality_loner = true;
                             faction.growthMultiplier = 0.75f;
@@ -992,7 +981,6 @@ namespace VikingEngine.DSSWars.Players
                             break;
 
                         case FactionFlavorType.Mystical:
-                            faction.diplomaticSide = DiplomaticSide.Dark;
                             faction.growthMultiplier = 1.2f;
                             break;
 
@@ -1069,7 +1057,7 @@ namespace VikingEngine.DSSWars.Players
                     }
                 }
 
-                if (faction.diplomaticSide == DiplomaticSide.Dark)
+                if (faction.player.profile.flag.moralSide == MoralSide.Dark)
                 {
                     if (Ref.rnd.Chance(0.6))
                     {
@@ -2541,9 +2529,9 @@ namespace VikingEngine.DSSWars.Players
                     protectedFromBotAttacks = true;
                 }
                 else if (otherFaction.factiontype == FactionType.DarkLord &&
-                    faction.diplomaticSide == DiplomaticSide.None)
+                    faction.diplomaticSide == MoralSide.Neutral)
                 {
-                    faction.diplomaticSide = DiplomaticSide.Light;
+                    faction.player.profile.flag.moralSide = MoralSide.Light;
                 }
             }
         }

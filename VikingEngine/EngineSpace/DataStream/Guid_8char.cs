@@ -7,6 +7,7 @@ namespace VikingEngine
     struct Guid_8char : IEquatable<Guid_8char>
     {
         public static readonly Guid_8char Empty = new Guid_8char(new string('0', 8));
+        public static readonly Guid_8char Null = new Guid_8char();
 
         string _value;
 
@@ -21,6 +22,11 @@ namespace VikingEngine
         {
             _value = value;
             _hash = _value.GetHashCode(StringComparison.Ordinal);
+        }
+
+        public bool HasValue()
+        {
+            return _value != null;
         }
 
         public void write(System.IO.BinaryWriter w)

@@ -41,8 +41,11 @@ Map editor 2.0
 * Height map: Load images and use them to generate the world
 * Detail editor: Full control to change any tile on the map
 
+Custom faction
+* Design the ai factions you play against
+
 Steam workshop integration
-x Share city profiles, heightmaps, maps, saves and flags
+x Share city profiles, custom factions, heightmaps, maps, saves and flags
 x Official workshop content is available for download
 
 Fog of war

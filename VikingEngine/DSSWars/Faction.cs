@@ -45,7 +45,7 @@ namespace VikingEngine.DSSWars
         //public DiplomaticRelation[] diplomaticRelations = null;
         public bool viewOnLargeMap = false;
         public bool storyProtectedFaction = false;
-        public DiplomaticSide diplomaticSide = DiplomaticSide.None;
+        //public DiplomaticSide diplomaticSide = DiplomaticSide.Neutral;
 
         public bool textureLoaded = false;
 
@@ -178,7 +178,7 @@ namespace VikingEngine.DSSWars
             switch (factiontype)
             {
                 default:
-                    if (diplomaticSide == DiplomaticSide.Dark)
+                    if (player.profile.flag.moralSide == MoralSide.Dark)
                     {
                         return SpeakTerms.SpeakTermsN1_Bad;
                     }
@@ -1408,6 +1408,7 @@ namespace VikingEngine.DSSWars
             return count;
         }
 
+        public MoralSide diplomaticSide => player.profile.flag.moralSide;
 
         /// <returns>Combined strength of allied nations (myself not included)</returns>
         public float CollectAllianceStrength()
@@ -1446,13 +1447,13 @@ namespace VikingEngine.DSSWars
 
         public bool WantToAllyAgainstDark()
         {
-            return diplomaticSide == DiplomaticSide.Light &&
+            return player.profile.flag.moralSide == MoralSide.Light &&
                 DssRef.state.events.StoryIndex() >= EventsOrder.DarkLord;
         }
 
-        public bool SameOrNeutralSide(DiplomaticSide otherFaction)
+        public bool SameOrNeutralSide(MoralSide otherFaction)
         {
-            return this.diplomaticSide == DiplomaticSide.None || otherFaction == DiplomaticSide.None || diplomaticSide == otherFaction;
+            return this.player.profile.flag.moralSide == MoralSide.Neutral || otherFaction == MoralSide.Neutral || player.profile.flag.moralSide == otherFaction;
         }
         
         //public override Faction GetFaction()
@@ -1765,25 +1766,5 @@ namespace VikingEngine.DSSWars
         Nordic,
     }
 
-    enum FactionFlavorType
-    {
-        Other,
-        Horse,
-        Mountain,
-        Noble,
-        Sea,
-        Forest,
-        Mystical,
-        Warrior,
-        People,
-        Desert,
-        City,
-    }
-
-    enum DiplomaticSide
-    {
-        None,
-        Light,
-        Dark,
-    }
+    
 }

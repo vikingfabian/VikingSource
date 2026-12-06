@@ -12,6 +12,7 @@ using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Players;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.Network;
 using VikingEngine.ToGG.MoonFall;
 using static Sentry.MeasurementUnit;
@@ -467,13 +468,13 @@ namespace VikingEngine.DSSWars
 
         public bool OppositeDiplomaticSides(Faction faction1, Faction faction2)
         {
-            if (faction1.diplomaticSide == DiplomaticSide.Light)
+            if (faction1.player.profile.flag.moralSide == MoralSide.Light)
             {
-                return faction2.diplomaticSide == DiplomaticSide.Dark;
+                return faction2.player.profile.flag.moralSide == MoralSide.Dark;
             }
-            else if (faction1.diplomaticSide == DiplomaticSide.Dark)
+            else if (faction1.player.profile.flag.moralSide == MoralSide.Dark)
             {
-                return faction2.diplomaticSide == DiplomaticSide.Light;
+                return faction2.player.profile.flag.moralSide == MoralSide.Light;
             }
             return false;
         }
