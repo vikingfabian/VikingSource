@@ -75,7 +75,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                             
                             optionImg = new RbImage(node.type == research.selected ? SpriteName.WarsTechOptionYes : SpriteName.WarsTechOptionNo, 0.76f);
                             
-                            var buttonContent = new List<AbsRichBoxMember> { optionImg, new RbImage(TechNodePropertyLib.Get(node.type).sprite) };
+                            var buttonContent = new List<AbsRichBoxMember> { optionImg, new RbImage(TechNodePropertyLib.Get(node.type).icon) };
                             if (node.type == research.parent)
                             {
                                 buttonContent.Add(new RbSpace());
@@ -94,7 +94,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                             {
                                 buttonContent.Add(new RbImage(HudLib.AvailableIcon, 1, null, -0.3f, -0.2f));
                             }
-                            buttonContent.Add(new RbImage(TechNodePropertyLib.Get(node.type).sprite));
+                            buttonContent.Add(new RbImage(TechNodePropertyLib.Get(node.type).icon));
                             content.Add(new ArtButton(RbButtonStyle.TechHover, buttonContent, null, new RbTooltip(nodeToolTip, node)));
                         }
                         
@@ -112,7 +112,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             var progress = city.GetProgress(node.type);
             var prop = TechNodePropertyLib.Get(node.type);
              
-            content.icontext(prop.sprite, prop.name);
+            content.icontext(prop.icon, prop.name);
             content.text($"Points: {progress.points_bUnlocked_non_bComplete.Value12Bit}/{node.pointsCost}");
 
             content.newParagraph();

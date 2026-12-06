@@ -41,8 +41,6 @@ namespace VikingEngine.DSSWars.Players.Profile
         }
     }
 
-    
-
     class FlagStorage
     {
         //new

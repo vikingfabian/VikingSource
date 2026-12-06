@@ -34,7 +34,7 @@ namespace VikingEngine.DSSWars.Map.Map2
             FilePath path, iconPath;
             SavePath(meta.name, out path, out iconPath);
 
-            var iconTexture = Ref.draw.ShrinkTexture(texture, 256, 256);
+            var iconTexture = Ref.draw.ShrinkTexture(Color.Transparent, texture, 256, 256);
             new Timer.AsynchActionTrigger(() =>
             {
                 try

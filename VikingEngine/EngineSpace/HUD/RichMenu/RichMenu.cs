@@ -40,11 +40,7 @@ namespace VikingEngine.HUD.RichMenu
         public bool RbControllerMode => false;
         public bool RbHasController => false;
     }
-    //interface IContainsRichMenu
-    //{
-
-    //}
-
+    
     /// <summary>
     /// Creates a scrollable container of richbox content. Will update input, and create tooltips.
     /// </summary>

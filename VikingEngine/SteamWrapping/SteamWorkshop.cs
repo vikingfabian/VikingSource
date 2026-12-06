@@ -21,6 +21,8 @@ namespace VikingEngine.SteamWrapping
     }
 
     public delegate void OnSubscribedItemsLoaded(bool success, List<SubscribedWorkshopItem> items, int totalPages);
+    public delegate void OnUploadComplete(bool success, object tag);
+    
     partial class SteamManager
     {
         WorkshopItem workShopItem;
@@ -33,6 +35,8 @@ namespace VikingEngine.SteamWrapping
 
         private CallResult<SteamUGCQueryCompleted_t> _queryCompletedResult;
         private OnSubscribedItemsLoaded _onSubscribedItemsLoaded;
+        OnUploadComplete _onUploadComplete;
+        object _onUploadCompleteTag;
 
         bool displayAfterUpload = true;
         public bool isBugReport = false;
@@ -74,17 +78,26 @@ namespace VikingEngine.SteamWrapping
             // Steamworks automatically handles this by opening their default desktop web browser instead.
             SteamFriends.ActivateGameOverlayToWebPage(url);
         }
-        public void BeginUpload(WorkshopItem workShopItem)
+        public bool BeginUpload(WorkshopItem workShopItem, 
+            OnUploadComplete onUploadComplete = null,
+            object onUploadCompleteTag = null)
         {
+            if (workshopUploadState == WorkshopUploadState.Uploading)
+            {
+                return false;
+                //throw new Exception("Workshop upload is already in progress");
+            }
+
+
+            this._onUploadComplete = onUploadComplete;
+            _onUploadCompleteTag = onUploadCompleteTag;
+
             if (isBugReport)
             {
                 workShopItem.SetupAsBugReport();
                 isBugReport = false;
             }
-            if (workshopUploadState == WorkshopUploadState.Uploading)
-            {
-                throw new Exception("Workshop upload is already in progress");
-            }
+            
             if (Directory.Exists(workShopItem.folderPath.CompleteDirectory) == false)
             {
                 throw new Exception($"Workshop item path does not exist: {workShopItem.folderPath.CompleteDirectory}");
@@ -124,6 +137,8 @@ namespace VikingEngine.SteamWrapping
                 SteamAPICall_t handle = SteamUGC.CreateItem(applicationSettings.appId, EWorkshopFileType.k_EWorkshopFileTypeCommunity);
                 _createItemResult.Set(handle);
             }
+
+            return true;
         }
 
         private void OnItemCreated(CreateItemResult_t param, bool bIOFailure)
@@ -132,6 +147,8 @@ namespace VikingEngine.SteamWrapping
             {
                 Console.WriteLine($"Failed to create item. Error: {param.m_eResult}");
                 workshopUploadState = WorkshopUploadState.Failed;
+
+                _onUploadComplete(false, _onUploadCompleteTag);
                 return;
             }
 
@@ -151,6 +168,8 @@ namespace VikingEngine.SteamWrapping
             // 3. Submit the transaction to begin the upload
             SteamAPICall_t submitHandle = SteamUGC.SubmitItemUpdate(updateHandle, $"Date: {DateTime.Now.ToString()}, Version: {HudLib.EngineVersionString}");
             _submitItemUpdateResult.Set(submitHandle);
+
+            //_onUploadComplete(true, _onUploadCompleteTag);
         }
 
         private void setItemProperties(UGCUpdateHandle_t updateHandle)
@@ -179,6 +198,7 @@ namespace VikingEngine.SteamWrapping
             {
                 Console.WriteLine($"Upload failed. Error: {param.m_eResult}");
                 workshopUploadState = WorkshopUploadState.Failed;
+                _onUploadComplete(false, _onUploadCompleteTag);
                 return;
             }
 
@@ -200,6 +220,7 @@ namespace VikingEngine.SteamWrapping
                     SteamFriends.ActivateGameOverlayToWebPage(url);
                 }
             }
+            _onUploadComplete(true, _onUploadCompleteTag);
         }
 
         public bool InWorkshopUploadProgress()
@@ -262,12 +283,14 @@ namespace VikingEngine.SteamWrapping
                 new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Display upload") },
                     DisplayAfterUploadProperty, null)
                 { enabled = true });
-
-                content.newLine();
-                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
-                new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Send as bug report") },
-                    BugReportProperty, null)
-                { enabled = true });
+                if (bugReportOption)
+                {
+                    content.newLine();
+                    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
+                        new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Send as bug report") },
+                        BugReportProperty, null)
+                    { enabled = true });
+                }
             }
         }
 

@@ -58,6 +58,15 @@ namespace VikingEngine.HUD.RichBox
 
             return textCont;
         }
+        public RbText icontext_line(SpriteName icon, string textline, Color? color = null)
+        {
+            Add(new RbImage(icon));
+            space();
+            var textCont = new RbText(textline, color);
+            Add(textCont);
+
+            return textCont;
+        }
         public RbText iconicontext(SpriteName icon, SpriteName icon2, string textline)
         {
             newLine();
@@ -70,6 +79,7 @@ namespace VikingEngine.HUD.RichBox
 
             return textCont;
         }
+
 
         public RbText iconiconicontext(SpriteName icon, SpriteName icon2, SpriteName icon3, string textline)
         {
@@ -176,6 +186,11 @@ namespace VikingEngine.HUD.RichBox
             {
                 Add(new RbNewLine());
             }
+        }
+
+        public void halfParagraph()
+        {
+            Add(new RbNewLine(true, 1.2f));
         }
 
         public void newParagraph()

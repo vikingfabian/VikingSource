@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -75,7 +76,7 @@ namespace VikingEngine.DSSWars.Data
                 }
             });
 
-            icon = Ref.draw.ShrinkTexture(DssRef.state.LocalHost().minimapPixelTexture.texture, 720, 512, DssRef.state.LocalHost().unitsPixelTexture.texture);
+            icon = Ref.draw.ShrinkTexture( Color.Transparent, DssRef.state.LocalHost().minimapPixelTexture.texture, 720, 512, DssRef.state.LocalHost().unitsPixelTexture.texture);
 
             //iconReady = true;
             

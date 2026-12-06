@@ -200,7 +200,7 @@ namespace VikingEngine.Engine
         //    //}
         //    //Input.Mouse.RefreshMouseVisible();// = !Ref.gamesett.customMouse;
         //}
-        public Texture2D ShrinkTexture(Texture2D originalTexture, int maxWidth, int maxHeight, Texture2D topTexture = null)
+        public Texture2D ShrinkTexture(Color clearColor, Texture2D originalTexture, int maxWidth, int maxHeight, Texture2D topTexture = null)
         {
             // 1. Calculate the new dimensions while preserving aspect ratio
             float widthRatio = (float)maxWidth / originalTexture.Width;
@@ -234,7 +234,7 @@ namespace VikingEngine.Engine
 
                 // 4. Bind the new render target and clear it
                 graphicsDeviceManager.GraphicsDevice.SetRenderTarget(renderTarget);
-                graphicsDeviceManager.GraphicsDevice.Clear(Color.Transparent);
+                graphicsDeviceManager.GraphicsDevice.Clear(clearColor);
 
                 // 5. Draw the base texture, then the optional top texture above it
                 // SpriteSortMode.Deferred preserves exact Draw() call order

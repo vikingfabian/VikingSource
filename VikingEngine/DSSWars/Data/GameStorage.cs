@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Xml.Schema;
-using VikingEngine.Core.DSSWars.Data;
+using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Map.Generate;

@@ -8,12 +8,12 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
     struct TechNodeProperty
     {   
         public string name;
-        public SpriteName sprite;
+        public SpriteName icon;
 
         public TechNodeProperty(string name, SpriteName sprite)
         {
             this.name = name;
-            this.sprite = sprite;
+            this.icon = sprite;
         }
 
     }

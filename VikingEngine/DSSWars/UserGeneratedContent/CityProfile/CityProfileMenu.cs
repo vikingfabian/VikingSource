@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Linq;
 using System.Xml.Linq;
-using VikingEngine.Core.DSSWars.Data;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.Core.DSSWars.Work;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars;
@@ -13,8 +13,10 @@ using VikingEngine.DSSWars.Delivery;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Players.PlayerControls;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Work;
+using VikingEngine.Engine;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.HUD.RichMenu;
@@ -23,7 +25,7 @@ using VikingEngine.SteamWrapping;
 using VikingEngine.ToGG.MoonFall;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
+namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
 {
     class CityProfileMenu
     {
@@ -70,6 +72,19 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
                         menu.menuStack.Add(EditProfileMenu);
                         SoundLib.add_item.Play();
                     })));
+
+                    if (Ref.steam.isInitialized)
+                    {
+                        content.newParagraph();
+                        content.h2("steam workshop", HudLib.TitleColor_Head2);
+                        Ref.steam.optionsToHud(content, false);
+                        Ref.steam.browseToHud(content, DssWorkshop.CityProfile_Tag);                     
+                        content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember>{
+                            new RbImage(SpriteName.WarsHudIconReset),
+                            new RbSpace(0.5f),
+                            new RbText("Reload")},
+                            new RbAction(DssRef.storage.cityProfileStorage.LoadWorkshopProfiles)));
+                    }
                     break;
                 case EditProfileMenu:
                     {
@@ -263,7 +278,7 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
 
                                             content.newLine();
                                             RbDragButton.RbDragButtonGroup(content, new List<float> { 10 },
-                                                new DragButtonSettings(1, 100, 1), buildCountProperty, false, i);
+                                                new DragButtonSettings(1, 100, 1), buildCountProperty, false,  new RbTooltip_Text("Build count"), i);
 
                                             content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText("Accumilative") },
                                                 buildCountAccProperty)
@@ -273,12 +288,12 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
                                             for (int prio = 1; prio <= WorkTemplate.MaxPrio; prio++)
                                             {
                                                 var button = new ArtToggle(prio == itemProfile.buildPriority, new List<AbsRichBoxMember> {
-                                        new RbText(prio.ToString())
-                                    },
-                                                new RbAction1Arg<int>((int selected) =>
+                                                    new RbText(prio.ToString())
+                                                },
+                                                new RbAction2Arg<int, int>((int index, int prio) =>
                                                 {
-                                                    profile.buildProfiles.Array[i].buildPriority = (byte)selected;
-                                                }, prio));
+                                                    profile.buildProfiles.Array[index].buildPriority = (byte)prio;
+                                                },i, prio), new RbTooltip_Text(DssRef.lang.Work_OrderPrioTitle));
 
                                                 content.Add(button);
                                                 if (prio == 0)
@@ -304,7 +319,7 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
                                         {
                                             var prop = TechNodePropertyLib.Get(profile.research.Array[i]);
                                             content.Add(new ArtButton(RbButtonStyle.HoverArea, new List<AbsRichBoxMember> {
-                                            new RbImage(prop.sprite),
+                                            new RbImage(prop.icon),
                                             new RbSpace(0.5f),
                                             new RbText(prop.name)
                                         }, null, null));
@@ -316,6 +331,11 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
                         }
 
 
+                        if (profile.IsWorkshopItem)
+                        {
+                            content.newParagraph();
+                            content.icontext(SpriteName.WarsHudIconWarning, "Changes to workshop items won't save", HudLib.InfoYellow_Light);
+                        }
 
                             // content.newParagraph();
 
@@ -470,7 +490,7 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
                             bool contains = existingResources.Contains(techNode);
                             content.Add(new ArtToggle(contains,
                                 new List<AbsRichBoxMember>{
-                                        new RbImage(prop.sprite),
+                                        new RbImage(prop.icon),
                                         new RbSpace(0.5f),
                                         new RbText(prop.name),
                                 },
@@ -591,7 +611,10 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
                 {
 
                     RichBoxContent buttonCont = new RichBoxContent();
-
+                    if (profile.IsWorkshopItem)
+                    {
+                        buttonCont.Add(new RbImage(SpriteName.SteamIcon));
+                    }
                     buttonCont.Add(new RbImage(SpriteName.WarsHudIconOpen));
                     buttonCont.hspace();
                     if (profile.tag.tagToHud(buttonCont))
@@ -610,7 +633,7 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
                             var prop = WorkPropertyColl.Get(profile.workProfiles[j].workType);
                             buttonCont.Add(new RbImage(prop.icon1, 1, null, 0, AdjustIconRight));
                             if (prop.icon2 != SpriteName.NO_IMAGE)
-                            { 
+                            {
                                 buttonCont.Add(new RbImage(prop.icon2, 1, null, 0, AdjustIconRight));
                             }
                         }
@@ -632,7 +655,7 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
                         }
                     }
 
-                    content.Add(new ArtButton(RbButtonStyle.HoverArea, buttonCont, null));
+                    content.Add(new ArtButton(RbButtonStyle.HoverArea, buttonCont, null, new RbTooltip(profileTooltip, profile)));
 
                     content.Add(new ArtButton(RbButtonStyle.SuperPrimary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.Hud_Apply, HudLib.Color_SuperPrimary) },
                         new RbAction(() =>
@@ -653,14 +676,34 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
                             SoundLib.option_select.Play();
                         }, i), new RbTooltip_Text(string.Format(DssRef.todoLang.Language_EditX, profile.name))));
 
-                    content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbImage(SpriteName.EditorRemoveCross) },
+                    content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconCopy) },
                         new RbAction1Arg<int>((int selected) =>
                         {
-                            profiles.destroyProfile(selected);
-                            SoundLib.start_destroy_contruct.Play();
-                        }, i), new RbTooltip_Text(string.Format(DssRef.lang.Edit_RemoveX, profile.name))));
+                            var clone = profiles.profiles.Array[selected].Clone();
+                            profiles.profiles.Add(clone);
+                            SoundLib.copy.Play();
+                        }, i), new RbTooltip_Text(DssRef.lang.Hud_CopySetup)));
 
-                    content.newLine();
+
+                    if (profile.IsWorkshopItem == false)
+                    {
+                        content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
+                        new RbImage(SpriteName.SteamIcon),
+                        new RbImage(SpriteName.WarsHudIconExport) },
+                            new RbAction1Arg<int>((int selected) =>
+                            {
+                                new CityProfile_WorkshopUploader(selected);
+                            }, i), new RbTooltip_Text("Upload to steam workshop")));
+
+                        content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbImage(SpriteName.EditorRemoveCross) },
+                            new RbAction1Arg<int>((int selected) =>
+                            {
+                                profiles.destroyProfile(selected);
+                                SoundLib.start_destroy_contruct.Play();
+                            }, i), new RbTooltip_Text(string.Format(DssRef.lang.Edit_RemoveX, profile.name))));
+
+                        content.newLine();
+                    }
                 }
             }
         }
@@ -727,7 +770,115 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
             }
             return profile.resourceProfiles[resourceIndex].bRequestDelivery;
         }
+        void profileTooltip(RichBoxContent content, object tag)
+        {
+            CityProfile profile = (CityProfile)tag;
+            ProfileOverviewDisplay(content, profile);
+        }
 
+        public static void ProfileOverviewDisplay(RichBoxContent content, CityProfile profile)
+        {
+            content.h1("City profile", HudLib.TitleColor_Head);
+            if (profile.workProfiles.HasValue())
+            {
+                content.h2(DssRef.lang.MenuTab_Work, HudLib.TitleColor_Label);
+                content.newLine();
+                for (int j = 0; j < profile.workProfiles.Count; j++)
+                {
+                    var prop = WorkPropertyColl.Get(profile.workProfiles[j].workType);
+
+                    content.Add(new RbImage(prop.icon1));
+                    if (prop.icon2 != SpriteName.NO_IMAGE)
+                    {
+                        content.Add(new RbImage(prop.icon2));
+                    }
+                    content.hspace();
+                    content.Add(new RbText(prop.name, HudLib.TitleColor_TypeName));
+                }
+                content.halfParagraph();
+            }
+            if (profile.resourceProfiles.HasValue())
+            {
+                content.h2(DssRef.lang.Resource, HudLib.TitleColor_Label);
+                content.newLine();
+                for (int j = 0; j < profile.resourceProfiles.Count; j++)
+                {
+                    IconName.Item(profile.resourceProfiles[j].resourceType, out var icon, out string name);
+                    content.icontext_line(icon, name, HudLib.TitleColor_TypeName);
+                    content.space();
+
+                }
+                content.halfParagraph();
+            }
+            if (profile.buildProfiles.HasValue())
+            {
+                content.h2(DssRef.lang.Build_PlaceBuilding, HudLib.TitleColor_Label);
+                content.newLine();
+                for (int j = 0; j < profile.buildProfiles.Count; j++)
+                {
+                    IconName.Building(profile.buildProfiles[j].buildType, out var icon, out string name);
+                    content.icontext_line(icon, profile.buildProfiles[j].count.ToString() + " " + name, HudLib.TitleColor_TypeName);
+                    content.space();
+                }
+                content.halfParagraph();
+            }
+            if (profile.research.HasValue())
+            {
+                content.h2("Tech", HudLib.TitleColor_Label);
+                content.newLine();
+                for (int j = 0; j < profile.research.Count; j++)
+                {
+                    var prop = TechNodePropertyLib.Get(profile.research[j]);
+                    content.icontext_line(prop.icon, prop.name, HudLib.TitleColor_TypeName);
+                    content.space();
+                }
+                //content.newParagraph();
+            }
+        }
+        public static string WorkshopDescription(CityProfile profile)
+        {
+             string result = "City profile" + Environment.NewLine;
+            if (profile.workProfiles.HasValue())
+            {
+                result += DssRef.lang.MenuTab_Work + ": ";
+                
+                for (int j = 0; j < profile.workProfiles.Count; j++)
+                {
+                    var prop = WorkPropertyColl.Get(profile.workProfiles[j].workType);
+                    result += prop.name + ", ";
+                }
+            }
+            if (profile.resourceProfiles.HasValue())
+            {
+                result += DssRef.lang.Resource + ": ";
+                for (int j = 0; j < profile.resourceProfiles.Count; j++)
+                {
+                    IconName.Item(profile.resourceProfiles[j].resourceType, out var icon, out string name);
+                    result += name + ", ";
+
+                }
+            }
+            if (profile.buildProfiles.HasValue())
+            {
+                result += DssRef.lang.Build_PlaceBuilding + ": ";
+                for (int j = 0; j < profile.buildProfiles.Count; j++)
+                {
+                    IconName.Building(profile.buildProfiles[j].buildType, out var icon, out string name);
+                    result += name + ", ";
+                }
+            }
+            if (profile.research.HasValue())
+            {
+                result += "Tech" + ": ";
+                for (int j = 0; j < profile.research.Count; j++)
+                {
+                    var prop = TechNodePropertyLib.Get(profile.research[j]);
+                    result += prop.name + ", ";
+                }
+            }
+
+            return result;
+        }
         void applyTooltip(RichBoxContent content, object tag)
         {
             City city = (City)tag;
