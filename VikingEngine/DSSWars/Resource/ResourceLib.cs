@@ -69,6 +69,12 @@ namespace VikingEngine.DSSWars.Resource
             ItemResourceType.BlackPowder,
             ItemResourceType.GunPowder,
             ItemResourceType.LedBullet,
+            ItemResourceType.TechScoll_Build,
+             ItemResourceType.TechScoll_Farm,
+             ItemResourceType.TechScoll_Casting,
+             ItemResourceType.TechScoll_MetalWork,
+             ItemResourceType.TechScoll_Wood,
+             ItemResourceType.TechScoll_Chemistry,
         };
         public static readonly ItemResourceType[] MovableCityResource_Metals =
        {

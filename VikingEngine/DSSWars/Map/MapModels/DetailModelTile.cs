@@ -1652,7 +1652,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
         {
             wp.X += MapTile1_1.SubTileHalfWidth;
             wp.Z += MapTile1_1.SubTileHalfWidth;
-            LootFest.VoxelModelName modelName;
+            //LootFest.VoxelModelName modelName;
             float scale = Map.MapData.MapTile1_1.ModelScale * 1.4f;
 
             switch (resourceType)
@@ -1660,18 +1660,30 @@ namespace VikingEngine.DSSWars.Map.MapModels
                
                 case TerrainResourcesType.Wood:
                     scale = 0.1f;
-                    modelName = LootFest.VoxelModelName.resource_tree;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.resource_tree, rnd, wp, scale));
                     break;
                 case TerrainResourcesType.Rubble:
                     scale = 0.1f;
-                    modelName = LootFest.VoxelModelName.resource_rubble;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.resource_rubble, rnd, wp, scale));
+                    break;
+
+                case TerrainResourcesType.TreasureRuins:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workerhut, 1, wp, scale * 0.25f));
+                    break;
+
+                case TerrainResourcesType.TreasureChest:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 1, wp, scale * 0.25f));
+                    break;
+
+                case TerrainResourcesType.TreasureScrolls:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_research, 1, wp, scale * 0.25f));
                     break;
 
                 default:
                     throw new NotImplementedException();
             }
 
-            foliageModels.Add(new FoliageModel(modelName, rnd, wp, scale));
+            
 
         }
 

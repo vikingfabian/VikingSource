@@ -140,6 +140,7 @@ namespace VikingEngine.DSSWars.Build
         Palisade,
         ImmigrationTent,
         ResearchCenter,
+        ScriberDesk,
         BookPress,
 
         TreeSeedlingSoft,

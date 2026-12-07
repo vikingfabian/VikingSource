@@ -110,6 +110,14 @@ namespace VikingEngine.DSSWars.Resource
             new ItemProperties(ItemResourceType.Steel, CityResourceIndex.Steel, DefaultWeight, WorkPriorityType.craftSteel, CraftResourceLib.Steel, CraftResourceLib.Steel_AndCooling, StorageType.MaterialStorage);
             new ItemProperties(ItemResourceType.Mithril, CityResourceIndex.Mithril, DefaultWeight, WorkPriorityType.craftMithril, CraftResourceLib.Mithril, null, StorageType.MaterialStorage);
 
+            float scrollWeight = DefaultWeight * 0.5f;
+            new ItemProperties(ItemResourceType.TechScoll_Build, CityResourceIndex.TechScoll_Build, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.TechScoll_Farm, CityResourceIndex.TechScoll_Farm, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.TechScoll_Casting, CityResourceIndex.TechScoll_Casting, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.TechScoll_MetalWork, CityResourceIndex.TechScoll_MetalWork, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.TechScoll_Wood, CityResourceIndex.TechScoll_Wood, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.TechScoll_Chemistry, CityResourceIndex.TechScoll_Chemistry, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+           
             // --- Human Armor ---
             // None
             {

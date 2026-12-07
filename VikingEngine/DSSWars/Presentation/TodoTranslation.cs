@@ -67,6 +67,8 @@ namespace VikingEngine.DSSWars.Presentation
         public string BuildingType_Stakes => "Stakes";
         public string Terrain_ReducesMovement => "Will reduce movement speed";
 
+        public string BuildingType_ScriberDesk => "Scribers desk";
+
         public string BuildingType_DigSite => "Dig site";
         public string BuildingType_DigSite_Description => "Place on resource pools to extract them";
 

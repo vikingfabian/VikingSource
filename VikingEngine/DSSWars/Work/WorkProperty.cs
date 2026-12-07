@@ -289,6 +289,8 @@ namespace VikingEngine.Core.DSSWars.Work
 
             workProperties[(int)WorkPriorityType.coinmaker_mithril] = new WorkProperty(WorkPriorityType.coinmaker_mithril, SpriteName.WarsHammer, SpriteName.WarsResource_ElfCoin, string.Format("{0} - {1}", string.Format(DssRef.lang.Work_CraftX, DssRef.lang.Resource_TypeName_Coin), DssRef.lang.Resource_TypeName_Mithril), ItemResourceType.NONE, ItemResourceType.NONE, TechNodeType.Bank)
             { waitForFullStockOption = true };
+
+            workProperties[(int)WorkPriorityType.WriteTechScrolls] = new WorkProperty(WorkPriorityType.WriteTechScrolls, SpriteName.WarsHammer, SpriteName.MissingImage, ".Write scrolls", ItemResourceType.TechScoll_Build, ItemResourceType.NONE, TechNodeType.Logistics);
         }
     }
 

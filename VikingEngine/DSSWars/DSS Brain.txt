@@ -62,7 +62,7 @@ Onboarding and Game modules
 
 Resources
 * Item conversion menu
-* 7 new resources: fine wood, meat, lock, advanced lock, pike, lance, halberd
+* 11 new resources: fine wood, meat, lock, advanced lock, pike, lance, halberd and six scrolls
 * Income and upkeep is now updated each minute instead of every second
 * Water is now collected by by workers
 
@@ -71,6 +71,8 @@ Tech tree 2.0
 * Resources and building have a more gradual unlock rate.
 * This also replaces worker XP restrictions, that have been removed.
 * Worker XP have been simplified to follow the six research fields.
+X The old tech share between cities have been replaced with scroll trading
+X The tech buildings (school, research center, book press) are simplified to always work towards a common tech field.
 
 Land survey
 * Your workers much search the map for resource pools
@@ -113,7 +115,7 @@ Voxel editor
 
 Other
 * 20 new songs added, made by Cosme Leites
-* 10 new build types
+* 11 new build types
 * The color range of voxel models have been adjusted
 * Build and craft work will reserve items to avoid negative numbers (it is not perfect) 
 * Truce timer is pinned to hud

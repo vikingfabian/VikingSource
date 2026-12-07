@@ -226,6 +226,33 @@ namespace VikingEngine.DSSWars.Resource
             Build.BuildAndExpandType.Smelter
         );
 
+        public static readonly CraftBlueprint TechScroll = new CraftBlueprint(
+           CraftResultType.Resource,
+           (int)ItemResourceType.TechScoll_Build,
+           1,
+           new UseResource[]
+           {
+                new UseResource(ItemResourceType.SkinLinen_G, 2),
+                new UseResource(ItemResourceType.Fuel_G, 1),
+           },
+          TechFieldType.NUM_NONE,
+          XP.ExperienceLevel.Beginner_1,
+           Build.BuildAndExpandType.Logistics
+       );
+        public static readonly CraftBlueprint BookPrint = new CraftBlueprint(
+            CraftResultType.Resource,
+            (int)ItemResourceType.TechScoll_Build,
+            10,
+            new UseResource[]
+            {
+                new UseResource(ItemResourceType.SkinLinen_G, 20),
+                new UseResource(ItemResourceType.Fuel_G, 5),
+            },
+            TechFieldType.NUM_NONE,
+            XP.ExperienceLevel.Beginner_1,
+            Build.BuildAndExpandType.Logistics
+        );
+
         //NON METAL
         public static readonly CraftBlueprint Fuel1 = new CraftBlueprint(
             CraftResultType.Resource,

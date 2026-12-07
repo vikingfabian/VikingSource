@@ -2177,14 +2177,26 @@ namespace VikingEngine.DSSWars.Build
            },
            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
         );
-        
+
+        public static readonly CraftBlueprint ScriberDesk = new CraftBlueprint(
+            CraftResultType.Building,
+            (int)Build.BuildAndExpandType.BookPress,
+            1,
+            new UseResource[]
+            {
+                new UseResource(ItemResourceType.SkinLinen_G, 5),
+                new UseResource(ItemResourceType.Wood_G, 20),
+
+            },
+            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
+        );
+
         public static readonly CraftBlueprint BookPress = new CraftBlueprint(
             CraftResultType.Building,
             (int)Build.BuildAndExpandType.BookPress,
             1,
             new UseResource[]
             {
-                new UseResource(ItemResourceType.ServiceMen, 4),
                 new UseResource(ItemResourceType.Bronze, 50),
                 new UseResource(ItemResourceType.Wood_G, 100),
            

@@ -56,8 +56,8 @@ namespace VikingEngine.DSSWars.Build
                 add(BuildAndExpandType.TingsHouse);
             }
 
-            if (logistics1)
-            {
+            //if (logistics1)
+            //{
                 if (!manor && DssRef.storage.ruleset_instance.module_foodAndWater)
                 {
                     add(BuildAndExpandType.ManorLord);
@@ -72,8 +72,9 @@ namespace VikingEngine.DSSWars.Build
                 add(BuildAndExpandType.ExpansionHall_Lvl3);
                 add(BuildAndExpandType.School);
                 add(BuildAndExpandType.ResearchCenter);
-                add(BuildAndExpandType.BookPress);
-            }
+            add(BuildAndExpandType.ScriberDesk);
+            add(BuildAndExpandType.BookPress);
+            //}
 
             //if (campSite)
             //{

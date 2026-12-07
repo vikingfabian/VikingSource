@@ -71,6 +71,10 @@ namespace VikingEngine.DSSWars.Map.MapLib
         Wood,
         Rubble,
         Storage,
+        TreasureRuins,
+        TreasureChest,
+        TreasureScrolls,
+
         NUM_NONE
     }
     enum TerrainSubAnimalPenType : byte
@@ -196,6 +200,7 @@ namespace VikingEngine.DSSWars.Map.MapLib
         Gunmaker,
         School,
         ResearchCenter,
+        ScriberDesk,
         BookPress,
         ImmigrationTent,
 

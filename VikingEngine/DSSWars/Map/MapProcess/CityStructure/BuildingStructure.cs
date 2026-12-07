@@ -74,6 +74,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
         public int School_count;
         public int ResearchCenter_count;
         public int BookPress_count;
+        public int ScriberDesk_count;
 
         // --- NEW Production Buildings ---
         public int Pottery_count;
@@ -310,6 +311,8 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
 
                 case BuildAndExpandType.ResearchCenter:
                     return ResearchCenter_count;
+                case BuildAndExpandType.ScriberDesk:
+                    return ScriberDesk_count;
                 case BuildAndExpandType.BookPress:
                     return BookPress_count;
 

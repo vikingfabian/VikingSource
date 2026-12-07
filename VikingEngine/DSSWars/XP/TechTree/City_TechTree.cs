@@ -16,6 +16,8 @@ namespace VikingEngine.DSSWars.GameObject
     {
         bool generalizedResearch;
 
+        public TechFieldType techFocus = TechFieldType.Build;
+
         public bool GeneralizedResearchProperty(object tag, bool set, bool value)
         {
             if (set)

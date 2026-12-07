@@ -542,6 +542,12 @@ namespace VikingEngine.DSSWars.Build
                 BuildCategoryTab.Upgrade, BuildFilterTag.Optimize, BuildFilterTag.Research, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
+            new BuildOption(BuildAndExpandType.ScriberDesk, TerrainMainType.Building, (int)TerrainBuildingType.ScriberDesk, BuildingGroundRequirement.None,
+                SpriteName.MissingImage, DssRef.todoLang.BuildingType_ScriberDesk, ".Export knowledge to other cities",
+                CraftBuildingLib.ScriberDesk, TechNodeType.Logistics, false,
+                BuildCategoryTab.Upgrade, BuildFilterTag.Optimize, BuildFilterTag.Research, BuildFilterTag.NUM_NONE,
+                MapPaintToolCategory.Default, DssConst.WorkTime_Building_Small);
+
             new BuildOption(BuildAndExpandType.BookPress, TerrainMainType.Building, (int)TerrainBuildingType.BookPress, BuildingGroundRequirement.BuildMedium,
                 SpriteName.WarsBuild_Bookpress, DssRef.lang.BuildingType_Bookpress, DssRef.lang.BuildingType_Research_BaseDescription,
                 CraftBuildingLib.BookPress, TechNodeType.Economics, false,

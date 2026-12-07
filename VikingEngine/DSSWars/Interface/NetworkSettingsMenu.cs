@@ -663,7 +663,7 @@ namespace VikingEngine.DSSWars.Interface
                         HudLib.Label(content, DssRef.lang.Hud_Time_Minutes);
                         content.hspace();
                         RbDragButton.RbDragButtonGroup(content, new List<float> { 10, 30 }, new DragButtonSettings(5, 120, 5),
-                            Ref.netsett.warStartTimeProperty, true, host);
+                            Ref.netsett.warStartTimeProperty, true, null, host);
                         content.newParagraph();
                     }
                 }
@@ -678,7 +678,7 @@ namespace VikingEngine.DSSWars.Interface
                     HudLib.Label(content, DssRef.lang.Hud_Time_Minutes);
                     content.hspace();
                     RbDragButton.RbDragButtonGroup(content, new List<float> { 10, 30 }, new DragButtonSettings(5, 120, 5),
-                        Ref.netsett.warPreparationTimeProperty, true, host);
+                        Ref.netsett.warPreparationTimeProperty, true, null, host);
                     content.newParagraph();
                 }
 

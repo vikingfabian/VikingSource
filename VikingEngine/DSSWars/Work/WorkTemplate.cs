@@ -677,7 +677,7 @@ namespace VikingEngine.DSSWars.Work
         miningSulfur,
         miningCoal,
 
-        trading,
+        
         autoBuild,
         buildOrders,
         //expandFarms,
@@ -716,7 +716,10 @@ namespace VikingEngine.DSSWars.Work
 
         SlaughterFowl,
         SlaughterBoar,
-        
+
+        WriteTechScrolls,
+        trading,
+
         RESERVED3,
             RESERVED4,
             RESERVED5,
