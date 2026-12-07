@@ -45,7 +45,7 @@ Custom faction
 * Design the ai factions you play against
 
 Steam workshop integration
-x Share city profiles, custom factions, heightmaps, maps, saves and flags
+* Share city profiles, custom factions, heightmaps, maps, saves and flags
 x Official workshop content is available for download
 
 Fog of war
@@ -78,7 +78,8 @@ Tech tree 2.0
 Land survey
 * Your workers much search the map for resource pools
 * Mines require buildings to extract the resource
-* Mines have different levels of production, and it will go down with time 
+* Mines have different levels of production, and it will go down with time
+X exploration points could also be found as old treasure or ruins
 
 New work management tools (prototype)
 * Worker count limit, made to better control the flow of work (! Prototype: ui will be improved if it works
