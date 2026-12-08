@@ -2078,53 +2078,53 @@ namespace VikingEngine
                 currentIndex = numTilesWidth * 83;
                 {
                     //add(SpriteName.rtsAIFlaySymbol);
-                    currentIndex += 26;
+                    //currentIndex += 26;
                     //add(SpriteName.rtsBBTree);
                     //add(SpriteName.rtsBBStone);
-                    add(SpriteName.rtsBattleHistory,2,2);
-                    add(SpriteName.rtsAllianceIcon, 2, 2);
-                    add(SpriteName.rtsRelationNeurtal, 2, 2);
+                    //add(SpriteName.rtsBattleHistory,2,2);
+                    //add(SpriteName.rtsAllianceIcon, 2, 2);
+                    //add(SpriteName.rtsRelationNeurtal, 2, 2);
                     add(SpriteName.rtsIncome, 2, 2);
                     add(SpriteName.rtsUpkeep, 2, 2);
                     add(SpriteName.rtsMoney, 2, 2);
                     add(SpriteName.rtsHonor, 2, 2);
-                    add(SpriteName.rtsAPbar, currentIndex, 4, 1);
+                    //add(SpriteName.rtsAPbar, currentIndex, 4, 1);
                     add(SpriteName.rtsIncomeSum, 2, 2);
 
-                    add(SpriteName.rtsCityLink);
-                    add(SpriteName.rtsArmyLink);
-                    add(SpriteName.rtsWarningPopBG);
-                    add(SpriteName.rtsWarningPopBgArrow);
-                    add(SpriteName.rtsWarningPopReady);
-                    add(SpriteName.rtsWarningPopExpression);
-                    add(SpriteName.rtsHomeIcon);
-                    add(SpriteName.rtsShipRemove);
-                    add(SpriteName.rtsShipBuild);
-                    add(SpriteName.rtsShip);
-                    add(SpriteName.rtsRelationAllied);
-                    add(SpriteName.rtsRelationAtWar);
-                    add(SpriteName.rtsRelationNemesis);
+                    //add(SpriteName.rtsCityLink);
+                    //add(SpriteName.rtsArmyLink);
+                    //add(SpriteName.rtsWarningPopBG);
+                    //add(SpriteName.rtsWarningPopBgArrow);
+                    //add(SpriteName.rtsWarningPopReady);
+                    //add(SpriteName.rtsWarningPopExpression);
+                    //add(SpriteName.rtsHomeIcon);
+                    //add(SpriteName.rtsShipRemove);
+                    //add(SpriteName.rtsShipBuild);
+                    //add(SpriteName.rtsShip);
+                    //add(SpriteName.rtsRelationAllied);
+                    //add(SpriteName.rtsRelationAtWar);
+                    //add(SpriteName.rtsRelationNemesis);
 
-                    add(SpriteName.rtsLoading0of8);
-                    add(SpriteName.rtsLoading1of8);
-                    add(SpriteName.rtsLoading2of8);
-                    add(SpriteName.rtsLoading3of8);
-                    add(SpriteName.rtsLoading4of8);
-                    add(SpriteName.rtsLoading5of8);
-                    add(SpriteName.rtsLoading6of8);
-                    add(SpriteName.rtsLoading7of8);
-                    add(SpriteName.rtsLoading8of8);
+                    //add(SpriteName.rtsLoading0of8);
+                    //add(SpriteName.rtsLoading1of8);
+                    //add(SpriteName.rtsLoading2of8);
+                    //add(SpriteName.rtsLoading3of8);
+                    //add(SpriteName.rtsLoading4of8);
+                    //add(SpriteName.rtsLoading5of8);
+                    //add(SpriteName.rtsLoading6of8);
+                    //add(SpriteName.rtsLoading7of8);
+                    //add(SpriteName.rtsLoading8of8);
 
-                    add(SpriteName.rtsFactionFlagIcon);
+                    //add(SpriteName.rtsFactionFlagIcon);
 
-                    add(SpriteName.rtsApDotFull);
-                    add(SpriteName.rtsApDotHalf);
-                    add(SpriteName.rtsApDotEmpty);
-                    add(SpriteName.rtsDisbandArmy);
+                    //add(SpriteName.rtsApDotFull);
+                    //add(SpriteName.rtsApDotHalf);
+                    //add(SpriteName.rtsApDotEmpty);
+                    //add(SpriteName.rtsDisbandArmy);
                     add(SpriteName.rtsAnalyzeBattle);
 
-                    add(SpriteName.rtsBattleXpMeter, currentIndex, 4, 2);
-                    add(SpriteName.rtsFatigueMeter, currentIndex, 4, 2);
+                    //add(SpriteName.rtsBattleXpMeter, currentIndex, 4, 2);
+                    //add(SpriteName.rtsFatigueMeter, currentIndex, 4, 2);
                     add(SpriteName.rtsBattleIcon);
                 }
 

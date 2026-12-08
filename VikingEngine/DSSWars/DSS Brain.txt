@@ -11,7 +11,6 @@ x adjust "all facts"
 World map 2.0
 The world map is rebuilt from the ground up to allow for more details, higher performance and is easier to modify in runtime.
 * Worlds are now twice the size. 
-* All terrain is textured
 
 Some downsides of the new map
 * Longer load times
@@ -20,6 +19,7 @@ Some downsides of the new map
 * The refresh rate of minimap textures are slower
 
 Ground properties
+* All terrain is textured to show ground type
 * Tiles have a ground type, these limit what you can build and soldier movement
 * Some tiles can be terraformed into others
 
