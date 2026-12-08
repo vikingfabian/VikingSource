@@ -147,59 +147,59 @@ namespace VikingEngine.DSSWars.Build
                 BuildCategoryTab.Advanced, BuildFilterTag.Workers, BuildFilterTag.Optimize, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Small);
 
-            new BuildOption(BuildAndExpandType.Postal, TerrainMainType.Building, (int)TerrainBuildingType.Postal, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_Postal, DssRef.lang.BuildingType_Postal, DssRef.lang.BuildingType_Postal_Description,
-                CraftBuildingLib.Postal, TechNodeType.Delivery, true,
+            new BuildOption(BuildAndExpandType.LocalTransport, TerrainMainType.Building, (int)TerrainBuildingType.LocalTransport, BuildingGroundRequirement.BuildLight,
+                SpriteName.WarsBuild_Postal, DssRef.todoLang.Local_Transport, string.Format( DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Local_Transport, GameObject.City.TransportCapacityPerBuilding),
+                CraftBuildingLib.LocalTransport, TechNodeType.Delivery, true,
                 BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.NUM_NONE,
                  MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
 
-            new BuildOption(BuildAndExpandType.PostalLevel2, TerrainMainType.Building, (int)TerrainBuildingType.PostalLevel2, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_PostalLevel2, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Postal), DssRef.lang.BuildingType_Postal_Description,
-                CraftBuildingLib.Postal_Level2, TechNodeType.DeliveryUpgraded, false,
-                BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.NUM_NONE,
-                MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
+            //new BuildOption(BuildAndExpandType.PostalLevel2, TerrainMainType.Building, (int)TerrainBuildingType.PostalLevel2, BuildingGroundRequirement.BuildLight,
+            //    SpriteName.WarsBuild_PostalLevel2, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Postal), DssRef.lang.BuildingType_Postal_Description,
+            //    CraftBuildingLib.Postal_Level2, TechNodeType.DeliveryUpgraded, false,
+            //    BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.NUM_NONE,
+            //    MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
-            new BuildOption(BuildAndExpandType.PostalLevel3, TerrainMainType.Building, (int)TerrainBuildingType.PostalLevel3, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_PostalLevel3, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Postal), DssRef.lang.BuildingType_Postal_Description,
-                CraftBuildingLib.Postal_Level3, TechNodeType.DeliveryUpgraded, false,
-                BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.NUM_NONE,
-                MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
+            //new BuildOption(BuildAndExpandType.PostalLevel3, TerrainMainType.Building, (int)TerrainBuildingType.PostalLevel3, BuildingGroundRequirement.BuildLight,
+            //    SpriteName.WarsBuild_PostalLevel3, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Postal), DssRef.lang.BuildingType_Postal_Description,
+            //    CraftBuildingLib.Postal_Level3, TechNodeType.DeliveryUpgraded, false,
+            //    BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.NUM_NONE,
+            //    MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
-            new BuildOption(BuildAndExpandType.Recruitment, TerrainMainType.Building, (int)TerrainBuildingType.Recruitment, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_Recruitment, DssRef.lang.BuildingType_Recruitment, DssRef.lang.BuildingType_Recruitment_Description,
-                CraftBuildingLib.Recruitment, TechNodeType.Delivery, true,
-                BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Workers, BuildFilterTag.NUM_NONE,
+            new BuildOption(BuildAndExpandType.MerchantTransport, TerrainMainType.Building, (int)TerrainBuildingType.MerchantTransport, BuildingGroundRequirement.BuildLight,
+                SpriteName.WarsBuild_Recruitment, DssRef.todoLang.Merchant_Transport, string.Format(DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Merchant_Transport, GameObject.City.TransportCapacityPerBuilding),
+                CraftBuildingLib.MerchantTransport, TechNodeType.Delivery, true,
+                BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
 
-            new BuildOption(BuildAndExpandType.RecruitmentLevel2, TerrainMainType.Building, (int)TerrainBuildingType.RecruitmentLevel2, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_RecruitmentLevel2, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Recruitment), DssRef.lang.BuildingType_Recruitment_Description,
-                CraftBuildingLib.Recruitment_Level2, TechNodeType.DeliveryUpgraded, false,
-                BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Workers, BuildFilterTag.NUM_NONE,
-                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
+            //new BuildOption(BuildAndExpandType.RecruitmentLevel2, TerrainMainType.Building, (int)TerrainBuildingType.RecruitmentLevel2, BuildingGroundRequirement.BuildLight,
+            //    SpriteName.WarsBuild_RecruitmentLevel2, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Recruitment), DssRef.lang.BuildingType_Recruitment_Description,
+            //    CraftBuildingLib.Recruitment_Level2, TechNodeType.DeliveryUpgraded, false,
+            //    BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Workers, BuildFilterTag.NUM_NONE,
+            //     MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
-            new BuildOption(BuildAndExpandType.RecruitmentLevel3, TerrainMainType.Building, (int)TerrainBuildingType.RecruitmentLevel3, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_RecruitmentLevel3, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Recruitment), DssRef.lang.BuildingType_Recruitment_Description,
-                CraftBuildingLib.Recruitment_Level3, TechNodeType.DeliveryUpgraded, false,
-                BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Workers, BuildFilterTag.NUM_NONE,
-                MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
+            //new BuildOption(BuildAndExpandType.RecruitmentLevel3, TerrainMainType.Building, (int)TerrainBuildingType.RecruitmentLevel3, BuildingGroundRequirement.BuildLight,
+            //    SpriteName.WarsBuild_RecruitmentLevel3, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Recruitment), DssRef.lang.BuildingType_Recruitment_Description,
+            //    CraftBuildingLib.Recruitment_Level3, TechNodeType.DeliveryUpgraded, false,
+            //    BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Workers, BuildFilterTag.NUM_NONE,
+            //    MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
-            new BuildOption(BuildAndExpandType.GoldDeliveryLvl1, TerrainMainType.Building, (int)TerrainBuildingType.GoldDeliveryLevel1, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_GoldDeliver, DssRef.lang.BuildingType_GoldDelivery, DssRef.lang.BuildingType_GoldDelivery_Description,
-                CraftBuildingLib.GoldDelivery, TechNodeType.Delivery, true,
-                BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.NUM_NONE, BuildFilterTag.NUM_NONE,
+            new BuildOption(BuildAndExpandType.ArmedTransport, TerrainMainType.Building, (int)TerrainBuildingType.ArmedTransport, BuildingGroundRequirement.BuildLight,
+                SpriteName.WarsBuild_GoldDeliver, DssRef.todoLang.Armed_Transport, string.Format(DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Armed_Transport, GameObject.City.TransportCapacityPerBuilding),
+                CraftBuildingLib.ArmedTransport, TechNodeType.Delivery, true,
+                BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.Military,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
 
-            new BuildOption(BuildAndExpandType.GoldDeliveryLvl2, TerrainMainType.Building, (int)TerrainBuildingType.GoldDeliveryLevel2, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_GoldDeliverLevel2, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_GoldDelivery), DssRef.lang.BuildingType_GoldDelivery_Description,
-                CraftBuildingLib.GoldDelivery_Level2, TechNodeType.DeliveryUpgraded, false,
-                BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.NUM_NONE, BuildFilterTag.NUM_NONE,
-                MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
+            //new BuildOption(BuildAndExpandType.GoldDeliveryLvl2, TerrainMainType.Building, (int)TerrainBuildingType.GoldDeliveryLevel2, BuildingGroundRequirement.BuildLight,
+            //    SpriteName.WarsBuild_GoldDeliverLevel2, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_GoldDelivery), DssRef.lang.BuildingType_GoldDelivery_Description,
+            //    CraftBuildingLib.GoldDelivery_Level2, TechNodeType.DeliveryUpgraded, false,
+            //    BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.NUM_NONE, BuildFilterTag.NUM_NONE,
+            //    MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
-            new BuildOption(BuildAndExpandType.GoldDeliveryLvl3, TerrainMainType.Building, (int)TerrainBuildingType.GoldDeliveryLevel3, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_GoldDeliverLevel3, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_GoldDelivery), DssRef.lang.BuildingType_GoldDelivery_Description,
-                CraftBuildingLib.GoldDelivery_Level3, TechNodeType.DeliveryUpgraded, false,
-                BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.NUM_NONE, BuildFilterTag.NUM_NONE,
-                MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
+            //new BuildOption(BuildAndExpandType.GoldDeliveryLvl3, TerrainMainType.Building, (int)TerrainBuildingType.GoldDeliveryLevel3, BuildingGroundRequirement.BuildLight,
+            //    SpriteName.WarsBuild_GoldDeliverLevel3, string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_GoldDelivery), DssRef.lang.BuildingType_GoldDelivery_Description,
+            //    CraftBuildingLib.GoldDelivery_Level3, TechNodeType.DeliveryUpgraded, false,
+            //    BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.NUM_NONE, BuildFilterTag.NUM_NONE,
+            //    MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
             new BuildOption(BuildAndExpandType.SoldierBarracks, TerrainMainType.Building, (int)TerrainBuildingType.SoldierBarracks, BuildingGroundRequirement.BuildMedium,
                 SpriteName.WarsBuild_SoldierBarracks, DssRef.lang.BuildingType_SoldierBarracks, DssRef.lang.BuildingType_Barracks_Description,

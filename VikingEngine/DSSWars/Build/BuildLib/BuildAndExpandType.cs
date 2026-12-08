@@ -83,16 +83,16 @@ namespace VikingEngine.DSSWars.Build
         School,
 
 
-        Postal,
-        PostalLevel2,
-        PostalLevel3,
-        Recruitment,
-        RecruitmentLevel2,
-        RecruitmentLevel3,
+        LocalTransport,
+        //PostalLevel2,
+        //PostalLevel3,
+        MerchantTransport,
+        //RecruitmentLevel2,
+        //RecruitmentLevel3,
 
-        GoldDeliveryLvl1,
-        GoldDeliveryLvl2,
-        GoldDeliveryLvl3,
+        ArmedTransport,
+        //GoldDeliveryLvl2,
+        //GoldDeliveryLvl3,
 
         DirtRoad,
         GravelRoad,

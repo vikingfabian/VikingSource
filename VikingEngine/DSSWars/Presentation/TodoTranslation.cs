@@ -120,5 +120,13 @@ namespace VikingEngine.DSSWars.Presentation
         public string Work_WorkerCount_Description => "Limit how many workers who will do the same task.";
 
         public string Editor_StampEmpty => "Stamp empty blocks";
+
+        public string Transport_Title => "Transport";
+        public string Local_Transport => "Local transport";
+        public string Merchant_Transport => "Merchant transport";
+        public string Armed_Transport => "Armed transport";
+        public string IncreaseXCapacityWithY => "Increase {0} capacity with {1}";
+
+
     }
 }

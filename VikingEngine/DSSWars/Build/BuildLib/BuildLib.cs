@@ -31,7 +31,7 @@ namespace VikingEngine.DSSWars.Build
             //BuildAndExpandType.Brewery,
 
             BuildAndExpandType.ImmigrationTent,
-            BuildAndExpandType.Recruitment,
+            BuildAndExpandType.MerchantTransport,
             BuildAndExpandType.Storehouse,
             BuildAndExpandType.Tavern,
 

@@ -660,21 +660,28 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                                         armySupply += DssConst.SoldiersQuarter_Large_Supply;
                                         break;
 
-                                    case TerrainBuildingType.Postal:
-                                    case TerrainBuildingType.PostalLevel2:
-                                    case TerrainBuildingType.PostalLevel3:
-                                        ++buildingStructure.Postal_count;
-                                        BuildingPosition.Set(ref buildingPosition.Postal_pos, ref subTileLoop.Position); 
+                                    case TerrainBuildingType.LocalTransport:
+                                    //case TerrainBuildingType.PostalLevel2:
+                                    //case TerrainBuildingType.PostalLevel3:
+                                        ++buildingStructure.LocalTransport_count;
+                                        BuildingPosition.Set(ref buildingPosition.LocalTransport_pos, ref subTileLoop.Position); 
                                         //buildingPosition.Postal_pos = subTileLoop.Position; //Old
                                         break;
 
 
 
-                                    case TerrainBuildingType.Recruitment:
-                                    case TerrainBuildingType.RecruitmentLevel2:
-                                    case TerrainBuildingType.RecruitmentLevel3:
-                                        ++buildingStructure.Recruitment_count;
-                                        BuildingPosition.Set(ref buildingPosition.Recruitment_pos, ref subTileLoop.Position); 
+                                    case TerrainBuildingType.MerchantTransport:
+                                    //case TerrainBuildingType.RecruitmentLevel2:
+                                    //case TerrainBuildingType.RecruitmentLevel3:
+                                        ++buildingStructure.MerchantTransport_count;
+                                        BuildingPosition.Set(ref buildingPosition.Merchant_pos, ref subTileLoop.Position); 
+                                        break;
+
+                                    case TerrainBuildingType.ArmedTransport:
+                                        //case TerrainBuildingType.GoldDeliveryLevel2:
+                                        //case TerrainBuildingType.GoldDeliveryLevel3:
+                                        ++buildingStructure.ArmedTransport_count;
+                                        BuildingPosition.Set(ref buildingPosition.ArmedTransport_pos, ref subTileLoop.Position);
                                         break;
 
                                     case TerrainBuildingType.ImmigrationTent:
@@ -816,12 +823,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                                         ++buildingStructure.WaterResovoir_count;
                                         BuildingPosition.Set(ref buildingPosition.Water_pos, ref subTileLoop.Position); 
                                         break;
-                                    case TerrainBuildingType.GoldDeliveryLevel1:
-                                    case TerrainBuildingType.GoldDeliveryLevel2:
-                                    case TerrainBuildingType.GoldDeliveryLevel3:
-                                        ++buildingStructure.GoldDelivery_count;
-                                        BuildingPosition.Set(ref buildingPosition.GoldDelivery_pos, ref subTileLoop.Position); 
-                                        break;
+                                   
                                     case TerrainBuildingType.Bank:
                                         ++buildingStructure.Bank_count;
                                         BuildingPosition.Set(ref buildingPosition.Bank_pos, ref subTileLoop.Position); 

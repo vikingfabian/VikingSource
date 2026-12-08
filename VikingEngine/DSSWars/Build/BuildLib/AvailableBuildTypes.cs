@@ -152,8 +152,7 @@ namespace VikingEngine.DSSWars.Build
                 }
             }
 
-            if (logistics1)
-            {
+            
                 add(BuildAndExpandType.TrapperHut);
 
                 addAnimalPen(BuildAndExpandType.FowlPen, CityResourceIndex.Fowl, buildingStructure.FowlPen_count);
@@ -208,7 +207,7 @@ namespace VikingEngine.DSSWars.Build
                     addAnimalPen(BuildAndExpandType.WarElephantCage, CityResourceIndex.WarElephant, buildingStructure.WarElephantCage_count);
                     addAnimalPen(BuildAndExpandType.OliphantCage, CityResourceIndex.Oliphant, buildingStructure.OliphantCage_count);
                 }
-            }
+            
 
 
             if (buildingStructure.WoodCutter_count > 0 ||
@@ -219,22 +218,22 @@ namespace VikingEngine.DSSWars.Build
             }
 
 
-            if (economics)
-            {
-                add(BuildAndExpandType.Postal);
-                add(BuildAndExpandType.PostalLevel2);
-                add(BuildAndExpandType.PostalLevel3);
-                add(BuildAndExpandType.Recruitment);
-                add(BuildAndExpandType.RecruitmentLevel2);
-                add(BuildAndExpandType.RecruitmentLevel3);
+            //if (economics)
+            //{
+                add(BuildAndExpandType.LocalTransport);
+                //add(BuildAndExpandType.PostalLevel2);
+                //add(BuildAndExpandType.PostalLevel3);
+                add(BuildAndExpandType.MerchantTransport);
+                //add(BuildAndExpandType.RecruitmentLevel2);
+                //add(BuildAndExpandType.RecruitmentLevel3);
 
-                if (!DssRef.storage.ruleset_instance.module_physicalGold)
-                {
-                    add(BuildAndExpandType.GoldDeliveryLvl1);
-                    add(BuildAndExpandType.GoldDeliveryLvl2);
-                    add(BuildAndExpandType.GoldDeliveryLvl3);
-                }
-            }
+                //if (!DssRef.storage.ruleset_instance.module_physicalGold)
+                //{
+                //    add(BuildAndExpandType.ArmedTransport);
+                //    add(BuildAndExpandType.GoldDeliveryLvl2);
+                //    add(BuildAndExpandType.GoldDeliveryLvl3);
+                //}
+            //}
 
             if (logistics1)
             {

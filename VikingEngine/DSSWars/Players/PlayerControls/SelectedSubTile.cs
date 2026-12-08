@@ -114,21 +114,21 @@ namespace VikingEngine.DSSWars.Players
                                             case TerrainBuildingType.CityHall_Capital:
                                                 selectTileResult = SelectTileResult.CityHall;
                                                 break;
-                                            case TerrainBuildingType.Postal:
-                                            case TerrainBuildingType.PostalLevel2:
-                                            case TerrainBuildingType.PostalLevel3:
-                                                selectTileResult = SelectTileResult.Postal;
-                                                break;
-                                            case TerrainBuildingType.Recruitment:
-                                            case TerrainBuildingType.RecruitmentLevel2:
-                                            case TerrainBuildingType.RecruitmentLevel3:
-                                                selectTileResult = SelectTileResult.Recruitment;
-                                                break;
-                                            case TerrainBuildingType.GoldDeliveryLevel1:
-                                            case TerrainBuildingType.GoldDeliveryLevel2:
-                                            case TerrainBuildingType.GoldDeliveryLevel3:
-                                                selectTileResult = SelectTileResult.GoldDeliver;
-                                                break;
+                                            //case TerrainBuildingType.LocalTransport:
+                                            ////case TerrainBuildingType.PostalLevel2:
+                                            ////case TerrainBuildingType.PostalLevel3:
+                                            //    selectTileResult = SelectTileResult.Postal;
+                                            //    break;
+                                            //case TerrainBuildingType.MerchantTransport:
+                                            ////case TerrainBuildingType.RecruitmentLevel2:
+                                            ////case TerrainBuildingType.RecruitmentLevel3:
+                                            //    selectTileResult = SelectTileResult.Recruitment;
+                                            //    break;
+                                            //case TerrainBuildingType.ArmedTransport:
+                                            //case TerrainBuildingType.GoldDeliveryLevel2:
+                                            //case TerrainBuildingType.GoldDeliveryLevel3:
+                                            //    selectTileResult = SelectTileResult.GoldDeliver;
+                                            //    break;
 
                                             case TerrainBuildingType.SoldierBarracks:
                                             case TerrainBuildingType.ArcherBarracks:

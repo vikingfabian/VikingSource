@@ -26,8 +26,12 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
         public int ImmigrationTent_count;
 
 
-        public int Postal_count;
-        public int Recruitment_count;
+        public int LocalTransport_count;
+        public int MerchantTransport_count;
+        public int ArmedTransport_count;
+
+        // public int Postal_count;
+        // public int Recruitment_count;
         public int SoldierBarracks_count;
         public int Noblehouse_count;
         public int Tavern_count;
@@ -54,7 +58,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
         //public int PavementFlower_count;
         public int Bank_count;
         public int CoinMinter_count;
-        public int GoldDelivery_count;
+        
         public int WoodCutter_count;
         public int StoneCutter_count;
         public int Embassy_count;
@@ -139,13 +143,14 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                 case BuildAndExpandType.ServiceHouse_Small: return ServiceMenHouse_count;
                 case BuildAndExpandType.ServiceHouse_Large: return ServiceMenHouse_Large_count;
 
-                case BuildAndExpandType.Postal: return Postal_count;
-                case BuildAndExpandType.PostalLevel2: return Postal_count;
-                case BuildAndExpandType.PostalLevel3: return Postal_count;
+                case BuildAndExpandType.LocalTransport: return LocalTransport_count;
+                //case BuildAndExpandType.PostalLevel2: return Postal_count;
+                //case BuildAndExpandType.PostalLevel3: return Postal_count;
+                case BuildAndExpandType.ArmedTransport: return ArmedTransport_count;
 
-                case BuildAndExpandType.Recruitment: return Recruitment_count;
-                case BuildAndExpandType.RecruitmentLevel2: return Recruitment_count;
-                case BuildAndExpandType.RecruitmentLevel3: return Recruitment_count;
+                case BuildAndExpandType.MerchantTransport: return MerchantTransport_count;
+                //case BuildAndExpandType.RecruitmentLevel2: return Recruitment_count;
+                //case BuildAndExpandType.RecruitmentLevel3: return Recruitment_count;
 
                 case BuildAndExpandType.SoldierBarracks: return SoldierBarracks_count;
                 case BuildAndExpandType.Noblehouse: return Noblehouse_count;
@@ -175,9 +180,9 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                 case BuildAndExpandType.Bank: return Bank_count;
                 case BuildAndExpandType.CoinMinter: return CoinMinter_count;
 
-                case BuildAndExpandType.GoldDeliveryLvl1: return GoldDelivery_count;
-                case BuildAndExpandType.GoldDeliveryLvl2: return GoldDelivery_count;
-                case BuildAndExpandType.GoldDeliveryLvl3: return GoldDelivery_count;
+               
+                //case BuildAndExpandType.GoldDeliveryLvl2: return GoldDelivery_count;
+                //case BuildAndExpandType.GoldDeliveryLvl3: return GoldDelivery_count;
 
                 case BuildAndExpandType.WoodCutter: return WoodCutter_count;
                 case BuildAndExpandType.StoneCutter: return StoneCutter_count;
@@ -363,15 +368,20 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                 case BuildAndExpandType.ServiceHouse_Small: ServiceMenHouse_count += add; break;
                 case BuildAndExpandType.ServiceHouse_Large: ServiceMenHouse_Large_count += add; break;
 
-                case BuildAndExpandType.Postal:
-                case BuildAndExpandType.PostalLevel2:
-                case BuildAndExpandType.PostalLevel3:
-                    Postal_count += add; break;
+                case BuildAndExpandType.LocalTransport:
+                //case BuildAndExpandType.PostalLevel2:
+                //case BuildAndExpandType.PostalLevel3:
+                    LocalTransport_count += add; break;
 
-                case BuildAndExpandType.Recruitment:
-                case BuildAndExpandType.RecruitmentLevel2:
-                case BuildAndExpandType.RecruitmentLevel3:
-                    Recruitment_count += add; break;
+                case BuildAndExpandType.MerchantTransport:
+                //case BuildAndExpandType.RecruitmentLevel2:
+                //case BuildAndExpandType.RecruitmentLevel3:
+                    MerchantTransport_count += add; break;
+
+                case BuildAndExpandType.ArmedTransport:
+                //case BuildAndExpandType.GoldDeliveryLvl2:
+                //case BuildAndExpandType.GoldDeliveryLvl3:
+                    ArmedTransport_count += add; break;
 
                 case BuildAndExpandType.SoldierBarracks: SoldierBarracks_count += add; break;
                 case BuildAndExpandType.Noblehouse: Noblehouse_count += add; break;
@@ -419,10 +429,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                 case BuildAndExpandType.Bank: Bank_count += add; break;
                 case BuildAndExpandType.CoinMinter: CoinMinter_count += add; break;
 
-                case BuildAndExpandType.GoldDeliveryLvl1:
-                case BuildAndExpandType.GoldDeliveryLvl2:
-                case BuildAndExpandType.GoldDeliveryLvl3:
-                    GoldDelivery_count += add; break;
+               
 
                 case BuildAndExpandType.WoodCutter: WoodCutter_count += add; break;
                 case BuildAndExpandType.StoneCutter: StoneCutter_count += add; break;

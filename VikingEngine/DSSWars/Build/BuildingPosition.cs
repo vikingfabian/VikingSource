@@ -14,8 +14,8 @@ namespace VikingEngine.DSSWars.Build
         public IntVector2 GovernentBuildings_pos;
         public IntVector2 GuardHouse_pos;
         public IntVector2 SoldiersQuarter_pos;
-        public IntVector2 Postal_pos;
-        public IntVector2 Recruitment_pos;
+        public IntVector2 LocalTransport_pos;
+        public IntVector2 Merchant_pos;
         public IntVector2 SoldierBarracks_pos;
         public IntVector2 ImmigrationTent_pos;
         public IntVector2 Noblehouse_pos;
@@ -43,7 +43,7 @@ namespace VikingEngine.DSSWars.Build
         public IntVector2 PavementFlower_pos;
         public IntVector2 Bank_pos;
         public IntVector2 CoinMinter_pos;
-        public IntVector2 GoldDelivery_pos;
+        public IntVector2 ArmedTransport_pos;
         public IntVector2 WoodCutter_pos;
         public IntVector2 StoneCutter_pos;
         //public IntVector2 Embassy_pos;
@@ -136,15 +136,20 @@ namespace VikingEngine.DSSWars.Build
                 case BuildAndExpandType.SoldiersQuarter_Large:
                     return SoldiersQuarter_pos;
 
-                case BuildAndExpandType.Postal:
-                case BuildAndExpandType.PostalLevel2:
-                case BuildAndExpandType.PostalLevel3:
-                    return Postal_pos;
+                case BuildAndExpandType.LocalTransport:
+                //case BuildAndExpandType.PostalLevel2:
+                //case BuildAndExpandType.PostalLevel3:
+                    return LocalTransport_pos;
 
-                case BuildAndExpandType.Recruitment:
-                case BuildAndExpandType.RecruitmentLevel2:
-                case BuildAndExpandType.RecruitmentLevel3:
-                    return Recruitment_pos;
+                case BuildAndExpandType.MerchantTransport:
+                //case BuildAndExpandType.RecruitmentLevel2:
+                //case BuildAndExpandType.RecruitmentLevel3:
+                    return Merchant_pos;
+
+                case BuildAndExpandType.ArmedTransport:
+                //case BuildAndExpandType.GoldDeliveryLvl2:
+                //case BuildAndExpandType.GoldDeliveryLvl3:
+                    return ArmedTransport_pos;
 
                 case BuildAndExpandType.SoldierBarracks: return SoldierBarracks_pos;
                 case BuildAndExpandType.Noblehouse: return Noblehouse_pos;
@@ -188,10 +193,7 @@ namespace VikingEngine.DSSWars.Build
                 case BuildAndExpandType.Bank: return Bank_pos;
                 case BuildAndExpandType.CoinMinter: return CoinMinter_pos;
 
-                case BuildAndExpandType.GoldDeliveryLvl1:
-                case BuildAndExpandType.GoldDeliveryLvl2:
-                case BuildAndExpandType.GoldDeliveryLvl3:
-                    return GoldDelivery_pos;
+                
 
                 case BuildAndExpandType.WoodCutter: return WoodCutter_pos;
                 case BuildAndExpandType.StoneCutter: return StoneCutter_pos;
