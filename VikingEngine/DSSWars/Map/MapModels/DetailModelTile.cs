@@ -1326,16 +1326,11 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
             switch (decorType) 
             {
-               
-
-
                 case TerrainDecorType.Statue_ThePlayer:
                     surfaceColor = PavementGroundCol;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.decor_statue, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
 
-
-                
                 case TerrainDecorType.GardenFourBushes:
                     bSurfacePolygonTexture = true;
                     surfaceColor = GardenGrassColShadow;

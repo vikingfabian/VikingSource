@@ -242,6 +242,7 @@ namespace VikingEngine.LootFest
         city_cobblestone,
         city_square,
         city_stonehall,
+        city_expansionhall,
         city_smallhouse,
         city_bighouse,
         city_dirtwall,
@@ -258,6 +259,8 @@ namespace VikingEngine.LootFest
         /*city_recruitment*/
         city_barracks,
         city_mine,
+        interest_treasure,
+
         city_workstation,
         city_meatstation,
         city_storage,
@@ -265,7 +268,7 @@ namespace VikingEngine.LootFest
         city_nobelhouse,
         city_tent,
         city_research,
-
+        city_quarters,
         Fowl,
         oxen1,
         kineoxen1,
