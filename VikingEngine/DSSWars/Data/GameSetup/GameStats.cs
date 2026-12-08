@@ -43,6 +43,7 @@ namespace VikingEngine.DSSWars.Data
         public StatsInt skipTutorial = new StatsInt("skip_tutorial");
         public StatsInt skip_advisor = new StatsInt("skip_advisor");
 
+        public StatsInt startNewGame = new StatsInt("startnewgame");
         public StatsInt startNewStory = new StatsInt("startnew_story");
         public StatsInt startNewQuickBoss = new StatsInt("startnew_quickboss");
         public StatsInt startQuickMatch = new StatsInt("startnew_quickmatch");
@@ -73,6 +74,13 @@ namespace VikingEngine.DSSWars.Data
         public StatsInt startNew_MapHuge = new StatsInt("startnew_map_huge");
 
         public StatsInt startNewLocalMultiplayer = new StatsInt("startnew_localmp");
+
+
+        public StatsInt startNew_Module_FOW = new StatsInt("startNew_Module_FOW");
+        public StatsInt startNew_Module_ThirstStarvation = new StatsInt("startNew_Module_ThirstStarvation");
+        public StatsInt startNew_Module_DeptDeserters = new StatsInt("startNew_Module_DeptDeserters");
+        public StatsInt startNew_Module_PhysicalGold = new StatsInt("startNew_Module_PhysicalGold");
+        public StatsInt startNew_Module_NoPause = new StatsInt("startNew_Module_NoPause");
 
         public StatsInt saveCustomFlag = new StatsInt("save_flag");
         public StatsInt start_voxeleditor = new StatsInt("start_voxeleditor");
@@ -227,6 +235,8 @@ namespace VikingEngine.DSSWars.Data
                     startNewDemo,
                     completeDemo,
             #else
+                    startNewGame,
+
                     startNewStory,
                     startNewQuickBoss,
                     startQuickMatch,
@@ -248,6 +258,12 @@ namespace VikingEngine.DSSWars.Data
                     startNew_MapSmall,
                     startNew_MapLarge,
                     startNew_MapHuge,
+
+                    startNew_Module_FOW,
+                    startNew_Module_ThirstStarvation,
+                    startNew_Module_DeptDeserters,
+                    startNew_Module_PhysicalGold,
+                    startNew_Module_NoPause,
 
                     startNewLocalMultiplayer,
 

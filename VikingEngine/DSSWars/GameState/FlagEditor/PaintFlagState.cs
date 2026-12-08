@@ -286,7 +286,7 @@ namespace VikingEngine.DSSWars.GameState.FlagEditor
         void loadFactionFlag(FactionType factionType)
         {
             menuSystem.closeMenu();
-            FlagAndColor flag = new FlagAndColor(factionType, 0, null);
+            FlagAndColor flag = new FlagAndColor(factionType, 0);
             profile = flag;
             updateImageGrid();
             hud.refresh();

@@ -57,7 +57,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
             for (int i = 0; i < StartCount; ++i)
             {
-                defaultFlagDesigns.Add(new FlagAndColor(FactionType.Player, i, null));
+                defaultFlagDesigns.Add(new FlagAndColor(FactionType.Player, i));
             }
 
             selected = defaultFlagDesigns[0];
@@ -138,12 +138,12 @@ namespace VikingEngine.DSSWars.Players.Profile
 
         MainMenuState callback;
         LocalPlayerStorage playerData;
-        bool editor;
-        public void Load2(MainMenuState callback, LocalPlayerStorage playerData, bool editor)
+        int listFlags_0Player_1Editor_2CFaction;
+        public void Load2(MainMenuState callback, LocalPlayerStorage playerData, int _listFlags_0Player_1Editor_2CFaction)
         {
             this.callback = callback;
             this.playerData = playerData;
-            this.editor = editor;
+            this.listFlags_0Player_1Editor_2CFaction = _listFlags_0Player_1Editor_2CFaction;
 
             new Timer.AsynchActionTrigger(listSaves_async, true);
         }
@@ -176,7 +176,7 @@ namespace VikingEngine.DSSWars.Players.Profile
             }
             else
             {
-                callback.loadFlagsCallback(playerData, editor);
+                callback.loadFlagsCallback(playerData, listFlags_0Player_1Editor_2CFaction);
             }
         }
         void OnSubscribedItemsLoaded(bool success, List<SubscribedWorkshopItem> items, int totalPages)
@@ -194,7 +194,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                 workshopFlagDesigns.Add(flag);
             }
 
-            callback.loadFlagsCallback(playerData, editor);
+            callback.loadFlagsCallback(playerData, listFlags_0Player_1Editor_2CFaction);
         }
     }
 }

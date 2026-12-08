@@ -9,6 +9,8 @@ using VikingEngine.DSSWars.GameObject;
 using VikingEngine.Engine;
 using VikingEngine.EngineSpace.HUD.RichBox.Artistic;
 using VikingEngine.HUD.RichBox;
+using VikingEngine.LootFest.Data;
+using VikingEngine.ToGG.MoonFall;
 
 namespace VikingEngine.DSSWars.Players.Profile
 {
@@ -50,12 +52,27 @@ namespace VikingEngine.DSSWars.Players.Profile
 
         public PlayerProfile(FactionType factiontype, WorldMetaData worldMeta, int factionIndex)
         {
-            flag = new FlagAndColor(factiontype, -1, worldMeta, factionIndex);
+            flag = new FlagAndColor(factiontype, -1);
         }
         public PlayerProfile(int index, System.IO.BinaryReader r)
         {
             StorageIndex = index;
             read(r);
+        }
+
+        public PlayerProfile()
+        {
+            flag = new FlagAndColor( FactionType.DefaultAi, -1);
+        }
+
+        public PlayerProfile Clone()
+        {
+            var clone = this;
+            clone.id = Guid_8char.NewId();
+            clone.name += " " + DssRef.lang.Hud_Copy;
+            clone.flag = flag.Clone();
+            clone.needsSave = true;
+            return clone;
         }
 
         public string DisplayName()

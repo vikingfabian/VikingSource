@@ -97,6 +97,7 @@ namespace VikingEngine.DSSWars
             if (loadMeta == null)
             {
                 // new game
+                DssRef.stats.startNewGame.addOne();
 
                 if (Difficulty.ModeSupportsTutorial(DssRef.difficulty.setting_gameMode, DssRef.storage.ruleset.factionStartSize) == false)
                 {
@@ -211,6 +212,28 @@ namespace VikingEngine.DSSWars
                         DssRef.stats.startNew_MapHuge.addOne();
                         break;
                 }
+
+                if (DssRef.storage.ruleset.module_deptAndDeserters)
+                {
+                    DssRef.stats.startNew_Module_DeptDeserters.addOne();
+                }
+                if (DssRef.storage.ruleset.module_fogOfWar)
+                {
+                    DssRef.stats.startNew_Module_FOW.addOne();
+                }
+                if (DssRef.storage.ruleset.module_foodAndWater)
+                {
+                    DssRef.stats.startNew_Module_ThirstStarvation.addOne();
+                }
+                if (DssRef.storage.ruleset.module_noPauseCommand)
+                {
+                    DssRef.stats.startNew_Module_NoPause.addOne();
+                }
+                if (DssRef.storage.ruleset.module_physicalGold)
+                {
+                    DssRef.stats.startNew_Module_PhysicalGold.addOne();
+                }
+
             }
             else
             {

@@ -95,7 +95,7 @@ namespace VikingEngine.DSSWars.Players.Profile
             //    pathArea = FilePathArea.Storage
             //};
         }
-        public FlagAndColor(FactionType factiontype, int defaultContentIndex, WorldMetaData worldMeta, int factionIndex = -1)
+        public FlagAndColor(FactionType factiontype, int defaultContentIndex /*WorldMetaData worldMeta, *//*int factionIndex = -1*/)
         {
             if (defaultContentIndex >= 0)
             {
@@ -111,10 +111,10 @@ namespace VikingEngine.DSSWars.Players.Profile
             {
                 case FactionType.DefaultAi:
                     {
-                        worldMeta.objRnd.SetSeed(factionIndex);
+                       // worldMeta.objRnd.SetSeed(factionIndex);
 
-                        var color1 = AiColorRange.GetRandom(worldMeta.objRnd);
-                        var color2 = AiColorRange.GetRandom(worldMeta.objRnd);
+                        var color1 = AiColorRange.GetRandom();
+                        var color2 = AiColorRange.GetRandom();
 
                         col0_Main = color1;
                         col1_Detail1 = color2;
@@ -123,7 +123,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                         col3_Skin = AiGraySkin;
                         col4_Hair = AiGrayHair;
 
-                        flagDesign = arraylib.RandomListMember(FlagDesign.AiBanner, worldMeta.objRnd);
+                        flagDesign = arraylib.RandomListMember(FlagDesign.AiBanner/*, worldMeta.objRnd*/);
                     }
                     break;
 
@@ -226,7 +226,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
         public FlagAndColor Clone()
         {
-            FlagAndColor clonedData = new FlagAndColor(FactionType.Player, -1, null)
+            FlagAndColor clonedData = new FlagAndColor(FactionType.Player, -1)
             {
                 metaData = new FlagMetaData(),
                 col0_Main = col0_Main,

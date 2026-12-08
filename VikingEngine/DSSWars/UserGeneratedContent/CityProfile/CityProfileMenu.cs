@@ -713,6 +713,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
             if (set)
             {
                 DssRef.storage.cityProfileStorage.profiles.SelRef().favorite = value;
+                DssRef.storage.cityProfileStorage.needsSave = true;
             }
             return DssRef.storage.cityProfileStorage.profiles.Sel().favorite;
         }
