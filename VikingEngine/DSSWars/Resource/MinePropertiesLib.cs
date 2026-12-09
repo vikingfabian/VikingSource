@@ -52,7 +52,7 @@ namespace VikingEngine.Core.DSSWars.Resource
             mines[(int)TerrainMineType.Explored1] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
             mines[(int)TerrainMineType.Explored2] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
             mines[(int)TerrainMineType.ExploredFully] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
-            mines[(int)TerrainMineType.ClosedMine] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
+           // mines[(int)TerrainMineType.ClosedMine] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
             mines[(int)TerrainMineType.WaterNaturalSpring] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
             mines[(int)TerrainMineType.WaterWell] = new MineProperties(TechFieldType.Casting, ItemResourceType.NONE, 0, false, false);
 

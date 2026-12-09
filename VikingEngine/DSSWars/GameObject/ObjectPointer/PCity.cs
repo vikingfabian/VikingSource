@@ -7,7 +7,9 @@ namespace VikingEngine.DSSWars.GameObject.ObjectPointer
     struct PCity
     {
         public static readonly PCity Empty = new PCity(EmptyPointer);
+        public static readonly PCity Auto = new PCity(Automatic);
         const ushort EmptyPointer = ushort.MaxValue;
+        public const ushort Automatic = ushort.MaxValue-1;
         public ushort cityIndex;
 
         public PCity(ushort cityIndex)
@@ -29,7 +31,10 @@ namespace VikingEngine.DSSWars.GameObject.ObjectPointer
         {
             this.cityIndex = r.ReadUInt16();
         }
-
+        public bool IsAuto()
+        {
+            return cityIndex == Automatic;
+        }
         public bool HasValue()
         {
             return cityIndex != EmptyPointer;

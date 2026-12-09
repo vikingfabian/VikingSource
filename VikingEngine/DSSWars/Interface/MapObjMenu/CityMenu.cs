@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using VikingEngine.Core.DSSWars.Resource;
+using VikingEngine.Core.DSSWars.Transport;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
@@ -1482,7 +1483,8 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
         void deliveryTab(RichBoxContent content)
         {
-            new DeliveryMenu().ToHud(city, player, content);
+            new TransportMenu().ToHud(city, player, content);
+            //new DeliveryMenu().ToHud(city, player, content);
         }
 
         public void burnToolTip()
