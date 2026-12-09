@@ -148,8 +148,10 @@ namespace VikingEngine.DSSWars.Build
         TreeSoft,
         TreeHard,
 
+        /// <summary>
+        /// Place on mines to extract
+        /// </summary>
         DigSite_Lvl1,
-        //MineShaft
 
         StonesMine,
         CoalMine,

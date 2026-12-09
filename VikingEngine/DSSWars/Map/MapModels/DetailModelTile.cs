@@ -1033,10 +1033,11 @@ namespace VikingEngine.DSSWars.Map.MapModels
                 case TerrainBuildingType.SoldiersQuarter_Small:
 
                     surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_guard_house, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_quarters, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
                 case TerrainBuildingType.SoldiersQuarter_Large:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_guard_house, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.5f));
+                    surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_quarters, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
 
                 case TerrainBuildingType.Stakes:
@@ -1117,18 +1118,18 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     }
                     break;
                 case TerrainBuildingType.ExpansionHall_Lvl1:
+                    {
+                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_expansionhall, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
+                    }
+                    break;
                 case TerrainBuildingType.ExpansionHall_Lvl2:
+                    {
+                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_expansionhall, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
+                    }
+                    break;
                 case TerrainBuildingType.ExpansionHall_Lvl3:
                     {
-                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_stonehall, 2, wp, Map.MapData.MapTile1_1.ModelScale * 0.5f));
-
-                        var faction = sumTile.pcity.Faction();
-                        if (faction != null)
-                        {
-                            var flag = new FoliageModel(
-                            faction, 8, wp + new Vector3(0.013f, -0.020f, 0.07f), Map.MapData.MapTile1_1.ModelScale * 1.1f);
-                            foliageModels.Add(flag);
-                        }
+                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_expansionhall, 2, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     }
                     break;
                 case TerrainBuildingType.CityHall_Village:
@@ -1182,7 +1183,6 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
                 case TerrainBuildingType.Work_Bench:
-
                     surfaceSprite = SpriteName.DssMapTextureGeneralWithStones1;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 3, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
@@ -1193,6 +1193,9 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
                 case TerrainBuildingType.Work_Smith:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
+                    break;
+                case TerrainBuildingType.Work_Whitesmith:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 10, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
                     break;
                 case TerrainBuildingType.Smelter:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 5, wp, Map.MapData.MapTile1_1.ModelScale * 1.0f));
@@ -1241,10 +1244,10 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, subTile.terrainAmount - 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.0f));
                     break;
                 case TerrainBuildingType.Economics:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_bank, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 5, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
                 case TerrainBuildingType.TingsHouse:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 2, wp, Map.MapData.MapTile1_1.ModelScale * 1.5f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 6, wp, Map.MapData.MapTile1_1.ModelScale * 1.1f));
                     break;
                 case TerrainBuildingType.ManorLord:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 3, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
@@ -1327,16 +1330,11 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
             switch (decorType) 
             {
-               
-
-
                 case TerrainDecorType.Statue_ThePlayer:
                     surfaceColor = PavementGroundCol;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.decor_statue, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
 
-
-                
                 case TerrainDecorType.GardenFourBushes:
                     bSurfacePolygonTexture = true;
                     surfaceColor = GardenGrassColShadow;

@@ -299,7 +299,7 @@ namespace VikingEngine.DSSWars.Map.MapLib
         Explored1,
         Explored2,
         ExploredFully,
-        ClosedMine,
+        //ClosedMine,
 
         WaterNaturalSpring,
         WaterWell,

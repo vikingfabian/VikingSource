@@ -2077,6 +2077,7 @@ namespace VikingEngine
             {
                 currentIndex = numTilesWidth * 83;
                 {
+
                     //add(SpriteName.rtsAIFlaySymbol);
                     //currentIndex += 26;
                     //add(SpriteName.rtsBBTree);
@@ -2126,6 +2127,17 @@ namespace VikingEngine
                     //add(SpriteName.rtsBattleXpMeter, currentIndex, 4, 2);
                     //add(SpriteName.rtsFatigueMeter, currentIndex, 4, 2);
                     add(SpriteName.rtsBattleIcon);
+
+
+                    add(SpriteName.WarsBuild_ScribersDesk, 2, 2);
+                    add(SpriteName.WarsBuild_ExpansionHall1, 2, 2);
+                    add(SpriteName.WarsBuild_ExpansionHall2, 2, 2);
+                    add(SpriteName.WarsBuild_ExpansionHall3, 2, 2);
+                    add(SpriteName.WarsBuild_SoldierQuarters, 2, 2);
+                    add(SpriteName.WarsBuild_SoldierQuartersLarge, 2, 2);
+                    add(SpriteName.WarsBuild_Economics, 2, 2);
+                    add(SpriteName.WarsBuild_TingsHouse, 2, 2);
+                    add(SpriteName.WarsBuild_WhiteSmith, 2, 2);
                 }
 
 
@@ -3090,6 +3102,14 @@ namespace VikingEngine
                     add(SpriteName.DssMapTextureStructureGround);
                     add(SpriteName.DssMapTextureCobbleRoad1);
                     add(SpriteName.DssMapTexturePavedRoad1);
+
+                    add(SpriteName.WarsResource_Lance);
+                    add(SpriteName.WarsResource_Pike2);
+                    add(SpriteName.WarsResource_Halberd);
+                    add(SpriteName.WarsResource_LockMechanism);
+                    add(SpriteName.WarsResource_AdvancedLockMechanism);
+                    add(SpriteName.WarsHudIconCityProfile);
+                    add(SpriteName.SurveyLandIcon);
 
                 }
                 currentIndex = numTilesWidth * 106;
