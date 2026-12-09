@@ -33,7 +33,7 @@ namespace VikingEngine.DSSWars.Build
             };
 
             new BuildOption(BuildAndExpandType.Economics, TerrainMainType.Building, (int)TerrainBuildingType.Economics, BuildingGroundRequirement.BuildMedium,
-                SpriteName.MissingImage, DssRef.todoLang.BuildingType_Economics, null,
+                SpriteName.WarsBuild_Economics, DssRef.todoLang.BuildingType_Economics, null,
                 CraftBuildingLib.CraftEconomics, TechNodeType.Economics, true,
                 BuildCategoryTab.Upgrade, BuildFilterTag.Upgrade, BuildFilterTag.Transport, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.JustOne, DssConst.WorkTime_Building_Default)
@@ -60,7 +60,7 @@ namespace VikingEngine.DSSWars.Build
             };
 
             new BuildOption(BuildAndExpandType.TingsHouse, TerrainMainType.Building, (int)TerrainBuildingType.TingsHouse, BuildingGroundRequirement.BuildMedium,
-                SpriteName.MissingImage, DssRef.todoLang.BuildingType_TingsHouse, null,
+                SpriteName.WarsBuild_TingsHouse, DssRef.todoLang.BuildingType_TingsHouse, null,
                 CraftBuildingLib.CraftTingsHouse, TechNodeType.TingsHouse, true,
                 BuildCategoryTab.Upgrade, BuildFilterTag.Upgrade, BuildFilterTag.Transport, BuildFilterTag.Military,
                 MapPaintToolCategory.JustOne, DssConst.WorkTime_Building_Large)
@@ -69,21 +69,21 @@ namespace VikingEngine.DSSWars.Build
             };
 
             new BuildOption(BuildAndExpandType.ExpansionHall_Lvl1, TerrainMainType.Building, (int)TerrainBuildingType.ExpansionHall_Lvl1, BuildingGroundRequirement.BuildMedium,
-                SpriteName.WarsCityHall, DssRef.todoLang.BuildingType_ExpansionHall, null,
+                SpriteName.WarsBuild_ExpansionHall1, DssRef.todoLang.BuildingType_ExpansionHall, null,
                 CraftBuildingLib.ExpansionHall_Lvl1, TechNodeType.CityHall_town, false,
                 BuildCategoryTab.Upgrade, BuildFilterTag.Upgrade, BuildFilterTag.NUM_NONE, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default)
             { buildInArea = BuildInAreaOptions.OutsideOnly, specialBuildRequirement = SpecialBuildRequirement.MaxExpansions };
 
             new BuildOption(BuildAndExpandType.ExpansionHall_Lvl2, TerrainMainType.Building, (int)TerrainBuildingType.ExpansionHall_Lvl2, BuildingGroundRequirement.BuildMedium,
-                SpriteName.WarsCityHall, DssRef.todoLang.BuildingType_ExpansionHall, null,
+                SpriteName.WarsBuild_ExpansionHall2, DssRef.todoLang.BuildingType_ExpansionHall, null,
                 CraftBuildingLib.ExpansionHall_Lvl2, TechNodeType.CityHall_village, false,
                 BuildCategoryTab.Upgrade, BuildFilterTag.Upgrade, BuildFilterTag.NUM_NONE, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default)
             { buildInArea = BuildInAreaOptions.OutsideOnly, specialBuildRequirement = SpecialBuildRequirement.MaxExpansions };
 
             new BuildOption(BuildAndExpandType.ExpansionHall_Lvl3, TerrainMainType.Building, (int)TerrainBuildingType.ExpansionHall_Lvl3, BuildingGroundRequirement.BuildMedium,
-                SpriteName.WarsCityHall, DssRef.todoLang.BuildingType_ExpansionHall, null,
+                SpriteName.WarsBuild_ExpansionHall3, DssRef.todoLang.BuildingType_ExpansionHall, null,
                 CraftBuildingLib.ExpansionHall_Lvl3, TechNodeType.CityHall_capital, false,
                 BuildCategoryTab.Upgrade, BuildFilterTag.Upgrade, BuildFilterTag.NUM_NONE, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large)
@@ -120,13 +120,13 @@ namespace VikingEngine.DSSWars.Build
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
             new BuildOption(BuildAndExpandType.SoldiersQuarter_Small, TerrainMainType.Building, (int)TerrainBuildingType.SoldiersQuarter_Small, BuildingGroundRequirement.BuildLight,
-                SpriteName.MissingImage, DssRef.todoLang.BuildingType_SoldiersQuarter, null,
+                SpriteName.WarsBuild_SoldierQuarters, DssRef.todoLang.BuildingType_SoldiersQuarter, null,
                 CraftBuildingLib.SoldiersQuarter_Small, TechNodeType.NUM_NONE, true,
                 BuildCategoryTab.Military, BuildFilterTag.Soldiers, BuildFilterTag.Military, BuildFilterTag.Upgrade, MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default)
             { specialBuildRequirement = SpecialBuildRequirement.MaxSoldierQuarters };
 
             new BuildOption(BuildAndExpandType.SoldiersQuarter_Large, TerrainMainType.Building, (int)TerrainBuildingType.SoldiersQuarter_Large, BuildingGroundRequirement.BuildMedium,
-                SpriteName.MissingImage, DssRef.todoLang.BuildingType_SoldiersQuarter, null,
+                SpriteName.WarsBuild_SoldierQuartersLarge, DssRef.todoLang.BuildingType_SoldiersQuarter, null,
                 CraftBuildingLib.SoldiersQuarter_Large, TechNodeType.CityHall_town, false,
                 BuildCategoryTab.Military, BuildFilterTag.Soldiers, BuildFilterTag.Military, BuildFilterTag.Upgrade, MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default)
             { specialBuildRequirement = SpecialBuildRequirement.MaxSoldierQuarters };
@@ -295,7 +295,7 @@ namespace VikingEngine.DSSWars.Build
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
 
             new BuildOption(BuildAndExpandType.Whitesmith, TerrainMainType.Building, (int)TerrainBuildingType.Work_Whitesmith, BuildingGroundRequirement.BuildLight,
-                SpriteName.MissingImage, DssRef.todoLang.BuildingType_Whitesmith, DssRef.lang.BuildingType_Smith_Description,
+                SpriteName.WarsBuild_WhiteSmith, DssRef.todoLang.BuildingType_Whitesmith, DssRef.lang.BuildingType_Smith_Description,
                 CraftBuildingLib.Whitesmith, TechNodeType.mechanics_base, true,
                 BuildCategoryTab.General, BuildFilterTag.Craft, BuildFilterTag.Weapons, BuildFilterTag.Metals,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
