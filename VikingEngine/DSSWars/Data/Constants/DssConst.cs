@@ -177,7 +177,7 @@ namespace VikingEngine.DSSWars
 
         //OTHER
         public static float Livestock_WalkingSpeed = Men_StandardWalkingSpeed * 0.2f;
-        public static int DeliveryMaxDistance = 80;
+        public static int DeliveryMaxDistance = 800;
         public const int Gold_RichStatus = 1000000;
 
         //CITY

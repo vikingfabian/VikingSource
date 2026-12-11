@@ -7,6 +7,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.Transport;
 using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DataStream;
@@ -110,6 +111,7 @@ namespace VikingEngine.DSSWars.Players
         public UnitFilter armyFilterClasses = new UnitFilter();
         public MovingGroupsCollection movingGroupsCollection = null;
 
+        public TransportMenuSelection transportSel = new TransportMenuSelection();
         public ProgressSubTab progressSubTab = 0;
         public MarketTab marketSubTab = 0;
         public TagSubTab tagSubTab = 0;

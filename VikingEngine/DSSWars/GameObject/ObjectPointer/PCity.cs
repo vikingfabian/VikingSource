@@ -52,7 +52,14 @@ namespace VikingEngine.DSSWars.GameObject.ObjectPointer
             }
             return DssRef.world.cities.GetIndex_Safe(cityIndex);
         }
-
+        public City City(WorldData world)
+        {
+            if (cityIndex == EmptyPointer)
+            {
+                return null;
+            }
+            return world.cities.GetIndex_Safe(cityIndex);
+        }
         public Faction Faction()
         {
             if (cityIndex == EmptyPointer)

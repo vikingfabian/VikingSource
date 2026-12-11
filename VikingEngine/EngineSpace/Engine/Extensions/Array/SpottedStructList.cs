@@ -5,13 +5,56 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.LootFest.Director;
 using VikingEngine.LootFest.GO.Gadgets;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace VikingEngine
 {
-    
+    /// <summary>
+    /// Pointer that keep track of members
+    /// </summary>
+    struct PSpottedStructList<T> where T : struct, ISpottedStructListMember
+    {
+        public int Count = 0;
+        public StructListId First = StructListId.Empty;
+
+        public PSpottedStructList()
+        { }
+
+        public StructListId LoopBegin()
+        {
+            return First;
+        }
+        public bool LoopNext(SpottedStructList<T> array, ref StructListId nextIndex, out T item, out StructListId id)
+        {
+            id = nextIndex;
+            bool result = array.TryGet(nextIndex, out item);
+            nextIndex = item.NextLinkId();
+            return result;
+        }
+       
+
+        public void Add(ref SpottedStructList<T> array, T item)
+        {
+            if (Count == 0)
+            {
+                First = array.Add(item, StructListId.Empty);
+            }
+            else
+            {
+                array.Last(First, out var last);
+                array.Add(item, last);
+            }
+
+            Count++;
+        }
+    }
+
+
     struct StructListId
-    { 
+    {
+        public static readonly StructListId Empty = new StructListId() { index = -1 };
         public int index;
         public int version;
 
@@ -20,6 +63,8 @@ namespace VikingEngine
             this.index = index;
             this.version = version;
         }
+
+        public bool HasValue => index >= 0;
     }
 
     interface ISpottedStructListMember
@@ -30,19 +75,27 @@ namespace VikingEngine
         /// <summary>
         /// Only used if the item is in a chain of items
         /// </summary>
-        StructListId NextChainId();
+        StructListId NextLinkId();
+        void SetNextLinkId(StructListId next);
     }
 
     struct ExampleSpotStruct : ISpottedStructListMember
     {
-        public bool HasValue { get; set; }
-        public int Version { get; set; }
+        public bool HasValue { get; set; } = true;
+        public int Version { get; set; } = -1;
 
-        public StructListId NextChainId() 
+        StructListId next = StructListId.Empty;
+        public StructListId NextLinkId() 
         {
-            throw new NotImplementedException();
+            return next;
+        }
+        public void SetNextLinkId(StructListId next)
+        {
+            this.next = next;
         }
 
+        public ExampleSpotStruct()
+        { }
     }
 
     //GC optimized list that exposes the array for ref usage
@@ -57,6 +110,8 @@ namespace VikingEngine
         /// </summary>
         public int SpottedLength;
         public int Capacity => array.Length;
+
+        public int selIndex = -1;
 
         public SpottedStructList(int initialCapacity)
         {
@@ -81,14 +136,88 @@ namespace VikingEngine
             array = new T[initialCapacity];
         }
 
-        //public void Add(T item)
-        //{
-        //    if (Count >= array.Length)
-        //        Resize();
+        public T Sel()
+        {
+            return array[selIndex];
+        }
+        public T Sel_safe()
+        {
+            if (selIndex >= 0 && selIndex < Count)
+            {
+                return array[selIndex];
+            }
+            return default;
+        }
+        public ref T SelRef()
+        {
+            return ref array[selIndex];
+        }
 
-        //    array[Count++] = item;
-        //}
-        public StructListId Add(T item)
+        public bool Next()
+        {
+            return Next(ref selIndex);
+            //if (selIndex >= 0)
+            //{
+            //    var next = array[selIndex].NextChainId();
+            //    if (next.HasValue && array[next.index].Version == next.version)
+            //    {
+            //        selIndex = next.index;
+            //        return true;
+            //    }
+            //    selIndex = -1;
+            //}
+            //return false;
+        }
+
+        public bool Next(ref int index)
+        {
+            if (index >= 0)
+            {
+                var next = array[index].NextLinkId();
+                if (next.HasValue && array[next.index].Version == next.version)
+                {
+                    index = next.index;
+                    return true;
+                }
+                index = -1;
+            }
+            return false;
+        }
+
+        public bool Last(StructListId first, out StructListId last)
+        {
+            if (first.HasValue && array[first.index].Version == first.version)
+            {
+                last = first;
+                StructListId next = array[last.index].NextLinkId();
+                while (next.HasValue && array[next.index].Version == next.version)
+                {
+                    last = next;
+                    next = array[last.index].NextLinkId();
+                }
+                return true;
+            }
+            last = default;
+            return false;
+        }
+
+        public bool PeekNext(int index, out int nextItemIndex)
+        {
+            if (index >= 0)
+            {
+                var next = array[index].NextLinkId();
+                if (next.HasValue && array[next.index].Version == next.version)
+                {
+                    nextItemIndex = next.index;
+                    return true;
+                }                
+            }
+            nextItemIndex = -1;
+            return false;
+        }
+
+        
+        public StructListId Add(T item, StructListId previousLink)
         {
             int placementIndex = NextAvailableIndex();
             if (placementIndex >= array.Length)
@@ -98,12 +227,16 @@ namespace VikingEngine
             ++Count;
             mostLeftFreePosition = placementIndex + 1;
             
-            //return placementIndex;
             int version = array[placementIndex].Version + 1;
             item.Version = version;
             array[placementIndex] = item;
 
-            return new StructListId(placementIndex, version);
+            var result = new StructListId(placementIndex, version);
+            if (previousLink.HasValue)
+            {
+                array[previousLink.index].SetNextLinkId(result);
+            }
+            return result;
         }
 
         public int NextAvailableIndex()
@@ -151,6 +284,17 @@ namespace VikingEngine
             return default;
         }
 
+        public bool TryGet(StructListId id, out T item)
+        {
+            if (id.index < 0)
+            {
+                item = default;
+                return false;
+            }
+            item = array[id.index];
+            return item.Version == id.version && item.HasValue;            
+        }
+
         public ref T this[int index]
         {
             get
@@ -180,12 +324,16 @@ namespace VikingEngine
 
        
         /// <summary>
-        /// Removes the element at the index and shifts subsequent elements down.
-        /// Preserves order.
+        /// Removes the element at the index, no shifting to preserve indexes
         /// </summary>
-        public void RemoveAt(int index)
+        public void RemoveAt(int index, bool removeLinked)
         {
-            if (index < 0 || index >= Count) return; // Or throw ArgumentOutOfRangeException
+            if (removeLinked && PeekNext(index, out var nextItemIndex))
+            {
+                RemoveAt(nextItemIndex, removeLinked);
+            }
+
+            if (index < 0 || index >= Count) return;
 
             array[index].HasValue = false;
             array[index].Version++;

@@ -17,8 +17,8 @@ namespace VikingEngine.DSSWars.GameObject
         int ArmedTransportCapacity => buildingStructure.ArmedTransport_count * TransportCapacityPerBuilding;
 
 
-        public int selectedTransportQueueItem = -1;
-        public StructList<TransportQueueItem> transportQueue = new StructList<TransportQueueItem>();
+        
+        public StructList<TransportRoute> transportQueue = new StructList<TransportRoute>();
 
 
     }

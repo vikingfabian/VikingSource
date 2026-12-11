@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Transport;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
@@ -29,12 +30,15 @@ namespace VikingEngine.DSSWars
         int nextXpIndex = 0;
         bool[] WorkXpInUse;
         public StructList<WorkExperience> workerXp;
+        public SpottedStructList<TransportRouteNode> transportNodes = new SpottedStructList<TransportRouteNode>(256);
         
         public void InitCity(City city)
         {
             city.resourceComponentStartIndex = CityResourceIndex.COUNT * city.myIndex;
            
         }
+
+        
 
         public void initWorkerXp(int cityCount)
         {

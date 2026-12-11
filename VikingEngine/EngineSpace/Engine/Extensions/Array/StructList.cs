@@ -25,8 +25,6 @@ namespace VikingEngine.EngineSpace
     {
         public T[] Array;
         public int Count;
-
-        //public int Count => _count;
         public int Capacity => Array.Length;
 
         public StructList(int initialCapacity)

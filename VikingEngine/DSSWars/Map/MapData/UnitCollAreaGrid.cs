@@ -750,6 +750,40 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
             grid.Get(areaPos).cities.Add(city.Pointer());
         }
 
+        public void CollectCitiesWithinRadius(IntVector2 mapTileCenter, int mapTileRadius, City filterOut, CityCollection cities, WorldData world)
+        {
+            cities.hash.Clear();
+            cities.list.Clear();
+
+            if (filterOut != null)
+            {
+                cities.hash.Add(filterOut.myIndex);
+            }
+            IntVector2 areaPos = mapTileCenter / UnitGridSquareWidth;
+            Rectangle2 cityarea = Rectangle2.FromCenterTileAndRadius(areaPos, mapTileRadius / UnitGridSquareWidth + 1);
+            cityarea.SetBounds(grid.Area);
+
+            ForXYLoop loop = new ForXYLoop(cityarea);
+            while (loop.Next())
+            {
+                var area = grid.Get(loop.Position);
+                lock (area.cities)
+                {
+                    foreach (var c in area.cities)
+                    {
+                        if (!cities.hash.Contains(c.cityIndex))
+                        {
+                            cities.hash.Add(c.cityIndex);
+                            if ((c.City(world).maptilePos - mapTileCenter).Length() < mapTileRadius)
+                            {
+                                cities.list.Add(c);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         public void CollectNeighborCities(City toCity, CityCollection cities)
         {
             cities.hash.Clear();
