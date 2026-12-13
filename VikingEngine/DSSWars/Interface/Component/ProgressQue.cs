@@ -17,7 +17,7 @@ namespace VikingEngine.DSSWars.Interface.Component
         public const int NoLimit = 200;
         public void labelToHud(RichBoxContent content)
         {
-            HudLib.Label(content, DssRef.lang.Hud_ProductionQueue);
+            HudLib.Label(content, ".Repeat count");//DssRef.lang.Hud_ProductionQueue);
             content.space();
             HudLib.InfoButton(content, new RbTooltip_Text(DssRef.lang.Automation_queue_description));
         }

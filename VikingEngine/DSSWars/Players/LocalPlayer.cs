@@ -112,6 +112,7 @@ namespace VikingEngine.DSSWars.Players
         public MovingGroupsCollection movingGroupsCollection = null;
 
         public TransportMenuSelection transportSel = new TransportMenuSelection();
+        public bool transportMenuRoutesTab = true;
         public ProgressSubTab progressSubTab = 0;
         public MarketTab marketSubTab = 0;
         public TagSubTab tagSubTab = 0;

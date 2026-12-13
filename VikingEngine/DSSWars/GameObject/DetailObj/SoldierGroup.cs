@@ -2313,7 +2313,7 @@ namespace VikingEngine.DSSWars.GameObject
 #endif
 
             //AbsGroup attack_sp = null;
-            attackTarget_soldierGroupOrCity.Clone().TryGetGroup(out var attack_sp);
+            attackTarget_soldierGroupOrCity.TryGetGroup(out var attack_sp);
             var command_sp = command;
 
             if (command_sp != null && command_sp.hasPathCommand(out bool towardsUnit))

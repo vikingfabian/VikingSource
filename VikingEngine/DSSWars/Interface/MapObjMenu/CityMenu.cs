@@ -224,15 +224,11 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                 //string text = null;
                 switch (sTab)
                 {
-                    case Interface.MapObjMenu.MarketTab.BlackMarket:
-                        //tabContent.Add(new RbImage(SpriteName.));
-                        //tabContent.space(0.6f);
+                    case Interface.MapObjMenu.MarketTab.BlackMarket:                       
                         tabContent.Add(new RbText(DssRef.lang.Hud_BlackMarket));
                         break;
 
                     case Interface.MapObjMenu.MarketTab.Convert:
-                        //tabContent.Add(new RbImage(SpriteName.WarsUnitLevelProfessional));
-                        //tabContent.space(0.6f);
                         tabContent.Add(new RbText(DssRef.todoLang.Resource_ConvertTitle));
                         break;
 

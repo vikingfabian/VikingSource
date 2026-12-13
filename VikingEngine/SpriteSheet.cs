@@ -2277,6 +2277,8 @@ namespace VikingEngine
                 add(SpriteName.WarsHudIconReset);
                 add(SpriteName.WarsHudIconWarning);
                 add(SpriteName.WarsHudModuleButton);
+ add(SpriteName.WarsHudListItemButton);
+
             }
 
 

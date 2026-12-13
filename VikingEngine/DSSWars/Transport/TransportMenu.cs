@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Sentry.Extensibility;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using VikingEngine.DSSWars;
@@ -8,6 +9,8 @@ using VikingEngine.DSSWars.Delivery;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Interface;
+using VikingEngine.DSSWars.Interface.Component;
+using VikingEngine.DSSWars.Interface.MapObjMenu;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.HUD.RichBox;
@@ -26,6 +29,7 @@ namespace VikingEngine.Core.DSSWars.Transport
         {
             this.pCity = pCity;
         }
+       
     }
 
     enum TransportNodeSetting
@@ -41,6 +45,11 @@ namespace VikingEngine.Core.DSSWars.Transport
     {
         City city;
         LocalPlayer player;
+        ProgressQue que = new ProgressQue();
+        void queClick(int length)
+        {
+            city.transportRoutes.Array[player.transportSel.route].que = length;
+        }
         public void ToHud(City city, LocalPlayer player, RichBoxContent content)
         {
             this.city = city;
@@ -51,58 +60,126 @@ namespace VikingEngine.Core.DSSWars.Transport
                 player.transportSel = new TransportMenuSelection(city.Pointer());
             }
 
-            if (city.transportQueue.InBound_List(player.transportSel.route))
+            capacityDisplay(city.LocalTransportCapacity, SpriteName.WarsBuild_Postal);
+            capacityDisplay(city.MerchantTransportCapacity, SpriteName.WarsBuild_Recruitment);
+
+            void capacityDisplay(int capacity, SpriteName icon)
+            {
+                HudLib.BulletSeperationPoint(content);
+                content.icontext_line(icon, capacity.ToString());
+                content.space();
+            }
+            content.newLine();
+
+            content.Add(new ArtButton(player.transportMenuRoutesTab ? RbButtonStyle.SubTabSelected : RbButtonStyle.SubTabNotSelected,
+                new List<AbsRichBoxMember>{ new RbText("Routes") },
+                new RbAction1Arg<bool>((bool selected) =>
+                {
+                    player.transportMenuRoutesTab = selected;
+                }, true, RbSoundType.Tab)));
+            content.Add(new ArtButton(!player.transportMenuRoutesTab ? RbButtonStyle.SubTabSelected : RbButtonStyle.SubTabNotSelected,
+                new List<AbsRichBoxMember> { new RbText("Workers") },
+                new RbAction1Arg<bool>((bool selected) =>
+                {
+                    player.transportMenuRoutesTab = selected;
+                }, false, RbSoundType.Tab)));
+
+            content.halfParagraph();
+            if (player.transportMenuRoutesTab)
+            {
+                RoutesTab(content);
+            }
+            else
+            {
+                WorkersTab(content);
+            }
+        }
+        void WorkersTab(RichBoxContent content)
+        {
+            for (int i = 0; i < city.transportWorkers.Count; ++i)
+            {
+                var worker = city.transportWorkers[i];
+
+                RichBoxContent buttonContent = new RichBoxContent();
+                buttonContent.Add(new RbImage(worker.tier == DeliveryTier.LocalTransport ? SpriteName.WarsBuild_Postal : SpriteName.WarsBuild_Recruitment));
+                buttonContent.hspace();
+                buttonContent.Add(new RbText("Worker"));
+                buttonContent.hspace();
+                buttonContent.Add(new RbText(i.ToString(), HudLib.SecondaryTextColor));
+
+                buttonContent.space();
+                buttonContent.Add(new RbText(worker.state.ToString(), HudLib.InfoYellow_Dark));
+
+                content.newLine();
+                content.Add(new ArtButton(RbButtonStyle.HoverArea, buttonContent, null));
+            }
+        }
+        void RoutesTab(RichBoxContent content)
+        {
+            if (city.transportRoutes.InBound_List(player.transportSel.route))
             {
                 //SELECTED
-                TransportRoute currentItem = city.transportQueue.Array[player.transportSel.route];
+                TransportRoute currentRoute = city.transportRoutes.Array[player.transportSel.route];
 
                 switch (player.transportSel.nodeSetting)
                 {
                     default:
-
+                        
                         HudLib.buildingMenuTitle(content, SpriteName.WarsDelivery, "Transport route", 0,
-                            player.transportSel.route, city.transportQueue.Count,
+                            player.transportSel.route, city.transportRoutes.Count,
                             () => { player.transportSel.route = -1; },
                             (int next) =>
                             {
-                                player.transportSel.route = Bound.SetRollover(player.transportSel.route + next, 0, city.transportQueue.Count - 1);
+                                player.transportSel.route = Bound.SetRollover(player.transportSel.route + next, 0, city.transportRoutes.Count - 1);
                             });
 
                         HudLib.Label(content, ".Weight capacity");
                         content.newLine();
                         RbDragButton.RbDragButtonGroup(content, new List<float> { 4, 16, 128 }, new DragButtonSettings(1, 1024, 1),
                             getSetWeightCapacity, true);
-                        //if (currentItem.type != ItemResourceType.NUM && currentItem.type != ItemResourceType.AutomatedItem)
-                        //{
-                        //    var itemProp = ItemPropertyColl.Get(currentItem.type);
-                        //    float weight = currentItem.SendCapacity * itemProp.weight;
-                        //    HudLib.LabelAndText(content, SpriteName.NO_IMAGE, "Total weight", TextLib.OneDecimal(weight));
-                        //}
-                        var loop = currentItem.nodes.LoopBegin();
-                        while (currentItem.nodes.LoopNext(DssRef.world.transportNodes, ref loop, out var item, out var id))
+                      
+                        var loop = currentRoute.nodes.LoopBegin();
+                        while (currentRoute.nodes.LoopNext(DssRef.world.transportNodes, ref loop, out var item))
                         {
-                            NodeToHud(item, id, content);
+                            NodeToHud(item, loop.itemId, content);
                         }
 
                         int maxNodes = 3;
-                        if (currentItem.nodes.Count < maxNodes)
+                        if (currentRoute.nodes.Count < maxNodes)
                         {
                             content.newParagraph();
                             content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText("Add transport node") },
                                 new RbAction(() =>
                                 {
-                                    currentItem.nodes.Add(ref DssRef.world.transportNodes, new TransportRouteNode());
-                                    city.transportQueue.Array[player.transportSel.route] = currentItem;
+                                    currentRoute.nodes.Add(ref DssRef.world.transportNodes, new TransportRouteNode());
+                                    city.transportRoutes.Array[player.transportSel.route] = currentRoute;
                                 })));
+                        }
+
+                        //QUEUE
+                        if (currentRoute.approvedRoute(city.Pointer(), out var error))
+                        {
+                            content.newParagraph();
+                            que.labelToHud(content);
+                            que.buttonsToHud(player, content, queClick, currentRoute.que, 4, true);
+
+                        }
+                        else
+                        {
+                            content.icontext(HudLib.NotAvailableIcon, "Incomplete route", HudLib.NotAvailableColor);
+                            if (error == RouteError.MustGoHome)
+                            {
+                                content.icontext(HudLib.NotAvailableIcon, "Routes must return home", HudLib.NotAvailableColor);
+                            }
                         }
 
                         int getSetWeightCapacity(object tag, bool set, int value)
                         {
                             if (set)
                             {
-                                city.transportQueue.Array[player.transportSel.route].SendCapacity = value;
+                                city.transportRoutes.Array[player.transportSel.route].SendCapacity = value;
                             }
-                            return city.transportQueue.Array[player.transportSel.route].SendCapacity;
+                            return city.transportRoutes.Array[player.transportSel.route].SendCapacity;
                         }
                         break;
                     case TransportNodeSetting.Resource:
@@ -116,51 +193,32 @@ namespace VikingEngine.Core.DSSWars.Transport
             }
             else
             {
+                
                 content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
                         new RbText(string.Format( DssRef.lang.Hud_AddX, "transport route")),
                     }, new RbAction(() =>
                     {
-                        player.transportSel.route = city.transportQueue.Count;
-                        city.transportQueue.Add(new TransportRoute(city.Pointer()));
+                        player.transportSel.route = city.transportRoutes.Count;
+                        city.transportRoutes.Add(new TransportRoute(city.Pointer()));
                     })));
 
                 content.newParagraph();
 
-                if (city.transportQueue.Count == 0)
+                if (city.transportRoutes.Count == 0)
                 {
                     content.text(DssRef.lang.Hud_EmptyList, HudLib.InfoYellow_Light);
                     
-                    /*
-                    content.newParagraph();
-                    content.h2(DssRef.lang.Hud_PurchaseTitle_Requirement, HudLib.TitleColor_Label);
-
-                    Building(BuildAndExpandType.LocalTransport);
-                    content.newLine();
-                    content.text(DssRef.lang.Hud_RequirementOr);
-                    Building(BuildAndExpandType.MerchantTransport);
-
-                    void Building(BuildAndExpandType build)
-                    {
-                        var opt = BuildLib.Get(build);
-                        content.newLine();
-                        content.Add(new RbImage(opt.icon));
-                        content.space();
-                        content.Add(new RbText(opt.name));
-                    } 
-                    */
                 }
                 else
                 {
                     
 
                     //LIST ALL
-                    for (int i = 0; i < city.transportQueue.Count; ++i)
+                    for (int i = 0; i < city.transportRoutes.Count; ++i)
                     {
-                        TransportRoute currentItem = city.transportQueue.Array[i];
+                        TransportRoute currentItem = city.transportRoutes.Array[i];
                         content.newLine();
                         var buttonContent = new RichBoxContent();
-                        //IconName.Item(currentItem.type, out var itemIcon, out var itemName);
-                        //buttonContent.Add(new RbImage(itemIcon));
                         buttonContent.space();
                         buttonContent.Add(new RbText($"{TextLib.LargeNumber(currentItem.CurrentSentCapacity)}/{TextLib.LargeNumber(currentItem.SendCapacity)}"));
                         content.Add(new ArtButton(RbButtonStyle.Primary, buttonContent,
@@ -530,5 +588,7 @@ namespace VikingEngine.Core.DSSWars.Transport
                 }
             }
         }
+
+        
     }
 }

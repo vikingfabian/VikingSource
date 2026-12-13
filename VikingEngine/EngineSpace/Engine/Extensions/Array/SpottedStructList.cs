@@ -5,12 +5,32 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.LootFest;
 using VikingEngine.LootFest.Director;
 using VikingEngine.LootFest.GO.Gadgets;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace VikingEngine
 {
+    struct SpottedStructListLoop
+    {
+        public StructListId nextId;
+        public int loopIndex;
+        int count;
+        public bool First => loopIndex == 0;
+        public bool Last => loopIndex == count -1;
+
+        public StructListId itemId;
+
+        public SpottedStructListLoop(StructListId first, int count)
+        {
+            this.nextId = first;
+            this.count = count;
+            loopIndex = -1;
+        }
+
+    }
+
     /// <summary>
     /// Pointer that keep track of members
     /// </summary>
@@ -22,18 +42,37 @@ namespace VikingEngine
         public PSpottedStructList()
         { }
 
-        public StructListId LoopBegin()
+        public SpottedStructListLoop LoopBegin()
         {
-            return First;
+            return new SpottedStructListLoop(First, Count);
         }
-        public bool LoopNext(SpottedStructList<T> array, ref StructListId nextIndex, out T item, out StructListId id)
+        public bool LoopNext(SpottedStructList<T> array, ref SpottedStructListLoop loop, out T item)
         {
-            id = nextIndex;
-            bool result = array.TryGet(nextIndex, out item);
-            nextIndex = item.NextLinkId();
+            loop.loopIndex++;
+            loop.itemId = loop.nextId;
+            bool result = array.TryGet(loop.nextId, out item);
+            loop.nextId = item.NextLinkId();
             return result;
         }
-       
+
+        public T GetIndex(SpottedStructList<T> array, int index)
+        {
+            StructListId itemId = First;
+            for (int i = 0; i < index; i++)
+            {
+                array.TryGet(itemId, out var item);
+                itemId = item.NextLinkId();
+            }
+
+            array.TryGet(itemId, out var result);
+            return result;
+        }
+
+        public T GetFirst(SpottedStructList<T> array)
+        {
+            array.TryGet(First, out var result);
+            return result;
+        }
 
         public void Add(ref SpottedStructList<T> array, T item)
         {

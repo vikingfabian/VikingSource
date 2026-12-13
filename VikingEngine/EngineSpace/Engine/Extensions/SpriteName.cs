@@ -2554,6 +2554,7 @@ namespace VikingEngine
         WarsHudToggleNotSelected,
         WarsHudRoundButton,
         WarsHudModuleButton,
+        WarsHudListItemButton,
 
         WarsTechButtonEnabled, WarsTechButtonDisabled,
         WarsTechOptionYes,
