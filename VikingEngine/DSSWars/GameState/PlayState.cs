@@ -50,7 +50,6 @@ namespace VikingEngine.DSSWars
     partial class PlayState : AbsPlayState
     {
         public int nextGroupId = 0;
-        //public bool PartyMode = false;   
         public bool casualControls;
 
         TechnologyManager technologyManager = new TechnologyManager();
@@ -658,6 +657,8 @@ namespace VikingEngine.DSSWars
                         }
                     }
 
+                    updateTransport();
+
                     if (profiling && factionsStart > 0)
                     {
                         factionsMs = (float)Stopwatch.GetElapsedTime(factionsStart).TotalMilliseconds;
@@ -680,6 +681,8 @@ namespace VikingEngine.DSSWars
                     {
                         factions.sel.PauseUpdate();
                     }
+
+                    updateTransport();
                 }                
             }
 

@@ -378,6 +378,9 @@ namespace VikingEngine.DSSWars.Resource
                 content.space();
                 content.Add(new RbText(storeText, HudLib.SecondaryTextColor));
             }
+
+            HudLib.LabelAndText(content, SpriteName.WarsIconWeight, ".Weight", TextLib.TwoDecimal(properties.weight));
+
             bool hasPriority;
             Work.WorkPriority priority = city != null? city.workTemplate.GetWorkPriority(item, out hasPriority, out _) : faction.workTemplate.GetWorkPriority(item, out hasPriority, out _);
             if (hasPriority)

@@ -2554,6 +2554,8 @@ namespace VikingEngine
         WarsHudToggleNotSelected,
         WarsHudRoundButton,
         WarsHudModuleButton,
+        WarsHudModuleCheckYes,
+        WarsHudModuleCheckNo,
         WarsHudListItemButton,
 
         WarsTechButtonEnabled, WarsTechButtonDisabled,
@@ -2658,6 +2660,13 @@ namespace VikingEngine
         WarsHudIconSpeed_Medium,
         WarsHudIconSpeed_High,
         WarsHudIconCityProfile,
+        WarsIconTransportRoute,
+        WarsIconTransportWorker,
+        WarsIconTransportMerchant,
+WarsIconWeight,
+WarsIconTransportArrow,
+WarsHudIconSummary,
+
         SurveyLandIcon,
         WarsGiftedAward,
         WarsGiftedAwardDisabled,

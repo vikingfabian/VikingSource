@@ -308,18 +308,25 @@ namespace VikingEngine.DSSWars.Map.Path
             }
         }
 
-        public Vector2 DirToNextNode(Vector2 myPos, out bool complete, out bool ship)
+        public bool DirToNextNode(Vector2 myPos, out Vector2 diff, out bool ship)
         {
-            ship = nodes[currentNodeIx].ship;
-            IntVector2 to = nodes[currentNodeIx].position;
-            Vector2 diff = (to.Vec + VectorExt.V2Half) - myPos;
-            if (diff.Length() <= NodeMinDistance)
+            if (currentNodeIx > 1)
             {
-                --currentNodeIx;
+                ship = nodes[currentNodeIx].ship;
+                IntVector2 to = nodes[currentNodeIx - 2].position;
+                diff = WP.MaptileToWorldPos_V2(to) - myPos;
+                if (diff.Length() <= NodeMinDistance)
+                {
+                    --currentNodeIx;
+                }
+                
+                diff.Normalize();
+                return true;
             }
-            complete = currentNodeIx < 0;
-            diff.Normalize();
-            return diff;
+            diff = Vector2.One;
+            ship = false;
+
+            return false;
         }
 
         public Vector3 NextNodeWp(Vector3 myPos, out bool complete, out bool ship)

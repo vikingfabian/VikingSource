@@ -426,7 +426,7 @@ namespace VikingEngine.DSSWars
 
             chunkBounds = chunkGrid.TileBound();
 
-            path3Thread_test = new Path3Thread();
+            //path3Thread_test = new Path3Thread();
 
             if (Size.Area() > MapScale.SizeDimentions(MapSizeCategory.Medium).Area())
             {

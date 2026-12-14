@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using VikingEngine.Core.BlackBolts.GO.Creature;
 using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Data;
@@ -98,10 +99,11 @@ namespace VikingEngine.Core.DSSWars.Transport
         {
             for (int i = 0; i < city.transportWorkers.Count; ++i)
             {
+                content.newLine();
                 var worker = city.transportWorkers[i];
 
                 RichBoxContent buttonContent = new RichBoxContent();
-                buttonContent.Add(new RbImage(worker.tier == DeliveryTier.LocalTransport ? SpriteName.WarsBuild_Postal : SpriteName.WarsBuild_Recruitment));
+                buttonContent.Add(new RbImage(worker.tier == DeliveryTier.LocalTransport ? SpriteName.WarsIconTransportWorker : SpriteName.WarsIconTransportMerchant));
                 buttonContent.hspace();
                 buttonContent.Add(new RbText("Worker"));
                 buttonContent.hspace();
@@ -109,8 +111,12 @@ namespace VikingEngine.Core.DSSWars.Transport
 
                 buttonContent.space();
                 buttonContent.Add(new RbText(worker.state.ToString(), HudLib.InfoYellow_Dark));
-
-                content.newLine();
+                if (worker.carry.type != ItemResourceType.NONE)
+                {
+                    buttonContent.hspace();
+                    IconName.Item(worker.carry.type, out var itemIcon, out _);
+                    buttonContent.Add(new RbImage(itemIcon));
+                }
                 content.Add(new ArtButton(RbButtonStyle.HoverArea, buttonContent, null));
             }
         }
@@ -133,7 +139,7 @@ namespace VikingEngine.Core.DSSWars.Transport
                                 player.transportSel.route = Bound.SetRollover(player.transportSel.route + next, 0, city.transportRoutes.Count - 1);
                             });
 
-                        HudLib.Label(content, ".Weight capacity");
+                        HudLib.Label(content, SpriteName.WarsIconWeight, ".Move total weight");
                         content.newLine();
                         RbDragButton.RbDragButtonGroup(content, new List<float> { 4, 16, 128 }, new DragButtonSettings(1, 1024, 1),
                             getSetWeightCapacity, true);
@@ -141,7 +147,7 @@ namespace VikingEngine.Core.DSSWars.Transport
                         var loop = currentRoute.nodes.LoopBegin();
                         while (currentRoute.nodes.LoopNext(DssRef.world.transportNodes, ref loop, out var item))
                         {
-                            NodeToHud(item, loop.itemId, content);
+                            NodeToHud(currentRoute, item, loop.itemId, content);
                         }
 
                         int maxNodes = 3;
@@ -170,6 +176,10 @@ namespace VikingEngine.Core.DSSWars.Transport
                             if (error == RouteError.MustGoHome)
                             {
                                 content.icontext(HudLib.NotAvailableIcon, "Routes must return home", HudLib.NotAvailableColor);
+                            }
+                            if (error == RouteError.NoAutoYet)
+                            {
+                                content.icontext(HudLib.NotAvailableIcon, "Auto not supported in the prototype", HudLib.NotAvailableColor);
                             }
                         }
 
@@ -211,17 +221,34 @@ namespace VikingEngine.Core.DSSWars.Transport
                 }
                 else
                 {
-                    
-
                     //LIST ALL
                     for (int i = 0; i < city.transportRoutes.Count; ++i)
                     {
                         TransportRoute currentItem = city.transportRoutes.Array[i];
                         content.newLine();
                         var buttonContent = new RichBoxContent();
-                        buttonContent.space();
+
+                        bool active = currentItem.que > 0 || currentItem.CurrentSentCapacity > 0;
+                        buttonContent.Add(new RbImage(SpriteName.WarsIconTransportRoute));
+                        buttonContent.Add(new RbImage(active? SpriteName.WarsHudIconSpeed_Low : SpriteName.WarsHudIconSpeed_Pause));
+                        //buttonContent.space();
+                        var loop = currentItem.nodes.LoopBegin();
+                        while (currentItem.nodes.LoopNext(DssRef.world.transportNodes, ref loop, out var node))
+                        {
+                            IconName.Item(node.resourceType, out var itemIcon, out _);
+                            buttonContent.Add(new RbImage(itemIcon));
+                            buttonContent.Add(new RbImage(SpriteName.WarsIconTransportArrow));
+                            if (node.toCity.IsAuto())
+                            {
+                                buttonContent.Add(new RbImage(SpriteName.AutomationGearIcon));
+                            }
+                            else
+                            {
+                                node.toCity.City().TypeIcon(buttonContent);
+                            }
+                        }
                         buttonContent.Add(new RbText($"{TextLib.LargeNumber(currentItem.CurrentSentCapacity)}/{TextLib.LargeNumber(currentItem.SendCapacity)}"));
-                        content.Add(new ArtButton(RbButtonStyle.Primary, buttonContent,
+                        content.Add(new ArtButton(RbButtonStyle.ListItem, buttonContent,
                             new RbAction1Arg<int>(selectClick, i, RbSoundType.Default)));
                     }
 
@@ -235,28 +262,36 @@ namespace VikingEngine.Core.DSSWars.Transport
            
         }
 
-        public void NodeToHud(TransportRouteNode routeNode, StructListId id, RichBoxContent content)
+        public void NodeToHud(TransportRoute currentRoute, TransportRouteNode routeNode, StructListId id, RichBoxContent content)
         {
             content.newParagraph();
 
             IconName.Item(routeNode.resourceType, out SpriteName itemIcon, out string itemName);
             HudLib.Label(content, DssRef.lang.Resource);
             content.space();
-            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
-                new RbImage(itemIcon),
-                new RbSpace(0.5f),
-                new RbText(itemName)
-            }, new RbAction(() => {
+            var resbuttonContent = new RichBoxContent();
+            if (routeNode.resourceType != ItemResourceType.NONE)
+            {
+                var weight = ItemPropertyColl.Get(routeNode.resourceType).weight;
+                resbuttonContent.Add(new RbText(Convert.ToInt32(currentRoute.SendCapacity / weight).ToString()));
+                resbuttonContent.space();
+            }
+            resbuttonContent.Add(new RbImage(itemIcon));
+            resbuttonContent.hspace();
+            resbuttonContent.Add(new RbText(itemName, HudLib.TitleColor_TypeName_Dark));
+
+            content.Add(new ArtButton(RbButtonStyle.Primary, resbuttonContent, 
+                new RbAction(() => {
                 player.transportSel.node = id;
                 player.transportSel.nodeSetting = TransportNodeSetting.Resource; })));
 
 
             HudLib.Label(content, DssRef.lang.Hud_RecieveingCity);
             content.space();
-            RichBoxContent buttonContent = new RichBoxContent();
-            cityButton(routeNode.toCity, buttonContent);
+            RichBoxContent citybuttonContent = new RichBoxContent();
+            cityButton(routeNode.toCity, citybuttonContent);
             content.Add(new ArtButton(RbButtonStyle.Primary,
-                buttonContent, 
+                citybuttonContent, 
                 new RbAction(() => {
                 player.transportSel.node = id;
                 player.transportSel.nodeSetting = TransportNodeSetting.City; })));
@@ -266,7 +301,7 @@ namespace VikingEngine.Core.DSSWars.Transport
 
         public void PickResourceToHud(RichBoxContent content)
         {
-            DssRef.world.transportNodes.TryGet(player.transportSel.node, out var routeNode);
+            DssRef.world.transportNodes.TryGet(player.transportSel.node, out var routeNode);           
 
             for (ResourceGroupType resourceGroup = 0; resourceGroup < ResourceGroupType.Mint; resourceGroup++)
             {
@@ -389,6 +424,7 @@ namespace VikingEngine.Core.DSSWars.Transport
         public void PickCityToHud(RichBoxContent content)
         {
             DssRef.world.transportNodes.TryGet(player.transportSel.node, out var routeNode);
+            //var city = routeNode.toCity.City();
             int none = 0;
             listCities(city.pfaction.GetFaction(), false, ref none);
 
@@ -432,58 +468,20 @@ namespace VikingEngine.Core.DSSWars.Transport
 
             void listCities(Faction faction, bool ally, ref int count)
             {
+                var fromcity = city;
+                var prev = prevNodeCity();
+                if (prev.HasValue())
+                {
+                    fromcity = prev.City();
+                }
+
                 SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
                 while (citiesC.Next(ref faction.cities, DssRef.world.cities, out City citySel))
                 {
-                    if (citySel != city && city.maptilePos.SideLength(citySel.maptilePos) <= DssConst.DeliveryMaxDistance)
+                    if (city != citySel && fromcity.maptilePos.SideLength(citySel.maptilePos) <= DssConst.DeliveryMaxDistance)
                     {
                         count++;
                         cityOption(citySel);
-                        //var buttonContent = new RichBoxContent();
-                        //if (ally)
-                        //{
-                        //    buttonContent.Add(faction.FlagTextureToHud());
-                        //}
-                        //citySel.Tag.tagToHud(buttonContent);
-                        //if (buttonContent.Count > 0)
-                        //{
-                        //    buttonContent.hspace();
-                        //}
-                        //buttonContent.Add(new RbText(TextLib.SetMaxLenght(citySel.Name(out _), 12, true), HudLib.TitleColor_Name));
-                        //buttonContent.space();
-                        //buttonContent.Add(new RbText(citySel.myIndex.ToString(), HudLib.TitleColor_Name_Dark));
-
-                        //var button = new ArtToggle(citySel.myIndex == routeNode.toCity.cityIndex, buttonContent,
-                        //    new RbAction1Arg<PCity>(cityClick, citySel.Pointer(), RbSoundType.Option),
-                        //    new RbTooltip((RichBoxContent content, object tag) =>
-                        //    {
-                        //        City toCity = (City)tag;
-                        //        content.h2(toCity.Name(out _), HudLib.TitleColor_Name);
-                        //        if (ally)
-                        //        {
-                        //            content.newLine();
-                        //            content.Add(faction.FlagTextureToHud());
-                        //            content.hspace();
-                        //            toCity.ownerToHud(new ObjectHudArgs(null, content, player, false), false);
-                        //        }
-                        //        TimeLength time = DeliveryProfile.DeliveryTime(city, toCity, 0 /*currentItem.level*/, out float distance);
-                        //        content.text(string.Format(DssRef.lang.Delivery_DistanceX, TextLib.OneDecimal(distance)));
-                        //        content.text(string.Format(DssRef.lang.Delivery_DeliveryTimeX, time.LongString()));
-
-                        //        if (routeNode.resourceType != ItemResourceType.NONE &&
-                        //            routeNode.resourceType != ItemResourceType.AutomatedItem)
-                        //        {
-                        //            content.newParagraph();
-                        //            content.h2(DssRef.lang.Hud_ThisCity).overrideColor = HudLib.TitleColor_Label;
-                        //            bool reachedBuffer = false;
-                        //            city.GetGroupedResource(routeNode.resourceType).toMenu(content, routeNode.resourceType, ref reachedBuffer);
-
-                        //            content.newParagraph();
-                        //            content.h2(DssRef.lang.Hud_RecieveingCity).overrideColor = HudLib.TitleColor_Label;
-                        //            toCity.GetGroupedResource(routeNode.resourceType).toMenu(content, routeNode.resourceType, ref reachedBuffer);
-                        //        }
-                        //    }, citySel));
-                        //content.Add(button);
                     }
                 }
                 content.newLine();
@@ -496,21 +494,7 @@ namespace VikingEngine.Core.DSSWars.Transport
                     {
                         buttonContent.Add(faction.FlagTextureToHud());
                     }
-                    //citySel.Tag.tagToHud(buttonContent);
-                    //if (buttonContent.Count > 0)
-                    //{
-                    //    buttonContent.hspace();
-                    //}
-                    //if (citySel == city)
-                    //{
-                    //    buttonContent.Add(new RbText("Return home"));
-                    //}
-                    //else
-                    //{
-                    //    buttonContent.Add(new RbText(TextLib.SetMaxLenght(citySel.Name(out _), 12, true), HudLib.TitleColor_Name));
-                    //    buttonContent.space();
-                    //    buttonContent.Add(new RbText(citySel.myIndex.ToString(), HudLib.TitleColor_Name_Dark));
-                    //}
+                   
                     cityButton(citySel.Pointer(), buttonContent);
 
                     var button = new ArtToggle(citySel.myIndex == routeNode.toCity.cityIndex, buttonContent,
@@ -526,9 +510,9 @@ namespace VikingEngine.Core.DSSWars.Transport
                                 content.hspace();
                                 toCity.ownerToHud(new ObjectHudArgs(null, content, player, false), false);
                             }
-                            TimeLength time = DeliveryProfile.DeliveryTime(city, toCity, 0 /*currentItem.level*/, out float distance);
-                            content.text(string.Format(DssRef.lang.Delivery_DistanceX, TextLib.OneDecimal(distance)));
-                            content.text(string.Format(DssRef.lang.Delivery_DeliveryTimeX, time.LongString()));
+                            //TimeLength time = DeliveryProfile.DeliveryTime(city, toCity, 0 /*currentItem.level*/, out float distance);
+                            //content.text(string.Format(DssRef.lang.Delivery_DistanceX, TextLib.OneDecimal(distance)));
+                            //content.text(string.Format(DssRef.lang.Delivery_DeliveryTimeX, time.LongString()));
 
                             if (routeNode.resourceType != ItemResourceType.NONE &&
                                 routeNode.resourceType != ItemResourceType.AutomatedItem)
@@ -536,7 +520,7 @@ namespace VikingEngine.Core.DSSWars.Transport
                                 content.newParagraph();
                                 content.h2(DssRef.lang.Hud_ThisCity).overrideColor = HudLib.TitleColor_Label;
                                 bool reachedBuffer = false;
-                                city.GetGroupedResource(routeNode.resourceType).toMenu(content, routeNode.resourceType, ref reachedBuffer);
+                                fromcity.GetGroupedResource(routeNode.resourceType).toMenu(content, routeNode.resourceType, ref reachedBuffer);
 
                                 content.newParagraph();
                                 content.h2(DssRef.lang.Hud_RecieveingCity).overrideColor = HudLib.TitleColor_Label;
@@ -557,6 +541,26 @@ namespace VikingEngine.Core.DSSWars.Transport
 
 
             
+        }
+
+        PCity prevNodeCity()
+        {
+            TransportRoute currentItem = city.transportRoutes.Array[player.transportSel.route];
+            var loop = currentItem.nodes.LoopBegin();
+            PCity prevNode = city.Pointer();
+            while (currentItem.nodes.LoopNext(DssRef.world.transportNodes, ref loop, out var node))
+            {
+                if (loop.itemId.index == player.transportSel.node.index)
+                {
+                    break;
+                }
+                else
+                {
+                    prevNode = node.toCity;
+                }
+            }
+
+            return prevNode;
         }
 
         

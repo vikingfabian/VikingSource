@@ -30,7 +30,7 @@ namespace VikingEngine.Core.DSSWars.Transport
 
         public void asyncPathCalc(Path3Thread thread)
         {
-            path = DssRef.world.path3Thread_test.FindHighPath(from.City().position, to.City().position, -1, false, false);
+            path = thread.FindHighPath(from.City().position, to.City().position, -1, false, false);
        
         }
     }

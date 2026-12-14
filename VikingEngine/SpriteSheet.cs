@@ -3104,7 +3104,8 @@ namespace VikingEngine
                     add(SpriteName.DssMapTextureStructureGround);
                     add(SpriteName.DssMapTextureCobbleRoad1);
                     add(SpriteName.DssMapTexturePavedRoad1);
-
+                    addWithSizeDef(SpriteName.WarsHudModuleCheckYes, currentIndex, WarsCheckSize, WarsCheckSize);
+                    addWithSizeDef(SpriteName.WarsHudModuleCheckNo, currentIndex, WarsCheckSize, WarsCheckSize);
                     add(SpriteName.WarsResource_Lance);
                     add(SpriteName.WarsResource_Pike2);
                     add(SpriteName.WarsResource_Halberd);
@@ -3112,7 +3113,12 @@ namespace VikingEngine
                     add(SpriteName.WarsResource_AdvancedLockMechanism);
                     add(SpriteName.WarsHudIconCityProfile);
                     add(SpriteName.SurveyLandIcon);
-
+                    add(SpriteName.WarsIconTransportRoute);
+                    add(SpriteName.WarsIconTransportWorker);
+                    add(SpriteName.WarsIconTransportMerchant);
+                    add(SpriteName.WarsIconWeight);
+                    add(SpriteName.WarsIconTransportArrow);
+                    add(SpriteName.WarsHudIconSummary);
                 }
                 currentIndex = numTilesWidth * 106;
                 {

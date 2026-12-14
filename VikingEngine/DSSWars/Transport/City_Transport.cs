@@ -76,7 +76,7 @@ namespace VikingEngine.DSSWars.GameObject
                             if (transportRoutes[worker.routeIx].TryBeginNode(this, ref transportWorkers.Array[i], out PCity fromCity, out var toCity))
                             { 
                                 //Build a path to the goal
-                                var path = new TransportPath(){from = fromCity, to = toCity};
+                                var path = new TransportPath(){ from = fromCity, to = toCity};
                                 if (findPath(path, out int pathIx))
                                 {
                                     transportWorkers.Array[i].applyPath(pathIx);
@@ -94,10 +94,10 @@ namespace VikingEngine.DSSWars.GameObject
 
                             if (transportPaths.Array[worker.routeIx].complete)
                             {                                 
-                                if (transportWorkers[i].moveAlongHighPath.update(DssConst.Men_StandardWalkingSpeed, time, transportPaths.Array[worker.routeIx].path))
-                                { 
+                                if (transportWorkers[i].moveAlongHighPath.update(worker.MoveSpeed(), time, transportPaths.Array[worker.routeIx].path))
+                                {
                                     //Transport node complete
-
+                                    transportWorkers[i].completeTransport(this);
                                 }
                             }
                             break;

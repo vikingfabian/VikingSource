@@ -37,7 +37,7 @@ namespace VikingEngine.DSSWars.GameObject.ObjectPointer
         }
         public bool HasValue()
         {
-            return cityIndex != EmptyPointer;
+            return cityIndex < Automatic;
         }
         public bool IsEmpty()
         {

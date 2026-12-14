@@ -53,6 +53,12 @@ namespace VikingEngine.Core.DSSWars.Transport
             var loop = nodes.LoopBegin();
             while (nodes.LoopNext(DssRef.world.transportNodes, ref loop, out var item))
             {
+                if (item.toCity.IsAuto() || item.resourceType == ItemResourceType.AutomatedItem)
+                {
+                    routeError = RouteError.NoAutoYet;
+                    return false;
+                }
+
                 if (loop.Last)
                 {
                     if (item.toCity != home)
@@ -120,7 +126,8 @@ namespace VikingEngine.Core.DSSWars.Transport
             var carry = workerStatus.WeightCarry();
             int max = (int)(carry / properties.weight);
 
-            if (pickUpCity.payResource(properties.cityResourceIndex, max, false))
+            if (node.resourceType == ItemResourceType.NONE || 
+                pickUpCity.payResource(properties.cityResourceIndex, max, false))
             {
                 workerStatus.carry = new ItemResource(node.resourceType, max);
                 workerStatus.state = TransportState.InRoute;
@@ -184,5 +191,7 @@ namespace VikingEngine.Core.DSSWars.Transport
         AtLeastTwo,
         MustGoHome,
         BadCity,
+
+        NoAutoYet,
     }
 }

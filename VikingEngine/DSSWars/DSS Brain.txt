@@ -72,6 +72,17 @@ Tech tree 2.0
 * This also replaces worker XP restrictions, that have been removed.
 * Worker XP have been simplified to follow the six research fields.
 
+Delivery 2.0 (prototype)
+* A new tycoon style delivery where you add routes.
+* Workers from transport buildings will pick tasks from the list of routes.
+* Transport is now calculated in weight. A weight of one represents a worker max carry capacity.
+X save
+! the auto options doesnt work in this version
+! adding equipment will come later
+! some tooltip are wrong
+! the merchants dont work yet (will have max 5 nodes, and further distance)
+! active transports wont save properly
+
 Land survey
 * Your workers much search the map for resource pools
 * Mines require buildings to extract the resource

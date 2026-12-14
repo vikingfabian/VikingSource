@@ -1031,13 +1031,13 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     break;
 
                 case TerrainBuildingType.SoldiersQuarter_Small:
-
                     surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_quarters, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_quarters, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
                     break;
+
                 case TerrainBuildingType.SoldiersQuarter_Large:
                     surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_quarters, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_quarters, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
                     break;
 
                 case TerrainBuildingType.Stakes:

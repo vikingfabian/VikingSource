@@ -1783,7 +1783,7 @@ namespace VikingEngine.DSSWars
                 content.newLine();
                 content.Add(new ArtButton(RbButtonStyle.Module, new List<AbsRichBoxMember> {
 
-                    new RbImage(property(null, false, false)?  HudLib.RbSettings.checkOn : HudLib.RbSettings.checkOff),
+                    new RbImage(property(null, false, false)?  SpriteName.WarsHudModuleCheckYes : SpriteName.WarsHudModuleCheckNo),
                     new RbSpace(),
                      new RbImage(icon1),
                      new RbSpace(0.5f),

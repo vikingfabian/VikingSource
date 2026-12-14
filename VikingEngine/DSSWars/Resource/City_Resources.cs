@@ -426,6 +426,8 @@ namespace VikingEngine.DSSWars.GameObject
 
             switch (item.type)
             {
+                case ItemResourceType.NONE:
+                    return;
                 case ItemResourceType.DryWood:
                     {
                         //count around 30
