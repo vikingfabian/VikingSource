@@ -18,7 +18,7 @@ namespace VikingEngine.DSSWars.GameObject
         public int MerchantTransportCapacity => buildingStructure.MerchantTransport_count * TransportCapacityPerBuilding;
         int ArmedTransportCapacity => buildingStructure.ArmedTransport_count * TransportCapacityPerBuilding;
 
-        public StructList<TransportRoute> transportRoutes = new StructList<TransportRoute>();
+        public SpottedStructList<TransportRoute> transportRoutes = new SpottedStructList<TransportRoute>();
         public StructList<TransportWorkerStatus> transportWorkers = new StructList<TransportWorkerStatus>();
         public StructList<TransportPath> transportPaths = new StructList<TransportPath>(4);
         static List<int> Transport_freeSpots = new List<int>(4);
@@ -73,18 +73,18 @@ namespace VikingEngine.DSSWars.GameObject
                             break;
                         case TransportState.WaitingForResource:
                             countWorker();
-                            if (transportRoutes[worker.routeIx].TryBeginNode(this, ref transportWorkers.Array[i], out PCity fromCity, out var toCity))
+                            if (transportRoutes[worker.routeIx].TryBeginNode(this, ref transportWorkers.array[i], out PCity fromCity, out var toCity))
                             { 
                                 //Build a path to the goal
                                 var path = new TransportPath(){ from = fromCity, to = toCity};
                                 if (findPath(path, out int pathIx))
                                 {
-                                    transportWorkers.Array[i].applyPath(pathIx);
+                                    transportWorkers.array[i].applyPath(pathIx);
                                 }
                                 else
                                 {
                                     //TODO recycle old
-                                    transportWorkers.Array[i].applyPath(transportPaths.Count);
+                                    transportWorkers.array[i].applyPath(transportPaths.Count);
                                     transportPaths.Add(path);
                                 }
                             }
@@ -92,9 +92,9 @@ namespace VikingEngine.DSSWars.GameObject
                         case TransportState.InRoute:
                             countWorker();
 
-                            if (transportPaths.Array[worker.routeIx].complete)
+                            if (transportPaths.array[worker.routeIx].complete)
                             {                                 
-                                if (transportWorkers[i].moveAlongHighPath.update(worker.MoveSpeed(), time, transportPaths.Array[worker.routeIx].path))
+                                if (transportWorkers[i].moveAlongHighPath.update(worker.MoveSpeed(), time, transportPaths.array[worker.routeIx].path))
                                 {
                                     //Transport node complete
                                     transportWorkers[i].completeTransport(this);
@@ -135,7 +135,7 @@ namespace VikingEngine.DSSWars.GameObject
                 TransportWorkerStatus workerStatus = new TransportWorkerStatus() { tier = tier, state = TransportState.Idle, mapTilePos = maptilePos };
                 if (Transport_freeSpots.Count > 0)
                 {
-                    transportWorkers.Array[arraylib.PullLastMember(Transport_freeSpots)] = workerStatus;
+                    transportWorkers.array[arraylib.PullLastMember(Transport_freeSpots)] = workerStatus;
                 }
                 else
                 {

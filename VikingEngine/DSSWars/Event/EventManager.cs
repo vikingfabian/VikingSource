@@ -971,7 +971,7 @@ namespace VikingEngine.DSSWars.Event
         public Faction findAttackingNeighborFaction_keepExpanding(Faction defender)
         {
             //var cities = defender.cities.toList();
-            bool[] factionsChecked = new bool[DssRef.world.factions.Array.Length];
+            bool[] factionsChecked = new bool[DssRef.world.factions.array.Length];
             List<Faction> factionsToCheck = new List<Faction>(8);
             factionsToCheck.Add(defender);
             factionsChecked[defender.myIndex] = true;

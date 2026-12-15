@@ -1092,7 +1092,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
         {
             tabWarFaction++;
             
-            for (int i = tabWarFaction; i < DssRef.world.factions.Array.Length; i++)
+            for (int i = tabWarFaction; i < DssRef.world.factions.array.Length; i++)
             {
                 if (checkRelation(i))
                 {

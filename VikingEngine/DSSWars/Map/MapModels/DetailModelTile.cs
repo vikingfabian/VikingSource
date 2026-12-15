@@ -1704,7 +1704,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
             for (int i = 0; i < foliageModels.Count; ++i)
             {
-                ref var m = ref foliageModels.Array[i];
+                ref var m = ref foliageModels.array[i];
                 m.addToRender();
             }
            

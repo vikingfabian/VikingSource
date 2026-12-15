@@ -46,7 +46,7 @@ namespace VikingEngine.DSSWars.Map.Path3
 
             for (int i = startFaction; i < exend; ++i)
             {
-                DssRef.world.factions.Array[i]?.asyncPathUpdate(this);
+                DssRef.world.factions.array[i]?.asyncPathUpdate(this);
             }
 
             return DssRef.state.exitThreads;

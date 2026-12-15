@@ -193,7 +193,7 @@ namespace VikingEngine.ToGG.HeroQuest.Players
         {
             int playerIx = r.ReadByte();
             AbsGenericPlayer result;
-            arraylib.TryGet(allPlayers.Array, playerIx, out result);
+            arraylib.TryGet(allPlayers.array, playerIx, out result);
 
             if (result == null)
             {

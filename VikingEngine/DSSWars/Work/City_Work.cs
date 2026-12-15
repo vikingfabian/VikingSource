@@ -232,7 +232,7 @@ namespace VikingEngine.DSSWars.GameObject
                 //Collect idle workers
                 for (int i = 0; i < workerStatuses.Count; i++)
                 {
-                    ref WorkerStatus status = ref workerStatuses.Array[i];
+                    ref WorkerStatus status = ref workerStatuses.array[i];
 
                     if (status.work == WorkType.Idle)
                     {
@@ -324,7 +324,7 @@ namespace VikingEngine.DSSWars.GameObject
                             for (int i = 0; i < idleWorkers.Count; ++i)
                             {
                                 var worderIx = idleWorkers[i];
-                                var worker = workerStatuses.Array[worderIx];
+                                var worker = workerStatuses.array[worderIx];
 
                                 var xp = worker.getXpFor(experienceType);
 
@@ -347,7 +347,7 @@ namespace VikingEngine.DSSWars.GameObject
                                 idleWorkers.RemoveAt(bestWorkerListIx);
                                 CurrentWorkerCount[(int)work.workPriority]++;
 
-                                ref var status = ref workerStatuses.Array[worderIx];
+                                ref var status = ref workerStatuses.array[worderIx];
                                 status.createWorkOrder(work.work, work.subWork, work.workBonus, experienceType, work.workPriority, work.orderId, work.subTile, this);
                                 reserveItems(work);
                                 --maxWorkerOrderCount;
@@ -373,7 +373,7 @@ namespace VikingEngine.DSSWars.GameObject
                 //Set remaning workers to wait
                 foreach (var workerIx in idleWorkers)
                 {
-                    ref var worker = ref workerStatuses.Array[workerIx];
+                    ref var worker = ref workerStatuses.array[workerIx];
                     worker.energy -= (Ref.TotalGameTimeSec - worker.processTimeStartStampSec) * DssConst.WorkTeamEnergyCost_WhenIdle;
                     worker.processTimeStartStampSec = Ref.TotalGameTimeSec;
                     //workerStatuses[workerIx] = worker;
@@ -1262,7 +1262,7 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 for (int i = 0; i < workerStatuses.Count; ++i)
                 {
-                    var status = workerStatuses.Array[i];
+                    var status = workerStatuses.array[i];
                     if (status.work != WorkType.Idle &&
                         status.subTileEnd == subtile)
                     {
@@ -1306,9 +1306,9 @@ namespace VikingEngine.DSSWars.GameObject
 
             for (int i = 0; i < workerStatuses.Count; i++)
             {
-                if (workerStatuses.Array[i].work != WorkType.IsDeleted)
+                if (workerStatuses.array[i].work != WorkType.IsDeleted)
                 {
-                    int score = workerStatuses.Array[i].GetXpScore();
+                    int score = workerStatuses.array[i].GetXpScore();
 
                     // Check against lowest1
                     if (lowest1.Value1 < 0 || score < lowest1.Value2)
@@ -1492,7 +1492,7 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 for (int i = 0; i < workerStatuses.Count; ++i)
                 {
-                    var status = workerStatuses.Array[i];
+                    var status = workerStatuses.array[i];
                     if (status.work == WorkType.School &&
                         status.subTileEnd == pos)
                     {
@@ -1512,7 +1512,7 @@ namespace VikingEngine.DSSWars.GameObject
 
             for (int i = 0; i < workerStatuses.Count; i++)
             {
-               WorkerStatus status = workerStatuses.Array[i];
+               WorkerStatus status = workerStatuses.array[i];
                 reserveItems(new WorkQueMember(){ work = status.work, subWork = status.workSubType });
             }
         }

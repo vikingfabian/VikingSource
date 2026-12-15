@@ -31,7 +31,7 @@ namespace VikingEngine.Core.DSSWars.Transport
         {
             hash = new TransportWorkerId(city.Pointer(), workerIndex).GetHashCode();
             this.city = city;
-            this.transportWorker = city.transportWorkers.Array[workerIndex];
+            this.transportWorker = city.transportWorkers.array[workerIndex];
             model = city.pfaction.GetFaction().AutoLoadModelInstance_batched(
                DssLib.WorkerModel, DssConst.Men_StandardModelScale * 0.9f);
             transportWorker.moveAlongHighPath.WorldPos(city.transportPaths[transportWorker.pathIndex].path, out var position, out var nodeStart , out var nodeEnd);

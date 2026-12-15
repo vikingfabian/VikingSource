@@ -47,6 +47,11 @@ namespace VikingEngine.Core.DSSWars.Transport
         public MoveAlongHighPath moveAlongHighPath;
         public IntVector2 mapTilePos;
 
+        public void write(System.IO.BinaryWriter w)
+        { }
+        public void read(System.IO.BinaryReader r, int subVersion)
+        { }
+
         public int WeightCarry()
         {
             return 1;

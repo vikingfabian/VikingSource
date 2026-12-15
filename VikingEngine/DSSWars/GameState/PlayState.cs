@@ -124,7 +124,7 @@ namespace VikingEngine.DSSWars
             prePlayerInit();
 
             var playerFaction = new Faction(DssRef.world, FactionType.Player);
-            DssRef.world.factions.Array[0] = playerFaction;
+            DssRef.world.factions.array[0] = playerFaction;
             //playerFaction.initClient(DssRef.world);
             var local = new Players.LocalPlayer(playerFaction, false);
             localPlayers = new List<Players.LocalPlayer>(1);

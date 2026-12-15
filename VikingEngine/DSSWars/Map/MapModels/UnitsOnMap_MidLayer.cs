@@ -167,7 +167,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     {
                         if (citySel.transportWorkers[i].state == Core.DSSWars.Transport.TransportState.InRoute)
                         {
-                            if (citySel.transportWorkers[i].moveAlongHighPath.WorldPos(citySel.transportPaths.Array[citySel.transportWorkers[i].pathIndex].path,
+                            if (citySel.transportWorkers[i].moveAlongHighPath.WorldPos(citySel.transportPaths.array[citySel.transportWorkers[i].pathIndex].path,
                                 out var position, out _, out _))
                             {
                                 position.Y = WP.GroundY(position) + 0.06f;

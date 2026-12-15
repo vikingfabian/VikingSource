@@ -23,19 +23,19 @@ namespace VikingEngine.EngineSpace
     //Example: ref WorkerStatus status = ref workerStatuses.array[i];
     struct StructList<T> where T : struct
     {
-        public T[] Array;
+        public T[] array;
         public int Count;
-        public int Capacity => Array.Length;
+        public int Capacity => array.Length;
 
         public StructList(int initialCapacity)
         {
             if (initialCapacity == 0)
             {
-                Array = null;
+                array = null;
             }
             else
             {
-                Array = new T[initialCapacity];
+                array = new T[initialCapacity];
             }
             Count = 0;
         }
@@ -47,18 +47,18 @@ namespace VikingEngine.EngineSpace
 
         public void Init(int initialCapacity)
         {
-            Array = new T[initialCapacity];
+            array = new T[initialCapacity];
             Count = 0;
         }
 
         public void Add(T item)
         {
-            if (Array == null || Count >= Array.Length)
+            if (array == null || Count >= array.Length)
             {
                 Resize();
             }
 
-            Array[Count++] = item;
+            array[Count++] = item;
         }
 
         public ref T this[int index]
@@ -70,7 +70,7 @@ namespace VikingEngine.EngineSpace
                     throw new IndexOutOfRangeException();
                 }
 
-                return ref Array[index]; //ref access!
+                return ref array[index]; //ref access!
             }
         }
 
@@ -81,12 +81,24 @@ namespace VikingEngine.EngineSpace
 
         public void Resize()
         {
-            Resize(Array == null || Array.Length == 0 ? 16 : Array.Length * 2);
+            Resize(array == null || array.Length == 0 ? 16 : array.Length * 2);
         }
 
         public void Resize(int newSize)
         {
-            System.Array.Resize(ref Array, newSize);
+            System.Array.Resize(ref array, newSize);
+        }
+        public void AddCapacity(int add)
+        {
+            EnsureCapacity(Count + add);
+        }
+
+        public void EnsureCapacity(int min)
+        {
+            if (array.Length < min)
+            {
+                Resize(min);
+            }
         }
 
         /// <summary>
@@ -99,7 +111,7 @@ namespace VikingEngine.EngineSpace
                 return;
             }
             Count--;
-            Array[index] = Array[Count];
+            array[index] = array[Count];
         }
 
         /// <summary>
@@ -115,7 +127,7 @@ namespace VikingEngine.EngineSpace
 
             for (int i = index; i < Count - 1; i++)
             {
-                Array[i] = Array[i + 1];
+                array[i] = array[i + 1];
             }
 
             Count--;
@@ -160,7 +172,7 @@ namespace VikingEngine.EngineSpace
         }
         public bool InBound_Array(int index)
         {
-            return index >= 0 && index < Array.Length;
+            return index >= 0 && index < array.Length;
         }
     }    
 }

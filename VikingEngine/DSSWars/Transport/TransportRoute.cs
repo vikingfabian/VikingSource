@@ -1,6 +1,8 @@
-﻿using System;
+﻿using Steamworks;
+using System;
 using System.Collections.Generic;
 using System.Text;
+using VikingEngine.Core.EngineSpace.Engine.Extensions.Struct.VikingEngine;
 using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
@@ -8,12 +10,15 @@ using VikingEngine.DSSWars.Resource;
 
 namespace VikingEngine.Core.DSSWars.Transport
 {
-    struct TransportRoute
+    struct TransportRoute : ISpottedStructListMember
     {
         public DeliveryTier tier;
 
         public ushort version;
-        public const int MinCapacity = 1;        
+        public int Version => version;
+        public bool HasValue => tier != DeliveryTier.IsDeleted;
+        public const int MinCapacity = 1;
+        public const int MaxCapacity = 1024;
         public int CurrentSentCapacity;
         public int SendCapacity = MinCapacity;
         public const int MaxQue = 5;
@@ -37,6 +42,42 @@ namespace VikingEngine.Core.DSSWars.Transport
                 resourceType = ItemResourceType.NONE,
                 toCity = home,
             });
+        }
+        public void DeleteStruct()
+        {
+            version++;
+            tier = DeliveryTier.IsDeleted;
+        }
+
+        public void write(System.IO.BinaryWriter w)
+        {
+            w.Write((ushort)SendCapacity);
+            w.Write((ushort)CurrentSentCapacity);
+            new TwoNibble((byte)que, (byte)tier).write(w);
+
+            w.Write((byte)nodes.Count);
+            var loop = nodes.LoopBegin();
+            while (nodes.LoopNext(DssRef.world.transportNodes, ref loop, out var item))
+            {
+                item.write(w);
+            }
+        }
+        public void read(System.IO.BinaryReader r, int subversion)
+        {
+            SendCapacity = r.ReadUInt16();
+            CurrentSentCapacity = r.ReadUInt16();
+            TwoNibble queTier = new TwoNibble(r);
+            que = queTier.Value1;
+            tier = (DeliveryTier)queTier.Value2;
+
+            int nodesCount = r.ReadByte();
+            nodes = new PSpottedStructList<TransportRouteNode>();
+            for (int i = 0; i < nodesCount; i++)
+            {
+                TransportRouteNode node = new TransportRouteNode();
+                node.read(r, subversion);
+                nodes.Add(ref DssRef.world.transportNodes, node);
+            }
         }
 
         /// <summary>
@@ -145,12 +186,23 @@ namespace VikingEngine.Core.DSSWars.Transport
         {
             CurrentSentCapacity = 0;
         }
+        public StructListId NextLinkId()
+        {
+            throw new NotImplementedException();
+        }
+        public void SetNextLinkId(StructListId next)
+        {
+            throw new NotImplementedException();
+        }
     }
 
     struct TransportRouteNode : ISpottedStructListMember
     {
-        public bool HasValue { get; set; } = true;
-        public int Version { get; set; } = -1;
+        bool hasValue = true;
+        public bool HasValue => hasValue;
+
+        int version = -1;
+        public int Version => version;
         StructListId next = StructListId.Empty;
 
         public PCity toCity;
@@ -167,6 +219,17 @@ namespace VikingEngine.Core.DSSWars.Transport
         {
             //parentRoute_inUse = -1;            
         }
+        public void write(System.IO.BinaryWriter w)
+        {
+            toCity.write(w);
+            w.Write((byte)resourceType);
+
+        }
+        public void read(System.IO.BinaryReader r, int subVersion)
+        {
+            toCity = new PCity(r);
+            resourceType = (ItemResourceType)r.ReadByte();
+        }
 
         public StructListId NextLinkId()
         {
@@ -176,10 +239,16 @@ namespace VikingEngine.Core.DSSWars.Transport
         {
             this.next = next;
         }
+        public void DeleteStruct()
+        {
+            version++;
+            hasValue = false;
+        }
     }
 
     enum DeliveryTier : byte
     { 
+        IsDeleted,
         LocalTransport,
         MerchantTransport,
         NUM

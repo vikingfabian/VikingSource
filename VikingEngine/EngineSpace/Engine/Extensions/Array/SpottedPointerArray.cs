@@ -56,7 +56,7 @@ namespace VikingEngine
             sel = value;
             if (sel != SpottedPointerArray.NullPointer)
             {
-                selected = objects.Array[value];
+                selected = objects.array[value];
                 return true;
             }
             else
@@ -447,7 +447,7 @@ namespace VikingEngine
                 int pointer = Array[i];
                 if (pointer != NullPointer)
                 {
-                    list.Add(pullFromList.Array[pointer]);
+                    list.Add(pullFromList.array[pointer]);
                 }
             }
 
@@ -469,7 +469,7 @@ namespace VikingEngine
             int pointer = GetRandom(rnd);
             if (pointer != NullPointer)
             {
-                return pullFromList.Array[pointer];
+                return pullFromList.array[pointer];
             }
             return default(T);
         }

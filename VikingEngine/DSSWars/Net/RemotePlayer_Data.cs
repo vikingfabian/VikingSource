@@ -90,7 +90,7 @@ namespace VikingEngine.DSSWars.Players
             remoteTileGrid = new Grid2D<RemoteTile>(DssRef.world.Size);
             fullMapSendPosition = new ForXYLoop(DssRef.world.Size);
             citiesRecieved = new bool[DssRef.world.cities.Count];
-            factionsRecieved = new bool[DssRef.world.factions.Array.Length];
+            factionsRecieved = new bool[DssRef.world.factions.array.Length];
         }
 
         public PlayerMapHistory GetMapHistory()

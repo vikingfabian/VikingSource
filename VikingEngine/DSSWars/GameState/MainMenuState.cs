@@ -1630,17 +1630,12 @@ namespace VikingEngine.DSSWars
             {
                 content.newLine();
 
-                //var moreArrow = new RbImage(moreOptArrow, MoreArrowScale);
-                //moreArrow.color = HudLib.MenuMoreOptionsArrowCol;
-
                 var btn = new ArtButton(RbButtonStyle.SuperPrimary, HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember> {
                                     new RbBeginTitle(),
                                     new RbImage(SpriteName.WarsHudIconAdd),
                                     new RbSpace(),
                                     new RbText(string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.lang.Settings_NewGame, DssRef.lang.Hud_Next), 
                                         HudLib.Color_SuperPrimary),
-                                    //new RbTab(MoreArrowTabbing),
-                                    //moreArrow,
                                 }),
                     new RbAction1Arg<StartGameMode>(openPlayerSetupForMode, StartGameMode.Play), null);
 
@@ -1653,8 +1648,7 @@ namespace VikingEngine.DSSWars
 
             GameStorage defaultOptions = new GameStorage(false);
 
-            //var loadingMeta = mapBackgroundLoading.WorldData()?.metaData;
-            WorldData customWorld = mapBackgroundLoading?.WorldData();//mapBackgroundLoading?.dataGenerate?.world;
+            WorldData customWorld = mapBackgroundLoading?.WorldData();
 
             bool continueCustomMap = customWorld !=null && customWorld.metaData.customEditorMap;
             if (continueCustomMap)
@@ -1766,8 +1760,7 @@ namespace VikingEngine.DSSWars
             }
 
             content.newParagraph();
-            //content.h2(DssRef.lang.Settings_AdvancedGameSettings, HudLib.TitleColor_Head2);
-
+           
             if (Difficulty.ModeSupportsTutorial(DssRef.difficulty.setting_gameMode, DssRef.storage.ruleset.factionStartSize))//DssRef.difficulty.setting_gameMode != GameModeMainType.Spectator)
             {
                 content.newLine();
@@ -1817,30 +1810,7 @@ namespace VikingEngine.DSSWars
                     property.Invoke(null, true, value);
                 }, property)));
             }
-
             
-
-            //if (!continueCustomMap)
-            //{
-            //    if (DssRef.storage.generateNewMaps)
-            //    {
-            //        content.newLine();
-            //        content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Map_CustomSeed) }, bCustomSeedProperty, null));
-            //        if (DssRef.storage.mapSettings.customSeed)
-            //        {
-            //            RbDragButton.RbDragButtonGroup(content, new List<float> { 1f }, new DragButtonSettings(ushort.MinValue, ushort.MaxValue, 1),
-            //                SeedProperty, false);
-            //        }
-            //    }
-            //}
-            
-            //content.newLine();
-            //content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Settings_AllowPause) }, allowPauseProperty));
-            //content.newLine();
-            //content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Settings_CentralGold) }, physicalGoldProperty,
-            //    new RbTooltip_Text(DssRef.lang.Settings_CentralGold_Description)));
-
-
             if (DssRef.storage.metaProgression.unlockedDangerousSettings || DssRef.difficulty.setting_gameMode == GameModeMainType.QuickMatch)
             {
                 content.newLine();
@@ -1907,42 +1877,6 @@ namespace VikingEngine.DSSWars
                 }
                 return DssRef.storage.runTutorial;
             }
-
-            //bool generateNewMapsProperty(int index, bool set, bool value)
-            //{
-            //    if (set && DssRef.storage.generateNewMaps != value)
-            //    {
-            //        DssRef.storage.generateNewMaps = value;
-            //        DssRef.storage.Save(null);
-            //        restartBackgroundLoading();
-            //    }
-            //    return DssRef.storage.generateNewMaps;
-            //}
-
-            //bool bCustomSeedProperty(object tag, bool set, bool value)
-            //{
-            //    if (set)
-            //    {
-            //        DssRef.storage.mapSettings.customSeed = value;
-
-            //        restartBackgroundLoading();
-            //        DssRef.storage.Save(null);
-            //    }
-            //    return DssRef.storage.mapSettings.customSeed;
-            //}
-
-            //int SeedProperty(object tag, bool set, int value)
-            //{
-
-            //    if (set)
-            //    {
-            //        DssRef.storage.mapSettings.seed = (ushort)value;
-
-            //        restartBackgroundLoading();
-            //        DssRef.storage.Save(null);
-            //    }
-            //    return DssRef.storage.mapSettings.seed;
-            //}
 
             int quickPlayerCountProperty(object tag, bool set, int value)
             {

@@ -44,10 +44,10 @@ namespace VikingEngine.DSSWars
                 {
                     for (int workerIx = 0; workerIx < citiesC.sel.transportWorkers.Count; workerIx++)
                     {
-                        if (citiesC.sel.transportWorkers.Array[workerIx].state == TransportState.InRoute)
+                        if (citiesC.sel.transportWorkers.array[workerIx].state == TransportState.InRoute)
                         {
-                            if (citiesC.sel.transportWorkers.Array[workerIx].moveAlongHighPath.WorldPos(
-                                citiesC.sel.transportPaths[citiesC.sel.transportWorkers.Array[workerIx].pathIndex].path, out var position, out _, out _))
+                            if (citiesC.sel.transportWorkers.array[workerIx].moveAlongHighPath.WorldPos(
+                                citiesC.sel.transportPaths[citiesC.sel.transportWorkers.array[workerIx].pathIndex].path, out var position, out _, out _))
                             {
                                 IntVector2 pos = WP.ToMapTilePos(position);
                                 foreach (var p in culling.players)//int p = 0; p < culling.players.Length; p++)

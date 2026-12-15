@@ -49,7 +49,7 @@ namespace VikingEngine.Core.DSSWars.Transport
         ProgressQue que = new ProgressQue();
         void queClick(int length)
         {
-            city.transportRoutes.Array[player.transportSel.route].que = length;
+            city.transportRoutes.array[player.transportSel.route].que = length;
         }
         public void ToHud(City city, LocalPlayer player, RichBoxContent content)
         {
@@ -125,7 +125,7 @@ namespace VikingEngine.Core.DSSWars.Transport
             if (city.transportRoutes.InBound_List(player.transportSel.route))
             {
                 //SELECTED
-                TransportRoute currentRoute = city.transportRoutes.Array[player.transportSel.route];
+                TransportRoute currentRoute = city.transportRoutes.array[player.transportSel.route];
 
                 switch (player.transportSel.nodeSetting)
                 {
@@ -141,7 +141,7 @@ namespace VikingEngine.Core.DSSWars.Transport
 
                         HudLib.Label(content, SpriteName.WarsIconWeight, ".Move total weight");
                         content.newLine();
-                        RbDragButton.RbDragButtonGroup(content, new List<float> { 4, 16, 128 }, new DragButtonSettings(1, 1024, 1),
+                        RbDragButton.RbDragButtonGroup(content, new List<float> { 4, 16, 128 }, new DragButtonSettings(TransportRoute.MinCapacity, TransportRoute.MaxCapacity, 1),
                             getSetWeightCapacity, true);
                       
                         var loop = currentRoute.nodes.LoopBegin();
@@ -158,7 +158,7 @@ namespace VikingEngine.Core.DSSWars.Transport
                                 new RbAction(() =>
                                 {
                                     currentRoute.nodes.Add(ref DssRef.world.transportNodes, new TransportRouteNode());
-                                    city.transportRoutes.Array[player.transportSel.route] = currentRoute;
+                                    city.transportRoutes.array[player.transportSel.route] = currentRoute;
                                 })));
                         }
 
@@ -187,9 +187,9 @@ namespace VikingEngine.Core.DSSWars.Transport
                         {
                             if (set)
                             {
-                                city.transportRoutes.Array[player.transportSel.route].SendCapacity = value;
+                                city.transportRoutes.array[player.transportSel.route].SendCapacity = value;
                             }
-                            return city.transportRoutes.Array[player.transportSel.route].SendCapacity;
+                            return city.transportRoutes.array[player.transportSel.route].SendCapacity;
                         }
                         break;
                     case TransportNodeSetting.Resource:
@@ -222,18 +222,20 @@ namespace VikingEngine.Core.DSSWars.Transport
                 else
                 {
                     //LIST ALL
-                    for (int i = 0; i < city.transportRoutes.Count; ++i)
+                    //for (int i = 0; i < city.transportRoutes.Count; ++i)
+                    var routesC = city.transportRoutes.counter();
+                    while(routesC.Next())
                     {
-                        TransportRoute currentItem = city.transportRoutes.Array[i];
+                        //TransportRoute currentItem = city.transportRoutes.array[i];
                         content.newLine();
                         var buttonContent = new RichBoxContent();
 
-                        bool active = currentItem.que > 0 || currentItem.CurrentSentCapacity > 0;
+                        bool active = routesC.sel.que > 0 || routesC.sel.CurrentSentCapacity > 0;
                         buttonContent.Add(new RbImage(SpriteName.WarsIconTransportRoute));
                         buttonContent.Add(new RbImage(active? SpriteName.WarsHudIconSpeed_Low : SpriteName.WarsHudIconSpeed_Pause));
                         //buttonContent.space();
-                        var loop = currentItem.nodes.LoopBegin();
-                        while (currentItem.nodes.LoopNext(DssRef.world.transportNodes, ref loop, out var node))
+                        var loop = routesC.sel.nodes.LoopBegin();
+                        while (routesC.sel.nodes.LoopNext(DssRef.world.transportNodes, ref loop, out var node))
                         {
                             IconName.Item(node.resourceType, out var itemIcon, out _);
                             buttonContent.Add(new RbImage(itemIcon));
@@ -247,9 +249,15 @@ namespace VikingEngine.Core.DSSWars.Transport
                                 node.toCity.City().TypeIcon(buttonContent);
                             }
                         }
-                        buttonContent.Add(new RbText($"{TextLib.LargeNumber(currentItem.CurrentSentCapacity)}/{TextLib.LargeNumber(currentItem.SendCapacity)}"));
+                        buttonContent.Add(new RbText($"{TextLib.LargeNumber(routesC.sel.CurrentSentCapacity)}/{TextLib.LargeNumber(routesC.sel.SendCapacity)}"));
                         content.Add(new ArtButton(RbButtonStyle.ListItem, buttonContent,
-                            new RbAction1Arg<int>(selectClick, i, RbSoundType.Default)));
+                            new RbAction1Arg<int>(selectClick, routesC.CurrentIndex, RbSoundType.Default)));
+                        content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbImage(SpriteName.EditorRemoveCross) },
+                            new RbAction1Arg<int>((int selected) =>
+                            {
+                                city.transportRoutes.RemoveAt(selected, false);
+                            }, routesC.CurrentIndex), new RbTooltip_Text(DssRef.lang.Hud_Delete)));
+
                     }
 
                     void selectClick(int index)
@@ -545,7 +553,7 @@ namespace VikingEngine.Core.DSSWars.Transport
 
         PCity prevNodeCity()
         {
-            TransportRoute currentItem = city.transportRoutes.Array[player.transportSel.route];
+            TransportRoute currentItem = city.transportRoutes.array[player.transportSel.route];
             var loop = currentItem.nodes.LoopBegin();
             PCity prevNode = city.Pointer();
             while (currentItem.nodes.LoopNext(DssRef.world.transportNodes, ref loop, out var node))

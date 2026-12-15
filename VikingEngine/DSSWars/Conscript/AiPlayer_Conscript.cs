@@ -149,7 +149,7 @@ namespace VikingEngine.DSSWars.Players
             if ((!aggresive || city.groups.Count < minGuardCount) && city.AvailableGuardHousing() >= DssConst.SoldierGroup_GuardCount)
             {
                 int emptyCount = 0;
-                lock (city.defenceBuildings.Array)
+                lock (city.defenceBuildings.array)
                 {
                     int needEmpty = city.defenceBuildings.Count / 3;
 
