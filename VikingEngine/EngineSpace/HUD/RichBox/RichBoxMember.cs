@@ -6,10 +6,11 @@ using System.Linq;
 using VikingEngine.Graphics;
 using VikingEngine.LootFest.GO.Characters;
 using VikingEngine.SteamWrapping;
+using VikingEngine.ToGG.HeroQuest.HeroStrategy;
 
 namespace VikingEngine.HUD.RichBox
 {
-    abstract class AbsRichBoxMember
+    public abstract class AbsRichBoxMember
     {
         public static List<AbsRichBoxMember> FromText(string text)
         {
@@ -108,7 +109,7 @@ namespace VikingEngine.HUD.RichBox
         }
     }
 
-    class RbBeginTitle : AbsRichBoxMember
+    public class RbBeginTitle : AbsRichBoxMember
     {
         int level;
         public RbBeginTitle(int level = 2)
@@ -122,7 +123,7 @@ namespace VikingEngine.HUD.RichBox
         }
     }
 
-    class RbText : AbsRichBoxMember
+    public class RbText : AbsRichBoxMember
     {
         public string text;
         public Text2 pointer;
@@ -206,7 +207,7 @@ namespace VikingEngine.HUD.RichBox
     //        group.carriage.position.X += spaces * group.lineSpacing;
     //    }
     //}
-    abstract class AbsRichBoxImage : AbsRichBoxMember
+    public abstract class AbsRichBoxImage : AbsRichBoxMember
     {
         protected float scale;
         protected float addLeftSpace, addRightSpace;
@@ -221,6 +222,8 @@ namespace VikingEngine.HUD.RichBox
         public override void Create(RichBoxGroup group)
         {
             var rect = SourceRect();
+
+            
             Vector2 boxsize = new Vector2(group.imageHeight / rect.Height * rect.Width, group.imageHeight);
 
             float spaceScaleFrom = group.imageHeight * scale;
@@ -252,7 +255,7 @@ namespace VikingEngine.HUD.RichBox
        
     }
 
-    class RbImage : AbsRichBoxImage
+    public class RbImage : AbsRichBoxImage
     {
         SpriteName sprite;
         public Color? color;
@@ -261,12 +264,20 @@ namespace VikingEngine.HUD.RichBox
         public RbImage(SpriteName sprite, float scale = 1f, Color? color = null, float addLeftSpace = 0, float addRightSpace = 0)
             : base(scale, addLeftSpace, addRightSpace)
         {
+            //if (sprite == SpriteName.EditorToolOptionAdd)
+            //{
+            //    lib.DoNothing();
+            //}
             this.sprite = sprite;
             this.color = color;
         }
 
         override protected Image createImg(RichBoxGroup group, Vector2 center, Vector2 sz)
         {
+            //if (sprite == SpriteName.EditorToolOptionAdd)
+            //{
+            //    lib.DoNothing();
+            //}
             pointer = new Image(sprite, center, sz, group.layer, true, group.addToRender);
             if (color.HasValue)
             {
@@ -277,7 +288,13 @@ namespace VikingEngine.HUD.RichBox
 
         protected override Rectangle SourceRect()
         {
-            return DataLib.SpriteCollection.Get(sprite).Source;
+            var result = DataLib.SpriteCollection.Get(sprite).Source;
+            if (result.Width == 0)
+            {
+                sprite = SpriteName.MissingImage;
+                result = DataLib.SpriteCollection.Get(sprite).Source;
+            }
+            return result;
         }
 
 
@@ -433,6 +450,42 @@ namespace VikingEngine.HUD.RichBox
         }
 
         public override float Layer =>  pointer.PaintLayer;
+        public override Vector2 Center => pointer.position;
+        public override Vector2 Size => pointer.size;
+    }
+
+    class RbSprite : AbsRichBoxImage
+    {
+        protected Sprite sprite;
+        public ImageAdvanced pointer;
+
+        public RbSprite(Sprite sprite, float scale = 1f, float addLeftSpace = 0, float addRightSpace = 0)
+            : base(scale, addLeftSpace, addRightSpace)
+        {
+            this.sprite = sprite;
+        }
+
+        public override void Create(RichBoxGroup group)
+        {
+            if (!sprite.IsEmpty())
+            {
+                base.Create(group);
+            }
+        }
+
+        override protected Image createImg(RichBoxGroup group, Vector2 center, Vector2 sz)
+        {
+            pointer = new ImageAdvanced(SpriteName.NO_IMAGE, center, sz, group.layer, true, group.addToRender);
+            pointer.SetSprite(sprite);
+            return pointer;
+        }
+
+        protected override Rectangle SourceRect()
+        {
+            return new Rectangle(0, 0, sprite.Source.Width, sprite.Source.Height);
+        }
+
+        public override float Layer => pointer.PaintLayer;
         public override Vector2 Center => pointer.position;
         public override Vector2 Size => pointer.size;
     }

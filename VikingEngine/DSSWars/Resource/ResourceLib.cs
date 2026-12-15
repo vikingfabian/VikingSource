@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
+using VikingEngine.DSSWars.GameObject.DetailObj.Data;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Presentation;
@@ -40,18 +41,21 @@ namespace VikingEngine.DSSWars.Resource
     {
         public static readonly ItemResourceType[] MovableCityResource_Misc =
         {
-            ItemResourceType.Wood_Group,
+            ItemResourceType.Water_G,
+            ItemResourceType.Wood_G,
+            ItemResourceType.FineWood_G,
             ItemResourceType.Fuel_G,
             ItemResourceType.Stone_G,
-        ItemResourceType.Clay,
-        ItemResourceType.Brick,
+            ItemResourceType.Clay,
+            ItemResourceType.Brick,
 
-            ItemResourceType.SkinLinen_Group,
-            ItemResourceType.RawFood_Group,
-        ItemResourceType.Salt,
+            ItemResourceType.SkinLinen_G,
+             ItemResourceType.Meat,
+            ItemResourceType.RawFood_G,
+            ItemResourceType.Salt,
 
             ItemResourceType.Food_G,
-        ItemResourceType.ConservedFood,
+            ItemResourceType.ConservedFood,
             ItemResourceType.Beer,
             ItemResourceType.CoolingFluid,
             ItemResourceType.Container,
@@ -253,7 +257,7 @@ namespace VikingEngine.DSSWars.Resource
                         RichBoxContent buttonContent = new RichBoxContent();
 
                         buttonContent.Add(new RbImage(SpriteName.WarsCityHall));
-                        city.tagToHud(buttonContent);
+                        city.Tag.tagToHud(buttonContent);
                         buttonContent.hspace();
                         buttonContent.Add(new RbText(city.myIndex.ToString(), HudLib.SecondaryTextColor));
                         buttonContent.space();
@@ -267,6 +271,48 @@ namespace VikingEngine.DSSWars.Resource
             else
             {
                 content.text(DssRef.lang.Hud_EmptyList, HudLib.InfoYellow_Light);
+            }
+        }
+
+        public static void SoldierAbilities(ItemResourceType item, RichBoxContent content)
+        {
+            SoldierAbilities(ItemPropertyColl.Get(item).soldierData, content);
+        }
+
+        public static void SoldierAbilities(SoldierData soldier, RichBoxContent content)
+        {
+            if (soldier.parry > 0)
+            {
+                HudLib.LabelAndText(content, SpriteName.NO_IMAGE, DssRef.todoLang.Conscript_Parry, soldier.parry.ToString());
+                content.text(DssRef.todoLang.Conscript_Parry_Description, HudLib.InfoYellow_Light);
+            }
+            for (SoldierAbility ability = 0; ability < SoldierAbility.NUM; ability++)
+            {
+                if (soldier.abilities.Get((int)ability))
+                {
+                    string name;
+                    switch (ability)
+                    {
+                        case SoldierAbility.AntiSpear:
+                            name = DssRef.todoLang.Conscript_Ability_AntiSpear;
+                            break;
+                        case SoldierAbility.AntiCavalry:
+                            name = DssRef.lang.Conscript_Ability_AntiCavalry;
+                            break;
+                        case SoldierAbility.AntiPlateArmor:
+                            name = DssRef.todoLang.Conscript_Ability_AntiPlate;
+                            break;
+                        case SoldierAbility.ArrowWeakness:
+                            name = DssRef.todoLang.Conscript_Ability_ArrowWeakness;
+                            break;
+                        default:
+                            name = TextLib.Error;
+                            break;
+                    }
+                    content.newLine();
+                    HudLib.BulletPoint(content);
+                    content.Add(new RbText(name));
+                }
             }
         }
 
@@ -324,7 +370,7 @@ namespace VikingEngine.DSSWars.Resource
                 content.Add(new RbText(storeText, HudLib.SecondaryTextColor));
             }
             bool hasPriority;
-            Work.WorkPriority priority = city != null? city.workTemplate.GetWorkPriority(item, out hasPriority) : faction.workTemplate.GetWorkPriority(item, out hasPriority);
+            Work.WorkPriority priority = city != null? city.workTemplate.GetWorkPriority(item, out hasPriority, out _) : faction.workTemplate.GetWorkPriority(item, out hasPriority, out _);
             if (hasPriority)
             {
                 content.newLine();
@@ -672,8 +718,40 @@ namespace VikingEngine.DSSWars.Resource
     enum ResourceManagementType
     {
         Overview,
-        Work,
+        WorkPrio,
+        WorkCount,
         Stockpile,
+        Delivery,
         Auto,
+    }
+
+    enum ResourceFilterTag
+    { 
+        All,
+
+        General,
+        Base,
+        Food,
+        Tech,
+        
+        Metals,
+        Ore,
+        PureMetals,
+
+        Weapons,
+        Shields,
+        Melee,
+        Ranged,
+        Warmachine,
+        Gun,
+
+        Armor,
+        ManArmor,
+        AnimalArmor,
+
+        Animals,
+
+        Mint,
+        NUM,
     }
 }

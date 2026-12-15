@@ -5,9 +5,11 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace VikingEngine.Graphics
 {
-    abstract class AbsEffect
+    public abstract class AbsEffect
     {
         public Effect shader = null;
+
+        virtual public void flushBuffer() { }
 
         abstract public void Draw(Mesh obj);
 

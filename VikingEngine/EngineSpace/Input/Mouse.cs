@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework.Input;
 using Microsoft.Win32;
 using VikingEngine.Engine;
 using System.Runtime.CompilerServices;
+using Microsoft.Xna.Framework.Input.Touch;
 
 namespace VikingEngine.Input
 {
@@ -33,13 +34,25 @@ namespace VikingEngine.Input
             Instances.Add(mouse);
             Ref.main.IsMouseVisible = true;
             MenuMode = true;
+#if PCGAME
+            hasLastLockedPos = false;
+#endif
+            hiddenFramesCount = 0;
 
             mouse.RefreshMouseVisible();
         }
 
         public static void SetMenuMode(bool menu)
         {
+#if DSS
             SetMenuMode(menu? SteamWrapping.SteamActionSet.MenuControls : SteamWrapping.SteamActionSet.InGameControls);
+#else
+            MenuMode = menu;
+            foreach (var ins in Instances)
+            {
+                ins.RefreshMouseVisible();
+            }
+#endif
         }
 
         public static void SetMenuMode(SteamWrapping.SteamActionSet actionSet)
@@ -108,6 +121,22 @@ namespace VikingEngine.Input
         public static Vector2 Position, PrevPosition, PrevRealPosition, RealPosition;
         static int hiddenFramesCount = 0;
 
+#if PCGAME
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        struct POINT
+        {
+            public int X;
+            public int Y;
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        static extern bool GetCursorPos(out POINT lpPoint);
+
+        static POINT lastLockedCursorScreenPos;
+        static bool hasLastLockedPos = false;
+#endif
+
         public static void Update()
         {
             if (Ref.update.textInput != null)
@@ -118,7 +147,43 @@ namespace VikingEngine.Input
             }
 
             previousMouseState = currentMouseState;
-            currentMouseState = Microsoft.Xna.Framework.Input.Mouse.GetState();
+            if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
+            {
+                var touches = TouchPanel.GetState();
+                if (touches.Count > 0)
+                {
+                    var touch = touches[0];
+                    var isPressed = touch.State == TouchLocationState.Pressed
+                                   || touch.State == TouchLocationState.Moved;
+                    currentMouseState = new MouseState(
+                        (int)touch.Position.X,
+                        (int)touch.Position.Y,
+                        currentMouseState.ScrollWheelValue,
+                        isPressed
+                            ? ButtonState.Pressed
+                            : ButtonState.Released,
+                        ButtonState.Released,
+                        ButtonState.Released,
+                        ButtonState.Released,
+                        ButtonState.Released);
+                }
+                else
+                {
+                    currentMouseState = new MouseState(
+                        currentMouseState.X,
+                        currentMouseState.Y,
+                        currentMouseState.ScrollWheelValue,
+                        ButtonState.Released,
+                        ButtonState.Released,
+                        ButtonState.Released,
+                        ButtonState.Released,
+                        ButtonState.Released);
+                }
+            }
+            else
+            {
+                currentMouseState = Microsoft.Xna.Framework.Input.Mouse.GetState();
+            }
 
             PrevPosition = Position;
             PrevRealPosition = RealPosition;
@@ -129,6 +194,9 @@ namespace VikingEngine.Input
             if (!mouse.centerlockAndHide)//Ref.main.IsMouseVisible)
             {
                 hiddenFramesCount = 0;
+#if PCGAME
+                hasLastLockedPos = false;
+#endif
                 RealMoveDistance = RealPosition - PrevRealPosition;
                 MoveDistance = Position - PrevPosition;
             }
@@ -136,7 +204,25 @@ namespace VikingEngine.Input
             {
                 if (++hiddenFramesCount > 2)
                 {
+#if PCGAME
+                    if (OperatingSystem.IsWindows())
+                    {
+                        if (GetCursorPos(out POINT currentScreenPos) && hasLastLockedPos)
+                        {
+                            RealMoveDistance = new Vector2(currentScreenPos.X - lastLockedCursorScreenPos.X, currentScreenPos.Y - lastLockedCursorScreenPos.Y);
+                        }
+                        else
+                        {
+                            RealMoveDistance = Vector2.Zero;
+                        }
+                    }
+                    else
+                    {
+                        RealMoveDistance = RealPosition - Engine.Screen.MonitorCenter.Vec;
+                    }
+#else
                     RealMoveDistance = RealPosition - Engine.Screen.MonitorCenter.Vec;
+#endif
                     MoveDistance = RealMoveDistance * Engine.Screen.WindowScaleF;
                 }
                 else
@@ -150,6 +236,23 @@ namespace VikingEngine.Input
             {
                 ins.Update();
             }
+
+#if PCGAME
+            if (mouse.centerlockAndHide && OperatingSystem.IsWindows())
+            {
+                if (MainGame.GameIsActive)
+                {
+                    if (GetCursorPos(out lastLockedCursorScreenPos))
+                    {
+                        hasLastLockedPos = true;
+                    }
+                }
+                else
+                {
+                    hasLastLockedPos = false;
+                }
+            }
+#endif
         }
 
         public static void refreshCursor()

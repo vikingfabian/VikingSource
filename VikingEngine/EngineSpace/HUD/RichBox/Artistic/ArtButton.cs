@@ -9,8 +9,9 @@ using VikingEngine.HUD.RichBox;
 
 namespace VikingEngine.HUD.RichBox.Artistic
 {
-    enum RbButtonStyle
+    public enum RbButtonStyle
     { 
+        SuperPrimary,
         Primary,
         Secondary,
         GodPower,
@@ -28,9 +29,15 @@ namespace VikingEngine.HUD.RichBox.Artistic
         SubTabSelected,
         SubTabNotSelected,
         HoverArea,
+
+        Filter,
+        FilterSelected,
+        Module,
+        TechHover,
+        TechSelect,
     }
 
-    class ArtButton : AbsRbButton
+    public class ArtButton : AbsRbButton
     {
         public static readonly Color MouseDownCol = Color.LightGray;
         protected RbButtonStyle buttonStyle;
@@ -61,6 +68,9 @@ namespace VikingEngine.HUD.RichBox.Artistic
                     break;
                 case RbButtonStyle.CheckBox:
                     textureSett = group.settings.artCheckButtonTex;
+                    break;
+                case RbButtonStyle.SuperPrimary:
+                    textureSett = group.settings.artSuperPrimaryButtonTex;
                     break;
                 case RbButtonStyle.Secondary:
                     textureSett = group.settings.artSecondaryButtonTex;
@@ -107,6 +117,22 @@ namespace VikingEngine.HUD.RichBox.Artistic
                 case RbButtonStyle.HoverArea:
                     textureSett = group.settings.artHoverAreaTex;
                     break;
+                case RbButtonStyle.FilterSelected:
+                    textureSett = group.settings.artFilterButtonTex;
+                    break;
+                case RbButtonStyle.Filter:
+                    textureSett = group.settings.artFilterButtonTex.Selected(false);
+                    break;
+                case RbButtonStyle.Module:
+                    textureSett = group.settings.Module;
+                    break;
+                case RbButtonStyle.TechSelect:
+                    textureSett = group.settings.TechSelect;
+                    break;
+                case RbButtonStyle.TechHover:
+                    textureSett = group.settings.TechHover;
+                    break;
+
             }
             texture = new HUD.NineSplitAreaTexture(textureSett.Enabled(enabled), area, layer + 1);
 

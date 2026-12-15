@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 
 namespace VikingEngine
 {
@@ -142,12 +143,12 @@ namespace VikingEngine
 
         public float Length()
         {
-            return (float)Math.Sqrt(X * X + Y * Y);//return Vec.Length();
+            return (float)Math.Sqrt(X * X + Y * Y);
         }
 
         public double Length64()
         {
-            return Math.Sqrt(X * X + Y * Y);//return Vec.Length();
+            return Math.Sqrt(X * X + Y * Y);
         }
 
         public float Length(IntVector2 toPoint)
@@ -183,8 +184,8 @@ namespace VikingEngine
 
         public IntVector2 Multiply(float multi)
         {
-            X = (int)multi * X;
-            Y = (int)multi * Y;
+            X = Convert.ToInt32( multi * X);
+            Y = Convert.ToInt32( multi * Y);
             return this;
         }
 
@@ -234,7 +235,7 @@ namespace VikingEngine
                 Y = value.Y;
             }
         }
-        public Dir4 MajorDirection
+        public Dir4 ToDir4
         {
             get
             {
@@ -277,13 +278,7 @@ namespace VikingEngine
                 }
             }
         }
-        //public System.Drawing.Point Point
-        //{
-        //    get
-        //    {
-        //        return new System.Drawing.Point(X, Y);
-        //    }
-        //}
+
         public int[] Array
         {
             get
@@ -313,6 +308,18 @@ namespace VikingEngine
         public IntVector2 Normal()
         {
             int l = SideLength();
+           
+            return new IntVector2(X / l, Y / l);
+        }
+
+        public IntVector2 Normal_Safe()
+        {
+            int l = SideLength();
+            if (l == 0)
+            {
+                return IntVector2.Zero;
+            }
+
             return new IntVector2(X / l, Y / l);
         }
         public IntVector2 Normal_Round()
@@ -413,6 +420,14 @@ namespace VikingEngine
         {
             X += addX;
             Y += addY;
+        }
+        public IntVector2 ReturnSum(int addX, int addY)
+        {
+            IntVector2 result = this;
+            result.X += addX;
+            result.Y += addY;
+
+            return result;
         }
 
         public void Add(IntVector2 add)
@@ -599,7 +614,7 @@ namespace VikingEngine
 
         public override int GetHashCode()
         {
-            return base.GetHashCode();
+            return HashCode.Combine(this.X, this.Y);
         }
 
         public bool Equals(int x, int y)
@@ -611,6 +626,10 @@ namespace VikingEngine
         {
             IntVector2 vec = (IntVector2)obj;
 
+            return vec.X == this.X && vec.Y == this.Y;
+        }
+        public bool Equals(IntVector2 vec)
+        {
             return vec.X == this.X && vec.Y == this.Y;
         }
         public static bool operator ==(IntVector2 value1, IntVector2 value2)
@@ -770,6 +789,35 @@ namespace VikingEngine
                 ++Y;
             }
 
+        }
+
+        public static IntVector2 RotateGridTilePosition(IntVector2 position, IntVector2 gridSize, int clockWiseSteps)
+        {
+            IntVector2 max = gridSize - 1;
+
+            switch (clockWiseSteps)
+            {
+                case 0:
+                    return position;
+
+                case 1:
+                    { // 90 degrees
+                        return new IntVector2(max.Y - position.Y, position.X);
+                    }
+
+                case 2:
+                    { // 180 degrees
+                        return new IntVector2(max.X - position.X, max.Y - position.Y);
+                    }
+
+                case 3:
+                    { // 270 degrees
+                        return new IntVector2(position.Y, max.X - position.X);
+                    }
+
+                default:
+                    throw new ArgumentOutOfRangeException("RotateGridTilePosition Rotate " + clockWiseSteps.ToString());
+            }
         }
     }
 

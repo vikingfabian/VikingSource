@@ -8,7 +8,7 @@ using VikingEngine.LootFest.Players;
 
 namespace VikingEngine.Engine
 {
-    class PlayerView
+    public class PlayerView
     {
         public const float SafeSpaceBetweenPlayers = 8;
         public Graphics.CameraType camType = Graphics.CameraType.TopView;
@@ -509,6 +509,7 @@ namespace VikingEngine.Engine
 
         public void SetDrawArea(int numplayers, int myScreenIx, bool updateCam, Player player)
         {
+            this.ScreenIndex = myScreenIx;
             float zoom;
             GetDrawArea(numplayers, myScreenIx, out zoom);
            

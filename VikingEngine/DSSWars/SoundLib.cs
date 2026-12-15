@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,6 +21,7 @@ namespace VikingEngine.DSSWars
         public static readonly string SoundDir = DssLib.ContentDir + "Sound" + DataStream.FilePath.Dir;
 
         public static SoundContainerBase click, ui_expand, option_select, option_deselect, hover_disabled, clicktab, back,
+            add_item, editor_click_down, editor_click_up, editor_drag,
             speed_down, speed_up,
             scroll_back, scroll_forward,
             buy, wrong, soft_buzz_error, start_build_contruct, start_destroy_contruct,
@@ -42,7 +43,7 @@ namespace VikingEngine.DSSWars
            painvoice, fleshgore, sillyFanfare,
             netMessage, netJoined, 
             eventRepeatSound, eventRelationGainVassal,
-            forYourInformation, goodNews, warningMessage, storyDramaticEvent,
+            forYourInformation, goodNews, warningMessage, storyDramaticEvent, processComplete,
             saving, loading, joining,
 
             tab_blackmarket, tab_build, tab_conscript, tab_defence,
@@ -61,6 +62,8 @@ namespace VikingEngine.DSSWars
 
         public static RbSoundAction buttonHoverAction, tabHoverAction;
 
+     
+
         public static void LoadContent()
         {
             click = new SoundContainerSingle(SoundDir + "click", 0.7f);
@@ -74,6 +77,11 @@ namespace VikingEngine.DSSWars
             scroll_forward = new SoundContainerSingle(SoundDir + "scroll_forward", 0.8f);
             //hovertab = new SoundContainerSingle(SoundDir + "tab_hover", 0.7f);
             back = new SoundContainerSingle(SoundDir + "back", 0.05f);
+
+            add_item = new SoundContainerSingle(SoundDir + "add_item", 0.7f);
+            editor_click_down =new SoundContainerSingle(SoundDir + "editor_click_down", 0.7f);
+            editor_click_up = new SoundContainerSingle(SoundDir + "editor_click_up2", 1.2f);
+            editor_drag = new SoundContainerSingle(SoundDir + "editor_drag", 0.4f);
 
             speed_up = new SoundContainerSingle(SoundDir + "up", 0.2f);
             speed_down = new SoundContainerSingle(SoundDir + "down", 0.25f);
@@ -218,7 +226,7 @@ namespace VikingEngine.DSSWars
             menuStop = new RbSoundProfile(stop);
             menuPing = new RbSoundProfile(ping);
 
-            string MenuEnvDir = SoundLib.SoundDir + DataStream.FilePath.Dir + "menu_environment" + DataStream.FilePath.Dir;
+            string MenuEnvDir = SoundLib.SoundDir + "menu_environment" + DataStream.FilePath.Dir;
 
             tab_blackmarket = new SoundContainerSingle(MenuEnvDir + "tab_blackmarket");
             tab_build = new SoundContainerSingle(MenuEnvDir + "tab_build", 0.4f);
@@ -257,6 +265,9 @@ namespace VikingEngine.DSSWars
             //tabHoverAction = new RbSoundAction(menutabHover);
             string StingerDir = SoundLib.SoundDir + DataStream.FilePath.Dir + "stinger" + DataStream.FilePath.Dir;
             Engine.LoadContent.LoadSound(LoadedSound.out_of_ammo, SoundDir + "out_of_ammo");
+
+            string StingerDir = SoundLib.SoundDir + "stinger" + DataStream.FilePath.Dir;
+            eventRepeatSound = new SoundContainerSingle(StingerDir + "stringer_repeat", 0.4f);
             sillyFanfare = new SoundContainerSingle(StingerDir + "Silly fanfarev3-volumen+7", 0.4f);
             saving = new SoundContainerSingle(StingerDir + "Saving game", 0.4f);
             loading = new SoundContainerSingle(StingerDir + "Loading Game", 0.4f);
@@ -355,11 +366,14 @@ namespace VikingEngine.DSSWars
                 case Resource.ResourceManagementType.Overview:
                     tab_resources.Play();
                     break;
-                case Resource.ResourceManagementType.Work:
+                case Resource.ResourceManagementType.WorkPrio:
                     tab_work.Play();
                     break;
                 case Resource.ResourceManagementType.Stockpile:
                     tab_stockpile.Play();
+                    break;
+                case Resource.ResourceManagementType.Delivery:
+                    tab_delivery.Play();
                     break;
 
             }
@@ -418,6 +432,28 @@ namespace VikingEngine.DSSWars
             }
         }
 
+        static int dragLength = 0;
+        static TimeStamp dragTime = TimeStamp.None;
+        public static void editorKeyDown(bool down, float xpos)
+        {
+            dragLength = 0;
+            if (down)
+                SoundLib.editor_click_down.Play(Pan.ScreenXToPan(xpos));
+            else
+                SoundLib.editor_click_up.Play(Pan.ScreenXToPan(xpos));
+        }
+        public static void editorDrag(float xpos)
+        {
+            if (dragTime.msPassed(50))
+            {
+                if (dragLength > 0)
+                {
+                    SoundLib.editor_drag.Play(Pan.ScreenXToPan(xpos), Bound.Max(-0.3f + dragLength * 0.05f, 0.8f));
+                }
+                dragLength++;
+                dragTime.setNow();
+            }
+        }
         //public static void speedInputSound()
         //{
         //    if (Ref.isPaused)

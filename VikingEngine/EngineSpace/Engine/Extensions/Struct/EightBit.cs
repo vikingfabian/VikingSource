@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace VikingEngine
 {
 
-    struct EightBit : IBinaryIOobj
+    public struct EightBit : IBinaryIOobj
     {
         public static readonly EightBit Zero = new EightBit(byte.MinValue);
         public static readonly EightBit AllTrue = new EightBit(byte.MaxValue);
@@ -101,6 +101,17 @@ namespace VikingEngine
             value5 = Get(4);
             value6 = Get(5);
         }
+        public void Get(out bool value1, out bool value2, out bool value3, out bool value4, out bool value5, out bool value6, out bool value7, out bool value8)
+        {
+            value1 = Get(0);
+            value2 = Get(1);
+            value3 = Get(2);
+            value4 = Get(3);
+            value5 = Get(4);
+            value6 = Get(5);
+            value7 = Get(6);
+            value8 = Get(7);
+        }
 
         public void Set(int index, bool value)
         {
@@ -157,6 +168,22 @@ namespace VikingEngine
         {
             bitArray = 0;
             read(r);
+        }
+
+        public bool InFilter(EightBit filter)
+        {
+            // A bitwise AND will return a non-zero value if 
+            // there is at least one matching 'true' bit in both arrays.
+            return (this.bitArray & filter.bitArray) != 0;
+        }
+
+        /// <summary>
+        /// Bitwise OR combines the bits, keeping all 'true' bits from both
+        /// </summary>
+        public void Combine(EightBit other)
+        {
+
+            this.bitArray |= other.bitArray;
         }
 
         public static EightBit FromStream(System.IO.BinaryReader r)

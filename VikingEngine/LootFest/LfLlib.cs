@@ -40,6 +40,7 @@ namespace VikingEngine.LootFest
         public static readonly string ModelsCategoryBlockpattern = VoxelModelFolder + "BlockPattern";
         public static readonly string ModelsCategoryWeapon = VoxelModelFolder + "Weapon";
         public static readonly string ModelsCategoryWars = VoxelModelFolder + "LfWars";
+        public static readonly string ModelsCategoryBlack = VoxelModelFolder + "Black";
 
         public static readonly string SceneFolder = DataFolder + "Scene";
         public static readonly string SceneModelFolder = SceneFolder + Path.DirectorySeparatorChar + "Models";
@@ -234,7 +235,7 @@ namespace VikingEngine.LootFest
 #endregion
     }
 
-    class TeleportLocation
+    public class TeleportLocation
     {
         public TeleportLocationId location;
         public TeleportLocationId setRespawnTo;
@@ -269,7 +270,7 @@ namespace VikingEngine.LootFest
         }
     }
 
-    enum TeleportLocationId : byte
+    public enum TeleportLocationId : byte
     {
         TutorialStart,
         TutorialLobby,
@@ -291,7 +292,7 @@ namespace VikingEngine.LootFest
     }
 
 
-    enum Trophies
+    public enum Trophies
     {
         CraftMithrilBodyArmor, CraftGoldSword,//-crafta en mithril rustning, guld svärd
         Hit4EnemiesInOneSwordAttack, Hit3EnemiesInOneAxeAttack, Hit2EnemiesInOneSpearAttack,//-träffa/döda flera i ett sving (4svärd, 3yxa, 2spjut)
@@ -308,7 +309,7 @@ namespace VikingEngine.LootFest
         NUM,
     }
 
-    enum TeleportReason
+    public enum TeleportReason
     {
         Debug,
         StartPosition,

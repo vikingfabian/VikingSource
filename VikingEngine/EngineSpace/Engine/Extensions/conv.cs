@@ -62,6 +62,7 @@ namespace VikingEngine
             }
         }
 
+
         public static Dir8 ToDir8(Rotation1D rotation)
         {
             rotation.Add(-MathHelper.Pi / lib.Dir8Count);
@@ -267,6 +268,11 @@ namespace VikingEngine
         public static int ToPercentage(double chance)
         {
             return Convert.ToInt32(chance * 100);
+        }
+
+        public static float FromPercentage(int percent)
+        { 
+            return percent * 0.01f;
         }
     }
 }

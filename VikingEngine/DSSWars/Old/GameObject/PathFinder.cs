@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Microsoft.Xna.Framework;
+using VikingEngine.Core.DSSWars.Map.MapData;
 
 namespace VikingEngine.DSSWars.GameObject
 {
@@ -54,10 +55,10 @@ namespace VikingEngine.DSSWars.GameObject
                         //    lib.DoNothing();
                         //}
                         IntVector2 moveToPos = IntVector2.FromDir8(dir) + currentNode.Position;
-                        if (DssRef.world.tileGrid.InBounds(moveToPos) &&
+                        if (DssRef.world.sumtileGrid.InBounds(moveToPos) &&
                             checkedPathsFrom[moveToPos.X, moveToPos.Y] == false)
                         {
-                           if (group.canMoveTo(currentNode.Position, moveToPos))
+                            if (group.canMoveTo(currentNode.Position, moveToPos))
                             {
                                 PathNode node = new PathNode(currentNode, moveToPos, dir, currentNode, goal, group);
                                 open.Add(node);
@@ -140,7 +141,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         void refreshGoal()
         {
-            currentGoalPos = WP.ToWorldPos(path.nodes[currentNode]);//warsRef.board.areaToWorldPos(path.nodes[currentNode]);
+            currentGoalPos = WP.ChunkToWorldPos(path.nodes[currentNode]);//warsRef.board.areaToWorldPos(path.nodes[currentNode]);
         }
     }
 

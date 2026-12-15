@@ -15,7 +15,7 @@ namespace VikingEngine.DSSWars.Data
     class SaveGamestate : AbsUpdateable, IStreamIOCallback
     {
         public const int Version = 13;
-        public const int SubVersion = 139; 
+        public const int SubVersion = 155; 
 
         MemoryStreamHandler memoryStream = new MemoryStreamHandler();
 
@@ -262,7 +262,7 @@ namespace VikingEngine.DSSWars.Data
                     }
                     break;
                 case GameObjectType.City:
-                    return DssRef.world.cities[id];
+                    return DssRef.world.cities.GetIndex_Safe(id);
             }
 
             //throw new Exception("GetObject from Pointer");

@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
+using VikingEngine.DSSWars.GameObject.DetailObj.Data;
+using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Work;
 using VikingEngine.ToGG.MoonFall.GO;
 
@@ -43,6 +45,8 @@ namespace VikingEngine.DSSWars.Resource
 
             items = new ItemProperties[(int)ItemResourceType.NUM];
 
+            new ItemProperties(ItemResourceType.Water_G, CityResourceIndex.water, DefaultWeight, WorkPriorityType.collectWater, null, null, StorageType.WaterStorage).AddItemSource(new ItemSource(ItemSourceType.Building, Build.BuildAndExpandType.WaterWell));
+
             //men
             new ItemProperties(ItemResourceType.Men, NoCityResource, 0, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE).AddItemSource(new ItemSource(ItemSourceType.Building, Build.BuildAndExpandType.WorkerHut));
             new ItemProperties(ItemResourceType.NobleMen, NoCityResource, 0, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE).AddItemSource(new ItemSource(ItemSourceType.Building, Build.BuildAndExpandType.Noblehouse));
@@ -53,49 +57,52 @@ namespace VikingEngine.DSSWars.Resource
             new ItemProperties(ItemResourceType.SoftWood, CityResourceIndex.wood, 1f / 30, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE);
             new ItemProperties(ItemResourceType.DryWood, CityResourceIndex.wood, 1f / 60, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE);
 
-            new ItemProperties(ItemResourceType.Wood_Group, CityResourceIndex.wood, DefaultWeight, WorkPriorityType.NUM_NONE, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainSubFoilType.TreeSoft));
-            new ItemProperties(ItemResourceType.Clay, CityResourceIndex.Clay, DefaultWeight, WorkPriorityType.collectClay, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainSubFoilType.ClayPit));
+            //new ItemProperties(ItemResourceType.Wood_Group, CityResourceIndex.wood, DefaultWeight, WorkPriorityType.wood, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainSubFoilType.TreeSoft));
+            //new ItemProperties(ItemResourceType.Clay, CityResourceIndex.Clay, DefaultWeight, WorkPriorityType.collectClay, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainSubFoilType.ClayPit));
+            new ItemProperties(ItemResourceType.Wood_G, CityResourceIndex.wood, DefaultWeight, WorkPriorityType.NUM_NONE, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainSubFoilType.TreeSoft));
+            new ItemProperties(ItemResourceType.FineWood_G, CityResourceIndex.FineWood, DefaultWeight * 1.2f, WorkPriorityType.NUM_NONE, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainSubFoilType.TreeHard));
+            new ItemProperties(ItemResourceType.Clay, CityResourceIndex.Clay, DefaultWeight, WorkPriorityType.collectClay, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.ClayPit));
 
             // basic resources
-            new ItemProperties(ItemResourceType.Stone_G, CityResourceIndex.stone, 1f / CarryStones, WorkPriorityType.stone, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainSubFoilType.Stones));
-            new ItemProperties(ItemResourceType.Brick, CityResourceIndex.Brick, 1f / CarryBricks, WorkPriorityType.craftBrick, CraftResourceLib.Brick, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainMineType.StoneBlock));
+            new ItemProperties(ItemResourceType.Stone_G, CityResourceIndex.stone, 1f / CarryStones, WorkPriorityType.stone, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainSubFoilType.SmallStones));
+            new ItemProperties(ItemResourceType.Brick, CityResourceIndex.Brick, 1f / CarryBricks, WorkPriorityType.craftBrick, CraftResourceLib.Brick, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.StoneBlock));
             new ItemProperties(ItemResourceType.Egg, CityResourceIndex.rawFood, 1f / 60, WorkPriorityType.craftFood, null, null, StorageType.NUM_NONE);
             new ItemProperties(ItemResourceType.Wheat, CityResourceIndex.rawFood, 1f / 10, WorkPriorityType.craftFood, null, null, StorageType.NUM_NONE);
-            new ItemProperties(ItemResourceType.Meat, CityResourceIndex.Meat, DefaultWeight, WorkPriorityType.craftFood, null, null, StorageType.NUM_NONE);
+            new ItemProperties(ItemResourceType.Meat, CityResourceIndex.Meat, DefaultWeight, WorkPriorityType.craftFood, null, null, StorageType.FoodStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.Butcher));
 
-            new ItemProperties(ItemResourceType.RawFood_Group, CityResourceIndex.rawFood, DefaultWeight, WorkPriorityType.NUM_NONE, null, null, StorageType.FoodStorage).AddItemSource(
-                new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.WheatFarm), new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.HenPen), new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.PigPen));
+            new ItemProperties(ItemResourceType.RawFood_G, CityResourceIndex.rawFood, DefaultWeight, WorkPriorityType.NUM_NONE, null, null, StorageType.FoodStorage).AddItemSource(
+            new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.WheatFarm), new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.HenPen), new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.PigPen));
 
             new ItemProperties(ItemResourceType.Linen, CityResourceIndex.skinLinnen, 1f / 10, WorkPriorityType.farmlinen, null, null, StorageType.MaterialStorage);
-            new ItemProperties(ItemResourceType.SkinLinen_Group, CityResourceIndex.skinLinnen, 1f / 10, WorkPriorityType.farmlinen, null, null, StorageType.MaterialStorage).AddItemSource(
-                new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.LinenFarm), new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.PigPen));
+            new ItemProperties(ItemResourceType.SkinLinen_G, CityResourceIndex.skinLinnen, 1f / 10, WorkPriorityType.farmlinen, null, null, StorageType.MaterialStorage).AddItemSource(
+            new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.LinenFarm), new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.PigPen));
             new ItemProperties(ItemResourceType.WoodContainer, CityResourceIndex.Container, DefaultWeight, WorkPriorityType.craftContainer, CraftResourceLib.Container_wood, null, StorageType.NUM_NONE);
             new ItemProperties(ItemResourceType.PotContainer, CityResourceIndex.Container, DefaultWeight, WorkPriorityType.craftContainer, CraftResourceLib.Container_clay, null, StorageType.NUM_NONE);
             new ItemProperties(ItemResourceType.Container, CityResourceIndex.Container, DefaultWeight, WorkPriorityType.craftContainer, CraftResourceLib.Container_wood, CraftResourceLib.Container_clay, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.Carpenter));
 
             // fuel & food
-            new ItemProperties(ItemResourceType.Fuel_G, CityResourceIndex.fuel, DefaultWeight, WorkPriorityType.craftFuel, CraftResourceLib.Fuel1, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(ItemSourceType.Crafting, Build.BuildAndExpandType.CoalPit), new ItemSource(Map.TerrainMineType.Coal));
+            new ItemProperties(ItemResourceType.Fuel_G, CityResourceIndex.fuel, DefaultWeight, WorkPriorityType.craftFuel, CraftResourceLib.Fuel1, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(ItemSourceType.Crafting, Build.BuildAndExpandType.CoalPit), new ItemSource(TerrainMineType.Coal));
             new ItemProperties(ItemResourceType.Coal, CityResourceIndex.fuel, DefaultWeight, WorkPriorityType.miningCoal, CraftResourceLib.Charcoal, null, StorageType.MaterialStorage);
-            new ItemProperties(ItemResourceType.Salt, CityResourceIndex.Salt, DefaultWeight, WorkPriorityType.miningSalt, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainMineType.Salt), new ItemSource(ItemSourceType.Crafting, Build.BuildAndExpandType.DryingPan));
-            new ItemProperties(ItemResourceType.Food_G, CityResourceIndex.food, 1f / CarryFood, WorkPriorityType.craftFood, CraftResourceLib.Food1, CraftResourceLib.Food2, StorageType.FoodStorage).AddItemSource(new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.OrchardApple));
+            new ItemProperties(ItemResourceType.Salt, CityResourceIndex.Salt, DefaultWeight, WorkPriorityType.miningSalt, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.Salt), new ItemSource(ItemSourceType.Crafting, Build.BuildAndExpandType.DryingPan));
+            new ItemProperties(ItemResourceType.Food_G, CityResourceIndex.food, 1f / CarryFood, WorkPriorityType.farmFood, CraftResourceLib.Food1, CraftResourceLib.Food2, StorageType.FoodStorage) { work2 = WorkPriorityType.craftFood }.AddItemSource(new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.OrchardApple));
             new ItemProperties(ItemResourceType.ConservedFood, CityResourceIndex.ConservedFood, 1f / CarryConservedFood, WorkPriorityType.craftConservedFood, CraftResourceLib.ConservedFood_Barrel, CraftResourceLib.ConservedFood_Smoked, StorageType.FoodStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.Cook), new ItemSource(Build.BuildAndExpandType.Smoker), new ItemSource(Build.BuildAndExpandType.Dryer));
             new ItemProperties(ItemResourceType.Beer, CityResourceIndex.beer, DefaultWeight, WorkPriorityType.craftBeer, CraftResourceLib.Beer, null, StorageType.FoodStorage);
             new ItemProperties(ItemResourceType.CoolingFluid, CityResourceIndex.coolingfluid, DefaultWeight, WorkPriorityType.craftCoolingFluid, CraftResourceLib.CoolingFluid, null, StorageType.MaterialStorage);
 
             // metals & alloys
-            new ItemProperties(ItemResourceType.IronOre_G, CityResourceIndex.ironore, 1f / 10, WorkPriorityType.miningIron, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainMineType.IronOre));
-            new ItemProperties(ItemResourceType.TinOre, CityResourceIndex.TinOre, 1f / 10, WorkPriorityType.miningTin, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainMineType.TinOre));
-            new ItemProperties(ItemResourceType.CopperOre, CityResourceIndex.CopperOre, 1f / 10, WorkPriorityType.miningCopper, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainMineType.CopperOre));
-            new ItemProperties(ItemResourceType.LeadOre, CityResourceIndex.LeadOre, 1f / 10, WorkPriorityType.miningLead, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainMineType.LeadOre));
-            new ItemProperties(ItemResourceType.SilverOre, CityResourceIndex.SilverOre, 1f / 10, WorkPriorityType.miningSilver, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainMineType.SilverOre));
-            new ItemProperties(ItemResourceType.GoldOre, CityResourceIndex.GoldOre, 1f / 10, WorkPriorityType.miningGold, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainMineType.GoldOre));
+            new ItemProperties(ItemResourceType.IronOre_G, CityResourceIndex.ironore, 1f / 10, WorkPriorityType.miningIron, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.IronOre));
+            new ItemProperties(ItemResourceType.TinOre, CityResourceIndex.TinOre, 1f / 10, WorkPriorityType.miningTin, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.TinOre));
+            new ItemProperties(ItemResourceType.CopperOre, CityResourceIndex.CopperOre, 1f / 10, WorkPriorityType.miningCopper, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.CopperOre));
+            new ItemProperties(ItemResourceType.LeadOre, CityResourceIndex.LeadOre, 1f / 10, WorkPriorityType.miningLead, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.LeadOre));
+            new ItemProperties(ItemResourceType.SilverOre, CityResourceIndex.SilverOre, 1f / 10, WorkPriorityType.miningSilver, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.SilverOre));
+            new ItemProperties(ItemResourceType.GoldOre, CityResourceIndex.GoldOre, 1f / 10, WorkPriorityType.miningGold, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.GoldOre));
 
             new ItemProperties(ItemResourceType.Iron_G, CityResourceIndex.iron, DefaultWeight, WorkPriorityType.smeltIron, CraftResourceLib.Iron, CraftResourceLib.Iron_AndCooling, StorageType.MaterialStorage);
             new ItemProperties(ItemResourceType.Tin, CityResourceIndex.Tin, DefaultWeight, WorkPriorityType.smeltTin, CraftResourceLib.Tin, null, StorageType.MaterialStorage);
             new ItemProperties(ItemResourceType.Copper, CityResourceIndex.Copper, DefaultWeight, WorkPriorityType.smeltCopper, CraftResourceLib.Copper, CraftResourceLib.Cupper_AndCooling, StorageType.MaterialStorage);
             new ItemProperties(ItemResourceType.Lead, CityResourceIndex.Lead, DefaultWeight, WorkPriorityType.smeltLead, CraftResourceLib.Lead, null, StorageType.MaterialStorage);
-            new ItemProperties(ItemResourceType.RawMithril, CityResourceIndex.RawMithril, DefaultWeight, WorkPriorityType.miningMithril, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainMineType.Mithril));
-            new ItemProperties(ItemResourceType.Sulfur, CityResourceIndex.Sulfur, DefaultWeight, WorkPriorityType.miningSulfur, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(Map.TerrainMineType.Sulfur));
+            new ItemProperties(ItemResourceType.RawMithril, CityResourceIndex.RawMithril, DefaultWeight, WorkPriorityType.miningMithril, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.Mithril));
+            new ItemProperties(ItemResourceType.Sulfur, CityResourceIndex.Sulfur, DefaultWeight, WorkPriorityType.miningSulfur, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.Sulfur));
 
             new ItemProperties(ItemResourceType.Silver, CityResourceIndex.Silver, DefaultWeight, WorkPriorityType.smeltSilver, CraftResourceLib.Silver, CraftResourceLib.Silver_AndCooling, StorageType.MaterialStorage);
             new ItemProperties(ItemResourceType.Gold, NoCityResource, DefaultWeight, WorkPriorityType.smeltGold, Minting.ConvertGoldOre, null, StorageType.MaterialStorage);
@@ -126,11 +133,23 @@ namespace VikingEngine.DSSWars.Resource
             new ItemProperties(ItemResourceType.MountMithrilArmor, CityResourceIndex.MountMithrilArmor, DefaultWeight, WorkPriorityType.craftMountMithrilArmor, CraftResourceLib.MountMithrilArmor, null, StorageType.ArmorStorage);
 
             // --- Shields ---
-            new ItemProperties(ItemResourceType.BucklerShield, CityResourceIndex.BucklerShield, DefaultWeight, WorkPriorityType.craftBucklerShield, CraftResourceLib.BucklerShield, null, StorageType.WeaponStorage);
-            new ItemProperties(ItemResourceType.RoundShield, CityResourceIndex.RoundShield, DefaultWeight, WorkPriorityType.craftRoundShield, CraftResourceLib.RoundShield, null, StorageType.WeaponStorage);
-            new ItemProperties(ItemResourceType.HeaterShield, CityResourceIndex.HeaterShield, DefaultWeight, WorkPriorityType.craftHeaterShield, CraftResourceLib.HeaterShield, null, StorageType.WeaponStorage);
-            new ItemProperties(ItemResourceType.TowerShield, CityResourceIndex.TowerShield, DefaultWeight, WorkPriorityType.craftTowerShield, CraftResourceLib.TowerShield, null, StorageType.WeaponStorage);
-
+            {
+                var shield =  new ItemProperties(ItemResourceType.BucklerShield, CityResourceIndex.BucklerShield, DefaultWeight, WorkPriorityType.craftBucklerShield, CraftResourceLib.BucklerShield, null, StorageType.WeaponStorage);
+                shield.soldierData.parry = 25;
+            }
+            {
+                var shield = new ItemProperties(ItemResourceType.RoundShield, CityResourceIndex.RoundShield, DefaultWeight, WorkPriorityType.craftRoundShield, CraftResourceLib.RoundShield, null, StorageType.WeaponStorage);
+                shield.soldierData.parry = 20;
+            }
+            {
+                var shield = new ItemProperties(ItemResourceType.HeaterShield, CityResourceIndex.HeaterShield, DefaultWeight, WorkPriorityType.craftHeaterShield, CraftResourceLib.HeaterShield, null, StorageType.WeaponStorage);
+                shield.soldierData.parry = 10;
+            }
+            {
+                var shield = new ItemProperties(ItemResourceType.TowerShield, CityResourceIndex.TowerShield, DefaultWeight, WorkPriorityType.craftTowerShield, CraftResourceLib.TowerShield, null, StorageType.WeaponStorage);
+                shield.soldierData.parry = 5;
+                shield.soldierData.abilities.Set((int)SoldierAbility.AntiSpear, true);
+            }
             // --- Buildings & Tools ---
             new ItemProperties(ItemResourceType.Palisade, CityResourceIndex.Palisade, DefaultWeight, WorkPriorityType.craftPalisade, CraftResourceLib.Palisade, null, StorageType.MaterialStorage);
             new ItemProperties(ItemResourceType.Toolkit, CityResourceIndex.Toolkit, DefaultWeight, WorkPriorityType.craftToolkit, CraftResourceLib.Toolkit, null, StorageType.MaterialStorage);
@@ -799,6 +818,7 @@ namespace VikingEngine.DSSWars.Resource
                 ref var soldier = ref armor.soldierData;
                 soldier.basehealth = DssConst.ArmorHealth_Bronze;
                 soldier.modelData.armor = ArmorLevel.Iron;
+                soldier.parry = 1;
             }
 
             // Iron Armor → Iron
@@ -807,6 +827,7 @@ namespace VikingEngine.DSSWars.Resource
                 ref var soldier = ref armor.soldierData;
                 soldier.basehealth = DssConst.ArmorHealth_Mail;
                 soldier.modelData.armor = ArmorLevel.Iron;
+                soldier.parry = 2;
             }
 
             // Heavy Iron Armor → Iron
@@ -815,6 +836,7 @@ namespace VikingEngine.DSSWars.Resource
                 ref var soldier = ref armor.soldierData;
                 soldier.basehealth = DssConst.ArmorHealth_HeavyMail;
                 soldier.modelData.armor = ArmorLevel.Iron;
+                soldier.parry = 4;
             }
 
             // Light Plate Armor → Steel
@@ -823,6 +845,7 @@ namespace VikingEngine.DSSWars.Resource
                 ref var soldier = ref armor.soldierData;
                 soldier.basehealth = DssConst.ArmorHealth_Plate;
                 soldier.modelData.armor = ArmorLevel.Steel;
+                soldier.parry = 6;
             }
 
             // Full Plate Armor → Steel
@@ -831,6 +854,7 @@ namespace VikingEngine.DSSWars.Resource
                 ref var soldier = ref armor.soldierData;
                 soldier.basehealth = DssConst.ArmorHealth_FullPlate;
                 soldier.modelData.armor = ArmorLevel.Steel;
+                soldier.parry = 10;
             }
 
             // Mithril Armor → Masterful
@@ -839,6 +863,7 @@ namespace VikingEngine.DSSWars.Resource
                 ref var soldier = ref armor.soldierData;
                 soldier.basehealth = DssConst.ArmorHealth_Mithril;
                 soldier.modelData.armor = ArmorLevel.Masterful;
+                soldier.parry = 15;
             }
 
             //MOUNT ARMOR
@@ -950,6 +975,7 @@ namespace VikingEngine.DSSWars.Resource
                 weapon.Filter_IsTwoHandWeapon = false;
                 ref var soldier = ref weapon.soldierData;
 
+                soldier.abilities.Set((int)SoldierAbility.AntiSpear, true);
                 soldier.attackDamage = DssConst.WeaponDamage_BronzeSword;
                 soldier.attackSplashCount = 0;
                 soldier.attackDamageStructure = soldier.attackDamage;
@@ -964,6 +990,7 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.factionColoredModel = true;
                 soldier.modelData.weapon = ItemResourceType.BronzeSword;
                 soldier.modelData.modelType = ModelType.Soldier;
+                soldier.parry = 2;
             }
 
             {
@@ -971,6 +998,7 @@ namespace VikingEngine.DSSWars.Resource
                 weapon.Filter_IsTwoHandWeapon = false;
                 ref var soldier = ref weapon.soldierData;
 
+                soldier.abilities.Set((int)SoldierAbility.AntiSpear, true);
                 soldier.attackDamage = DssConst.WeaponDamage_ShortSword;
                 soldier.attackSplashCount = 0;
                 soldier.attackDamageStructure = soldier.attackDamage;
@@ -985,6 +1013,7 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.factionColoredModel = true;
                 soldier.modelData.weapon = ItemResourceType.ShortSword;
                 soldier.modelData.modelType = ModelType.Soldier;
+                soldier.parry = 15;
             }
 
             {
@@ -1006,6 +1035,7 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.factionColoredModel = true;
                 soldier.modelData.weapon = ItemResourceType.Sword;
                 soldier.modelData.modelType = ModelType.Soldier;
+                soldier.parry = 25;
             }
 
             {
@@ -1026,6 +1056,7 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.factionColoredModel = true;
                 soldier.modelData.weapon = ItemResourceType.LongSword;
                 soldier.modelData.modelType = ModelType.Soldier;
+                soldier.parry = 22;
             }
 
             {
@@ -1037,7 +1068,8 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.attackDamageStructure = soldier.attackDamage;
                 soldier.attackDamageSea = soldier.attackDamage;
 
-                soldier.arrowWeakness = true;
+                soldier.abilities.Set((int)SoldierAbility.AntiCavalry, true);
+                soldier.abilities.Set((int)SoldierAbility.ArrowWeakness, true);//arrowWeakness = true;
                 soldier.mainAttack = AttackType.Melee;
                 soldier.attackRange = 0.055f;
                 soldier.modelName = LootFest.VoxelModelName.wars_piker;
@@ -1049,6 +1081,7 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.factionColoredModel = true;
                 soldier.modelData.weapon = ItemResourceType.Pike;
                 soldier.modelData.modelType = ModelType.Soldier;
+                soldier.parry = 2;
             }
 
             {
@@ -1061,7 +1094,8 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.attackDamageStructure = soldier.attackDamage;
                 soldier.attackDamageSea = soldier.attackDamage;
 
-                soldier.arrowWeakness = true;
+                soldier.abilities.Set((int)SoldierAbility.AntiCavalry, true);
+                //soldier.abilities.Set((int)SoldierAbility.ArrowWeakness, true);
                 soldier.mainAttack = AttackType.Melee;
                 soldier.attackRange = 0.05f;
                 soldier.modelName = LootFest.VoxelModelName.wars_spearman;
@@ -1080,6 +1114,7 @@ namespace VikingEngine.DSSWars.Resource
                 weapon.Filter_IsTwoHandWeapon = false;
                 ref var soldier = ref weapon.soldierData;
 
+                soldier.abilities.Set((int)SoldierAbility.AntiPlateArmor, true);
                 soldier.attackDamage = DssConst.WeaponDamage_Warhammer;
                 soldier.attackSplashCount = 0;
                 soldier.attackDamageStructure = soldier.attackDamage;
@@ -1092,10 +1127,11 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.icon = SpriteName.WarsUnitIcon_Hammerknight;
                 soldier.attackTimePlusCoolDown = DssConst.Soldier_StandardAttackAndCoolDownTime * 0.6f;
 
-                soldier.blockReducingAttack_Inv = DssConst.MediumBlockReduceAttack_Inv;
+                soldier.blockReducingAttack_Inv = DssConst.SmallBlockReduceAttack_Inv;
                 soldier.factionColoredModel = true;
                 soldier.modelData.weapon = ItemResourceType.Warhammer;
                 soldier.modelData.modelType = ModelType.Soldier;
+                soldier.parry = 4;
             }
 
             {
@@ -1107,7 +1143,8 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.attackDamageStructure = soldier.attackDamage;
                 soldier.attackDamageSea = soldier.attackDamage;
 
-                soldier.arrowWeakness = true;
+                soldier.abilities.Set((int)SoldierAbility.ArrowWeakness, true);
+                soldier.abilities.Set((int)SoldierAbility.AntiCavalry, true);
                 soldier.mainAttack = AttackType.Melee;
                 soldier.attackRange = 0.08f;
                 soldier.modelName = LootFest.VoxelModelName.wars_twohand;
@@ -1116,11 +1153,12 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.icon = SpriteName.WarsUnitIcon_TwoHand;
                 soldier.attackTimePlusCoolDown = DssConst.Soldier_StandardAttackAndCoolDownTime;
 
-                soldier.blockReducingAttack_Inv = DssConst.SmallBlockReduceAttack_Inv;
+                soldier.blockReducingAttack_Inv = DssConst.MediumBlockReduceAttack_Inv;
                 soldier.blocksRefillTimeSec = DssConst.LowBlockRefillTimeSec;
                 soldier.factionColoredModel = true;
                 soldier.modelData.weapon = ItemResourceType.TwoHandSword;
                 soldier.modelData.modelType = ModelType.Soldier;
+                soldier.parry = 20;
             }
 
             //{
@@ -1178,6 +1216,7 @@ namespace VikingEngine.DSSWars.Resource
                 soldier.factionColoredModel = true;
                 soldier.modelData.weapon = ItemResourceType.MithrilSword;
                 soldier.modelData.modelType = ModelType.Soldier;
+                soldier.parry = 22;
             }
 
             {

@@ -9,7 +9,7 @@ using VikingEngine.Voxels;
 
 namespace VikingEngine.DSSWars
 {
-    class InputMap : PlayerInputMap
+    public class InputMap : PlayerInputMap
     {
         IButtonMap wasd_up, wasd_down, wasd_left, wasd_right;
         IButtonMap cameraTiltLeft, cameraTiltRight;
@@ -142,7 +142,7 @@ namespace VikingEngine.DSSWars
         public InputMap(int playerIx)
             : base(playerIx)
         {
-            Engine.XGuide.GetPlayer(playerIx).inputMap = this;
+            Engine.XGuide.GetOrCreatePlayer(playerIx).inputMap = this;
         }
 
         public override IButtonMap MenuClick => mouseSelect;
@@ -159,6 +159,7 @@ namespace VikingEngine.DSSWars
 
         override public void keyboardSetup()
         {
+            moveCursor = new EmptyDirectionalMap();
             //ControllerCancel = new NoButtonMap();
             Controller_ObjectMenuToggle = new NoButtonMap();
             ControllerMessageClick = new NoButtonMap();
@@ -250,7 +251,7 @@ namespace VikingEngine.DSSWars
 
         void refreshMouseInput()
         {
-
+#if DSS
             mousePan = new NoButtonMap();
             
             mouseCancel = new NoButtonMap();
@@ -355,11 +356,12 @@ namespace VikingEngine.DSSWars
                 mouseSelect_InMenuMode = InputLib.CombineButtons(mouseSelect, new MouseButtonMap(MouseButton.Left));
                 
             }
+#endif
         }
         public override void steamSetup()
         {
             int idx = inputSource.controllerIndex;
-
+#if DSS
             // --- Movement & Camera ---
             move = new SteamAnalogMap( SteamActionSet.InGameControls, false, SteamAnalogAction.PanCamera, idx);
             moveCursor = new SteamAnalogMap(SteamActionSet.InGameControls, true, SteamAnalogAction.MoveCursor, idx);
@@ -426,12 +428,14 @@ namespace VikingEngine.DSSWars
             VoiceChat = new SteamButtonMap(SteamActionSet.InGameControls, SteamDigitalAction.VoiceChat, idx);
 
             refreshMouseInput();
+#endif
         }
         public override void xboxSetup()
         {
             //wasd = new DirectionalButtonsMap(null, null, null, null);
             move = new DirectionalXboxMap(ThumbStickType.Left, false, inputSource.controllerIndex);
             dpadMove = new DirectionalXboxMap(ThumbStickType.D, false, inputSource.controllerIndex);
+            moveCursor = move;
 
             guiScroll = new EmptyDirectionalMap();
             cameraStick =new DirectionalXboxMap(ThumbStickType.Right, false, inputSource.controllerIndex);
@@ -1023,7 +1027,7 @@ namespace VikingEngine.DSSWars
         }
     }
 
-    enum InputActionType
+    public enum InputActionType
     {
         StopStart,
         ToggleHudDetail,
@@ -1067,7 +1071,7 @@ namespace VikingEngine.DSSWars
         NUM,
     }
 
-    enum MouseButtonAction
+    public enum MouseButtonAction
     { 
         None,
         Select,

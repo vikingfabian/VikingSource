@@ -184,6 +184,13 @@ namespace VikingEngine
             return (byte)Uint(byte.MaxValue);
         }
 
+        public IntVector2 intvector2(IntVector2 exMax)
+        {
+            return new IntVector2(
+                (int)(Uint() * UintDiv * exMax.X),
+                (int)(Uint() * UintDiv * exMax.Y));
+        }
+
 
         public uint Uint_LowDisp()
         {
@@ -266,6 +273,14 @@ namespace VikingEngine
         {
             return Double() <= chance;
         }
+
+        public bool ChanceWithCheck(double chance)
+        {
+            if (chance <= 0) return false;
+            if (chance >= 1) return true;
+            return Double() <= chance;
+        }
+
         override public bool Chance(int percent)
         {
             return Double() <= percent * 0.01;
@@ -284,6 +299,10 @@ namespace VikingEngine
         override public float Plus_MinusF(float range)
         {
             return (float)(-range + 2.0 * range * Double());
+        }
+        public double Plus_MinusD(double range)
+        {
+            return -range + 2.0 * range * Double();
         }
 
         public float Plus_MinusPercent(float center, float percRange)
@@ -336,12 +355,6 @@ namespace VikingEngine
             }
 
             return result;
-
-            //double a1 = Double() * Math.PI;
-            //double a2 = Double() * Math.PI * 2.0;
-            //return new Vector3((float)(Math.Sin(a1) * Math.Cos(a2)),
-            //                   (float)(Math.Sin(a1) * Math.Sin(a2)),
-            //                   (float)(Math.Cos(a1)));
         }
 
         public Vector2 vector2_cirkle(float length = 1f)

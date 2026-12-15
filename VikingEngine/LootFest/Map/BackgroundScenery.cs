@@ -8,7 +8,7 @@ namespace VikingEngine.LootFest.Map
     /// <summary>
     /// Mountains shown around the player
     /// </summary>
-    class BackgroundScenery
+    public class BackgroundScenery
     {
         const float SkyRadius =  3000;
         const float Height = 2000;
@@ -242,7 +242,7 @@ namespace VikingEngine.LootFest.Map
 
                 createCloudBlock(width, length, cloudH, cloudClusterPos, polygons);
 
-                int clusterCount = ClusterCountRange.GetRandom();
+                int clusterCount = ClusterCountRange.GetRandom_Inc();
                 for (int c = 0; c < clusterCount; c++)
                 {
                     Vector3 pos = cloudClusterPos +
@@ -388,7 +388,7 @@ namespace VikingEngine.LootFest.Map
         }
     }
 
-    struct BackgroundSceneryData
+    public struct BackgroundSceneryData
     {
         public bool underground;
 

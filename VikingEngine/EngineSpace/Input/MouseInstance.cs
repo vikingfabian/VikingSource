@@ -10,7 +10,7 @@ using System.Runtime.CompilerServices;
 namespace VikingEngine.Input
 {
 
-    class MouseInstance
+    public class MouseInstance
     {
         public Vector2 Position, PrevPosition, MoveDistance;
 
@@ -31,6 +31,15 @@ namespace VikingEngine.Input
         /// Can be turned off for game mode with no mouse pointer
         /// </summary>
         public bool isActive = true;
+
+        public static SpriteName PointerArt =
+#if DSS
+            SpriteName.cmdPointer;
+#else
+            SpriteName.cmdTutVideo_Pointer;
+#endif
+
+
 
         public MouseInstance()
         {
@@ -230,7 +239,11 @@ namespace VikingEngine.Input
             {
                 if (customMousePointer == null)
                 {
-                    customMousePointer = new Graphics.Image(SpriteName.cmdPointer, Vector2.Zero, Engine.Screen.IconSizeV2, ImageLayers.AbsoluteTopLayer, true, false);
+                    customMousePointer = new Graphics.Image(PointerArt, Vector2.Zero, Engine.Screen.IconSizeV2, ImageLayers.AbsoluteTopLayer, true, false);
+                    if (PlatformSettings.RunProgram == StartProgram.PartyJousting)
+                    {
+                        customMousePointer.size *= 1.6f;
+                    }
                 }
 
                 if (customMousePointer != null)

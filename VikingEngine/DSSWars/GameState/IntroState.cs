@@ -7,17 +7,24 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
+using VikingEngine.Core.BlackBolts.Scene;
+using VikingEngine.Core.DSSWars.Resource;
+using VikingEngine.Core.DSSWars.Work;
+using VikingEngine.Core.Wand.Scene;
+using VikingEngine.DataStream;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameState;
+using VikingEngine.DSSWars.Map.MapLib;
+using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.DSSWars.Map.Settings;
 using VikingEngine.DSSWars.Players.PlayerControls.Casual;
 using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Work;
+using VikingEngine.DSSWars.XP;
 using VikingEngine.Engine;
 using VikingEngine.Graphics;
 using VikingEngine.Network;
@@ -58,7 +65,7 @@ namespace VikingEngine.DSSWars
 
 
             new MapSettings();
-            Map.Tile.Init();
+            //Map.MapData.SumTile4_4.Init();
         }
 
         override protected void asyncContentLoading(ref int part)
@@ -66,6 +73,8 @@ namespace VikingEngine.DSSWars
             part++;
             Engine.LoadContent.LoadTexture(LoadedTexture.SpriteSheet, Engine.LoadContent.TexturePath + "Lf3Tiles2");
             bSpriteSheetTexture = true;
+
+#if !BLACK
             part++;
             Engine.LoadContent.LoadTexture(LoadedTexture.waterEdge, DssLib.ContentDir + "wave_mask1");
             part++;
@@ -82,53 +91,70 @@ namespace VikingEngine.DSSWars
             part++;
             ElephantModelBuilder.Init();
             part++;
-
+#endif
             Engine.LoadContent.LoadMesh(LoadedMesh.cube_repeating, Engine.LoadContent.ModelPath + "cube_repeating");
             Engine.LoadContent.LoadMesh(LoadedMesh.plane, Engine.LoadContent.ModelPath + "plane");
             Engine.LoadContent.LoadMesh(LoadedMesh.sphere, Engine.LoadContent.ModelPath + "sphere");
+#if !BLACK
             Engine.LoadContent.LoadMesh(LoadedMesh.SelectSquareDotted, Engine.LoadContent.ModelPath + "SelectSquareDotted");
             Engine.LoadContent.LoadMesh(LoadedMesh.SelectSquareSolid, Engine.LoadContent.ModelPath + "SelectSquareSolid");
             Engine.LoadContent.LoadMesh(LoadedMesh.SelectCircleDotted, Engine.LoadContent.ModelPath + "SelectCircleDotted");
             Engine.LoadContent.LoadMesh(LoadedMesh.SelectCircleSolid, Engine.LoadContent.ModelPath + "SelectCircleSolid");
             Engine.LoadContent.LoadMesh(LoadedMesh.SelectCircleThick, Engine.LoadContent.ModelPath + "SelectCircleThick");
+
             //EffectVertexColorShadow.LoadContent();
             part++;
-
+#endif
             SoundLib.LoadContent();
+
             part++;
             Engine.LoadContent.LoadSteamVersion();
             part++;
 
             VikingEngine.HUD.Gui.LoadContent();
+#if !ANDROID
             part++;
             DataStream.FilePath.CreateStorageFolder(DesignerStorage.VoxelModelFolder);
             part++;
             DataStream.FilePath.CreateStorageFolder(DesignerStorage.VoxelProjectFolder);
             part++;
             UserGeneratedContent.UGClib.GameContentInit();
+#endif
+
             part++;
+//#if BLACK
+//            BlackMainScene.bgTex = Ref.main.Content.Load<Texture2D>(Core.BlackBolts.Data.MapStorage.ContentFolder + FilePath.Dir +
+//                "black bolt_bg");
+//#else
             bgTex = MainMenuState.LoadBg();
+//#endif
             part++;
         }
 
         protected override async void asyncDataProcessLoading()
         {
+
             ConscriptDataLib.Init();
             dataProcessPart++;
             FlagDesign.Init();
             dataProcessPart++;
             Block.Init();
+
+            
+            //#if !BLACK
             dataProcessPart++;
             FlagAndColor.Init();
             dataProcessPart++;
 
             ItemPropertyColl.Init();
+            MinePropertiesLib.Init();
             dataProcessPart++;
             WorkLib.Init();
-            dataProcessPart++;
-            BuildLib.Init();
-            dataProcessPart++;
             
+            dataProcessPart++;
+//#endif
+            GroundPropertiesLib.Init(); 
+            dataProcessPart++;
 
             int loops = 0;
             while (!bSpriteSheetTexture)
@@ -144,6 +170,9 @@ namespace VikingEngine.DSSWars
             dataProcessPart++;
             WaterEdgeBuilder.Init();
             dataProcessPart++;
+
+            XpLib.TechTree = new TechTreeStructure();
+            dataProcessPart++;
         }
 
         protected override void asyncLoading_OnRestart(ref int part)
@@ -154,7 +183,9 @@ namespace VikingEngine.DSSWars
 
         protected override void asyncLoadIntro()
         {
-
+#if BLACK
+            introSound = null;
+#else
             try
             {
                 introSound = new SoundContainerSingle(SoundLib.SoundDir + "intro_beat", 0.5f);
@@ -165,20 +196,30 @@ namespace VikingEngine.DSSWars
                 
                 introSound = null;
             }
-
+#endif
         }
 
         override protected void asyncStorageLoading(ref int part)
         {  
+
             DssRef.storage = new Data.GameStorage();
+
+#if !ANDROID
             DssRef.storage.Load();
             part++;
             DssRef.storage.meta.CreateImportFolders();
+#endif
             part++;
             new Presentation.Translation().setupLanguage(true);
             part++;
             CasualBuild.Init();
             part++;
+        }
+
+        public static void OnLanguageSelect()
+        {
+            WorkPropertyColl.Init();
+            InitBuildOptions.Init();
         }
 
         protected override bool tasksComplete()
@@ -196,10 +237,11 @@ namespace VikingEngine.DSSWars
 
         protected override void launch()
         {
+#if !BLACK
             DssRef.models.rawModels_temporary = null;
             Ref.main.criticalContentIsLoaded = true;
             new Achievements();
-            //new GameStats();
+            
             DssRef.stats.startUp.addOne();
 
             if (Ref.gamesett.language == LanguageType.NONE)
@@ -207,6 +249,7 @@ namespace VikingEngine.DSSWars
                 new SelectLanguageMenu();
             }
             else
+#endif
             {
 #if DEBUG
                 //for (int i = 0; i < 1000000; ++i)
@@ -220,6 +263,8 @@ namespace VikingEngine.DSSWars
                 //        }
                 //    }
                 //}
+
+
 #endif
 
                 //if (Ref.netSession.InMultiplayerSession)
@@ -242,7 +287,11 @@ namespace VikingEngine.DSSWars
                 }
                 else
                 {
+#if WAND
+                    new WandIntroScene();
+#else
                     new MainMenuState(bgTex);
+#endif
                 }
             }
         }

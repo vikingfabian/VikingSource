@@ -28,29 +28,49 @@ namespace VikingEngine.DSSWars.EntityComponent
 
     struct GroupedResource
     {
+        public bool hasCesspit;
 
-        public int amount;
+        public bool useStockLimit;
+
+        public bool requestDelivery;
+
+        /// <summary>
+        /// Player set limit
+        /// </summary>
+        public ushort stockPileLimit;
+
+        public ushort deliverCount;
+
 
         /// <summary>
         /// Limit from storage buildings
         /// </summary>
-        public int capacity;
-        
-        /// <summary>
-        /// Player set limit
-        /// </summary>
-        public int stockPileLimit;
-        public int deliverCount;
-        public bool hasCesspit;
-        
-        public bool useStockLimit;
+        public ushort capacity;
+
+        public short reservedUseCount;
 
         public ResourceChangeRate changeRate;
+
+        public int amount;
 
         public GroupedResource()
         {
             stockPileLimit = DssConst.StorageStartSize;
             useStockLimit = false;
+            requestDelivery = true;
+        }
+
+        public void reserve(int count)
+        {
+            reservedUseCount = (short)(reservedUseCount + count);
+        }
+        public void unreserve(int count)
+        {
+            reservedUseCount = (short)(reservedUseCount - count);
+            if (reservedUseCount < 0)
+            {
+                reservedUseCount = 0;
+            }
         }
 
         public void copyLimitFrom(GroupedResource copyFrom, bool respectCapacity)
@@ -72,14 +92,14 @@ namespace VikingEngine.DSSWars.EntityComponent
             else
             {
                 useStockLimit = true;
-                stockPileLimit = Math.Min(capacity, limit);
+                stockPileLimit = (ushort)Math.Min(capacity, limit);
             }
         }
 
         public void hardSetLimit(int limit)
         {
             useStockLimit = true;
-            stockPileLimit = limit;
+            stockPileLimit = (ushort)limit;
         }
 
         public void clearFactionOverView()
@@ -116,14 +136,14 @@ namespace VikingEngine.DSSWars.EntityComponent
 
         public void UpdateCapacity(int capacity)
         {
-            this.capacity = capacity;
+            this.capacity = (ushort)capacity;
             if (useStockLimit)
             {
                 Math.Min(stockPileLimit, capacity);
             }
             else
             {
-                stockPileLimit = capacity;
+                stockPileLimit = (ushort)capacity;
             }
         }
 
@@ -147,11 +167,13 @@ namespace VikingEngine.DSSWars.EntityComponent
         {
             w.Write(amount);
             w.Write((ushort)stockPileLimit);
+            w.Write(requestDelivery);
         }
         public void readNet(System.IO.BinaryReader r)
         {
             amount = r.ReadInt32();
             stockPileLimit = r.ReadUInt16();
+            requestDelivery = r.ReadBoolean();
         }
 
         public void writeCity(BoolRegister boolRegister)//System.IO.BinaryWriter w)
@@ -161,6 +183,7 @@ namespace VikingEngine.DSSWars.EntityComponent
                 boolRegister.writer.Write(amount);
             }
             writeStockPile(boolRegister);
+            boolRegister.SetNext(requestDelivery);
         }
         public void readCity(BoolRegister boolRegister, System.IO.BinaryReader r, int subversion)
         {
@@ -169,15 +192,18 @@ namespace VikingEngine.DSSWars.EntityComponent
                 amount = r.ReadInt32();
             }
             readStockPile(boolRegister, r, subversion);
+            requestDelivery = boolRegister.GetNext();
         }
 
         public void writeFaction(BoolRegister boolRegister)
         {
             writeStockPile(boolRegister);
+            boolRegister.SetNext(requestDelivery);
         }
         public void readFaction(BoolRegister boolRegister, System.IO.BinaryReader r, int subversion)
         {
             readStockPile(boolRegister, r, subversion);
+            requestDelivery = boolRegister.GetNext();
         }
 
         public void writeStockPile(System.IO.BinaryWriter w)

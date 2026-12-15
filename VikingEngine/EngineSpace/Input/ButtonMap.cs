@@ -7,11 +7,12 @@ using System.Linq;
 using System.Text;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.LootFest.GO.PickUp;
+using VikingEngine.SteamWrapping;
 using VikingEngine.ToGG.HeroQuest.Display;
 
 namespace VikingEngine.Input
 {
-    enum ButtonMapType
+    public enum ButtonMapType
     { //Index får inte förändras
         NoButtonMap,
         AlternativeButtonsMap,
@@ -23,8 +24,8 @@ namespace VikingEngine.Input
         XController_TriggerAlts,
         SteamInput,
     }
-    
-    interface IButtonMap
+
+    public interface IButtonMap
     {
         bool IsDown { get; }
         bool DownEvent { get; }
@@ -52,7 +53,7 @@ namespace VikingEngine.Input
         void read(System.IO.BinaryReader r);
     }
 
-    static class MapRead
+    public static class MapRead
     {
         public static IButtonMap Button(System.IO.BinaryReader r)
         {
@@ -71,6 +72,9 @@ namespace VikingEngine.Input
                     break;
                 case ButtonMapType.NoButtonMap:
                     result = new NoButtonMap();
+                    break;
+                case ButtonMapType.SteamInput:
+                    result = new SteamButtonMap();
                     break;
                 case ButtonMapType.XController:
                     result = new XboxButtonMap();

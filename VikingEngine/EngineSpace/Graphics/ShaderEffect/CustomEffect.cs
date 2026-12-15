@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace VikingEngine.Graphics
 {
-    class CustomEffect_NoColor : CustomEffect
+    public class CustomEffect_NoColor : CustomEffect
     {
         public CustomEffect_NoColor(string TechniqueName, bool usesWorldPos)
             :base(TechniqueName, usesWorldPos)
@@ -33,7 +33,7 @@ namespace VikingEngine.Graphics
 
     }
 
-    class CustomEffect : AbsEffect
+    public class CustomEffect : AbsEffect
     {
         public const string ColorArgument = "ColorAndAlpha";
 
@@ -75,7 +75,11 @@ namespace VikingEngine.Graphics
                 modelListMesh.Draw();
             //}
         }
-
+        public override void flushBuffer()
+        {
+            base.flushBuffer();
+            prevTexture = null;
+        }
         
 
         protected override void SetVertexBufferEffect(AbsVoxelObj obj)

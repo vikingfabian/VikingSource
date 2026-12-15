@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using VikingEngine.Graphics;
 
 namespace VikingEngine.Graphics
 {
-    abstract class AbsVertexAndIndexBuffer : Abs3DModel
+    public abstract class AbsVertexAndIndexBuffer : Abs3DModel
     {
         /* Properties */
         public abstract int NumFrames { get; }
@@ -34,6 +34,16 @@ namespace VikingEngine.Graphics
         protected VertexBuffer vertexBuffer_GPU;
         protected IndexBuffer indexBuffer;
 
+        public VertexBuffer GetVertexBuffer()
+        {
+            return vertexBuffer_GPU;
+        }
+
+        public IndexBuffer GetIndexBuffer()
+        {
+            return indexBuffer;
+        }
+
         private float opacity = 1;
 
         static int NextBufferId = 0;
@@ -43,27 +53,36 @@ namespace VikingEngine.Graphics
         public AbsVertexAndIndexBuffer(IVerticeData verticeData)
             :base(false)
         {
+            if (!GpuResourceSync.Enabled)
+            {
+                GC.SuppressFinalize(this);
+            }
             if (verticeData == null || verticeData.DrawData.numVertices == 0 || Ref.update.exitApplication)
             {
                 return;
             }
             try
             {
-                vertexBuffer_GPU = new VertexBuffer(Engine.Draw.graphicsDeviceManager.GraphicsDevice,
-                        verticeData.VertexDeclaration,
-                        verticeData.DrawData.numVertices, BufferUsage.WriteOnly);
-                verticeData.SetVertexBuffer(vertexBuffer_GPU);
-
-                indexBuffer = new IndexBuffer(Engine.Draw.graphicsDeviceManager.GraphicsDevice, verticeData.DrawData.bitSize,
-                    verticeData.DrawData.indexDrawOrderLength, BufferUsage.WriteOnly);
-
-                if (verticeData.DrawData.bitSize == IndexElementSize.SixteenBits)
+                using (GpuResourceSync.Acquire())
                 {
-                    indexBuffer.SetData(verticeData.DrawData.indexDrawOrder16, 0, verticeData.DrawData.indexDrawOrderLength);
-                }
-                else
-                {
-                    indexBuffer.SetData(verticeData.DrawData.indexDrawOrder32, 0, verticeData.DrawData.indexDrawOrderLength);
+                    vertexBuffer_GPU = new VertexBuffer(Engine.Draw.graphicsDeviceManager.GraphicsDevice,
+                            verticeData.VertexDeclaration,
+                            verticeData.DrawData.numVertices, BufferUsage.WriteOnly);
+                    GpuResourceSync.SuppressFinalizer(vertexBuffer_GPU);
+                    verticeData.SetVertexBuffer(vertexBuffer_GPU);
+
+                    indexBuffer = new IndexBuffer(Engine.Draw.graphicsDeviceManager.GraphicsDevice, verticeData.DrawData.bitSize,
+                        verticeData.DrawData.indexDrawOrderLength, BufferUsage.WriteOnly);
+                    GpuResourceSync.SuppressFinalizer(indexBuffer);
+
+                    if (verticeData.DrawData.bitSize == IndexElementSize.SixteenBits)
+                    {
+                        indexBuffer.SetData(verticeData.DrawData.indexDrawOrder16, 0, verticeData.DrawData.indexDrawOrderLength);
+                    }
+                    else
+                    {
+                        indexBuffer.SetData(verticeData.DrawData.indexDrawOrder32, 0, verticeData.DrawData.indexDrawOrderLength);
+                    }
                 }
 
                 //lösning på crash
@@ -74,6 +93,12 @@ namespace VikingEngine.Graphics
                 Debug.LogError("AbsVertexAndIndexBuffer, " + e.Message);
                 vertexBuffer_GPU = null;
             }
+        }
+
+        ~AbsVertexAndIndexBuffer()
+        {
+            GpuResourceSync.Release(vertexBuffer_GPU);
+            GpuResourceSync.Release(indexBuffer);
         }
 
         /* Family methods */
@@ -97,16 +122,17 @@ namespace VikingEngine.Graphics
         /* Novelty methods */
         public void SetBuffer()
         {
-            if (bufferId != Engine.Draw.PreviousVertexBuffer)
+            var gd = Engine.Draw.graphicsDeviceManager?.GraphicsDevice;
+            if (gd != null && vertexBuffer_GPU != null && !vertexBuffer_GPU.IsDisposed)
             {
                 Engine.Draw.PreviousVertexBuffer = bufferId;
-                Engine.Draw.graphicsDeviceManager.GraphicsDevice.SetVertexBuffer(vertexBuffer_GPU);
-                Engine.Draw.graphicsDeviceManager.GraphicsDevice.Indices = indexBuffer;
+                gd.SetVertexBuffer(vertexBuffer_GPU);
+                gd.Indices = indexBuffer;
             }
         }
     }
 
-    class VertexAndIndexBuffer : AbsVertexAndIndexBuffer
+    public class VertexAndIndexBuffer : AbsVertexAndIndexBuffer
     {
         /* Properties */
         public override int NumFrames { get { return 1; } }
@@ -146,7 +172,7 @@ namespace VikingEngine.Graphics
         }
     }
 
-    class VertexAndIndexBufferAnimated : AbsVertexAndIndexBuffer
+    public class VertexAndIndexBufferAnimated : AbsVertexAndIndexBuffer
     {
         /* Properties */
         override public int NumFrames { get { return frames.Count; } }
@@ -193,12 +219,25 @@ namespace VikingEngine.Graphics
                 }
             }
         }
+        public Frame GetFrame(int frame)
+        {
+            if (frames.Count == 0)
+            {
+                return default(Frame);
+            }
+            if (frame < 0 || frame >= frames.Count)
+            {
+                frame = 0;
+            }
+            return frames[frame];
+        }
+
         public override void updateBoundingSphere(ref BoundingSphere boundingSphere)
         {
             boundingSphere = CullingBound;
         }
     }
-    struct Frame
+    public struct Frame
     {
         /* Constants */
         const int VerticesPerPoly = 4;

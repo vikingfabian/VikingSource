@@ -5,7 +5,7 @@ using System.Text;
 
 namespace VikingEngine.LootFest
 {
-    struct VoxelModelNameAndRotation
+    public struct VoxelModelNameAndRotation
     {
         public VoxelModelName name;
         public int rotation;
@@ -27,7 +27,7 @@ namespace VikingEngine.LootFest
         }
     }
 
-    enum VoxelModelName
+    public enum VoxelModelName
     {
         //--
         CATEGORY_CHARACTER_0,
@@ -445,10 +445,26 @@ namespace VikingEngine.LootFest
         city_garden,
         #endregion
 
+        CATEGORY_BLACK_2,
+        bb_belt,
+        bb_blades,
+        bb_hobbit,
+        bb_item,
+        bb_onetile,
+        bb_rotate,
+        bb_vat,
+        goblin_worker,
+        bb_nightdemon,
+        bb_dragon,
+        bb_whiteknight,
+        bb_blackknight,
+        bb_io_base,
+        bb_io_mark,
+
         NUM_NON
     }
 
-    enum ModelCategory
+    public enum ModelCategory
     {
         Character,
         Weapon,

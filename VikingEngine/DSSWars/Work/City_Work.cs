@@ -1,13 +1,15 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.EntityComponent;
-using VikingEngine.DSSWars.Map;
+using VikingEngine.DSSWars.Map.MapLib;
+using VikingEngine.DSSWars.Map.MapProcess;
 using VikingEngine.DSSWars.Players.Orders;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Work;
@@ -43,6 +45,9 @@ namespace VikingEngine.DSSWars.GameObject
 
         FlatArray_Three<int> markedForExit = new FlatArray_Three<int>();
 
+        static int[] CurrentWorkerCount = new int[(int)WorkPriorityType.NUM_NONE + 1];
+
+
         public bool craftOnFullStockProperty(object tag, bool set, bool value)
         {
             WorkPriorityType work = (WorkPriorityType)tag;
@@ -58,9 +63,9 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void async_workUpdate(int updateSpeed)
         {
-            if (pfaction.IsEmpty() || cityType == CityType.UnClaimed)
+            if (pfaction.IsEmpty() /*|| cityType == CityType.UnClaimed*/)
             {
-                CityStructure.WorkInstance.update(DssRef.world, this, 0);
+                CityStructureProcess.WorkInstance.update(DssRef.world, this, 0);
                 return; 
             }
 
@@ -70,13 +75,14 @@ namespace VikingEngine.DSSWars.GameObject
                 return;
             }
 
-            lock (workerStatuses.array)
+            lock (WorkerStatusLock)
             {
                 bool hostUpdate = DssRef.state.host || faction.player.IsLocalPlayer();
 
-                CityStructure.WorkInstance.newCity = true;
+                CityStructureProcess.WorkInstance.newCity = true;
                
                 async_blackMarketUpdate();
+                Array.Clear(CurrentWorkerCount);
 
                 int workTeamsTotalCount = workerStatuses.Count;
                 int deletedCount = 0;
@@ -105,7 +111,8 @@ namespace VikingEngine.DSSWars.GameObject
                             idleCount++;
                             break;
                         default:
-                            checkAvailable(status.work, status.workSubType);
+                            //checkAvailable(status.work, status.workSubType);
+                            CurrentWorkerCount[(int)status.workPriorityType]++;
                             break;
 
                     }
@@ -203,9 +210,14 @@ namespace VikingEngine.DSSWars.GameObject
 
                 if (idleCount > 0 && IsNetHosted && previousWorkQueUpdate.secPassed(10))
                 {
-                    CityStructure.WorkInstance.updateIfNew(this, workerStatuses.Count);
+                    CityStructureProcess.WorkInstance.updateIfNew(this, workerStatuses.Count);
                     buildWorkQue2();
                     //Last position = highest priority
+                    if (Ref.peRnd.ChanceF(0.05f))
+                    {
+                        refreshItemReserve();
+                    }
+
                     if (workQue.Count > 1)
                     {
                         workQue.Sort((a, b) => a.priority.CompareTo(b.priority));
@@ -219,25 +231,29 @@ namespace VikingEngine.DSSWars.GameObject
                 //Collect idle workers
                 for (int i = 0; i < workerStatuses.Count; i++)
                 {
-                    ref WorkerStatus status = ref workerStatuses.array[i];
+                    ref WorkerStatus status = ref workerStatuses.Array[i];
 
                     if (status.work == WorkType.Idle)
                     {
+                        if (!DssRef.storage.ruleset_instance.module_foodAndWater)
+                        {
+                            status.energy = DssConst.Worker_MaxEnergy;
+                        }
+
                         if (exitCount > 0 &&
                             (status.GetXpScore() < DssConst.WorkXpToLevel_Squared ||
                             markedForExit.Contains(i) || 
                             exitCount >= 4)
                             )
-                        {
-                            
+                        {                            
                             exitCount--;
                             mayExitCount++;
-                            status.createWorkOrder(WorkType.Exit, -1, 0, WorkExperienceType.NUM_NONE, -1, citySquareSubtilePos/*WP.ToSubTilePos_Centered(tilePos)*/, this);
+                            status.createWorkOrder(WorkType.Exit, -1, 0, WorkExperienceType.NUM_NONE,  WorkPriorityType.NUM_NONE, -1, citySquareSubtilePos/*WP.ToSubTilePos_Centered(tilePos)*/, this);
                         }
                         else if (status.carry.amount > 0)
                         {
-                            CityStructure.WorkInstance.updateIfNew(this, workerStatuses.Count);
-                            status.createWorkOrder(WorkType.DropOff, -1, 0, WorkExperienceType.Transport, -1, CityStructure.WorkInstance.storePosition(status.subTileEnd), this);
+                            CityStructureProcess.WorkInstance.updateIfNew(this, workerStatuses.Count);
+                            status.createWorkOrder(WorkType.DropOff, -1, 0, WorkExperienceType.Transport, WorkPriorityType.NUM_NONE, -1, CityStructureProcess.WorkInstance.storePosition(status.subTileEnd), this);
                         }
                         else if (status.energy < 0 && workTeamsTotalCount <= 1)
                         {
@@ -245,15 +261,15 @@ namespace VikingEngine.DSSWars.GameObject
                         }
                         else if (status.energy < 0 && (resourceAmount(CityResourceIndex.food) > 0 || faction.hasGold(1, this)))
                         {
-                            CityStructure.WorkInstance.updateIfNew(this, workerStatuses.Count);
-                            status.createWorkOrder(WorkType.Eat, -1, 0, WorkExperienceType.NUM_NONE, -1, CityStructure.WorkInstance.eatPosition(status.subTileEnd), this);
+                            CityStructureProcess.WorkInstance.updateIfNew(this, workerStatuses.Count);
+                            status.createWorkOrder(WorkType.Eat, -1, 0, WorkExperienceType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, CityStructureProcess.WorkInstance.eatPosition(status.subTileEnd), this);
                         }
                         else if (status.energy <= DssConst.Worker_Starvation)
                         {
                             --workTeamsTotalCount;
                             --workForce.amount;
 
-                            status.createWorkOrder(WorkType.Starving, -1, 0, WorkExperienceType.NUM_NONE, -1, citySquareSubtilePos/*WP.ToSubTilePos_Centered(tilePos)*/, this);
+                            status.createWorkOrder(WorkType.Starving, -1, 0, WorkExperienceType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, citySquareSubtilePos/*WP.ToSubTilePos_Centered(tilePos)*/, this);
                         }
                         else
                         {
@@ -291,7 +307,8 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     var work = arraylib.PullLastMember(workQue);
 
-                    if (checkAvailable(work.work, work.subWork) &&
+                    if (checkAvailable(work.work, work.subWork, work.subTile) &&
+                        checkMaxWorkerCount(work.workPriority) &&
                         work_isFreeTile(work.subTile))
                     {
                         WorkExperienceType experienceType = WorkLib.WorkToExperienceType(work.work, work.subWork, work.workBonus, work.subTile, this,
@@ -306,7 +323,7 @@ namespace VikingEngine.DSSWars.GameObject
                             for (int i = 0; i < idleWorkers.Count; ++i)
                             {
                                 var worderIx = idleWorkers[i];
-                                var worker = workerStatuses.array[worderIx];
+                                var worker = workerStatuses.Array[worderIx];
 
                                 var xp = worker.getXpFor(experienceType);
 
@@ -327,10 +344,11 @@ namespace VikingEngine.DSSWars.GameObject
                             {//Assign job
                                 var worderIx = idleWorkers[bestWorkerListIx];
                                 idleWorkers.RemoveAt(bestWorkerListIx);
+                                CurrentWorkerCount[(int)work.workPriority]++;
 
-                                ref var status = ref workerStatuses.array[worderIx];
-                                status.createWorkOrder(work.work, work.subWork, work.workBonus, experienceType, work.orderId, work.subTile, this);
-                                
+                                ref var status = ref workerStatuses.Array[worderIx];
+                                status.createWorkOrder(work.work, work.subWork, work.workBonus, experienceType, work.workPriority, work.orderId, work.subTile, this);
+                                reserveItems(work);
                                 --maxWorkerOrderCount;
 
                                 if (work.orderId >= 0)
@@ -354,7 +372,7 @@ namespace VikingEngine.DSSWars.GameObject
                 //Set remaning workers to wait
                 foreach (var workerIx in idleWorkers)
                 {
-                    ref var worker = ref workerStatuses.array[workerIx];
+                    ref var worker = ref workerStatuses.Array[workerIx];
                     worker.energy -= (Ref.TotalGameTimeSec - worker.processTimeStartStampSec) * DssConst.WorkTeamEnergyCost_WhenIdle;
                     worker.processTimeStartStampSec = Ref.TotalGameTimeSec;
                     //workerStatuses[workerIx] = worker;
@@ -394,7 +412,7 @@ namespace VikingEngine.DSSWars.GameObject
                                 {
                                     case OrderType.Build:
                                         var workOrder = order.GetBuild();
-                                        workQue.Add(workOrder.createWorkQue(out CraftBlueprint orderBluePrint));
+                                        workQue.Add(workOrder.createWorkQue(/*out _*/));
                                         break;
                                     case OrderType.Demolish:
                                         var demolishOrder = order.GetDemolish();
@@ -414,17 +432,19 @@ namespace VikingEngine.DSSWars.GameObject
                             var school = schoolBuildings[i];
                             if (school.que > 0)
                             {
-                                workQue.Add(new WorkQueMember(WorkType.School, (int)school.learnExperience, (byte)school.toLevel, conv.IntToIntVector2(school.idAndPosition), WorkTemplate.MaxPrio, 0, 0));
+                                workQue.Add(new WorkQueMember(WorkType.School, (int)school.learnExperience, (byte)school.toLevel, WorkPriorityType.NUM_NONE, conv.IntToIntVector2(school.idAndPosition), WorkTemplate.MaxPrio, 0, 0));
                             }
                         }
                     }
+
+
 
                     //PICK UP
                     if (hostUpdate)
                     {
                         if (workTemplate.Get(WorkPriorityType.move).HasPrio())
                         {
-                            foreach (var pos in CityStructure.WorkInstance.ResourceOnGround)
+                            foreach (var pos in CityStructureProcess.WorkInstance.ResourceOnGround)
                             {
                                 var subTile = DssRef.world.subTileGrid.Get(pos);
 
@@ -436,7 +456,7 @@ namespace VikingEngine.DSSWars.GameObject
                                     if (needMore(resource.type) && work_isFreeTile(pos))
                                     {
                                         int distanceValue = -center.SideLength(pos);
-                                        workQue.Add(new WorkQueMember(WorkType.PickUpResource, NoSubWork, 0, pos, workTemplate.Get(WorkPriorityType.move).value, 0, distanceValue));
+                                        workQue.Add(new WorkQueMember(WorkType.PickUpResource, NoSubWork, 0, WorkPriorityType.move, pos, workTemplate.Get(WorkPriorityType.move).value, 0, distanceValue));
                                     }
                                 }
                             }
@@ -446,18 +466,18 @@ namespace VikingEngine.DSSWars.GameObject
                     //WOOD
                     if (workTemplate.Get(WorkPriorityType.wood).HasPrio() && needMore(CityResourceIndex.wood))
                     {
-                        foreach (var pos in CityStructure.WorkInstance.Trees)
+                        foreach (var pos in CityStructureProcess.WorkInstance.Trees)
                         {
                             if (work_isFreeTile(pos))
                             {
                                 int distanceValue = -center.SideLength(pos);
 
                                 byte bonus = 0;
-                                if (CityStructure.WorkInstance.inBonusRadius(pos, CityStructure.WorkInstance.WoodCutter, DssConst.WoodCutter_BonusRadius))
+                                if (CityStructureProcess.WorkInstance.inBonusRadius(pos, CityStructureProcess.WorkInstance.WoodCutter, DssConst.WoodCutter_BonusRadius))
                                 {
                                     bonus = DssConst.WoodCutter_WoodBonus;
                                 }
-                                workQue.Add(new WorkQueMember(WorkType.GatherFoil, NoSubWork, bonus, pos, workTemplate.Get(WorkPriorityType.wood).value, bonus, distanceValue));
+                                workQue.Add(new WorkQueMember(WorkType.GatherFoil, NoSubWork, bonus, WorkPriorityType.wood, pos, workTemplate.Get(WorkPriorityType.wood).value, bonus, distanceValue));
                             }
                         }
                     }
@@ -466,284 +486,358 @@ namespace VikingEngine.DSSWars.GameObject
                     if (workTemplate.Get(WorkPriorityType.stone).HasPrio() &&
                         needMore(CityResourceIndex.stone)/*res_stone.needMore()*/)
                     {
-                        foreach (var pos in CityStructure.WorkInstance.Stones)
+                        foreach (var pos in CityStructureProcess.WorkInstance.Stones)
                         {
                             if (work_isFreeTile(pos))
                             {
                                 int distanceValue = -center.SideLength(pos);
                                 byte bonus = 0;
-                                if (CityStructure.WorkInstance.inBonusRadius(pos, CityStructure.WorkInstance.StoneCutter, DssConst.StoneCutter_BonusRadius))
+                                if (CityStructureProcess.WorkInstance.inBonusRadius(pos, CityStructureProcess.WorkInstance.StoneCutter, DssConst.StoneCutter_BonusRadius))
                                 {
                                     bonus = DssConst.StoneCutter_StoneBonus;
                                 }
-                                workQue.Add(new WorkQueMember(WorkType.GatherFoil, NoSubWork, bonus, pos, workTemplate.Get(WorkPriorityType.stone).value, bonus, distanceValue));
+                                workQue.Add(new WorkQueMember(WorkType.GatherFoil, NoSubWork, bonus, WorkPriorityType.stone, pos, workTemplate.Get(WorkPriorityType.stone).value, bonus, distanceValue));
+                            }
+                        }
+                    }
+
+                    bool bNeedMoreWater = needMore(CityResourceIndex.water);
+                    int waterprio = workTemplate.Get(WorkPriorityType.collectWater).value;
+                    if (bNeedMoreWater && waterprio > WorkTemplate.NoPrio)
+                    {
+                        foreach (var waterPool in CityStructureProcess.WorkInstance.WaterCollect)
+                        {
+                            if (work_isFreeTile(waterPool))
+                            {
+                                int distanceValue = -center.SideLength(waterPool);
+                                workQue.Add(new WorkQueMember( WorkType.Mine, NoSubWork, 0,  WorkPriorityType.collectWater, waterPool, waterprio, 0, distanceValue));
                             }
                         }
                     }
 
                     //FARMS
-                    foreach (var tilework in CityStructure.WorkInstance.Farms)
+                    foreach (var tilework in CityStructureProcess.WorkInstance.Farms)
                     {
                         bool bNeedMore = false;
                         //bool safeGuard = false;
                         var subTile = DssRef.world.subTileGrid.Get(tilework.subtile);
-                        int prio = 0;
+                        //int prio = 0;
+                        WorkPriorityType prioType = WorkPriorityType.NUM_NONE, prioType2 = WorkPriorityType.NUM_NONE;
                         byte bonus = 0;
-                        switch (subTile.GetFoilType())
+                        switch (subTile.GetFarmType())
                         {
-                            case TerrainSubFoilType.TreeApple:
-                            case TerrainSubFoilType.TreeBanana:
+                            case TerrainSubFarmType.TreeApple:
+                            case TerrainSubFarmType.TreeBanana:
                                 //safeGuard = rawFoodSafeGuard;
                                 bNeedMore = needMore(CityResourceIndex.food);
-                                prio = workTemplate.Get(WorkPriorityType.farmFood).value;
+                                prioType = WorkPriorityType.farmFood;
+                                //prio = workTemplate.Get(WorkPriorityType.farmFood).value;
                                 break;
 
-                            case TerrainSubFoilType.LinenFarm:
+                            case TerrainSubFarmType.LinenFarm:
                                 bNeedMore = needMore(CityResourceIndex.skinLinnen);//res_skinLinnen.needMore();
-                                prio = workTemplate.Get(WorkPriorityType.farmlinen).value;
+                                prioType = WorkPriorityType.farmlinen;
+                                //prio = workTemplate.Get(WorkPriorityType.farmlinen).value;
                                 break;
-                            case TerrainSubFoilType.LinenFarmUpgraded:
+                            case TerrainSubFarmType.LinenFarmUpgraded:
                                 bNeedMore = needMore(CityResourceIndex.skinLinnen);//res_skinLinnen.needMore();
-                                prio = workTemplate.Get(WorkPriorityType.farmlinen).value;
-
-                                break;
-                            case TerrainSubFoilType.WheatFarm:
-                                //safeGuard = rawFoodSafeGuard;
-                                bNeedMore = needMore(CityResourceIndex.rawFood);
-                                prio = workTemplate.Get(WorkPriorityType.farmRawFood).value;
-                                break;
-                            case TerrainSubFoilType.WheatFarmUpgraded:
-                                //safeGuard = rawFoodSafeGuard;
-                                bNeedMore = needMore(CityResourceIndex.rawFood);//res_rawFood.needMore();
-                                prio = workTemplate.Get(WorkPriorityType.farmRawFood).value;
+                                prioType = WorkPriorityType.farmlinen;
+                                //prio = workTemplate.Get(WorkPriorityType.farmlinen).value;
                                 bonus = 1;
                                 break;
-                            case TerrainSubFoilType.RapeSeedFarm:
+                            case TerrainSubFarmType.WheatFarm:
+                                //safeGuard = rawFoodSafeGuard;
+                                bNeedMore = needMore(CityResourceIndex.rawFood);
+                                prioType = WorkPriorityType.farmRawFood;
+                                //prio = workTemplate.Get(WorkPriorityType.farmRawFood).value;
+                                break;
+                            case TerrainSubFarmType.WheatFarmUpgraded:
+                                //safeGuard = rawFoodSafeGuard;
+                                bNeedMore = needMore(CityResourceIndex.rawFood);//res_rawFood.needMore();
+                                prioType = WorkPriorityType.farmRawFood;
+                                //prio = workTemplate.Get(WorkPriorityType.farmRawFood).value;
+                                bonus = 1;
+                                break;
+                            case TerrainSubFarmType.RapeSeedFarm:
                                 //safeGuard = fuelSafeGuard;
                                 bNeedMore = needMore(CityResourceIndex.fuel);//res_fuel.needMore();
-                                prio = workTemplate.Get(WorkPriorityType.farmfuel).value;
+                                prioType = WorkPriorityType.farmfuel;
+                                //prio = workTemplate.Get(WorkPriorityType.farmfuel).value;
                                 break;
-                            case TerrainSubFoilType.RapeSeedFarmUpgraded:
+                            case TerrainSubFarmType.RapeSeedFarmUpgraded:
                                 //safeGuard = fuelSafeGuard;
                                 bNeedMore = needMore(CityResourceIndex.fuel);////res_fuel.needMore();
-                                prio = workTemplate.Get(WorkPriorityType.farmfuel).value;
+                                prioType = WorkPriorityType.farmfuel;
+                                //prio = workTemplate.Get(WorkPriorityType.farmfuel).value;
                                 break;
-                            case TerrainSubFoilType.HempFarm:
+                            case TerrainSubFarmType.HempFarm:
                                 //safeGuard = fuelSafeGuard;
                                 bNeedMore = needMore(CityResourceIndex.fuel);////res_fuel.needMore() || res_skinLinnen.needMore() || fuelSafeGuard;
-                                prio = Math.Max(workTemplate.Get(WorkPriorityType.farmlinen).value, workTemplate.Get(WorkPriorityType.farmfuel).value);
+                                prioType = WorkPriorityType.farmlinen;
+                                prioType2 = WorkPriorityType.farmfuel;
+                                //prio = Math.Max(workTemplate.Get(WorkPriorityType.farmlinen).value, workTemplate.Get(WorkPriorityType.farmfuel).value);
                                 break;
-                            case TerrainSubFoilType.HempFarmUpgraded:
+                            case TerrainSubFarmType.HempFarmUpgraded:
                                 //safeGuard = fuelSafeGuard;
                                 bNeedMore = needMore(CityResourceIndex.fuel) || needMore(CityResourceIndex.skinLinnen)/*res_fuel.needMore() || res_skinLinnen.needMore()*/ ;
-                                prio = Math.Max(workTemplate.Get(WorkPriorityType.farmlinen).value, workTemplate.Get(WorkPriorityType.farmfuel).value);
+                                prioType = WorkPriorityType.farmlinen;
+                                prioType2 = WorkPriorityType.farmfuel;
+                                //prio = Math.Max(workTemplate.Get(WorkPriorityType.farmlinen).value, workTemplate.Get(WorkPriorityType.farmfuel).value);
                                 break;
+                        }
+
+                        int prio = workTemplate.Get(prioType).value;
+                        if (prioType2 != WorkPriorityType.NUM_NONE)
+                        {
+                            int prio2 = workTemplate.Get(prioType2).value;
+                            if (prio2 > prio)
+                            {
+                                prio = prio2;
+                                prioType = prioType2;
+                            }
                         }
 
                         if ((bNeedMore && prio > WorkTemplate.NoPrio) && work_isFreeTile(tilework.subtile))
                         {
                             int distanceValue = -center.SideLength(tilework.subtile);
-                            workQue.Add(new WorkQueMember(tilework.workType, NoSubWork, bonus, tilework.subtile, prio, 0, distanceValue));
+                            workQue.Add(new WorkQueMember(tilework.workType, NoSubWork, bonus, prioType, tilework.subtile, prio, 0, distanceValue));
                         }
                     }
 
                     //MINING
-                    if (workTemplate.Get(WorkPriorityType.bogiron).HasPrio() &&
-                        needMore(CityResourceIndex.ironore))
-                    {
-                        foreach (var pos in CityStructure.WorkInstance.BogIron)
-                        {
-                            if (work_isFreeTile(pos))
-                            {
-                                int distanceValue = -center.SideLength(pos);
-                                workQue.Add(new WorkQueMember(WorkType.GatherFoil, NoSubWork, 0, pos, workTemplate.Get(WorkPriorityType.bogiron).value, 0, distanceValue));
-                            }
-                        }
-                    }
-                    if (workTemplate.Get(WorkPriorityType.collectClay).HasPrio() &&
-                        needMore(CityResourceIndex.Clay))
-                    {
-                        foreach (var pos in CityStructure.WorkInstance.ClayPit)
-                        {
-                            if (work_isFreeTile(pos))
-                            {
-                                int distanceValue = -center.SideLength(pos);
-                                workQue.Add(new WorkQueMember(WorkType.GatherFoil, NoSubWork, 0, pos, workTemplate.Get(WorkPriorityType.collectClay).value, 0, distanceValue));
-                            }
-                        }
-                    }
+                    //if (workTemplate.Get(WorkPriorityType.bogiron).HasPrio() &&
+                    //    needMore(CityResourceIndex.ironore))
+                    //{
+                    //    foreach (var pos in CityStructureProcess.WorkInstance.BogIron)
+                    //    {
+                    //        if (work_isFreeTile(pos))
+                    //        {
+                    //            int distanceValue = -center.SideLength(pos);
+                    //            workQue.Add(new WorkQueMember(WorkType.GatherFoil, NoSubWork, 0, WorkPriorityType.bogiron, pos, workTemplate.Get(WorkPriorityType.bogiron).value, 0, distanceValue));
+                    //        }
+                    //    }
+                    //}
+                    //if (workTemplate.Get(WorkPriorityType.collectClay).HasPrio() &&
+                    //    needMore(CityResourceIndex.Clay))
+                    //{
+                    //    foreach (var pos in CityStructureProcess.WorkInstance.ClayPit)
+                    //    {
+                    //        if (work_isFreeTile(pos))
+                    //        {
+                    //            int distanceValue = -center.SideLength(pos);
+                    //            workQue.Add(new WorkQueMember(WorkType.GatherFoil, NoSubWork, 0, WorkPriorityType.collectClay, pos, workTemplate.Get(WorkPriorityType.collectClay).value, 0, distanceValue));
+                    //        }
+                    //    }
+                    //}
 
                     //if (fuelSafeGuard)
                     //{
-                    foreach (var pos in CityStructure.WorkInstance.Mines)
+                    foreach (var pos in CityStructureProcess.WorkInstance.Mines)
                     {
                         bool bNeedMore = true;
-                        //bool safeGuard = false;
+                        WorkPriorityType prioType = WorkPriorityType.NUM_NONE;
 
-                        WorkPriority priority;
                         var subTile = DssRef.world.subTileGrid.Get(pos);
                         switch ((TerrainMineType)subTile.subTerrain)
-                        {
+                        {                           
                             default:
                             case TerrainMineType.IronOre:
                                 bNeedMore = needMore(CityResourceIndex.ironore);
-                                priority = workTemplate.Get(WorkPriorityType.miningIron);
+                                prioType = WorkPriorityType.miningIron;
+                                //priority = workTemplate.Get(WorkPriorityType.miningIron);
                                 break;
+                            case TerrainMineType.ClayPit:
+                                bNeedMore = needMore(CityResourceIndex.Clay);
+                                prioType = WorkPriorityType.collectClay;
+                                break;
+                            case TerrainMineType.BogIron:
+                                bNeedMore = needMore(CityResourceIndex.ironore);
+                                prioType = WorkPriorityType.bogiron;
+                                break;
+
                             case TerrainMineType.TinOre:
                                 bNeedMore = needMore(CityResourceIndex.TinOre);
-                                priority = workTemplate.Get(WorkPriorityType.miningTin);
+                                prioType = WorkPriorityType.miningTin;
+                                //priority = workTemplate.Get(WorkPriorityType.miningTin);
                                 break;
                             case TerrainMineType.CopperOre:
                                 bNeedMore = needMore(CityResourceIndex.CopperOre);
-                                priority = workTemplate.Get(WorkPriorityType.miningCopper);
+                                prioType = WorkPriorityType.miningCopper;
+                                //priority = workTemplate.Get(WorkPriorityType.miningCopper);
                                 break;
                             case TerrainMineType.LeadOre:
                                 bNeedMore = needMore(CityResourceIndex.LeadOre);
-                                priority = workTemplate.Get(WorkPriorityType.miningLead);
+                                prioType = WorkPriorityType.miningLead;
+                                //priority = workTemplate.Get(WorkPriorityType.miningLead);
                                 break;
                             case TerrainMineType.SilverOre:
                                 bNeedMore = needMore(CityResourceIndex.SilverOre);
-                                priority = workTemplate.Get(WorkPriorityType.miningSilver);
+                                prioType = WorkPriorityType.miningSilver;
+                                //priority = workTemplate.Get(WorkPriorityType.miningSilver);
                                 break;
                             case TerrainMineType.Salt:
                                 bNeedMore = needMore(CityResourceIndex.Salt);
-                                priority = workTemplate.Get(WorkPriorityType.miningSalt);
+                                prioType = WorkPriorityType.miningSalt;
+                                //priority = workTemplate.Get(WorkPriorityType.miningSalt);
                                 break;
                             case TerrainMineType.StoneBlock:
                                 bNeedMore = needMore(CityResourceIndex.Brick);
-                                priority = workTemplate.Get(WorkPriorityType.miningBrick);
+                                prioType = WorkPriorityType.miningBrick;
+                                //priority = workTemplate.Get(WorkPriorityType.miningBrick);
                                 break;
                             case TerrainMineType.Sulfur:
                                 bNeedMore = needMore(CityResourceIndex.Sulfur);
-                                priority = workTemplate.Get(WorkPriorityType.miningSulfur);
+                                prioType = WorkPriorityType.miningSulfur;
+                                //priority = workTemplate.Get(WorkPriorityType.miningSulfur);
                                 break;
                             case TerrainMineType.GoldOre:
                                 bNeedMore = true;
-                                priority = workTemplate.Get(WorkPriorityType.miningGold);
+                                prioType = WorkPriorityType.miningGold;
+                                //priority = workTemplate.Get(WorkPriorityType.miningGold);
                                 break;
                             case TerrainMineType.Mithril:
                                 bNeedMore = needMore(CityResourceIndex.RawMithril);
-                                priority = workTemplate.Get(WorkPriorityType.miningMithril);
+                                prioType = WorkPriorityType.miningMithril;
+                                //priority = workTemplate.Get(WorkPriorityType.miningMithril);
                                 break;
                             case TerrainMineType.Coal:
                                 bNeedMore = needMore(CityResourceIndex.fuel);
-                                priority = workTemplate.Get(WorkPriorityType.miningCoal);
+                                prioType = WorkPriorityType.miningCoal;
+                                //priority = workTemplate.Get(WorkPriorityType.miningCoal);
                                 break;
                         }
+
+                        WorkPriority priority = workTemplate.Get(prioType);
 
                         if (priority.HasPrio() && bNeedMore && work_isFreeTile(pos))
                         {
                             int distanceValue = -center.SideLength(pos);
-                            workQue.Add(new WorkQueMember(WorkType.Mine, NoSubWork, 0, pos,  priority.value, 0, distanceValue));
+                            workQue.Add(new WorkQueMember(WorkType.Mine, NoSubWork, 0, prioType, pos,  priority.value, 0, distanceValue));
                         }
                     }
 
+                    WorkPriority landSurveyingInsideBordersPrio = workTemplate.Get( WorkPriorityType.landSurveyingInsideBorders);
+                    if (landSurveyingInsideBordersPrio.HasPrio())
+                    {
+                        foreach (var pointOfInterest in CityStructureProcess.WorkInstance.LandSurvey)
+                        {
+                            if (pointOfInterest.level == 0)
+                            {
+                                if (work_isFreeTile(pointOfInterest.pos))
+                                {
+                                    int distanceValue = -center.SideLength(pointOfInterest.pos);
+                                    workQue.Add(new WorkQueMember(WorkType.Explore, NoSubWork, 0, WorkPriorityType.landSurveyingInsideBorders, pointOfInterest.pos,
+                                        landSurveyingInsideBordersPrio.value, 0, distanceValue));
+                                }
+                            }
+                        }
+                    }
 
                     //ANIMALS
                     if (workTemplate.Get(WorkPriorityType.move).HasPrio())
                     {
-                        foreach (var pos in CityStructure.WorkInstance.AnimalPens)
+                        foreach (var pos in CityStructureProcess.WorkInstance.AnimalPens)
                         {
                             bool bNeedMore = true;
 
                             var subTile = DssRef.world.subTileGrid.Get(pos);
-                            switch (subTile.GetBuildingType())
+                            switch ((TerrainSubAnimalPenType)subTile.subTerrain)
                             {
-                                case TerrainBuildingType.FowlHabitat:
-                                case TerrainBuildingType.FowlPen:
+                                case TerrainSubAnimalPenType.FowlHabitat:
+                                case TerrainSubAnimalPenType.FowlPen:
                                     bNeedMore = needMore(CityResourceIndex.Fowl);
                                     break;
-                                case TerrainBuildingType.HenPen:
+                                case TerrainSubAnimalPenType.HenPen:
                                     bNeedMore = needMore(CityResourceIndex.Hen);
                                     break;
-                                case TerrainBuildingType.PigPen:
+                                case TerrainSubAnimalPenType.PigPen:
                                     bNeedMore = needMore(CityResourceIndex.Pig);
                                     break;
 
                                 // Oxen
-                                case TerrainBuildingType.OxHabitat:
-                                case TerrainBuildingType.OxenPen:
+                                case TerrainSubAnimalPenType.OxHabitat:
+                                case TerrainSubAnimalPenType.OxenPen:
                                     bNeedMore = needMore(CityResourceIndex.Oxen);
                                     break;
-                                case TerrainBuildingType.KineOxenPen:
+                                case TerrainSubAnimalPenType.KineOxenPen:
                                     bNeedMore = needMore(CityResourceIndex.KineOxen);
                                     break;
 
                                 // Dogs
-                                case TerrainBuildingType.DogHabitat:
-                                case TerrainBuildingType.DogCage:
+                                case TerrainSubAnimalPenType.DogHabitat:
+                                case TerrainSubAnimalPenType.DogCage:
                                     bNeedMore = needMore(CityResourceIndex.Dog);
                                     break;
-                                case TerrainBuildingType.HoundCage:
+                                case TerrainSubAnimalPenType.HoundCage:
                                     bNeedMore = needMore(CityResourceIndex.Hound);
                                     break;
 
                                 // Horses
-                                case TerrainBuildingType.PonyHabitat:
-                                case TerrainBuildingType.PonyPen:
+                                case TerrainSubAnimalPenType.PonyHabitat:
+                                case TerrainSubAnimalPenType.PonyPen:
                                     bNeedMore = needMore(CityResourceIndex.Pony);
                                     break;
-                                case TerrainBuildingType.HorsePen:
+                                case TerrainSubAnimalPenType.HorsePen:
                                     bNeedMore = needMore(CityResourceIndex.Horse);
                                     break;
-                                case TerrainBuildingType.WarHorsePen:
+                                case TerrainSubAnimalPenType.WarHorsePen:
                                     bNeedMore = needMore(CityResourceIndex.WarHorse);
                                     break;
-                                case TerrainBuildingType.DraftHorsePen:
+                                case TerrainSubAnimalPenType.DraftHorsePen:
                                     bNeedMore = needMore(CityResourceIndex.DraftHorse);
                                     break;
 
                                 // Wild Pigs/Hogs
-                                case TerrainBuildingType.BoarHabitat:
-                                case TerrainBuildingType.BoarPen:
+                                case TerrainSubAnimalPenType.BoarHabitat:
+                                case TerrainSubAnimalPenType.BoarPen:
                                     bNeedMore = needMore(CityResourceIndex.Boar);
                                     break;
-                                case TerrainBuildingType.WildPigPen:
+                                case TerrainSubAnimalPenType.WildPigPen:
                                     bNeedMore = needMore(CityResourceIndex.WildPig);
                                     break;
-                                case TerrainBuildingType.WildHogPen:
+                                case TerrainSubAnimalPenType.WildHogPen:
                                     bNeedMore = needMore(CityResourceIndex.WildHog);
                                     break;
-                                case TerrainBuildingType.WarHogPen:
+                                case TerrainSubAnimalPenType.WarHogPen:
                                     bNeedMore = needMore(CityResourceIndex.WarHog);
                                     break;
-                                case TerrainBuildingType.StagHogPen:
+                                case TerrainSubAnimalPenType.StagHogPen:
                                     bNeedMore = needMore(CityResourceIndex.StagHog);
                                     break;
 
                                 // Wolves
-                                case TerrainBuildingType.WolfHabitat:
-                                case TerrainBuildingType.WolfCage:
+                                case TerrainSubAnimalPenType.WolfHabitat:
+                                case TerrainSubAnimalPenType.WolfCage:
                                     bNeedMore = needMore(CityResourceIndex.Wolf);
                                     break;
-                                case TerrainBuildingType.WargCage:
+                                case TerrainSubAnimalPenType.WargCage:
                                     bNeedMore = needMore(CityResourceIndex.Warg);
                                     break;
-                                case TerrainBuildingType.AlphaWargCage:
+                                case TerrainSubAnimalPenType.AlphaWargCage:
                                     bNeedMore = needMore(CityResourceIndex.AlphaWarg);
                                     break;
 
                                 // Cats
-                                case TerrainBuildingType.CatHabitat:
-                                case TerrainBuildingType.WildCatCage:
+                                case TerrainSubAnimalPenType.CatHabitat:
+                                case TerrainSubAnimalPenType.WildCatCage:
                                     bNeedMore = needMore(CityResourceIndex.WildCat);
                                     break;
-                                case TerrainBuildingType.LionCage:
+                                case TerrainSubAnimalPenType.LionCage:
                                     bNeedMore = needMore(CityResourceIndex.Lion);
                                     break;
-                                case TerrainBuildingType.WarLionCage:
+                                case TerrainSubAnimalPenType.WarLionCage:
                                     bNeedMore = needMore(CityResourceIndex.WarLion);
                                     break;
 
                                 // Elephants
-                                case TerrainBuildingType.ElephantHabitat:
-                                case TerrainBuildingType.ElephantCage:
+                                case TerrainSubAnimalPenType.ElephantHabitat:
+                                case TerrainSubAnimalPenType.ElephantCage:
                                     bNeedMore = needMore(CityResourceIndex.Elephant);
                                     break;
-                                case TerrainBuildingType.WarElephantCage:
+                                case TerrainSubAnimalPenType.WarElephantCage:
                                     bNeedMore = needMore(CityResourceIndex.WarElephant);
                                     break;
-                                case TerrainBuildingType.OliphantCage:
+                                case TerrainSubAnimalPenType.OliphantCage:
                                     bNeedMore = needMore(CityResourceIndex.Oliphant);
                                     break;
                             }
@@ -751,7 +845,7 @@ namespace VikingEngine.DSSWars.GameObject
                             if (bNeedMore && work_isFreeTile(pos))
                             {
                                 int distanceValue = -center.SideLength(pos);
-                                workQue.Add(new WorkQueMember(WorkType.PickUpProduce, NoSubWork, 0, pos, workTemplate.Get(WorkPriorityType.move).value, 0, distanceValue));
+                                workQue.Add(new WorkQueMember(WorkType.PickUpProduce, NoSubWork, 0, WorkPriorityType.move, pos, workTemplate.Get(WorkPriorityType.move).value, 0, distanceValue));
                             }
                         }
                     }
@@ -759,7 +853,7 @@ namespace VikingEngine.DSSWars.GameObject
                     {
                         //CRAFT
                         byte prio;
-                        foreach (var pos in CityStructure.WorkInstance.CraftStation)
+                        foreach (var pos in CityStructureProcess.WorkInstance.CraftStation)
                         {
                             int distanceValue = -center.SideLength(pos);
                             var subTile = DssRef.world.subTileGrid.Get(pos);
@@ -769,18 +863,18 @@ namespace VikingEngine.DSSWars.GameObject
                                 case TerrainBuildingType.Work_Cook:
                                     if (
                                         workTemplate.Get(WorkPriorityType.craftFood).HasPrio_r(out prio) && needMore(CityResourceIndex.food) &&
-                                        (CraftResourceLib.Food2.hasResources(this) || CraftResourceLib.Food1.hasResources(this)) &&
+                                        (CraftResourceLib.Food2.available(this) || CraftResourceLib.Food1.available(this)) &&
                                         work_isFreeTile(pos))
                                     {
-                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.Food_G, 0, pos, prio, 0, distanceValue));
+                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.Food_G, 0, WorkPriorityType.craftFood, pos, prio, 0, distanceValue));
                                     }
 
                                     if (
                                         workTemplate.Get(WorkPriorityType.craftConservedFood).HasPrio_r(out prio) && needMore(CityResourceIndex.ConservedFood) &&
-                                        CraftResourceLib.ConservedFood_Barrel.hasResources(this) &&
+                                        CraftResourceLib.ConservedFood_Barrel.available(this) &&
                                         work_isFreeTile(pos))
                                     {
-                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.ConservedFood, 0, pos, prio, 0, distanceValue));
+                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.ConservedFood, 0, WorkPriorityType.craftConservedFood, pos, prio, 0, distanceValue));
                                     }
                                     break;
 
@@ -795,20 +889,20 @@ namespace VikingEngine.DSSWars.GameObject
                                 case TerrainBuildingType.Work_CoalPit:
                                     if (
                                        workTemplate.Get(WorkPriorityType.craftFuel).HasPrio() && needMore(CityResourceIndex.food) &&
-                                       CraftResourceLib.Charcoal.hasResources(this) &&
+                                       CraftResourceLib.Charcoal.available(this) &&
                                        work_isFreeTile(pos))
                                     {
-                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.Coal, 0, pos, workTemplate.Get(WorkPriorityType.craftFuel).value, 0, distanceValue));
+                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.Coal, 0, WorkPriorityType.craftFuel, pos, workTemplate.Get(WorkPriorityType.craftFuel).value, 0, distanceValue));
                                     }
                                     break;
 
                                 case TerrainBuildingType.Brewery:
                                     if (workTemplate.Get(WorkPriorityType.craftBeer).HasPrio() &&
                                         needMore(CityResourceIndex.beer) &&//res_beer.needMore() &&
-                                        CraftResourceLib.Beer.hasResources(this) &&
+                                        CraftResourceLib.Beer.available(this) &&
                                         work_isFreeTile(pos))
                                     {
-                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.Beer, 0, pos, workTemplate.Get(WorkPriorityType.craftBeer).value, 0, distanceValue));
+                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.Beer, 0, WorkPriorityType.craftBeer, pos, workTemplate.Get(WorkPriorityType.craftBeer).value, 0, distanceValue));
                                     }
                                     break;
 
@@ -842,21 +936,21 @@ namespace VikingEngine.DSSWars.GameObject
                                 case TerrainBuildingType.Smoker:
                                     if (
                                         workTemplate.Get(WorkPriorityType.craftConservedFood).HasPrio() && needMore(CityResourceIndex.ConservedFood) &&
-                                        CraftResourceLib.ConservedFood_Smoked.hasResources(this) &&
+                                        CraftResourceLib.ConservedFood_Smoked.available(this) &&
                                         work_isFreeTile(pos)
                                         )
                                     {
-                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.ConservedFood, 0, pos, workTemplate.Get(WorkPriorityType.craftConservedFood).value, 0, distanceValue));
+                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.ConservedFood, 0, WorkPriorityType.craftConservedFood, pos, workTemplate.Get(WorkPriorityType.craftConservedFood).value, 0, distanceValue));
                                     }
                                     break;
                                 case TerrainBuildingType.Dryer:
                                     if (
                                         workTemplate.Get(WorkPriorityType.craftConservedFood).HasPrio() && needMore(CityResourceIndex.ConservedFood) &&
-                                        CraftResourceLib.ConservedFood_Dried.hasResources(this) &&
+                                        CraftResourceLib.ConservedFood_Dried.available(this) &&
                                         work_isFreeTile(pos)
                                         )
                                     {
-                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.ConservedFood, 0, pos, workTemplate.Get(WorkPriorityType.craftConservedFood).value, 0, distanceValue));
+                                        workQue.Add(new WorkQueMember(WorkType.Craft, (int)ItemResourceType.ConservedFood, 0, WorkPriorityType.craftConservedFood, pos, workTemplate.Get(WorkPriorityType.craftConservedFood).value, 0, distanceValue));
                                     }
                                     break;
                                 case TerrainBuildingType.DryingPan:
@@ -865,7 +959,7 @@ namespace VikingEngine.DSSWars.GameObject
                                         work_isFreeTile(pos)
                                         )
                                     {
-                                        workQue.Add(new WorkQueMember(WorkType.Mine, (int)ItemResourceType.Salt, 0, pos, workTemplate.Get(WorkPriorityType.miningSalt).value, 0, distanceValue));
+                                        workQue.Add(new WorkQueMember(WorkType.Mine, (int)ItemResourceType.Salt, 0, WorkPriorityType.miningSalt, pos, workTemplate.Get(WorkPriorityType.miningSalt).value, 0, distanceValue));
                                     }
                                     break;
                                 case TerrainBuildingType.Butcher:
@@ -882,31 +976,34 @@ namespace VikingEngine.DSSWars.GameObject
                         }
                     }
                     //COINS
-                    if (CityStructure.WorkInstance.CoinMinting.Count > 0)//foreach (var pos in CityStructure.WorkInstance.CoinMinting)
+                    if (CityStructureProcess.WorkInstance.CoinMinting.Count > 0)//foreach (var pos in CityStructure.WorkInstance.CoinMinting)
                     {
                         ItemResourceType topItem = ItemResourceType.NONE;
                         int topPrio = 0;
+                        WorkPriorityType topPrioType = WorkPriorityType.NUM_NONE;
 
-                        getMintPriority(workTemplate.Get(WorkPriorityType.coinmaker_copper), ItemResourceType.CopperCoin, Minting.CopperCoin);
-                        getMintPriority(workTemplate.Get(WorkPriorityType.coinmaker_bronze), ItemResourceType.BronzeCoin, Minting.BronzeCoin);
-                        getMintPriority(workTemplate.Get(WorkPriorityType.coinmaker_silver), ItemResourceType.SilverCoin, Minting.SilverCoin);
-                        getMintPriority(workTemplate.Get(WorkPriorityType.coinmaker_mithril), ItemResourceType.ElfCoin, Minting.ElfCoin);
+                        getMintPriority(WorkPriorityType.coinmaker_copper, ItemResourceType.CopperCoin, Minting.CopperCoin);
+                        getMintPriority(WorkPriorityType.coinmaker_bronze, ItemResourceType.BronzeCoin, Minting.BronzeCoin);
+                        getMintPriority(WorkPriorityType.coinmaker_silver, ItemResourceType.SilverCoin, Minting.SilverCoin);
+                        getMintPriority(WorkPriorityType.coinmaker_mithril, ItemResourceType.ElfCoin, Minting.ElfCoin);
 
-                        void getMintPriority(WorkPriority priority, ItemResourceType item, CraftBlueprint blueprint)
+                        void getMintPriority(WorkPriorityType prioType, ItemResourceType item, CraftBlueprint blueprint)
                         {
-                            if (priority.value > topPrio && blueprint.hasResources(this))
+                            WorkPriority priority = workTemplate.Get(prioType);
+                            if (priority.value > topPrio && blueprint.available(this))
                             {
                                 topPrio = priority.value;
+                                topPrioType = prioType;
                                 topItem = item;
                             }
                         }
 
                         if (topPrio > 0)
                         {
-                            foreach (var pos in CityStructure.WorkInstance.CoinMinting)
+                            foreach (var pos in CityStructureProcess.WorkInstance.CoinMinting)
                             {
                                 int distanceValue = -center.SideLength(pos);
-                                workQue.Add(new WorkQueMember(WorkType.Craft, (int)topItem, 0, pos, topPrio, 0, distanceValue));
+                                workQue.Add(new WorkQueMember(WorkType.Craft, (int)topItem, 0, topPrioType, pos, topPrio, 0, distanceValue));
                             }
                         }
                     }
@@ -932,16 +1029,10 @@ namespace VikingEngine.DSSWars.GameObject
 
                         foreach (var item in types)
                         {
-                            WorkPriority template = workTemplate.GetWorkPriority(item, out _);
+                            WorkPriority template = workTemplate.GetWorkPriority(item, out _, out WorkPriorityType priorityType);
                             
-
-                            if (template.unlocked &&  template.value > WorkTemplate.NoPrio/*&& template.value > topPrioValue*/)
+                            if (template.unlocked &&  template.value > WorkTemplate.NoPrio)
                             {
-                                //if (item == ItemResourceType.Gold)
-                                //{
-                                //    lib.DoNothing();
-                                //}
-
                                 ItemPropertyColl.Blueprint(item, out var bp1, out var bp2);
                                 bool available = bp1.available(this);
 
@@ -954,17 +1045,9 @@ namespace VikingEngine.DSSWars.GameObject
                                     GetGroupedResource(item).needMore() &&
                                     work_isFreeTile(pos))
                                 {
-                                    //topPrioValue = template.value;
-                                    //topItem = item;
-                                    //topPrio = template;
-                                    workQue.Add(new WorkQueMember(WorkType.Craft, (int)item, 0, pos, template.value, prioAdd, distanceValue));
+                                    workQue.Add(new WorkQueMember(WorkType.Craft, (int)item, 0, priorityType, pos, template.value, prioAdd, distanceValue));
                                 }
 
-                                //if (topPrioValue > WorkTemplate.NoPrio &&
-                                //    work_isFreeTile(pos))
-                                //{
-                                   
-                                //}
                             }
                         }
 
@@ -974,6 +1057,7 @@ namespace VikingEngine.DSSWars.GameObject
                     void itemConvert(IntVector2 pos, int distanceValue, bool coinMint)
                     {
                         int topPrioValue = WorkTemplate.NoPrio;
+                        WorkPriorityType topPrioType = WorkPriorityType.NUM_NONE;
                         int topItem = -1;
                         WorkPriority topPrio = WorkPriority.Empty;
 
@@ -981,19 +1065,20 @@ namespace VikingEngine.DSSWars.GameObject
 
                         foreach (var bp in crafts)
                         {
-                            WorkPriority template = workTemplate.GetWorkPriority((ItemResourceType)bp.workTag, out _);
+                            WorkPriority template = workTemplate.GetWorkPriority((ItemResourceType)bp.workTag, out _, out var priorityType);
                             if (template.value > topPrioValue && (!template.waitForStockpile || bp.hasFullStock(this)) && bp.available(this))
                             {
                                 topPrioValue = template.value;
                                 topItem = bp.workTag;
                                 topPrio = template;
+                                topPrioType = priorityType;
                             }
                         }
 
                         if (topPrioValue > WorkTemplate.NoPrio &&
                             work_isFreeTile(pos))
                         {
-                            workQue.Add(new WorkQueMember(WorkType.Craft, topItem, 0, pos, topPrioValue, 0, distanceValue));
+                            workQue.Add(new WorkQueMember(WorkType.Craft, topItem, 0, topPrioType, pos, topPrioValue, 0, distanceValue));
                         }
                     }
 
@@ -1175,7 +1260,7 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 for (int i = 0; i < workerStatuses.Count; ++i)
                 {
-                    var status = workerStatuses.array[i];
+                    var status = workerStatuses.Array[i];
                     if (status.work != WorkType.Idle &&
                         status.subTileEnd == subtile)
                     {
@@ -1189,18 +1274,18 @@ namespace VikingEngine.DSSWars.GameObject
         public void checkPlayerFuelAccess_OnGamestart_async()
         {
             const int FuelFarmCount = 10;
-            int fuelType = (int)TerrainSubFoilType.RapeSeedFarm;
+            int fuelType = (int)TerrainSubFarmType.RapeSeedFarm;
 
-            CityStructure structure = new CityStructure();
+            CityStructureProcess structure = new CityStructureProcess();
             structure.update(DssRef.world, this, 32, FuelFarmCount);
             if (structure.fuelSpots <= 8)
             {
                 //int count = Math.Min(structure.EmptyLand.Count, FuelFarmCount);
                 for (int i = 0; i < FuelFarmCount; ++i)
                 {
-                    if (structure.NextEmptyLand(this, Ref.peRnd.Int(64), out var freeSubTilePos))
+                    if (structure.NextEmptyLand(this, Ref.peRnd.Int(64), BuildingGroundRequirement.None, out var freeSubTilePos))
                     {
-                        BuildLib.TryAutoBuild(pfaction, freeSubTilePos, TerrainMainType.Foil, fuelType, Ref.peRnd.Int(1, TerrainContent.FarmCulture_MaxSize));
+                        BuildLib.TryAutoBuild(pfaction, freeSubTilePos.pos, TerrainMainType.Foil, fuelType, Ref.peRnd.Int(1, TerrainContent.FarmCulture_MaxSize));
                     }
                 }
             }
@@ -1219,9 +1304,9 @@ namespace VikingEngine.DSSWars.GameObject
 
             for (int i = 0; i < workerStatuses.Count; i++)
             {
-                if (workerStatuses.array[i].work != WorkType.IsDeleted)
+                if (workerStatuses.Array[i].work != WorkType.IsDeleted)
                 {
-                    int score = workerStatuses.array[i].GetXpScore();
+                    int score = workerStatuses.Array[i].GetXpScore();
 
                     // Check against lowest1
                     if (lowest1.Value1 < 0 || score < lowest1.Value2)
@@ -1309,12 +1394,12 @@ namespace VikingEngine.DSSWars.GameObject
             }
         }
 
-        bool checkAvailable(WorkType work, int subWork)
+        bool checkAvailable(WorkType work, int subWork, IntVector2 mapTile)
         {
             switch (work)
             {
                 case WorkType.Plant:
-                    return res_water.amount >= DssConst.PlantWaterCost;
+                    return resourceAmount(CityResourceIndex.water) >= DssConst.PlantWaterCost;
 
                 case WorkType.Craft:
                     {
@@ -1335,20 +1420,53 @@ namespace VikingEngine.DSSWars.GameObject
                             return false;
                         }
                     }
+                case WorkType.Terraform:
+                    {
+                        var bp = GroundPropertiesLib.Get((GroundType)subWork).TerraformToCost;
+                        if (bp != null)
+                        {
+                            return bp.available(this);
+                        }
+                    }
+                    return true;
 
                 case WorkType.Upgrade:
+                    return BuildLib.BuildOptions[subWork].availableBlueprintResources(this);
+                    
                 case WorkType.Build:
                     {
-                        //if (work == WorkType.Upgrade)
-                        //{
-                        //    lib.DoNothing();
-                        //}
-                        return BuildLib.BuildOptions[subWork].availableBlueprintResources(this);
+                        var buildOpt = BuildLib.BuildOptions[subWork];
+                        var ground = DssRef.world.subTileGrid.Get(mapTile).groundType;
+                        GroundPropertiesLib.MayBuild_GroundCheck(ground, buildOpt.groundRequirement, out var mustTerraform);
+                        if (mustTerraform.HasValue)
+                        {
+                            var bp = GroundPropertiesLib.Get(mustTerraform.Value).TerraformToCost;
+                            if (bp != null && !bp.available(this))
+                            {
+                                return false;
+                            }
+                        }
+                        return buildOpt.availableBlueprintResources(this);
+                    }
+
+                case WorkType.Explore:
+                    switch ((TerrainMineType)DssRef.world.subTileGrid.Get(mapTile).subTerrain)
+                    {
+                        case TerrainMineType.PointOfInterest:
+                            return true;
+                        default:
+                            return false;
                     }
 
                 default:
                     return true;
             }
+        }
+
+        bool checkMaxWorkerCount(WorkPriorityType priorityType)
+        {
+            var prio = workTemplate.Get(priorityType);
+            return !prio.useWorkerCountLimit || CurrentWorkerCount[(int)priorityType] < prio.workerCountLimit;
         }
 
         public void debug_addOneMaster(WorkExperienceType type)
@@ -1368,18 +1486,92 @@ namespace VikingEngine.DSSWars.GameObject
         {
             IntVector2 pos = conv.IntToIntVector2(idAndPosition);
             //Warning! this checkup is badly optimized, only use it for player info
-            for (int i = 0; i < workerStatuses.Count; ++i)
+            lock (WorkerStatusLock)
             {
-                var status = workerStatuses.array[i];
-                if (status.work == WorkType.School &&
-                    status.subTileEnd == pos)
+                for (int i = 0; i < workerStatuses.Count; ++i)
                 {
-                    completeTimeSec = status.processTimeStartStampSec + status.processTimeLengthSec;
-                    return true;
+                    var status = workerStatuses.Array[i];
+                    if (status.work == WorkType.School &&
+                        status.subTileEnd == pos)
+                    {
+                        completeTimeSec = status.processTimeStartStampSec + status.processTimeLengthSec;
+                        return true;
+                    }
                 }
             }
             completeTimeSec = -1;
             return false;
+        }
+
+        void refreshItemReserve()
+        {
+            //res_water.reservedUseCount = 0;
+            DssRef.world.flushCityReserves(this);
+
+            for (int i = 0; i < workerStatuses.Count; i++)
+            {
+               WorkerStatus status = workerStatuses.Array[i];
+                reserveItems(new WorkQueMember(){ work = status.work, subWork = status.workSubType });
+            }
+        }
+
+        void reserveItems(WorkQueMember work)
+        {
+            switch (work.work)
+            {
+                case WorkType.Terraform:
+                    {
+                        var bp = GroundPropertiesLib.Get((GroundType)work.subWork).TerraformToCost;
+                        if (bp != null)
+                        {
+                            reserve(bp);
+                        }
+                    }
+                    break;
+
+                case WorkType.Build:
+                    var buildOpt = BuildLib.BuildOptions[work.subWork];
+                    reserve(buildOpt.blueprint);
+
+                    GroundPropertiesLib.MayBuild_GroundCheck(DssRef.world.subTileGrid.Get(work.subTile).groundType, buildOpt.groundRequirement, out var mustTerraform);
+                    if (mustTerraform.HasValue)
+                    {
+                        var bp = GroundPropertiesLib.Get(mustTerraform.Value).TerraformToCost;
+                        if (bp != null)
+                        {
+                            reserve(bp);
+                        }
+                    }
+
+                    break;
+                case WorkType.Craft:
+                    ItemResourceType item = (ItemResourceType)work.subWork;
+                    ItemPropertyColl.Blueprint(item, out var bp1, out var bp2);
+                    if (bp2 != null && bp2.available(this))
+                    {
+                        reserve(bp2);
+                    }
+                    else
+                    {
+                        reserve(bp1);
+                    }
+                    break;
+            }
+
+            void reserve(CraftBlueprint blueprint)
+            {
+                foreach (var m in blueprint.resources)
+                {
+                    this.GetRefGroupedResource_Safe(m.type).reserve(m.amount);
+                }
+            }
+        }
+        public void unreserveItems(CraftBlueprint blueprint)
+        {
+            foreach (var m in blueprint.resources)
+            {
+                this.GetRefGroupedResource_Safe(m.type).unreserve(m.amount);
+            }
         }
 
     } 
@@ -1388,22 +1580,24 @@ namespace VikingEngine.DSSWars.GameObject
     {
         public static readonly WorkQueMember NoPrio = new WorkQueMember() { priority = int.MinValue };
 
-        public WorkType work;
-        public int subWork;
-        public IntVector2 subTile;
         public byte workBonus;
+        public WorkType work;
+        public WorkPriorityType workPriority;
+        public int subWork;
         public int orderId = -1;
 
         /// <summary>
         /// Goes from 1:lowest to 10: highest
         /// </summary>
         public int priority;
+        public IntVector2 subTile;
 
-        public WorkQueMember(WorkType work, int subWork, byte workBonus, IntVector2 subTile, int priority, int midPrio, int subPrio)
+        public WorkQueMember(WorkType work, int subWork, byte workBonus, WorkPriorityType workPriority, IntVector2 subTile, int priority, int midPrio, int subPrio)
         {
             this.work = work;
             this.subWork = subWork;
             this.workBonus = workBonus;
+            this.workPriority = workPriority;
             this.subTile = subTile;
             this.priority = priority * 1000000 + midPrio * 1000 + subPrio;
         }

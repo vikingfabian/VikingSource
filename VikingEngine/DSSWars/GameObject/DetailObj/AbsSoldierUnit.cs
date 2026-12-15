@@ -1,15 +1,17 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Battle;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject.DetailObj.Data;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Interface;
-using VikingEngine.DSSWars.Map;
+using VikingEngine.DSSWars.Map.MapData;
+using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Resource;
@@ -347,18 +349,19 @@ namespace VikingEngine.DSSWars.GameObject
 
         bool freeToMove(float time)
         {
-            if (battleData != null)
+            var data = battleData;
+            if (data != null)
             {
-                if (battleData.queueTime > 0)
+                if (data.queueTime > 0)
                 {
-                    battleData.queueTime -= time;
-                    if (battleData.queueTime <= 0)
+                    data.queueTime -= time;
+                    if (data.queueTime <= 0)
                     {
-                        battleData.InQueue(this);
+                        data.InQueue(this);
                     }
                 }
 
-                return battleData.queueTime <= 0;
+                return data.queueTime <= 0;
             }
 
             return true;
@@ -429,11 +432,19 @@ namespace VikingEngine.DSSWars.GameObject
         {
             if (enter)
             {
-                battleData = new SoldierBattleData(this);
+                if (battleData == null)
+                {
+                    battleData = SoldierBattleData.Rent(this);
+                }
             }
             else
             {
-                battleData = null;
+                if (battleData != null)
+                {
+                    var temp = battleData;
+                    battleData = null;
+                    SoldierBattleData.Return(temp);
+                }
             }
         }
 
@@ -489,11 +500,12 @@ namespace VikingEngine.DSSWars.GameObject
 
             if (DssRef.world.unitBounds.IntersectPoint(position.X, position.Z))
             {
-                float y = DssRef.world.SubTileHeight(position, out SubTile subTile) + ModelGroundYAdj;
+                MapTile1_1 subTile = DssRef.world.subTileGrid.Get(WP.ToMapTilePos(position));
+                float y = subTile.groundY + ModelGroundYAdj;
 
-                if (y < Map.Tile.UnitMinY)
+                if (y < MapHeight2.UnitMinY)
                 {
-                    y = Map.Tile.UnitMinY;
+                    y = MapHeight2.UnitMinY;
                 }
 
                 if (y != position.Y)
@@ -557,7 +569,8 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 updateTurn();
 
-                if (battleData.queueTime <= 0)
+                var data = battleData;
+                if (data == null || data.queueTime <= 0)
                 {
                     state2 = SoldierState2.walking;
                 }
@@ -852,7 +865,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void asyncBattleUpdate()
         {
-            var newTilePos = WP.ToTilePos(position);
+            var newTilePos = WP.ToSumTilePos(position);
 
             //if (newTilePos != tilePos)
             //{
@@ -866,6 +879,16 @@ namespace VikingEngine.DSSWars.GameObject
 
         virtual public void takeDamage(int damageAmount, float blockReduce, AbsSoldierUnit meleeAttacker, Rotation1D attackDir, PFaction enemyFaction, bool fullUpdate, out bool blocked)
         {
+            if (damageAmount <= 0)
+            {
+                blocked = true;
+                if (fullUpdate)
+                {
+                    GoreManager.ViewBlock(this, damageAmount, attackDir);
+                }
+                return;
+            }
+
             float diff = Rotation1D.AngleDifference_Absolute(attackDir.radians, rotation.radians);
 
             if (diff > MathExt.TauOver3 && Ref.peRnd.ChanceF(soldierData.blockChance * blockReduce))
@@ -894,25 +917,8 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     recievedProjectileAttackWhileIdle = state.idle;
 
-                    //if (meleeAttacker.IsNetHosted)
-                    //{
-                        //if (IsNetHosted)
-                        //{
                     reduceHealth(damageAmount, enemyFaction, fullUpdate);
-                        //}
-                        //else
-                        //{
-                        //    //Send damage to client
-                        //    var w = Ref.netSession.BeginWritingPacket_Asynch(Network.PacketType.DssAttackDamage, Network.PacketReliability.Reliable, out var packet);
-                        //    {
-                        //        w.Write((ushort)damageAmount);
-                        //        w.Write(attackDir.ByteDir);
-                        //        Net.ObjectId.WriteSoldier(w, this);
-                        //    }
-                        //    packet.EndWrite_Asynch();
-                        //}
-                    //}
-
+                    
                     if (fullUpdate)
                     {
                         GoreManager.ViewDamage(this, damageAmount, attackDir);
@@ -1049,6 +1055,13 @@ namespace VikingEngine.DSSWars.GameObject
         {
             isDeleted = true;
             health = 0;
+
+            if (battleData != null)
+            {
+                var temp = battleData;
+                battleData = null;
+                SoldierBattleData.Return(temp);
+            }
 
             deleteModels();
 
@@ -1424,7 +1437,7 @@ namespace VikingEngine.DSSWars.GameObject
                 float blockReduce = soldierData.blockReducingAttack_Inv;
 
                 //Height advantage
-                if (group.position.Y + position.Y - Map.Settings.Height.DefaultGroundYoffset >= target.group.position.Y + target.position.Y &&
+                if (group.position.Y + position.Y - Map.Settings.BiomHeightColor.DefaultGroundYoffset >= target.group.position.Y + target.position.Y &&
                     !IsShipType())
                 {
                     blockReduce *= DssConst.HeightAdvantageBlockReduce_multiply;
@@ -1439,18 +1452,6 @@ namespace VikingEngine.DSSWars.GameObject
                 if (mainAttack)
                 {
                     damage = soldierData.attackDamage;
-
-                    if (group != null &&
-                        group.soldierConscript.conscript.specialization == SpecializationType.AntiCavalry)
-                    {
-                        switch (target.DetailUnitType())
-                        {
-                            case UnitBuildType.ConscriptCavalry:
-                            case UnitBuildType.ConscriptBalkong:
-                                damage = MathExt.MultiplyInt(DssConst.AntiCavalryBonusMultiply, damage);
-                                break;
-                        }
-                    }
                 }
                 else
                 {
@@ -1459,9 +1460,12 @@ namespace VikingEngine.DSSWars.GameObject
 
                 damage += damage * group.soldierAttackDamageBonus;
 
+                bool isMelee = soldierData.mainAttack == AttackType.Melee && mainAttack;
+                attack_applyAbilities(target, isMelee, blockReduce, ref damage);
+
                 attackDir = angleToUnit(target);
 
-                if (soldierData.mainAttack == AttackType.Melee && mainAttack)
+                if (isMelee)
                 {
                     if (fullUpdate)
                     {
@@ -1506,11 +1510,6 @@ namespace VikingEngine.DSSWars.GameObject
                 }
                 else
                 {
-                    if (target.soldierData.arrowWeakness)
-                    {
-                        damage = MathExt.MultiplyInt(DssConst.ArrowWeaknessBonusMultiply, damage);
-                    }
-
                     if (mainAttack)
                     {
                         Projectile.ProjectileAttack(fullUpdate, this, soldierData.mainAttack, target, damage, blockReduce, soldierData.attackSplashCount);
@@ -1529,6 +1528,79 @@ namespace VikingEngine.DSSWars.GameObject
                     }
                 }
             }
+        }
+
+        void attack_applyAbilities(AbsSoldierUnit target, bool isMelee, float blockReduce, ref int damage)
+        {
+            float defenderParry = target.soldierData.parry * blockReduce;
+            
+            if (group != null)
+            {
+                if (group.soldierConscript.conscript.specialization == SpecializationType.AntiCavalry &&
+                   target.soldierData.unitFilter.Contains(UnitFilterType.Animal))
+                {
+                    damage = MathExt.MultiplyInt(DssConst.AntiCavalryBonusMultiply, damage);
+                }
+                
+                if (soldierData.abilities.Get((int)SoldierAbility.AntiPlateArmor) && target.bPlateArmor())
+                {
+                    damage = MathExt.MultiplyInt(4, damage);
+                    defenderParry -= 25;
+                }
+            }
+
+            if (isMelee)
+            {
+                if (target.soldierData.abilities.Get((int)SoldierAbility.AntiSpear) && bSpear())
+                {
+                    defenderParry += 50;
+                }
+
+                //if (soldierData.abilities.Get((int)SoldierAbility.DefenceBreak))
+                //{
+                //    target.battleData?.BreakBlocking();
+                //}
+
+                const float MaxishParry = 75;
+                const float MaxParryChance = 0.8f;
+                //Calculate parry
+                if (defenderParry > soldierData.parry)
+                { 
+                    float diff = defenderParry - soldierData.parry;
+                    if (Ref.peRnd.ChanceF(diff / MaxishParry * MaxParryChance + 0.05f))
+                    {
+                        damage = 0;
+                    }
+                }
+            }
+            else
+            {
+                if (target.soldierData.abilities.Get((int)SoldierAbility.ArrowWeakness))
+                {
+                    damage = MathExt.MultiplyInt(DssConst.ArrowWeaknessBonusMultiply, damage);
+                }
+            }
+
+            
+        }
+
+        public bool bPlateArmor()
+        {
+            if (group != null)
+            {
+                return group.soldierConscript.conscript.armorLevel == ItemResourceType.LightPlateArmor ||
+                    group.soldierConscript.conscript.armorLevel == ItemResourceType.FullPlateArmor;
+            }
+            return false;
+        }
+        public bool bSpear()
+        {
+            if (group != null)
+            {
+                return group.soldierConscript.conscript.weapon == ItemResourceType.HandSpear ||
+                    group.soldierConscript.conscript.weapon == ItemResourceType.Pike;
+            }
+            return false;
         }
 
         public bool IsAttacking

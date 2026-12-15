@@ -1,12 +1,12 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.Collections.Generic;
 using VikingEngine.DSSWars.Map.Settings;
 using VikingEngine.Engine;
 using VikingEngine.EngineSpace.Maths;
 using VikingEngine.Graphics;
 using VikingEngine.Physics;
+using VikingEngine.ToGG.HeroQuest.Data.Condition;
 
 
 namespace VikingEngine //AreaVolyme
@@ -18,7 +18,7 @@ namespace VikingEngine //AreaVolyme
         Right
     }
 
-    struct BorderedSquare
+    public struct BorderedSquare
     {
         public int sideWidth;
         public int borderWidth;
@@ -41,7 +41,7 @@ namespace VikingEngine //AreaVolyme
         }
     }
 
-    struct Circle
+    public struct Circle
     {
         public Vector2 Center; public float Radius;
 
@@ -82,7 +82,7 @@ namespace VikingEngine //AreaVolyme
         }
     }
 
-    struct RectangleCentered
+    public struct RectangleCentered
     {
         public static readonly RectangleCentered Zero = new RectangleCentered();
 
@@ -501,7 +501,7 @@ namespace VikingEngine //AreaVolyme
     /// <summary>
     /// A bounding cylinder dimentions with its position in center
     /// </summary>
-    struct CylinderVolume
+    public struct CylinderVolume
     {
         public Vector3 Center;
         public float HalfHeight;
@@ -536,7 +536,7 @@ namespace VikingEngine //AreaVolyme
         }
     }
 
-    struct VectorVolume
+    public struct VectorVolume
     {
         public Vector3 Position;
         public Vector3 Scale;
@@ -557,7 +557,7 @@ namespace VikingEngine //AreaVolyme
     /// <summary>
     /// A bounding box dimentions with its position in center
     /// </summary>
-    struct VectorVolumeC
+    public struct VectorVolumeC
     {
         public static readonly VectorVolumeC ZeroOne = new VectorVolumeC(Vector3.Zero, Vector3.One);
  
@@ -678,7 +678,7 @@ namespace VikingEngine //AreaVolyme
         }
     }
 
-    struct VectorRect
+    public struct VectorRect
     {
         public Vector2 Position;
         public Vector2 Size;
@@ -897,7 +897,30 @@ namespace VikingEngine //AreaVolyme
         {
             return (position - this.Position) / Size;
         }
+        /// <summary>
+        /// Expand the rectangle so it will cover area
+        /// </summary>
+        public void includeArea(VectorRect area)
+        {
+            includePoint(area.Position);
+            includePoint(area.RightBottom);
+        }
 
+        /// <summary>
+        /// Expand the rectangle so it will cover the point
+        /// </summary>
+        public void includePoint(Vector2 point)
+        {
+            if (Position.X > point.X)
+                AddToLeftSide(Position.X - point.X);
+            if (Position.Y > point.Y)
+                AddToTopSide(Position.Y - point.Y);
+
+            if (Right < point.X)
+                Size.X += point.X - Right;
+            if (Bottom < point.Y)
+                Size.Y += point.Y - Bottom;
+        }
         public void AddToLeftSide(float add)
         {
             Position.X -= add; Size.X += add;

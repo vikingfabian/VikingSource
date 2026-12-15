@@ -6,6 +6,7 @@ using System.ComponentModel.Design.Serialization;
 using System.Linq;
 using System.Text;
 using System.Xml.Linq;
+using VikingEngine.Core.DSSWars.Data.GameSetup;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Resource;
@@ -53,6 +54,8 @@ namespace VikingEngine.DSSWars
         public const double DefaultCommandPerSecond = 1.0 / 60.0;
         public const double NobleHouseAddCommand = 1.0 / 120.0;
         public const double NobleHouseAddMaxCommand = 0.5;
+
+        public static readonly Color FogColor = new Color(20, 28, 39);
 
         //public const int DefaultMaxDiplomacy = 4;
         //public const double DefaultDiplomacyPerSecond = 1.0 / 60.0;
@@ -244,7 +247,7 @@ namespace VikingEngine.DSSWars
 
 
 
-        public static readonly int NobelHouseWorkForceReqiurement = DssConst.HeadCityStartMaxWorkForce;
+        public static readonly int NobelHouseWorkForceReqiurement = CityHallSetup.HeadCityStartMaxWorkForce;
 
 
         public const float BattleMaxQueTimeMs = 2000;
@@ -274,7 +277,7 @@ namespace VikingEngine.DSSWars
         NUM
     }
 
-    enum MapSize { Tiny, Small, Medium, Large, Huge, Epic, NUM }
+    enum MapSizeCategory { Tiny, Small, Medium, Large, Huge, Epic, EpicPlus, NUM }
 
     enum SoldierTransformType
     { 

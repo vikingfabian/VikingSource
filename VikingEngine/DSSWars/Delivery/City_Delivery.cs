@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Delivery;
@@ -69,7 +70,7 @@ namespace VikingEngine.DSSWars.GameObject
 
                                 if (status.que > 0 &&
                                     status.profile.toCity > 0 &&
-                                    status.CanSend(this, out ItemResourceType sendItem))
+                                    status.CanSend_CheckMinMax(this, out ItemResourceType sendItem))
                                 {
                                     City othercity = findOtherCity(sendItem, ref status);
 
@@ -79,7 +80,7 @@ namespace VikingEngine.DSSWars.GameObject
                                         if (!correctOwner && DssRef.world.diplomacy.GetRelation(pfaction, othercity.pfaction).Relation >= RelationType.RelationType2_Good)
                                         {
                                             correctOwner = true;
-                                            if (!othercity.IsNetHosted && status.remoteDeliveryUpdateRequest.minPassed(5))
+                                            if (!othercity.IsNetHosted && status.remoteDeliveryUpdateRequest.hasMinPassed(5))
                                             { 
                                                 var w = Ref.netSession.BeginWritingPacket_Asynch(Network.PacketType.DssDeliverStatusRequest, Network.PacketReliability.Unrelyable,
                                                     Network.SendPacketTo.OneSpecific, othercity.NetHostingPeer().fullId, out var packet);
@@ -100,14 +101,14 @@ namespace VikingEngine.DSSWars.GameObject
                                                 {
                                                     workForce.amount -= status.inProgress.SendAmount;
 
-                                                    othercity.workForce.deliverCount += status.inProgress.SendAmount;
+                                                    othercity.workForce.deliverCount += (ushort)status.inProgress.SendAmount;
                                                 }
                                                 else
                                                 {
                                                     AddGroupedResource(status.inProgress.type, -status.inProgress.SendAmount);
 
                                                     var resource_recieve = othercity.GetGroupedResource(status.inProgress.type);
-                                                    resource_recieve.deliverCount += status.inProgress.SendAmount;
+                                                    resource_recieve.deliverCount += (ushort)status.inProgress.SendAmount;
                                                     othercity.AddGroupedResource(status.inProgress.type, status.inProgress.SendAmount);
                                                 }
 
@@ -138,7 +139,7 @@ namespace VikingEngine.DSSWars.GameObject
 
                             if (status.countdown.TimeOut())
                             {
-                                City othercity = DssRef.world.cities[status.inProgress.ToCity()];
+                                City othercity = DssRef.world.cities.GetIndex_Safe(status.inProgress.ToCity());
 
                                 if (othercity.pfaction != pfaction && !othercity.IsNetHosted)
                                 {
@@ -155,7 +156,7 @@ namespace VikingEngine.DSSWars.GameObject
                                     {
                                         othercity.workForce.deliverCount = 0;
                                     }
-                                    othercity.workForce.deliverCount = Bound.Min( othercity.workForce.deliverCount - status.inProgress.SendAmount, 0);
+                                    othercity.workForce.deliverCount = (ushort)Bound.Min( othercity.workForce.deliverCount - status.inProgress.SendAmount, 0);
                                 }
                                 else
                                 {
@@ -168,7 +169,7 @@ namespace VikingEngine.DSSWars.GameObject
                                     }
 
                                     resource.amount += status.inProgress.SendAmount;
-                                    resource.deliverCount = Bound.Min(resource.deliverCount - status.inProgress.SendAmount, 0);
+                                    resource.deliverCount = (ushort)Bound.Min(resource.deliverCount - status.inProgress.SendAmount, 0);
                                     othercity.SetGroupedResource(status.inProgress.type, resource);
                                 }
                                 status.active = DeliveryActiveStatus.Idle;
@@ -190,7 +191,7 @@ namespace VikingEngine.DSSWars.GameObject
                     SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
                     while (citiesC.Next(ref pfaction.GetFaction().cities, DssRef.world.cities, out City citySel))
                     {
-                        if (citySel != this && tilePos.SideLength(citySel.tilePos) <= DssConst.DeliveryMaxDistance)
+                        if (citySel != this && maptilePos.SideLength(citySel.maptilePos) <= DssConst.DeliveryMaxDistance)
                         {
                             if (status.CanRecieve(sendItem, citySel.myIndex, out int hasAmount))
                             {

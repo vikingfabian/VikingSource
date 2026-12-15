@@ -14,7 +14,7 @@ using VikingEngine.Network;
 
 namespace VikingEngine.Engine
 {
-    abstract class GameState : VikingEngine.AbsInput, VikingEngine.Network.INetworkUpdateReciever
+    public abstract class GameState : VikingEngine.AbsInput, VikingEngine.Network.INetworkUpdateReciever
     {
         /// <summary>
         /// Overriding another gamestate
@@ -45,12 +45,18 @@ namespace VikingEngine.Engine
                 Ref.lobby.onNewGameState(this);
             }
 
-            refreshGcLatency();
+            RefreshGcLatency();
         }
 
-        public void refreshGcLatency()
-        { 
-            GCSettings.LatencyMode = MayUseLowLatencyGC() && Ref.gamesett.lowGCProperty(0, false, false)? GCLatencyMode.SustainedLowLatency : GCLatencyMode.Interactive;
+        public void RefreshGcLatency()
+        {
+            if (!OperatingSystem.IsAndroid()
+                && !OperatingSystem.IsIOS())
+            {
+                GCSettings.LatencyMode = MayUseLowLatencyGC() && Ref.gamesett.lowGCProperty(0, false, false)
+                    ? GCLatencyMode.SustainedLowLatency
+                    : GCLatencyMode.Interactive;
+            }
         }
 
         virtual public void LostFocus()

@@ -14,7 +14,7 @@ using VikingEngine.Voxels;
 
 namespace VikingEngine.LootFest.Players 
 {
-    partial class Player : AbsPlayer, IMessageHandlerParent
+    public partial class Player : AbsPlayer, IMessageHandlerParent
     {
 
 #region CONSTANTS
@@ -820,7 +820,7 @@ namespace VikingEngine.LootFest.Players
 
         public void updateCameraTargetChasing()
         {
-            for (int i = 0; i < Ref.GameTimePassed16ms; ++i)//if (Ref.TimePassed16ms)
+            for (int i = 0; i < Ref.GameTimePassed33ms; ++i)//if (Ref.TimePassed16ms)
             {
                 const float TargetInfront = 1f / AngleSamplesCount;
                 if (hero != null)

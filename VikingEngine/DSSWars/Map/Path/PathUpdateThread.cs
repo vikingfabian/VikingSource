@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
+using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.Voxels;
 
 namespace VikingEngine.DSSWars.Map.Path
@@ -16,9 +17,8 @@ namespace VikingEngine.DSSWars.Map.Path
         int startFaction;
         int endFaction;
 
-        public PathFindingPool pathFindingPool = new PathFindingPool();
-        public DetailPathFindingPool detailPathFindingPool = new DetailPathFindingPool();
-
+        //public LayerPathFindingPool layerPathFindingPool = new LayerPathFindingPool();
+        
         public List<AbsArmy> ArmiesColl_asyncupdate = new List<AbsArmy>();
 
         public PathUpdateThread(int index, int startFaction, int endFaction, System.Threading.ThreadPriority prio = System.Threading.ThreadPriority.BelowNormal)
@@ -40,7 +40,7 @@ namespace VikingEngine.DSSWars.Map.Path
 
             for (int i = startFaction; i <= endFaction; ++i)
             {
-                DssRef.world.factions.Array[i]?.asyncPathUpdate(index);
+               // DssRef.world.factions.Array[i]?.asyncPathUpdate(index);
             }
 
             return DssRef.state.exitThreads;
@@ -57,7 +57,7 @@ namespace VikingEngine.DSSWars.Map.Path
         {
             foreach (var p in DssRef.state.localPlayers)
             { 
-                p.asyncPlayerPathUpdate(time);
+                //p.asyncPlayerPathUpdate(time);
             }
 
             return DssRef.state.exitThreads;

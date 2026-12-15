@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Battle;
 using VikingEngine.DSSWars.Communication;
@@ -12,6 +13,7 @@ using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Interface.CutScene;
+using VikingEngine.DSSWars.Interface.HudPinUi;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.ToGG.MoonFall;
 
@@ -106,7 +108,7 @@ namespace VikingEngine.DSSWars.Event
                 return;
             }
 
-            int dominationCount = DssRef.storage.ruleset_instance.mapSize > MapSize.Small ? 5 : 3;
+            int dominationCount = DssRef.storage.ruleset_instance.mapSize.GetSizeCategory() > MapSizeCategory.Small ? 5 : 3;
             
             foreach (var p in DssRef.state.localPlayers)
             {
@@ -121,40 +123,53 @@ namespace VikingEngine.DSSWars.Event
                 float peaceStrength = p.pfaction.GetFaction().PotensialMilitaryStrength();
 
                 RelationsLoop loop = new RelationsLoop(p.pfaction);
+
                 while (loop.Next())
                 {
-                    
-
                     if (loop.OtherFaction(out var otherFaction) && otherFaction.isAlive)
                     {
-                       
                         var relation = loop.Relation();
 
-                            if (relation.Relation >= RelationType.RelationType3_Ally)
+                        //if (relation.Relation == RelationType.RelationTypeN2_Truce)
+                        //{
+                        //    lib.DoNothing();
+                        //}
+
+
+                        if (relation.Relation >= RelationType.RelationType3_Ally)
+                        {
+                            p.alliedFactions_build.Add(loop.OtherFaction_P());
+                            //allyCount++;
+                            if (otherFaction.factiontype == FactionType.BramblebrookHill ||
+                                otherFaction.factiontype == FactionType.Tumblehill)
                             {
-                                p.alliedFactions_build.Add(loop.OtherFaction_P());
-                                //allyCount++;
-                                if (otherFaction.factiontype == FactionType.BramblebrookHill ||
-                                    otherFaction.factiontype == FactionType.Tumblehill)
+                                hillFriends++;
+                            }
+                        }
+                        else if (relation.Relation <= RelationType.RelationTypeN2_Truce)
+                        {
+                            warCount++;
+                            warStrength += otherFaction.PotensialMilitaryStrength();
+
+                            if (HudPinManager.DisplayRelation(relation.Relation))
+                            {
+                                lock (p.hud.pins.relationPins)
                                 {
-                                    hillFriends++;
+                                    p.hud.pins.relationPins.Add(loop.OtherFaction_P());
                                 }
                             }
-                            else if (relation.Relation <= RelationType.RelationTypeN3_Mobilization)
-                            { 
-                                warCount++;
-                                warStrength += otherFaction.PotensialMilitaryStrength();
-                            }
+                        }
 
-                            if (relation.Relation < RelationType.RelationType1_Peace && relation.SpeakTerms != SpeakTerms.SpeakTermsN2_None)
-                            {
-                                worldPeace = false;
-                            }
-                            else
-                            {
-                                peaceStrength += otherFaction.PotensialMilitaryStrength();
-                            }
+                        if (relation.Relation < RelationType.RelationType1_Peace && relation.SpeakTerms != SpeakTerms.SpeakTermsN2_None)
+                        {
+                            worldPeace = false;
+                        }
+                        else
+                        {
+                            peaceStrength += otherFaction.PotensialMilitaryStrength();
+                        }
                     }
+
                 }
 
                 p.warCount = warCount;
@@ -183,9 +198,11 @@ namespace VikingEngine.DSSWars.Event
                 bool domination = true;
 
                 int missingCities = 0;
-                foreach (var city in DssRef.world.cities)
+                var citiesC = DssRef.world.cities.counter();
+                //foreach (var city in DssRef.world.cities)
+                while (citiesC.Next())
                 {
-                    if (!city.IsInitialized || (city.cityType > CityType.UnClaimed && city.pfaction != p.pfaction))
+                    if (!citiesC.sel.IsInitialized || (/*city.cityType > CityType.UnClaimed &&*/ citiesC.sel.pfaction != p.pfaction))
                     {
                         missingCities++;
                         if (missingCities > dominationCount)
@@ -895,15 +912,21 @@ namespace VikingEngine.DSSWars.Event
 
                 if (city != null)
                 {
-                    EcsStaticArrayCounter neighbors = city.CityNeighbors();
-                    while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (var cindex in city.neighborCities)
+                    CityCollection ncoll = city.Neighbors();
                     {
-                        var otherfaction = nCity.pfaction.GetFaction();
-                        if (DssRef.world.diplomacy.botMayStartWar(otherfaction, defender, 0))
+                        //EcsStaticArrayCounter neighbors = city.CityNeighbors();
+                        //while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (var cindex in city.neighborCities)
+                        foreach(var pnCity in ncoll.list)
                         {
-                            return otherfaction;
+                            City nCity = pnCity.City();
+                            var otherfaction = nCity.pfaction.GetFaction();
+                            if (DssRef.world.diplomacy.botMayStartWar(otherfaction, defender, 0))
+                            {
+                                return otherfaction;
+                            }
                         }
-                    }
+                    } City.ReturnToPool(ncoll);
+                        
                 }
             }
             return null;
@@ -922,16 +945,23 @@ namespace VikingEngine.DSSWars.Event
                     if (city != null)
                     {
                         //foreach (var cindex in city.neighborCities)
-                        EcsStaticArrayCounter neighbors = city.CityNeighbors();
-                        while (neighbors.Next(DssRef.world.cities, out City nCity))//
+                        CityCollection ncoll = city.Neighbors();
                         {
-                            var otherfaction = nCity.pfaction.GetFaction();
-                            if (otherfaction != attacker && otherfaction != defender &&
-                                DssRef.world.diplomacy.GetRelation(nCity.pfaction, defender.pfaction).Relation >= RelationType.RelationType2_Good)
+                            //    EcsStaticArrayCounter neighbors = city.CityNeighbors();
+                            //while (neighbors.Next(DssRef.world.cities, out City nCity))//
+                            //{
+                            foreach (var pnCity in ncoll.list)
                             {
-                                return otherfaction;
+                                City nCity = pnCity.City();
+                                var otherfaction = nCity.pfaction.GetFaction();
+                                if (otherfaction != attacker && otherfaction != defender &&
+                                    DssRef.world.diplomacy.GetRelation(nCity.pfaction, defender.pfaction).Relation >= RelationType.RelationType2_Good)
+                                {
+                                    return otherfaction;
+                                }
                             }
                         }
+                        City.ReturnToPool(ncoll);
                     }
                 }
             }
@@ -959,27 +989,32 @@ namespace VikingEngine.DSSWars.Event
 
                     if (city != null)
                     {
-                        //foreach (var cindex in city.neighborCities)
-                        EcsStaticArrayCounter neighbors = city.CityNeighbors();
-                        while (neighbors.Next(DssRef.world.cities, out City nCity))//
+                        CityCollection ncoll = city.Neighbors();
                         {
-                            //var otherfactionIx = nCity.pfaction;
-                            if (nCity.pfaction != city.pfaction &&
+                            //    EcsStaticArrayCounter neighbors = city.CityNeighbors();
+                            //while (neighbors.Next(DssRef.world.cities, out City nCity))//
+                            //{
+                            foreach (var pnCity in ncoll.list)
+                            {
+                                City nCity = pnCity.City();
+                                if (nCity.pfaction != city.pfaction &&
                                 nCity.pfaction.HasValue() &&
                                 !factionsChecked[nCity.pfaction.factionIndex])
-                            {
-                                var otherfaction = nCity.pfaction.GetFaction();
-                                if (DssRef.world.diplomacy.botMayStartWar(otherfaction, defender, 0))
                                 {
-                                    return otherfaction;
-                                }
-                                else
-                                {
-                                    factionsToCheck.Add(otherfaction);
-                                    factionsChecked[nCity.pfaction.factionIndex] = true;
+                                    var otherfaction = nCity.pfaction.GetFaction();
+                                    if (DssRef.world.diplomacy.botMayStartWar(otherfaction, defender, 0))
+                                    {
+                                        return otherfaction;
+                                    }
+                                    else
+                                    {
+                                        factionsToCheck.Add(otherfaction);
+                                        factionsChecked[nCity.pfaction.factionIndex] = true;
+                                    }
                                 }
                             }
                         }
+                        City.ReturnToPool(ncoll);
                     }
                 }
             }
@@ -1120,7 +1155,7 @@ namespace VikingEngine.DSSWars.Event
                 }
 
                 if (endReason != GameEndReason.TimesUp &&
-                    DssRef.difficulty.TotalDifficulty() >= SurviveLeaderBoard.Difficulty300)
+                    DssRef.difficulty.TotalDifficulty() >= SurviveLeaderBoard.DifficultyTier1)
                 {
                     new SurviveLeaderBoard(DssRef.time.TotalIngameTime());
                 }

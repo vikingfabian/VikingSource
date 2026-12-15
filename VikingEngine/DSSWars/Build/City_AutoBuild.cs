@@ -7,13 +7,13 @@ using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
+using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Delivery;
 using VikingEngine.DSSWars.EntityComponent;
-using VikingEngine.DSSWars.Map;
+using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Players.PlayerControls.Casual;
 using VikingEngine.DSSWars.Resource;
@@ -111,9 +111,9 @@ namespace VikingEngine.DSSWars.GameObject
                     safeGuardBuild = BuildAndExpandType.ArcherBarracks;
                 }
             }
-            else if (CityStructure.WorkInstance.fuelSpots < 2)
+            else if (CityStructureProcess.WorkInstance.fuelSpots < 2)
             {
-                ++CityStructure.WorkInstance.fuelSpots;
+                ++CityStructureProcess.WorkInstance.fuelSpots;
                 safeGuardBuild = BuildAndExpandType.RapeSeedFarm;
                 safeGuardBuildCount = 2;
             }
@@ -176,16 +176,16 @@ namespace VikingEngine.DSSWars.GameObject
                             towerType = BuildAndExpandType.StoneTower;
                             break;
                     }
-
-                    if (BuildLib.BuildOptions[(int)wallType].availableBlueprintResources(this))
+                    var buildOpt = BuildLib.BuildOptions[(int)wallType];
+                    if (buildOpt.availableBlueprintResources(this))
                     {
-                        ForXYEdgeLoop loop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(cityHallSubtilePos, currentWallRadius));
+                        ForXYEdgeLoop loop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(maptilePos, currentWallRadius));
                         while (loop.Next())
                         {
                             if (!(loop.AtBottom && loop.AtCenterX) && //place for opening
-                                MayAutoBuildHere(loop.Position) && work_isFreeTile(loop.Position))
+                                MayAutoBuildHere(loop.Position, buildOpt.groundRequirement, out var mustTerraform) && work_isFreeTile(loop.Position))
                             {
-                                workQue.Add(new WorkQueMember(WorkType.Build, (int)(loop.AtCorner ? towerType : wallType), 0, loop.Position, workTemplate.Get(WorkPriorityType.autoBuild).value, 0, 0));
+                                workQue.Add(new WorkQueMember(WorkType.Build, (int)(loop.AtCorner ? towerType : wallType), 0, WorkPriorityType.autoBuild, loop.Position, workTemplate.Get(WorkPriorityType.autoBuild).value, 0, 0));
                                 addCount--;
                                 if (addCount <= 0)
                                 {
@@ -204,10 +204,10 @@ namespace VikingEngine.DSSWars.GameObject
                 //TRAPPER
                 if (buildingStructure.SuggestedTrapperPos.X > 0)
                 {
-                    if (MayAutoBuildHere(buildingStructure.SuggestedTrapperPos) &&
+                    if (MayAutoBuildHere(buildingStructure.SuggestedTrapperPos, Map.MapLib.BuildingGroundRequirement.BuildLight, out _) &&
                         work_isFreeTile(buildingStructure.SuggestedTrapperPos))
                     {
-                        workQue.Add(new WorkQueMember(WorkType.Build, (int)BuildAndExpandType.TrapperHut, 0, buildingStructure.SuggestedTrapperPos, workTemplate.Get(WorkPriorityType.autoBuild).value, 0, 0));
+                        workQue.Add(new WorkQueMember(WorkType.Build, (int)BuildAndExpandType.TrapperHut, 0, WorkPriorityType.autoBuild, buildingStructure.SuggestedTrapperPos, workTemplate.Get(WorkPriorityType.autoBuild).value, 0, 0));
                         buildingStructure.SuggestedTrapperPos = IntVector2.Zero;
                     }
                 }
@@ -221,39 +221,40 @@ namespace VikingEngine.DSSWars.GameObject
             for (int i = 0; i < AutoBuildList.Count; ++i)
             {
                 var buildType = AutoBuildList[i];
+                var buildOpt = BuildLib.BuildOptions[(int)buildType];
+//#if DEBUG
+//                if (buildType == BuildAndExpandType.WorkerTent)
+//                {
+//                    lib.DoNothing();
 
-#if DEBUG
-                if (buildType == BuildAndExpandType.WorkerTent)
-                {
-                    lib.DoNothing();
-
-                }
-#endif
+//                }
+//#endif
 
                 bool foundPos = false;
-                IntVector2 pos = IntVector2.Zero;
+                AutoBuildPos pos = new AutoBuildPos();
 
                 if (this.buildingStructure.getCount(buildType) > 0)
                 {
-                    var prevPos = CityStructure.WorkInstance.buildingPosition.getPos(buildType);
+                    var prevPos = CityStructureProcess.WorkInstance.buildingPosition.getPos(buildType);
                     if (prevPos.X > 0)
                     {
-                        foundPos = findAdjacentFreeSpot(Auto_EdgeRandomizer, prevPos, ref pos);
+                        foundPos = findAdjacentFreeSpot(Auto_EdgeRandomizer, buildOpt.groundRequirement, prevPos, ref pos);
                     }
                 }
 
-                if (!foundPos && CityStructure.WorkInstance.NextEmptyLand(this, Ref.peRnd.Int(32), out pos))
+                if (!foundPos && CityStructureProcess.WorkInstance.NextEmptyLand(this, Ref.peRnd.Int(32), buildOpt.groundRequirement, out pos))
                 {
                     foundPos = true;
                 }
 
                 if (foundPos)
                 {
-                    if (BuildLib.BuildOptions[(int)buildType].availableBlueprintResources_ignorewater(this) &&
-                        work_isFreeTile(pos))
+                    if (buildOpt.availableBlueprintResources_ignorewater(this) &&
+                        terraformBlueprintAvailable(pos.terraform) &&
+                        work_isFreeTile(pos.pos))
                     {
                         byte prio = buildType == safeGuardBuild ? WorkTemplate.MaxPrio : workTemplate.Get(WorkPriorityType.autoBuild).value;
-                        workQue.Add(new WorkQueMember(WorkType.Build, (int)buildType, 0, pos, workTemplate.Get(WorkPriorityType.autoBuild).value, 0, 0));
+                        workQue.Add(new WorkQueMember(WorkType.Build, (int)buildType, 0, WorkPriorityType.autoBuild, pos.pos, workTemplate.Get(WorkPriorityType.autoBuild).value, 0, 0));
                     }
                 }
                 else
@@ -261,6 +262,19 @@ namespace VikingEngine.DSSWars.GameObject
                     break;
                 }
             }
+        }
+
+        public bool terraformBlueprintAvailable(GroundType? terraform)
+        {
+            if (terraform.HasValue)
+            {
+                var bp = GroundPropertiesLib.Get(terraform.Value).TerraformToCost;
+                if (bp != null)
+                {
+                    return bp.available(this);
+                }
+            }
+            return true;
         }
 
         /// <summary>
@@ -381,7 +395,7 @@ namespace VikingEngine.DSSWars.GameObject
             }
         }
 
-        bool findAdjacentFreeSpot(ForXYEdgeLoopRandomPicker edgeRandomizer, IntVector2 center, ref IntVector2 result)
+        bool findAdjacentFreeSpot(ForXYEdgeLoopRandomPicker edgeRandomizer, BuildingGroundRequirement groundRequirement, IntVector2 center, ref AutoBuildPos result)
         {
             for (int r = 1; r <= 2; r++)
             {
@@ -389,9 +403,9 @@ namespace VikingEngine.DSSWars.GameObject
 
                 while (edgeRandomizer.Next())
                 {
-                    if (MayAutoBuildHere(edgeRandomizer.Position))
+                    if (MayAutoBuildHere(edgeRandomizer.Position, groundRequirement, out var mustTerraform))
                     {
-                        result = edgeRandomizer.Position;
+                        result = new AutoBuildPos() { pos = edgeRandomizer.Position, terraform = mustTerraform };
                         return true;
                     }
                 }
@@ -406,7 +420,7 @@ namespace VikingEngine.DSSWars.GameObject
             AutoBuild_available.Clear();
             AutoBuild_RandomBuild.clear();
 
-            BuildLib.AvailableBuildTypes(AutoBuild_available, this, true);
+            AvailableBuildTypes.Available(AutoBuild_available, this, true);
 
             int pickCount = lib.SmallestValue(AutoBuild_available.Count, 4);
 
@@ -545,6 +559,7 @@ namespace VikingEngine.DSSWars.GameObject
                     case BuildAndExpandType.WarmachineBarracks:
                     case BuildAndExpandType.GunBarracks:
                     case BuildAndExpandType.CannonBarracks:
+                    case BuildAndExpandType.AnimalTrainer:
                         maxCount = 2;
                         chance = automationFocus == AutomationFocus.Military ? 100 : 5;
                         break;
@@ -751,16 +766,19 @@ namespace VikingEngine.DSSWars.GameObject
                         maxCount = 1;
                         break;
 
+                    //case BuildAndExpandType.WaterWell:
+                    //    chance = 10;
+                    //    break;
                     case BuildAndExpandType.WaterResovoir:
                         chance = 10;
                         break;
 
 
-                    //case BuildAndExpandType.HenPen:
-                    //case BuildAndExpandType.PigPen:
-                        
-                    //    break;
-                       
+                        //case BuildAndExpandType.HenPen:
+                        //case BuildAndExpandType.PigPen:
+
+                        //    break;
+
 
                 }
 
@@ -796,7 +814,7 @@ namespace VikingEngine.DSSWars.GameObject
 
                 bool hasCopperRequirement(int copperRequirement)
                 {
-                    if (!DssRef.storage.ruleset_instance.centralGold)
+                    if (!DssRef.storage.ruleset_instance.module_physicalGold)
                     {
                         copperRequirement /= 4;
                     }
@@ -829,9 +847,9 @@ namespace VikingEngine.DSSWars.GameObject
 
                 ItemProperties properties = ItemPropertyColl.Get(item);
 
-                if (properties.work != WorkPriorityType.NUM_NONE)
+                if (properties.work1 != WorkPriorityType.NUM_NONE)
                 {
-                    if (workTemplate.Get(properties.work).value == WorkTemplate.NoPrio)
+                    if (workTemplate.Get(properties.work1).value == WorkTemplate.NoPrio)
                     {
                         return false;
                     }
@@ -959,6 +977,8 @@ namespace VikingEngine.DSSWars.GameObject
             workTemplate.setWorkPrio(WorkPriorityType.collectClay, 3);
 
             // Mining
+            workTemplate.setWorkPrio(WorkPriorityType.landSurveyingInsideBorders, 2);
+            workTemplate.setWorkPrio(WorkPriorityType.landSurveyingOutsideBorders, 1);
             workTemplate.setWorkPrio(WorkPriorityType.miningSalt, 2);
             workTemplate.setWorkPrio(WorkPriorityType.miningIron, 3);
             workTemplate.setWorkPrio(WorkPriorityType.miningTin, 2);

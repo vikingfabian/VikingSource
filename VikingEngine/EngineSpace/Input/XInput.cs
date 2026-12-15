@@ -38,11 +38,11 @@ namespace VikingEngine.Input
             Buttons.LeftThumbstickRight,
         };
 
-        public static List2<XController> controllers;
+        public static List2_old<XController> controllers;
 
         public static void Init()
         {
-            controllers = new List2<XController>(GamePad.MaximumGamePadCount);
+            controllers = new List2_old<XController>(GamePad.MaximumGamePadCount);
 
             Update();                
         }
@@ -254,9 +254,9 @@ namespace VikingEngine.Input
             }
         }
     }
-    
 
-    class ThumbStick
+
+    public class ThumbStick
     {
         JoyStickValue value = new JoyStickValue();
         DirXYstepping stepping = new DirXYstepping();
@@ -278,7 +278,7 @@ namespace VikingEngine.Input
         public IntVector2 Stepping => value.Stepping;
     }
 
-    struct DirXYstepping
+    public struct DirXYstepping
     {
         public DirectionalStepping x;
         public DirectionalStepping y;
@@ -293,7 +293,7 @@ namespace VikingEngine.Input
         }
     }
 
-    struct DirectionalStepping
+    public struct DirectionalStepping
     {
         float accumulation;
         bool keyDown;

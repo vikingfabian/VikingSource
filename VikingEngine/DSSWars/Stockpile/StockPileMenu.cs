@@ -22,16 +22,26 @@ namespace VikingEngine.DSSWars.Resource
 {
     class StockPileMenu
     {
-        static readonly List<float> StockPileControls = new List<float> { 100, 1000 };
+        static readonly List<float> DragButtonOptions = new List<float> { 100, 1000 };
 
         RichBoxContent content;
         City city; 
         Faction faction;
+
+        //bool isCityProfile = false;
+
         public StockPileMenu(RichBoxContent content, City city, Faction faction)
         { 
             this.content = content;
             this.city = city;
             this.faction = faction;
+        }
+
+        public void cityProfileHud(ItemResourceType resourceType, int resourceIndex)
+        {
+            //isCityProfile = true;
+
+            stockpile(null, resourceType, resourceIndex);
         }
 
         public void toHud(LocalPlayer player, ResourceGroupType tab)
@@ -43,20 +53,26 @@ namespace VikingEngine.DSSWars.Resource
                 case ResourceGroupType.Resources:
                     //content.h2(DssRef.lang.Resource_Tab_Stockpile, HudLib.TitleColor_Head);
                     groupType = ResourceGroupType.Resources;
-                    stockpile(player, ItemResourceType.Wood_Group);
+                    stockpile(player, ItemResourceType.Water_G);
+                    stockpile(player, ItemResourceType.Wood_G);
+                    stockpile(player, ItemResourceType.FineWood_G);
+                    stockpile(player, ItemResourceType.Fuel_G);
                     stockpile(player, ItemResourceType.Stone_G);
                     stockpile(player, ItemResourceType.Clay);
                     stockpile(player, ItemResourceType.Brick);
-                    stockpile(player, ItemResourceType.RawFood_Group);
+                    stockpile(player, ItemResourceType.SkinLinen_G);
+                    stockpile(player, ItemResourceType.Meat);
+                    stockpile(player, ItemResourceType.RawFood_G);
                     stockpile(player, ItemResourceType.Salt);
-                    stockpile(player, ItemResourceType.SkinLinen_Group);
+                    
                     content.newParagraph();
-
-                    stockpile(player, ItemResourceType.Food_G);
-                    stockpile(player, ItemResourceType.ConservedFood);
-                    stockpile(player, ItemResourceType.Fuel_G);
-                    stockpile(player, ItemResourceType.Beer);
-                    stockpile(player, ItemResourceType.CoolingFluid);
+                    if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                    {
+                        stockpile(player, ItemResourceType.Food_G);
+                        stockpile(player, ItemResourceType.ConservedFood);
+                        stockpile(player, ItemResourceType.Beer);
+                        stockpile(player, ItemResourceType.CoolingFluid);
+                    }
                     content.newParagraph();
 
                     stockpile(player, ItemResourceType.Container);
@@ -263,7 +279,7 @@ namespace VikingEngine.DSSWars.Resource
                                 else
                                 {
                                     ref GroupedResource resources = ref faction.GetRefResourceOverview(item);
-                                    resources.capacity = value;
+                                    resources.capacity = (ushort)value;
                                     resources.setLimit(value);
                                 }
                             }
@@ -321,16 +337,34 @@ namespace VikingEngine.DSSWars.Resource
 
         }
 
-        void stockpile(LocalPlayer player, ItemResourceType item)
+        void stockpile(LocalPlayer player, ItemResourceType item, int? profileResourceIndex = null)
         {
             //GroupedResource res;
             IconName.Item(item, out SpriteName itemIcon, out string itemName);
 
-            content.newLine();
-
+            if (profileResourceIndex==null)
+            {
+                content.newLine();
+            }
             GroupedResource groupedResource;
             BoolGetSet_Tag useLimitProperty;
-            if (city != null)
+
+            if (profileResourceIndex.HasValue)
+            {
+                var resProfile = DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value];
+                groupedResource = resProfile.resource;
+                useLimitProperty = (object tag, bool set, bool value) =>
+                {
+                    if (set)
+                    {
+                        resProfile.resource.useStockLimit = !resProfile.resource.useStockLimit;
+                        DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value] = resProfile;
+                    }
+                    return resProfile.resource.useStockLimit;
+                };
+                
+            }
+            else if (city != null)
             {
                 groupedResource = city.GetGroupedResource(item);
 
@@ -379,7 +413,7 @@ namespace VikingEngine.DSSWars.Resource
 
             if (groupedResource.useStockLimit)
             {
-                stockPileEdit(content, item, groupedResource);
+                stockPileEdit(content, item, groupedResource, profileResourceIndex);
             }
             else
             {
@@ -419,11 +453,26 @@ namespace VikingEngine.DSSWars.Resource
             public GroupedResource res;
         }
 
-        void stockPileEdit(RichBoxContent content, ItemResourceType item, GroupedResource res)
+        void stockPileEdit(RichBoxContent content, ItemResourceType item, GroupedResource res, int? profileResourceIndex)
         {
             IntGetSetTag property;
             int max;
-            if (city != null)
+
+            if (profileResourceIndex.HasValue)
+            {
+                var resProfile = DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value];
+                max = DssConst.StockPileMaxBound;
+                property = (object tag, bool set, int value) =>
+                {
+                    if (set)
+                    {
+                        resProfile.resource.stockPileLimit = (ushort)value;
+                        DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value] = resProfile;
+                    }
+                    return resProfile.resource.stockPileLimit;
+                };
+            }
+            else if (city != null)
             {
                 max = city.GetGroupedResource(item).capacity;
                 property = (object tag, bool set, int value) =>
@@ -432,7 +481,7 @@ namespace VikingEngine.DSSWars.Resource
                     var res = city.GetGroupedResource(item);
                     if (set)
                     {
-                        res.stockPileLimit = value;
+                        res.stockPileLimit = (ushort)value;
                         city.SetGroupedResource(item, res);
                     }
                     return res.stockPileLimit;
@@ -446,7 +495,7 @@ namespace VikingEngine.DSSWars.Resource
                     ref var res = ref faction.GetRefResourceOverview(item);
                     if (set)
                     {
-                        res.stockPileLimit = value;
+                        res.stockPileLimit = (ushort)value;
                         //todo set all cities
                     }
 
@@ -454,7 +503,7 @@ namespace VikingEngine.DSSWars.Resource
                 };
             }
 
-            RbDragButton.RbDragButtonGroup(content, StockPileControls, new DragButtonSettings(DssConst.StockPileMinBound, max, 100),
+            RbDragButton.RbDragButtonGroup(content, DragButtonOptions, new DragButtonSettings(DssConst.StockPileMinBound, max, 100),
                 property, true);
         }
     }

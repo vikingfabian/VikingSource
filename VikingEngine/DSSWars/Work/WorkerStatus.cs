@@ -1,14 +1,18 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.Resource;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
-using VikingEngine.DSSWars.Map;
+using VikingEngine.DSSWars.Map.MapData;
+using VikingEngine.DSSWars.Map.MapLib;
+using VikingEngine.DSSWars.Map.MapProcess;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.XP;
@@ -25,13 +29,17 @@ namespace VikingEngine.DSSWars.Work
     {
         static readonly IntervalF EnergyBounds = new IntervalF(DssConst.Worker_Starvation, DssConst.Worker_MaxEnergy);
 
-        public int XpEntityIndex;
+        
         //public WorkExperienceType xpType1, xpType2, xpType3;
         ////5 levels, using 50xp each
         //public byte xp1, xp2, xp3;
         public byte workBonus;
 
         public WorkType work;
+
+        public WorkPriorityType workPriorityType;
+
+        public int XpEntityIndex;
         public int workSubType;
         public int orderId;
 
@@ -104,8 +112,8 @@ namespace VikingEngine.DSSWars.Work
                 int secondsPassed = Convert.ToInt32(processTimeStartStampSec - Ref.TotalGameTimeSec);
                 w.Write(Bound.Byte(secondsPassed / TimeNetShareDiv));
                 w.Write(Bound.Byte((int)processTimeLengthSec / TimeNetShareDiv));
-                (subTileEnd - city.cityHallSubtilePos).writeShort(w);
-                (subTileStart - city.cityHallSubtilePos).writeShort(w);
+                (subTileEnd - city.maptilePos).writeShort(w);
+                (subTileStart - city.maptilePos).writeShort(w);
             }
         }
         public void readGameState(City city, System.IO.BinaryReader r, bool netPacket, int subversion)
@@ -123,8 +131,8 @@ namespace VikingEngine.DSSWars.Work
                 int secondsPassed = r.ReadByte() * TimeNetShareDiv;
                 processTimeStartStampSec = Ref.TotalGameTimeSec - secondsPassed;
                 processTimeLengthSec = r.ReadByte() * TimeNetShareDiv;
-                subTileEnd = IntVector2.FromReadShort(r) + city.cityHallSubtilePos;
-                subTileStart = IntVector2.FromReadShort(r) + city.cityHallSubtilePos;
+                subTileEnd = IntVector2.FromReadShort(r) + city.maptilePos;
+                subTileStart = IntVector2.FromReadShort(r) + city.maptilePos;
             }
         }
 
@@ -159,6 +167,8 @@ namespace VikingEngine.DSSWars.Work
                     return DssRef.lang.Hud_Idle;
                 case WorkType.Mine:
                     return DssRef.lang.Work_Mining;
+                case WorkType.Explore:
+                    return DssRef.todoLang.Work_LandSurvey;
                 case WorkType.PickUpProduce:
                 case WorkType.PickUpResource:
                     return DssRef.lang.WorkerStatus_PickUpResource;
@@ -185,22 +195,26 @@ namespace VikingEngine.DSSWars.Work
             switch (work)
             {
                 case WorkType.TrossCityTrade:
-                    var toCity = DssRef.world.tileGrid.Get(subTileEnd / WorldData.TileSubDivitions).City();
+                    var toCity = DssRef.world.sumtileGrid.Get(WP.MaptileToSumTile( subTileEnd)).pcity.City();
 
-                    ItemResourceType foodType = (ItemResourceType)workSubType;
-                    //if (toCity.GetGroupedResource(EntityComponent.CityResoureIndex.ConservedFood).amount >= ItemPropertyColl.DefaultCarry)
-                    //{
-                    //    foodType = ItemResourceType.ConservedFood;
-                    //}
-                    //else
-                    //{ 
-                    //    foodType= ItemResourceType.Food_G;
-                    //}
+                    if (toCity != null)
+                    {
+                        ItemResourceType foodType = (ItemResourceType)workSubType;
+                        //if (toCity.GetGroupedResource(EntityComponent.CityResoureIndex.ConservedFood).amount >= ItemPropertyColl.DefaultCarry)
+                        //{
+                        //    foodType = ItemResourceType.ConservedFood;
+                        //}
+                        //else
+                        //{ 
+                        //    foodType= ItemResourceType.Food_G;
+                        //}
 
-                    ItemResource recieved = toCity.MakeTrade(foodType, carry.amount, DssConst.Worker_TrossWorkerCarryWeight);
-                    carry = recieved;
+                        ItemResource recieved = toCity.MakeTrade(foodType, carry.amount, DssConst.Worker_TrossWorkerCarryWeight);
+                        carry = recieved;
 
-                    createWorkOrder(WorkType.TrossReturnToArmy, 0, 0, WorkExperienceType.NUM_NONE, -1, WP.ToSubTilePos_Centered(army.tilePos), null);
+                        createWorkOrder(WorkType.TrossReturnToArmy, 0, 0, WorkExperienceType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, army.maptilePos, null);
+                    }
+                    //createWorkOrder(WorkType.TrossReturnToArmy, 0, 0, WorkExperienceType.NUM_NONE, -1, army.maptilePos, null);
                     break;
                 case WorkType.TrossReturnToArmy:
                     if (carry.type == ItemResourceType.ConservedFood)
@@ -392,7 +406,7 @@ namespace VikingEngine.DSSWars.Work
                 return;
             }
 
-            ref SubTile subTile = ref DssRef.world.subTileGrid.GetRef(subTileEnd);
+            ref MapTile1_1 subTile = ref DssRef.world.subTileGrid.GetRef(subTileEnd);
 
             bool tryRepeatWork = false;
 
@@ -423,6 +437,7 @@ namespace VikingEngine.DSSWars.Work
                         var me = this;
                                                 
                         useBlueprint.craftItemResult(out int amount1, out ItemResourceType item1, out int amount2, out ItemResourceType item2);
+                        city.unreserveItems(useBlueprint);
 
                         if (item1 != workitem)
                         {
@@ -469,7 +484,7 @@ namespace VikingEngine.DSSWars.Work
 
                                         void increaseMeat(ref ItemResourceType item, ref int amount)
                                         {
-                                            if (item == ItemResourceType.RawFood_Group)
+                                            if (item == ItemResourceType.RawFood_G)
                                             {
                                                 amount *= 2;
                                             }
@@ -482,7 +497,7 @@ namespace VikingEngine.DSSWars.Work
 
                                         void increaseSkin(ref ItemResourceType item, ref int amount)
                                         {
-                                            if (item == ItemResourceType.SkinLinen_Group)
+                                            if (item == ItemResourceType.SkinLinen_G)
                                             {
                                                 amount *= 2;
                                             }
@@ -496,7 +511,7 @@ namespace VikingEngine.DSSWars.Work
 
                                         void increaseSkin(ref ItemResourceType item, ref int amount)
                                         {
-                                            if (item == ItemResourceType.SkinLinen_Group)
+                                            if (item == ItemResourceType.SkinLinen_G)
                                             {
                                                 amount = MathExt.MultiplyInt(amount, 1.5);
                                             }
@@ -654,11 +669,11 @@ namespace VikingEngine.DSSWars.Work
 
                         if (alwaysNeedMore || city.GetGroupedResource(workitem).needMore())
                         {
-                            if (bp1.hasResources(city))
+                            if (bp1.available(city))
                             {
                                 tryRepeatWork = true;
                             }
-                            else if (bp2 != null && bp2.hasResources(city))
+                            else if (bp2 != null && bp2.available(city))
                             {
                                 tryRepeatWork = true;
                             }
@@ -678,7 +693,7 @@ namespace VikingEngine.DSSWars.Work
 
                 case WorkType.GatherFoil:
                     {
-                        //Resource.ItemResourceType resourceType;
+                        
                         TerrainSubFoilType foilType = subTile.GetFoilType();
                         switch (foilType)
                         {
@@ -696,80 +711,9 @@ namespace VikingEngine.DSSWars.Work
                                 gatherWood(Resource.ItemResourceType.DryWood, ref subTile, city);
                                 gainXp = WorkExperienceType.WoodWork;
                                 break;
-
-                            case TerrainSubFoilType.TreeApple:
-                            case TerrainSubFoilType.TreeBanana:
-                                carry = new Resource.ItemResource(
-                                        ItemResourceType.Food_G,
-                                        subTile.terrainQuality,
-                                        Convert.ToInt32(processTimeLengthSec),
-                                        farmGrowthMultiplier(DssConst.OrchidFoodAmount, city/*, false*/));
-
-                                subTile.terrainAmount = TerrainContent.OrchardPlucked;
-
-                                gainXp = WorkExperienceType.Farm;
-                                break;
-
-                            case TerrainSubFoilType.WheatFarm:
-                            case TerrainSubFoilType.WheatFarmUpgraded:
-                                carry = new Resource.ItemResource(
-                                        ItemResourceType.Wheat,
-                                        subTile.terrainQuality,
-                                        Convert.ToInt32(processTimeLengthSec),
-                                        farmGrowthMultiplier(DssConst.WheatFoodAmount, city/*, foilType == TerrainSubFoilType.WheatFarmUpgraded*/));
-
-                                subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
-
-                                gainXp = WorkExperienceType.Farm;
-                                break;
-
-                            case TerrainSubFoilType.LinenFarm:
-                            case TerrainSubFoilType.LinenFarmUpgraded:
-
-                                carry = new Resource.ItemResource(
-                                        ItemResourceType.Linen,
-                                        subTile.terrainQuality,
-                                        Convert.ToInt32(processTimeLengthSec),
-                                        farmGrowthMultiplier(DssConst.LinenHarvestAmount, city/*, foilType == TerrainSubFoilType.LinenFarmUpgraded*/));
-
-                                subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
-                                //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
-
-                                gainXp = WorkExperienceType.Farm;
-                                break;
-
-                            case TerrainSubFoilType.RapeSeedFarm:
-                            case TerrainSubFoilType.RapeSeedFarmUpgraded:
-                                carry = new Resource.ItemResource(
-                                        ItemResourceType.Rapeseed,
-                                        subTile.terrainQuality,
-                                        Convert.ToInt32(processTimeLengthSec),
-                                        farmGrowthMultiplier(DssConst.RapeSeedFuelAmount, city/*, foilType == TerrainSubFoilType.RapeSeedFarmUpgraded*/));
-
-                                subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
-                                //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
-
-
-                                gainXp = WorkExperienceType.Farm;
-                                break;
-
-                            case TerrainSubFoilType.HempFarm:
-                            case TerrainSubFoilType.HempFarmUpgraded:
-                                carry = new Resource.ItemResource(
-                                        ItemResourceType.Hemp,
-                                        subTile.terrainQuality,
-                                        Convert.ToInt32(processTimeLengthSec),
-                                        farmGrowthMultiplier(DssConst.HempLinenAndFuelAmount, city/*, foilType == TerrainSubFoilType.HempFarmUpgraded*/));
-
-                                subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
-                                //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
-
-                                gainXp = WorkExperienceType.Farm;
-                                break;
-
-                            case TerrainSubFoilType.StoneBlock:
-                            case TerrainSubFoilType.Stones:
-                                int amount = 4;
+                            case TerrainSubFoilType.LargeStones:
+                            case TerrainSubFoilType.SmallStones:
+                                int amount = ItemPropertyColl.CarryStones;
                                 if (workBonus > 0)
                                 {
                                     amount = MathExt.AddPercentage(amount, workBonus);
@@ -780,21 +724,12 @@ namespace VikingEngine.DSSWars.Work
                                     amount *= 2;
                                 }
 
-                                carry = new ItemResource(ItemResourceType.Stone_G, amount, Convert.ToInt32(processTimeLengthSec), ItemPropertyColl.CarryStones);
+                                carry = new ItemResource(ItemResourceType.Stone_G, amount/*, Convert.ToInt32(processTimeLengthSec), ItemPropertyColl.CarryStones*/);
 
                                 gainXp = WorkExperienceType.StoneCutter;
                                 break;
 
-                            case TerrainSubFoilType.BogIron:
-                                carry = new ItemResource(ItemResourceType.IronOre_G, 1, Convert.ToInt32(processTimeLengthSec), TerrainContent.DefaultMineAmount);
-
-                                gainXp = WorkExperienceType.Mining;
-                                break;
-                            case TerrainSubFoilType.ClayPit:
-                                carry = new ItemResource(ItemResourceType.Clay, 1, Convert.ToInt32(processTimeLengthSec), TerrainContent.DefaultMineAmount);
-
-                                gainXp = WorkExperienceType.StoneCutter;
-                                break;
+                           
 
                         }
 
@@ -802,13 +737,91 @@ namespace VikingEngine.DSSWars.Work
                     }
                     break;
 
+                case WorkType.GatherFarm:
+
+                    TerrainSubFarmType farmType = subTile.GetFarmType();
+                    switch (farmType)
+                    {
+                        
+                        case TerrainSubFarmType.TreeApple:
+                        case TerrainSubFarmType.TreeBanana:
+                            carry = new Resource.ItemResource(
+                                    ItemResourceType.Food_G,
+                                    //subTile.terrainQuality,
+                                    //Convert.ToInt32(processTimeLengthSec),
+                                    farmGrowthMultiplier(DssConst.OrchidFoodAmount, city/*, false*/));
+
+                            subTile.terrainAmount = TerrainContent.OrchardPlucked;
+
+                            gainXp = WorkExperienceType.Farm;
+                            break;
+
+                        case TerrainSubFarmType.WheatFarm:
+                        case TerrainSubFarmType.WheatFarmUpgraded:
+                            carry = new Resource.ItemResource(
+                                    ItemResourceType.Wheat,
+                                    //subTile.terrainQuality,
+                                    //Convert.ToInt32(processTimeLengthSec),
+                                    farmGrowthMultiplier(DssConst.WheatFoodAmount, city/*, foilType == TerrainSubFarmType.WheatFarmUpgraded*/));
+
+                            subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
+
+                            gainXp = WorkExperienceType.Farm;
+                            break;
+
+                        case TerrainSubFarmType.LinenFarm:
+                        case TerrainSubFarmType.LinenFarmUpgraded:
+
+                            carry = new Resource.ItemResource(
+                                    ItemResourceType.Linen,
+                                    //subTile.terrainQuality,
+                                    //Convert.ToInt32(processTimeLengthSec),
+                                    farmGrowthMultiplier(DssConst.LinenHarvestAmount, city/*, foilType == TerrainSubFarmType.LinenFarmUpgraded*/));
+
+                            subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
+                            //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
+
+                            gainXp = WorkExperienceType.Farm;
+                            break;
+
+                        case TerrainSubFarmType.RapeSeedFarm:
+                        case TerrainSubFarmType.RapeSeedFarmUpgraded:
+                            carry = new Resource.ItemResource(
+                                    ItemResourceType.Rapeseed,
+                                    //subTile.terrainQuality,
+                                    //Convert.ToInt32(processTimeLengthSec),
+                                    farmGrowthMultiplier(DssConst.RapeSeedFuelAmount, city/*, foilType == TerrainSubFarmType.RapeSeedFarmUpgraded*/));
+
+                            subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
+                            //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
+
+
+                            gainXp = WorkExperienceType.Farm;
+                            break;
+
+                        case TerrainSubFarmType.HempFarm:
+                        case TerrainSubFarmType.HempFarmUpgraded:
+                            carry = new Resource.ItemResource(
+                                    ItemResourceType.Hemp,
+                                    //subTile.terrainQuality,
+                                    //Convert.ToInt32(processTimeLengthSec),
+                                    farmGrowthMultiplier(DssConst.HempLinenAndFuelAmount, city/*, foilType == TerrainSubFarmType.HempFarmUpgraded*/));
+
+                            subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
+                            //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
+
+                            gainXp = WorkExperienceType.Farm;
+                            break;
+                    }
+                    break;
+
                 case WorkType.Plant:
                     bool available;
                     int waterCost;
-                    switch ((TerrainSubFoilType)subTile.subTerrain)
+                    switch ((TerrainSubFarmType)subTile.subTerrain)
                     {                       
-                        case TerrainSubFoilType.TreeApple:
-                        case TerrainSubFoilType.TreeBanana:
+                        case TerrainSubFarmType.TreeApple:
+                        case TerrainSubFarmType.TreeBanana:
                             available = subTile.terrainAmount == TerrainContent.OrchardPlucked;
                             waterCost = DssConst.OrchardWaterCost;
                             break;
@@ -821,8 +834,8 @@ namespace VikingEngine.DSSWars.Work
                     if (available)
                     {
                         subTile.terrainAmount++;
-                        city.res_water.amount -= waterCost;
-
+                        //city.res_water.amount -= waterCost;
+                        city.payResource(CityResourceIndex.water, waterCost, true);
                         gainXp = WorkExperienceType.Farm;                        
                     }
                     break;
@@ -839,7 +852,7 @@ namespace VikingEngine.DSSWars.Work
 
                             if (chunk.count <= 0)
                             {
-                                EditSubTile editTile = new EditSubTile(city.pfaction, true, subTileEnd, subTile, false, false, true);
+                                EditSubTile editTile = new EditSubTile(city.pfaction, true, subTileEnd, subTile, false, false, false, true, false);
                                 editTile.value.collectionPointer = -1;
 
                                 if (subTile.mainTerrain == TerrainMainType.Resourses)
@@ -859,57 +872,55 @@ namespace VikingEngine.DSSWars.Work
 
                 case WorkType.PickUpProduce:
                     {
-                        var building = (TerrainBuildingType)subTile.subTerrain;
-
                         AnimalPenGrowth size;
                         Resource.ItemResourceType resourceType;
                         breedingRndResult(city, out bool upgrade, out bool downgrade);
 
-                        switch (building)
+                        switch ((TerrainSubAnimalPenType)subTile.subTerrain)
                         {
                             default:
-                            case TerrainBuildingType.FowlHabitat:
+                            case TerrainSubAnimalPenType.FowlHabitat:
                                 resourceType = Resource.ItemResourceType.Fowl;                                
                                 size = TerrainContent.FowlGrowth;
                                 break;
 
-                            case TerrainBuildingType.BoarHabitat:
+                            case TerrainSubAnimalPenType.BoarHabitat:
                                 resourceType = Resource.ItemResourceType.Boar;
                                 size = TerrainContent.BoarGrowth;
                                 break;
 
-                            case TerrainBuildingType.OxHabitat:
+                            case TerrainSubAnimalPenType.OxHabitat:
                                 resourceType = Resource.ItemResourceType.Oxen;
                                 size = TerrainContent.OxenGrowth;
                                 break;
 
-                            case TerrainBuildingType.DogHabitat:
+                            case TerrainSubAnimalPenType.DogHabitat:
                                 resourceType = Resource.ItemResourceType.Dog;
                                 size = TerrainContent.DogGrowth;
                                 break;
 
-                            case TerrainBuildingType.PonyHabitat:
+                            case TerrainSubAnimalPenType.PonyHabitat:
                                 resourceType = Resource.ItemResourceType.Pony;
                                 size = TerrainContent.PonyGrowth;
                                 break;
 
-                            case TerrainBuildingType.WolfHabitat:
+                            case TerrainSubAnimalPenType.WolfHabitat:
                                 resourceType = Resource.ItemResourceType.Wolf;
                                 size = TerrainContent.WolfGrowth;
                                 break;
 
-                            case TerrainBuildingType.CatHabitat:
+                            case TerrainSubAnimalPenType.CatHabitat:
                                 resourceType = Resource.ItemResourceType.WildCat;
                                 size = TerrainContent.WildCatGrowth;
                                 break;
 
-                            case TerrainBuildingType.ElephantHabitat:
+                            case TerrainSubAnimalPenType.ElephantHabitat:
                                 resourceType = Resource.ItemResourceType.Elephant;
                                 size = TerrainContent.ElephantGrowth;
                                 break;
 
 
-                            case TerrainBuildingType.FowlPen:
+                            case TerrainSubAnimalPenType.FowlPen:
                                 if (upgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Hen;
@@ -921,7 +932,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.FowlGrowth;
                                 break;
 
-                            case TerrainBuildingType.HenPen:
+                            case TerrainSubAnimalPenType.HenPen:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Fowl;
@@ -934,7 +945,7 @@ namespace VikingEngine.DSSWars.Work
                                 break;
 
                             
-                            case TerrainBuildingType.BoarPen:
+                            case TerrainSubAnimalPenType.BoarPen:
                                 if (upgrade)
                                 {
                                     if (city.cityBiome == CityBiome.Mountain)
@@ -953,7 +964,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.BoarGrowth;
                                 break;
 
-                            case TerrainBuildingType.PigPen:
+                            case TerrainSubAnimalPenType.PigPen:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Boar;
@@ -965,7 +976,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.PigGrowth;
                                 break;
 
-                            case TerrainBuildingType.OxenPen:
+                            case TerrainSubAnimalPenType.OxenPen:
                                 if (upgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.KineOxen;
@@ -977,7 +988,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.OxenGrowth;
                                 break;
 
-                            case TerrainBuildingType.KineOxenPen:
+                            case TerrainSubAnimalPenType.KineOxenPen:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Oxen;
@@ -989,7 +1000,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.KineOxenGrowth;
                                 break;
 
-                            case TerrainBuildingType.DogCage:
+                            case TerrainSubAnimalPenType.DogCage:
                                 if (upgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Hound;
@@ -1001,7 +1012,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.DogGrowth;
                                 break;
 
-                            case TerrainBuildingType.HoundCage:
+                            case TerrainSubAnimalPenType.HoundCage:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Dog;
@@ -1013,7 +1024,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.HoundGrowth;
                                 break;
 
-                            case TerrainBuildingType.PonyPen:
+                            case TerrainSubAnimalPenType.PonyPen:
                                 if (upgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Horse;
@@ -1024,7 +1035,7 @@ namespace VikingEngine.DSSWars.Work
                                 }
                                 size = TerrainContent.PonyGrowth;
                                 break;
-                            case TerrainBuildingType.HorsePen:
+                            case TerrainSubAnimalPenType.HorsePen:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Pony;
@@ -1047,7 +1058,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.HorseGrowth;
                                 break;
 
-                            case TerrainBuildingType.WarHorsePen:
+                            case TerrainSubAnimalPenType.WarHorsePen:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Horse;
@@ -1059,7 +1070,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.WarHorseGrowth;
                                 break;
 
-                            case TerrainBuildingType.DraftHorsePen:
+                            case TerrainSubAnimalPenType.DraftHorsePen:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Horse;
@@ -1071,7 +1082,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.DraftHorseGrowth;
                                 break;
 
-                            case TerrainBuildingType.WildPigPen:
+                            case TerrainSubAnimalPenType.WildPigPen:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Boar;
@@ -1087,7 +1098,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.WildPigGrowth;
                                 break;
 
-                            case TerrainBuildingType.WildHogPen:
+                            case TerrainSubAnimalPenType.WildHogPen:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.WildPig;
@@ -1110,7 +1121,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.WildHogGrowth;
                                 break;
 
-                            case TerrainBuildingType.WarHogPen:
+                            case TerrainSubAnimalPenType.WarHogPen:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.WildHog;
@@ -1122,7 +1133,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.WarHogGrowth;
                                 break;
 
-                            case TerrainBuildingType.StagHogPen:
+                            case TerrainSubAnimalPenType.StagHogPen:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.WildHog;
@@ -1134,7 +1145,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.StagHogGrowth;
                                 break;
 
-                            case TerrainBuildingType.WolfCage:
+                            case TerrainSubAnimalPenType.WolfCage:
                                 if (upgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Warg;
@@ -1146,7 +1157,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.WolfGrowth;
                                 break;
 
-                            case TerrainBuildingType.WargCage:
+                            case TerrainSubAnimalPenType.WargCage:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Wolf;
@@ -1162,7 +1173,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.WargGrowth;
                                 break;
 
-                            case TerrainBuildingType.AlphaWargCage:
+                            case TerrainSubAnimalPenType.AlphaWargCage:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Warg;
@@ -1174,7 +1185,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.AlphaWargGrowth;
                                 break;
 
-                            case TerrainBuildingType.WildCatCage:
+                            case TerrainSubAnimalPenType.WildCatCage:
                                 if (upgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Lion;
@@ -1185,7 +1196,7 @@ namespace VikingEngine.DSSWars.Work
                                 }
                                 size = TerrainContent.WildCatGrowth;
                                 break;
-                            case TerrainBuildingType.LionCage:
+                            case TerrainSubAnimalPenType.LionCage:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.WildCat;
@@ -1200,7 +1211,7 @@ namespace VikingEngine.DSSWars.Work
                                 }
                                 size = TerrainContent.LionGrowth;
                                 break;
-                            case TerrainBuildingType.WarLionCage:
+                            case TerrainSubAnimalPenType.WarLionCage:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Lion;
@@ -1212,7 +1223,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.WarLionGrowth;
                                 break;
 
-                            case TerrainBuildingType.ElephantCage:
+                            case TerrainSubAnimalPenType.ElephantCage:
                                 if (upgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.WarElephant;
@@ -1224,7 +1235,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.ElephantGrowth;
                                 break;
 
-                            case TerrainBuildingType.WarElephantCage:
+                            case TerrainSubAnimalPenType.WarElephantCage:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.Elephant;
@@ -1240,7 +1251,7 @@ namespace VikingEngine.DSSWars.Work
                                 size = TerrainContent.WarElephantGrowth;
                                 break;
 
-                            case TerrainBuildingType.OliphantCage:
+                            case TerrainSubAnimalPenType.OliphantCage:
                                 if (downgrade)
                                 {
                                     resourceType = Resource.ItemResourceType.WarElephant;
@@ -1255,30 +1266,17 @@ namespace VikingEngine.DSSWars.Work
                             
                         }
 
-                        //if (building == TerrainBuildingType.PigPen)
-                        //{
-                        //    resourceType = Resource.ItemResourceType.Pig;
-                        //    min = TerrainContent.PigReady;
-                        //    size = TerrainContent.PigMaxSize;
-                        //}
-                        //else
-                        //{
-                        //    resourceType = Resource.ItemResourceType.Hen;
-                        //    min = TerrainContent.HenReady;
-                        //    size = TerrainContent.HenMaxSize;
-                        //}
-
                         if (subTile.terrainAmount >= size.harvestReady)
                         {
-                            subTile.terrainAmount -= size.maxSize;
+                            subTile.terrainAmount = (byte)(subTile.terrainAmount - size.maxSize);
 
-                            EditSubTile editTile = new EditSubTile(city.pfaction, false, subTileEnd, subTile, false, true, false);
+                            EditSubTile editTile = new EditSubTile(city.pfaction, false, subTileEnd, subTile, false, false, true, false, false);
                             editTile.Submit();
                             
                             //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
 
 
-                            carry = new ItemResource(resourceType, 1, Convert.ToInt32(processTimeLengthSec), 1);
+                            carry = new ItemResource(resourceType, /*1, Convert.ToInt32(processTimeLengthSec),*/ 1);
                         }
 
 
@@ -1309,7 +1307,7 @@ namespace VikingEngine.DSSWars.Work
 
                 case WorkType.LocalTrade:
                     ItemResourceType tradeForItem = (ItemResourceType)workSubType;
-                    var toCity = DssRef.world.tileGrid.Get(subTileEnd / WorldData.TileSubDivitions).City();
+                    var toCity = DssRef.world.sumtileGrid.Get(subTileEnd / Map.MapData.MapTile1_1.ModelScale_Inv).pcity.City();
                     int payment = carry.amount;
                     ItemResource recieved = toCity.MakeTrade(tradeForItem, payment);
 
@@ -1322,75 +1320,137 @@ namespace VikingEngine.DSSWars.Work
                     carry = recieved;
                     break;
 
-                case WorkType.Mine:
+                case WorkType.Explore:
                     {
-                        Resource.ItemResourceType resourceType = ItemResourceType.NONE;
-                        int amount = TerrainContent.DefaultMineAmount;
-
-                        if (subTile.mainTerrain == TerrainMainType.Mine)
+                        EditSubTile edit;
+                        if (city.terrainStructure.mineCount_bogIron + city.terrainStructure.mineCount_iron == 0)
                         {
+                            DssRef.world.mineLocations.PullOneBogMine(subTile.terrainAmount, out var terrainFound);
+                            edit = new EditSubTile(city.pfaction, true, subTileEnd, terrainFound, true, false, true, false, false);
+                            city.terrainStructure.mineCount_bogIron++;
 
-                            var mineType = (TerrainMineType)subTile.subTerrain;
-
-                            switch (mineType)
-                            {
-                                case TerrainMineType.IronOre:
-                                    resourceType = ItemResourceType.IronOre_G;
-                                    break;
-                                case TerrainMineType.Salt:
-                                    resourceType = ItemResourceType.Salt;
-                                    break;
-                                case TerrainMineType.StoneBlock:
-                                    resourceType = ItemResourceType.Brick;
-                                    break;
-                                case TerrainMineType.TinOre:
-                                    resourceType = ItemResourceType.TinOre;
-                                    break;
-                                case TerrainMineType.CopperOre:
-                                    resourceType = ItemResourceType.CopperOre;
-                                    break;
-                                case TerrainMineType.LeadOre:
-                                    resourceType = ItemResourceType.LeadOre;
-                                    break;
-                                case TerrainMineType.Sulfur:
-                                    resourceType = ItemResourceType.Sulfur;
-                                    break;
-                                case TerrainMineType.SilverOre:
-                                    resourceType = ItemResourceType.SilverOre;
-                                    break;
-
-                                case TerrainMineType.Coal:
-                                    resourceType = ItemResourceType.Coal;
-                                    amount = TerrainContent.MineAmount_Coal;
-                                    break;
-                                case TerrainMineType.GoldOre:
-                                    resourceType = ItemResourceType.GoldOre;
-                                    break;
-
-                                case TerrainMineType.Mithril:
-                                    resourceType = ItemResourceType.RawMithril;
-                                    break;
-                            }
-
-
-                            if (city.cityCulture == CityCulture.Miners)
-                            {
-                                amount *= 2;
-                            }
+                        }
+                        else if (DssRef.world.mineLocations.LandSurveyResult(subTile.terrainAmount, out var terrainFound))
+                        {
+                            edit = new EditSubTile(city.pfaction, true, subTileEnd, terrainFound, true, false, true, false, false);
                         }
                         else
                         {
-                            resourceType = ItemResourceType.Salt;
-                            amount = TerrainContent.DryingSaltAmount;
+                            terrainFound.subTerrain = (byte)TerrainMineType.Explored1;
+                            edit = new EditSubTile(city.pfaction, true, subTileEnd, terrainFound, true, false, false, false, false);
                         }
-
-                        carry = new ItemResource(
-                            resourceType,
-                            subTile.terrainQuality,
-                            Convert.ToInt32(processTimeLengthSec),
-                            amount);
-
+                        edit.Submit();
                         gainXp = WorkExperienceType.Mining;
+                    }
+                    break;
+
+                case WorkType.Mine:
+                    {
+                        //Resource.ItemResourceType resourceType = ItemResourceType.NONE;
+                        //int amount = TerrainContent.DefaultMineAmount;
+                        gainXp = WorkExperienceType.Mining;
+
+                        if (workPriorityType == WorkPriorityType.collectWater)
+                        {
+                            carry = new ItemResource(
+                                 ItemResourceType.Water_G,
+                                DssConst.CollectGroundWaterAmount);
+                            city.waterDepthLevel.value += DssConst.GroundWaterDepthAddPerCollect;
+                            gainXp = WorkExperienceType.Transport;
+                        }
+                        else
+                        {
+                            MineProperties prop;
+                            if (subTile.mainTerrain == TerrainMainType.Mine)
+                            {
+                                prop = MinePropertiesLib.Get((TerrainMineType)subTile.subTerrain);
+                                gainXp = prop.xp;
+                                //var mineType = (TerrainMineType)subTile.subTerrain;
+
+                                //switch (mineType)
+                                //{
+                                //    case TerrainMineType.BogIron:
+                                //        resourceType = ItemResourceType.IronOre_G;
+                                //        break;
+                                //    case TerrainMineType.ClayPit:
+                                //        gainXp = WorkExperienceType.StoneCutter;
+                                //        resourceType = ItemResourceType.Clay;
+                                //        break;
+
+                                //    case TerrainMineType.IronOre:
+                                //        resourceType = ItemResourceType.IronOre_G;
+                                //        break;
+                                //    case TerrainMineType.Salt:
+                                //        resourceType = ItemResourceType.Salt;
+                                //        break;
+                                //    case TerrainMineType.StoneBlock:
+                                //        resourceType = ItemResourceType.Brick;
+                                //        gainXp = WorkExperienceType.StoneCutter;
+                                //        break;
+                                //    case TerrainMineType.TinOre:
+                                //        resourceType = ItemResourceType.TinOre;
+                                //        break;
+                                //    case TerrainMineType.CopperOre:
+                                //        resourceType = ItemResourceType.CopperOre;
+                                //        break;
+                                //    case TerrainMineType.LeadOre:
+                                //        resourceType = ItemResourceType.LeadOre;
+                                //        break;
+                                //    case TerrainMineType.Sulfur:
+                                //        resourceType = ItemResourceType.Sulfur;
+                                //        break;
+                                //    case TerrainMineType.SilverOre:
+                                //        resourceType = ItemResourceType.SilverOre;
+                                //        break;
+                                //    case TerrainMineType.Coal:
+                                //        resourceType = ItemResourceType.Coal;
+                                //        amount = TerrainContent.MineAmount_Coal;
+                                //        break;
+                                //    case TerrainMineType.GoldOre:
+                                //        resourceType = ItemResourceType.GoldOre;
+                                //        break;
+
+                                //    case TerrainMineType.Mithril:
+                                //        resourceType = ItemResourceType.RawMithril;
+                                //        break;
+                                //}
+
+
+                                if (city.cityCulture == CityCulture.Miners)
+                                {
+                                    prop.mineAmount *= 2;
+                                }
+
+                                if (prop.hasExtractLimit)
+                                { 
+                                    
+                                }
+                            }
+                            else
+                            {
+                                prop.resourceType = ItemResourceType.Salt;
+                                prop.mineAmount = TerrainContent.DryingSaltAmount;
+                                prop.hasExtractLimit = false;
+                            }
+
+                            carry = new ItemResource(
+                                prop.resourceType,
+                                prop.mineAmount);
+
+                            if (prop.hasExtractLimit && 
+                                subTile.terrainAmount > 1 && 
+                                Ref.peRnd.ChanceF(DssConst.MineDecay_Chance))
+                            {
+                                MinePropertiesLib.GetExtractionLevel(subTile.terrainAmount, out _, out float perc, out _);
+                                prop.mineAmount = Convert.ToInt32(prop.mineAmount * perc);
+                            }
+                        }
+                                                
+                        //if (carry.type == ItemResourceType.NONE)
+                        //{
+                        //     lib.DoNothing();
+                        //}
+                        
                     }
                     break;
                 
@@ -1520,44 +1580,67 @@ namespace VikingEngine.DSSWars.Work
 
                 case WorkType.Upgrade:
                 case WorkType.Build:
-#if DEBUG
-                    if (BuildLib.BuildOptions[workSubType].buildType == BuildAndExpandType.OrchardApple)
-                    {
-                        lib.DoNothing();
-                    }
-#endif
                     if (orderIsActive(city))
                     {
-                        bool upgrade = work == WorkType.Upgrade;
-                        var build = BuildLib.BuildOptions[workSubType];
-                        if (build.execute_async(city, subTileEnd, ref subTile, upgrade))
+                        if (workSubType == (int)BuildAndExpandType.DigSite_Lvl1)
                         {
-
-                            EditSubTile edit = new EditSubTile(city.pfaction, true, subTileEnd, subTile, true, true, false);
+                            subTile.orient_variantOrLvl.Value2 = 1;
+                            EditSubTile edit = new EditSubTile(city.pfaction, true, subTileEnd, subTile, false, false, false, false, true);
                             edit.Submit();
+                            gainXp = WorkExperienceType.HouseBuilding;
                         }
-                        gainXp = build.experienceType();
-                    }
-                    
+                        else
+                        {
+                            bool upgrade = work == WorkType.Upgrade;
+                            var build = BuildLib.BuildOptions[workSubType];
+                            if (build.execute_async(city, subTileEnd, ref subTile, out bool bTerraform, upgrade))
+                            {
+                                EditSubTile edit = new EditSubTile(city.pfaction, true, subTileEnd, subTile, true, bTerraform, true, false, false);
+                                edit.Submit();
+                            }
+                            gainXp = build.experienceType();
+                        }
+                        
+                    }                    
                     break;
+
+                case WorkType.Terraform:
+                    if (orderIsActive(city))
+                    {
+
+                        subTile.groundType = (GroundType)workSubType;
+                        var grounProp = GroundPropertiesLib.Get(subTile.groundType);
+                        var terraformBp = grounProp.TerraformToCost;
+                        if (terraformBp != null)
+                        {
+                            terraformBp.payResources_BuildAndUpgrade(city);
+                            city.unreserveItems(terraformBp);
+                        }
+                        EditSubTile edit = new EditSubTile(city.pfaction, true, subTileEnd, subTile, false, true, false, false, false);
+                        edit.Submit();
+                        
+                        gainXp = grounProp.TerraformToXp;
+                    }
+                    break;
+
                 case WorkType.School:
                     setExperience((WorkExperienceType)workSubType, workBonus);
                     city.onSchoolComplete_async(subTileEnd);
                     work = WorkType.Idle;
                     processTimeStartStampSec = Ref.TotalGameTimeSec;
-
                     return;
 
                 case WorkType.Demolish:
                     {
                         if (orderIsActive(city))
                         {
-                            BuildLib.Demolish(city, subTileEnd);
+                            Build.BuildTool.Demolish(city, subTileEnd, false);
 
                             gainXp = WorkExperienceType.HouseBuilding;
                         }
                     }
                     break;
+
                 case WorkType.Starving:
                 case WorkType.Exit:
                     //work = WorkType.IsDeleted;
@@ -1912,7 +1995,7 @@ namespace VikingEngine.DSSWars.Work
             }
         }
 
-        void gatherWood(Resource.ItemResourceType resourceType, ref SubTile subTile, City city)
+        void gatherWood(Resource.ItemResourceType resourceType, ref MapTile1_1 subTile, City city)
         {
             int amount = subTile.terrainAmount;
 
@@ -1928,35 +2011,36 @@ namespace VikingEngine.DSSWars.Work
 
             carry = new Resource.ItemResource(
                 resourceType,
-                subTile.terrainQuality,
-                Convert.ToInt32(processTimeLengthSec),
+                //subTile.terrainQuality,
+                //Convert.ToInt32(processTimeLengthSec),
                 Resource.ItemPropertyColl.Get(resourceType).carryCount);
 
             DssRef.state.resources.addItem(
                 new Resource.ItemResource(
                     resourceType,
-                    subTile.terrainQuality,
-                    Convert.ToInt32(processTimeLengthSec),
+                    //subTile.terrainQuality,
+                    //Convert.ToInt32(processTimeLengthSec),
                     amount),
                 ref subTile.collectionPointer);
 
             subTile.SetType(TerrainMainType.Resourses, (int)TerrainResourcesType.Wood, 1);
-            EditSubTile editSubTile = new EditSubTile(city.pfaction, true, subTileEnd, subTile, true, true, true);
+            EditSubTile editSubTile = new EditSubTile(city.pfaction, true, subTileEnd, subTile, true, false, true, true, false);
             editSubTile.Submit();
             //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
         }
 
 
-        public void createWorkOrder(WorkType work, int subWork, byte workBonus, XP.WorkExperienceType experienceType, int order, IntVector2 targetSubTile, City city)
+        public void createWorkOrder(WorkType work, int subWork, byte workBonus, XP.WorkExperienceType experienceType, WorkPriorityType priorityType, int order, IntVector2 targetSubTile, City city)
         {
             this.workBonus = workBonus;
             this.work = work;
+            this.workPriorityType = priorityType;
             workSubType = subWork;
             orderId = order;
             subTileStart = subTileEnd;
             subTileEnd = targetSubTile;
             processTimeStartStampSec = Ref.TotalGameTimeSec;
-            float dist = VectorExt.Length(subTileEnd.X - subTileStart.X, subTileEnd.Y - subTileStart.Y) / WorldData.TileSubDivitions; //Convrst to WP length
+            float dist = VectorExt.Length(subTileEnd.X - subTileStart.X, subTileEnd.Y - subTileStart.Y) / Map.MapData.MapTile1_1.ModelScale_Inv; //Convrst to WP length
 
             processTimeLengthSec = finalizeWorkTime(experienceType, city) +
                 dist / DssVar.Men_StandardWalkingSpeed_PerSec;
@@ -1967,19 +2051,19 @@ namespace VikingEngine.DSSWars.Work
                 case WorkType.LocalTrade:
                     {
                         ItemResourceType tradeForItem = (ItemResourceType)workSubType;
-                        var toCity = DssRef.world.tileGrid.Get(targetSubTile / WorldData.TileSubDivitions).City();
+                        var toCity = DssRef.world.sumtileGrid.Get(targetSubTile / Map.MapData.MapTile1_1.ModelScale_Inv).pcity.City();
                         int goldCost = tradeForItem == ItemResourceType.ConservedFood? DssConst.ConservedFoodGoldValue : DssConst.FoodGoldValue;// toCity.SellCost(tradeForItem);
 
-                        carry = new ItemResource(ItemResourceType.Gold, 1, 1, goldCost * DssConst.Worker_TrossWorkerCarryWeight);
+                        carry = new ItemResource(ItemResourceType.Gold, /*1, 1,*/ goldCost * DssConst.Worker_TrossWorkerCarryWeight);
                     }
                     break;
 
                 case WorkType.TrossCityTrade:
                     {
-                        var toCity = DssRef.world.tileGrid.Get(targetSubTile / WorldData.TileSubDivitions).City();
+                        var toCity = DssRef.world.sumtileGrid.Get(targetSubTile / Map.MapData.MapTile1_1.ModelScale_Inv).pcity.City();
                         int goldCost = DssConst.FoodGoldValue;//toCity.SellCost(ItemResourceType.Food_G);
 
-                        carry = new ItemResource(ItemResourceType.Gold, 1, 1, goldCost);
+                        carry = new ItemResource(ItemResourceType.Gold, /*1, 1,*/ goldCost);
                     }
                     break;
             }
@@ -2013,55 +2097,69 @@ namespace VikingEngine.DSSWars.Work
                 case WorkType.LocalTrade:
                     timeSec = DssConst.WorkTime_LocalTrade;
                     break;
-                case WorkType.GatherFoil:
-                    if (DssRef.world.subTileGrid.TryGet(subTileEnd, out SubTile subTile))
+                case WorkType.GatherFarm:
                     {
-                        switch ((TerrainSubFoilType)subTile.subTerrain)
+                        if (DssRef.world.subTileGrid.TryGet(subTileEnd, out MapTile1_1 subTile))
                         {
-                            case TerrainSubFoilType.TreeSoft:
-                                timeSec = DssConst.WorkTime_GatherFoil_TreeSoft;
-                                break;
-                            case TerrainSubFoilType.TreeHard:
-                                timeSec = DssConst.WorkTime_GatherFoil_TreeHard;
-                                break;
-                            case TerrainSubFoilType.DryWood:
-                                timeSec = DssConst.WorkTime_GatherFoil_DryWood;
-                                break;
+                            switch ((TerrainSubFarmType)subTile.subTerrain)
+                            {
 
-                            case TerrainSubFoilType.TreeApple:
-                            case TerrainSubFoilType.TreeBanana:
-                                timeSec = DssConst.WorkTime_PluckOrchards;
-                                break;
+                                case TerrainSubFarmType.TreeApple:
+                                case TerrainSubFarmType.TreeBanana:
+                                    timeSec = DssConst.WorkTime_PluckOrchards;
+                                    break;
 
-                            case TerrainSubFoilType.WheatFarm:
-                            case TerrainSubFoilType.WheatFarmUpgraded:
-                            case TerrainSubFoilType.LinenFarm:
-                            case TerrainSubFoilType.LinenFarmUpgraded:
-                            case TerrainSubFoilType.RapeSeedFarm:
-                            case TerrainSubFoilType.RapeSeedFarmUpgraded:
-                            case TerrainSubFoilType.HempFarm:
-                            case TerrainSubFoilType.HempFarmUpgraded:
-                                timeSec = DssConst.WorkTime_GatherFoil_FarmCulture;
-                                break;
-                            case TerrainSubFoilType.Stones:
-                            case TerrainSubFoilType.StoneBlock:
-                                timeSec = DssConst.WorkTime_GatherFoil_Stones;
-                                break;
+                                case TerrainSubFarmType.WheatFarm:
+                                case TerrainSubFarmType.WheatFarmUpgraded:
+                                case TerrainSubFarmType.LinenFarm:
+                                case TerrainSubFarmType.LinenFarmUpgraded:
+                                case TerrainSubFarmType.RapeSeedFarm:
+                                case TerrainSubFarmType.RapeSeedFarmUpgraded:
+                                case TerrainSubFarmType.HempFarm:
+                                case TerrainSubFarmType.HempFarmUpgraded:
+                                    timeSec = DssConst.WorkTime_GatherFoil_FarmCulture;
+                                    break;
+                                default:
+                                    return -1;//throw new NotImplementedException();
 
-                            case TerrainSubFoilType.BogIron:
-                                timeSec = DssConst.WorkTime_BogIron;
-                                break;
-                            case TerrainSubFoilType.ClayPit:
-                                timeSec = DssConst.WorkTime_ClayPit;
-                                break;
-                            default:
-                                return -1;//throw new NotImplementedException();
-
+                            }
+                        }
+                        else
+                        {
+                            return 15;
                         }
                     }
-                    else
+                    break;
+
+                case WorkType.GatherFoil:
                     {
-                        return 15;
+                        if (DssRef.world.subTileGrid.TryGet(subTileEnd, out MapTile1_1 subTile))
+                        {
+                            switch ((TerrainSubFoilType)subTile.subTerrain)
+                            {
+                                case TerrainSubFoilType.TreeSoft:
+                                    timeSec = DssConst.WorkTime_GatherFoil_TreeSoft;
+                                    break;
+                                case TerrainSubFoilType.TreeHard:
+                                    timeSec = DssConst.WorkTime_GatherFoil_TreeHard;
+                                    break;
+                                case TerrainSubFoilType.DryWood:
+                                    timeSec = DssConst.WorkTime_GatherFoil_DryWood;
+                                    break;                                                                   
+                                case TerrainSubFoilType.SmallStones:
+                                case TerrainSubFoilType.LargeStones:
+                                    timeSec = DssConst.WorkTime_GatherFoil_Stones;
+                                    break;
+
+                                default:
+                                    return -1;//throw new NotImplementedException();
+
+                            }
+                        }
+                        else
+                        {
+                            return 15;
+                        }
                     }
                     break;
                 //case WorkType.Till:
@@ -2077,6 +2175,9 @@ namespace VikingEngine.DSSWars.Work
                         timeSec = DssConst.WorkTime_Plant_Upgraded;
                     }
                     break;
+                case WorkType.Explore:
+                    timeSec = DssConst.WorkTime_ExplorePoint;
+                    break;
                 case WorkType.Mine:
                     timeSec = DssConst.WorkTime_Mine;
                     break;
@@ -2085,14 +2186,38 @@ namespace VikingEngine.DSSWars.Work
                     break;
 
                 case WorkType.Build:
-                    timeSec = BuildLib.BuildOptions[workSubType].buildTimeSec;
-                    //timeSec = DssConst.WorkTime_Building;
-
-                    if (city.cityCulture == CityCulture.Builders)
                     {
-                        timeSec *= 0.5f;
+                        var buildOpt = BuildLib.BuildOptions[workSubType];
+                        timeSec = buildOpt.buildTimeSec;
+                        if (city.cityCulture == CityCulture.Builders)
+                        {
+                            timeSec *= 0.5f;
+                        }
+
+                        if (DssRef.world.subTileGrid.TryGet(subTileEnd, out MapTile1_1 subTile))
+                        {
+                            GroundPropertiesLib.MayBuild_GroundCheck(subTile.groundType, buildOpt.groundRequirement, out var mustTerraform);
+                            if (mustTerraform.HasValue)
+                            {
+                                timeSec += GroundPropertiesLib.Get(subTile.groundType).TerraformFromTimeSec;
+                            }
+                        }
                     }
                     break;
+
+                case WorkType.Terraform:
+                    {
+                        if (DssRef.world.subTileGrid.TryGet(subTileEnd, out MapTile1_1 subTile))
+                        {
+                            timeSec = GroundPropertiesLib.Get(subTile.groundType).TerraformFromTimeSec;
+                        }
+                        else
+                        {
+                            timeSec = 1;//Error
+                        }
+                    }
+                    break;
+
                 case WorkType.Upgrade:
                     timeSec = DssConst.WorkTime_UpgradeBuilding;
                     break;

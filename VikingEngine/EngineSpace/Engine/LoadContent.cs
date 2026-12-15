@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 
 using System.Collections.Generic;
@@ -47,6 +47,26 @@ namespace VikingEngine.Engine
         public static void Init(ContentManager contentManager)
         { 
             Content = contentManager;
+        }
+
+        public static void WarmupDefaultEffects(GraphicsDevice device)
+        {
+            if (device == null)
+            {
+                return;
+            }
+
+            using (GpuResourceSync.Acquire())
+            {
+                using (var basic = new BasicEffect(device)) { }
+                using (var alphaTest = new AlphaTestEffect(device)) { }
+                using (var dualTex = new DualTextureEffect(device)) { }
+                using (var envMap = new EnvironmentMapEffect(device)) { }
+                using (var skinned = new SkinnedEffect(device)) { }
+
+                VikingEngine.Graphics.EffectBasicVertexColor.GetSingletonSafe();
+                VikingEngine.Graphics.EffectBasicColor.GetSingletonSafe();
+            }
         }
 
         public static void LoadConsoleFont()
@@ -299,19 +319,28 @@ namespace VikingEngine
         NO_TEXTURE = 0,
         LF_TargetSheet,
         BlockTextures,
+
+        /// <summary>
+        /// LF_Tiles
+        /// </summary>
         SpriteSheet,
         TargetColor0,
         ptrace,
         WhiteArea,
         TestTexture,
         particle3,
-        ccg_piece_particle,
+        //ccg_piece_particle,
         realistic_particle,
         waterEdge,
 
         BirdJoustBG,
-        cmdTiles,
-        ccgTiles,
+
+        /// <summary>
+        /// DSS Faction flag texture
+        /// </summary>
+        FlagTexture,
+        //cmdTiles,
+        //ccgTiles,
         NUM
     };
 

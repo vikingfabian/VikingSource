@@ -1,4 +1,6 @@
-﻿using System;
+﻿//#define DAMP_COLORS
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +8,7 @@ using Microsoft.Xna.Framework;
 
 namespace VikingEngine.LootFest.Map.HDvoxel
 {
-    struct BlockHD
+    public struct BlockHD
     {
         public const byte EmptyBlockMaterial = 0;
         public const byte DefaultBlockMaterial = 1;
@@ -22,21 +24,34 @@ namespace VikingEngine.LootFest.Map.HDvoxel
 
         public const int ColorStep = 16;
         const int StartColor = ColorStep / 2;
+
+        const int ContrastPivot = 140;
+        const double Darker = 0.94;
+
+        const int StartColorR = 26;
+        const int StartColorG = 16;
+        const int StartColorB = 10;
+
+        public const int ColorStepR = 13;
+        public const int ColorStepG = 13;
+        public const int ColorStepB = 13;
+
+
         //const int ColorStepCount = (byte.MaxValue - StartColor) / ColorStep;
 
-        public Color color;
+        public Color flatcolor;
         public MaterialProperty material;
         public static ushort JointUp, JointForward, JointBack;
 
         public BlockHD(Color color, MaterialProperty material)
         {
-            this.color = color;
+            this.flatcolor = color;
             this.material = material;
         }
 
         public BlockHD(Color color)
         {
-            this.color = color;
+            this.flatcolor = color;
             this.material = MaterialProperty.Default;
         }
 
@@ -57,7 +72,7 @@ namespace VikingEngine.LootFest.Map.HDvoxel
 
         public void SetColor(Color col)
         {
-            this.color = col;
+            this.flatcolor = col;
             if (material == MaterialProperty.BlockPattern)
             {
                 material = MaterialProperty.Default;
@@ -68,18 +83,18 @@ namespace VikingEngine.LootFest.Map.HDvoxel
         {
             switch (dim)
             {
-                case Dimensions.X: color.R = value; break;
-                case Dimensions.Y: color.G = value; break;
-                case Dimensions.Z: color.B = value; break;
+                case Dimensions.X: flatcolor.R = value; break;
+                case Dimensions.Y: flatcolor.G = value; break;
+                case Dimensions.Z: flatcolor.B = value; break;
             }
         }
         public byte GetColor(Dimensions dim)
         {
             switch (dim)
             {
-                case Dimensions.X: return color.R;
-                case Dimensions.Y: return color.G;
-                case Dimensions.Z: return color.B;
+                case Dimensions.X: return flatcolor.R;
+                case Dimensions.Y: return flatcolor.G;
+                case Dimensions.Z: return flatcolor.B;
             }
             throw new ArgumentOutOfRangeException();
         }
@@ -88,11 +103,11 @@ namespace VikingEngine.LootFest.Map.HDvoxel
         {
             get
             {
-                return BlockHD.ToBlockValue(color, (int)material);
+                return BlockHD.ToBlockValue(flatcolor, (int)material);
             }
             set
             {
-                color = BlockHD.ToColor(value);
+                flatcolor = BlockHD.ToColor(value);
                 material = BlockHD.ToMaterial(value);
             }
         }
@@ -104,11 +119,11 @@ namespace VikingEngine.LootFest.Map.HDvoxel
         {
             if (material == MaterialProperty.BlockPattern)
             {
-                return "Pattern-" + ((BlockPatternMaterial)color.R).ToString();
+                return "Pattern-" + ((BlockPatternMaterial)flatcolor.R).ToString();
             }
             else
             {
-                return material.ToString() + "-R" + color.R.ToString() + " G" + color.G.ToString() + " B" + color.B.ToString();
+                return material.ToString() + "-R" + flatcolor.R.ToString() + " G" + flatcolor.G.ToString() + " B" + flatcolor.B.ToString();
             }
         }
    
@@ -141,12 +156,27 @@ namespace VikingEngine.LootFest.Map.HDvoxel
         public static Color ToColor(ushort blockValue)
         {
             //61440,3840,240,15
+#if DAMP_COLORS
+            Color result = new Color(
+                (byte)Contrast(StartColorR + (blockValue >> 12) * ColorStepR),
+                (byte)Contrast(StartColorG + ((blockValue >> 8) & 15) * ColorStepG),
+                (byte)Contrast(StartColorB + ((blockValue >> 4) & 15) * ColorStepB));
 
+            int Contrast(int value)
+            {
+                if (value < ContrastPivot)
+                {
+                    value = (int)(value * Darker);
+                }
+
+                return value;
+            }
+#else
             Color result = new Color(
                 (byte)(StartColor + (blockValue >> 12) * ColorStep),
                 (byte)(StartColor + ((blockValue >> 8) & 15) * ColorStep),
                 (byte)(StartColor + ((blockValue >> 4) & 15) * ColorStep));
-
+#endif
             return result;
         }
 
@@ -157,7 +187,7 @@ namespace VikingEngine.LootFest.Map.HDvoxel
 
         public void tintSteps(int addR, int addG, int addB)
         {
-            color = FilterColor(ColorExt.ChangeColor(color, addR * ColorStep, addG * ColorStep, addB * ColorStep));
+            flatcolor = FilterColor(ColorExt.ChangeColor(flatcolor, addR * ColorStep, addG * ColorStep, addB * ColorStep));
         }
 
         public static MaterialProperty ToMaterial(ushort blockValue)
@@ -224,7 +254,7 @@ namespace VikingEngine.LootFest.Map.HDvoxel
 
     }
 
-    struct BlockHDPair
+    public struct BlockHDPair
     {
         public ushort block1, block2;
 

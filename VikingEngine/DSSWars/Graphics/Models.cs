@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Concurrent;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.GameObject;
-using VikingEngine.DSSWars.Map;
+using VikingEngine.DSSWars.Map.MapModels;
 using VikingEngine.Graphics;
 using VikingEngine.LootFest;
 using VikingEngine.LootFest.Data;
@@ -305,8 +305,6 @@ namespace VikingEngine.DSSWars
             loadVoxelModel(VoxelModelName.drafthorse_red, false);
             loadVoxelModel(VoxelModelName.warhorse_brown, false);
             
-
-
             loadVoxelModel(VoxelModelName.wagon_light, false);
             loadVoxelModel(VoxelModelName.wagon_light4, false);
             loadVoxelModel(VoxelModelName.wagon_coach, false);
@@ -328,7 +326,7 @@ namespace VikingEngine.DSSWars
             loadVoxelModel(VoxelModelName.godfire, false);
             loadVoxelModel(VoxelModelName.wars_borderstick, false);
 
-            foreach (var model in DetailMapTile.LoadModel())
+            foreach (var model in DetailModelTile.LoadModel())
             {
                 loadVoxelModel(model, false);
             }
@@ -338,17 +336,11 @@ namespace VikingEngine.DSSWars
             void loadVoxelModel(VoxelModelName modelName, bool centerY)
             {
                 float yAdjust = 0;
-                //if (modelName == VoxelModelName.cannon4wagon_iron)
-                //{
-                //    lib.DoNothing();
-                //}
+                
                 DataStream.FilePath path = VoxelObjDataLoader.ContentPath(modelName);
                 path.UseTimeMark = false;
                 byte[] data = DataStream.FileToDiskManager.Read(path);
-                //if (data == null)
-                //{
-                //    throw new Exception();
-                //}
+                
                 System.IO.MemoryStream s = new System.IO.MemoryStream(data);
                 System.IO.BinaryReader r = new System.IO.BinaryReader(s);
 
@@ -357,9 +349,13 @@ namespace VikingEngine.DSSWars
                 List<VoxelObjGridDataHD> loadedFrames = VoxelObjDataLoader.LoadVoxelObjGridHD(r);
 
                 if (centerY)
+                {
                     centerAdjust += loadedFrames[0].CenterAdj();
+                }
                 else
+                {
                     centerAdjust += loadedFrames[0].BottomCenterAdj();
+                }
 
                 IntVector3 gridSz = loadedFrames[0].Size;
 
@@ -514,7 +510,7 @@ namespace VikingEngine.DSSWars
                 {                    
                     if (!detailLayer)
                     {
-                        int lay = detailLayer ? DrawGame.UnitDetailLayer : DrawGame.MidLayer;
+                        int lay = detailLayer ? DrawGame.NearLayer : DrawGame.MidLayer;
 
                         if (async)
                         {

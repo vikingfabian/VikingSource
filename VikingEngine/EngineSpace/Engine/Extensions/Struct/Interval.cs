@@ -46,9 +46,9 @@ namespace VikingEngine
     //        return "Range Min" + Min.ToString() + " Max" + Max.ToString();
     //    }
     //}
-    
-    
-    struct Range
+
+
+    public struct Range
     {
         public static readonly Range Zero = new Range();
 
@@ -60,12 +60,20 @@ namespace VikingEngine
         public Range(int min, int max)
         { Min = min; Max = max; }
 
-        public int GetRandom()
+        public int GetRandom_Inc()
         {
             return Ref.rnd.Interval(Min, Max);
         }
-        public int GetRandom(PcgRandom rnd)
+        public int GetRandom_Inc(PcgRandom rnd)
         {
+            return rnd.Interval(Min, Max);
+        }
+        public int GetRandom_WithCheck(PcgRandom rnd)
+        {
+            if (Min == Max)
+            {
+                return Min;
+            }
             return rnd.Interval(Min, Max);
         }
         public static Range FromRadius(int center, int radius)
