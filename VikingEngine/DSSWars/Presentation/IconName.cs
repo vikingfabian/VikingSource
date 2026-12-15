@@ -648,6 +648,14 @@ namespace VikingEngine.DSSWars
                     itemIcon = SpriteName.WarsResource_Pike; // Assumed SpriteName
                     itemName = DssRef.lang.Resource_TypeName_Pike;
                     break;
+                case ItemResourceType.Lance:
+                    itemIcon = SpriteName.MissingImage; // Assumed SpriteName
+                    itemName = DssRef.todoLang.Resource_TypeName_Lance;
+                    break;
+                case ItemResourceType.Halberd:
+                    itemIcon = SpriteName.MissingImage; // Assumed SpriteName
+                    itemName = DssRef.todoLang.Resource_TypeName_Halberd;
+                    break;
                 case ItemResourceType.Warhammer:
                     itemIcon = SpriteName.WarsResource_Warhammer;
                     itemName = DssRef.lang.Resource_TypeName_Warhammer;
@@ -670,11 +678,6 @@ namespace VikingEngine.DSSWars
                     itemIcon = SpriteName.WarsResource_TowerShield;
                     itemName = DssRef.lang.Resource_TypeName_TowerShield;
                     break;
-
-                //case ItemResourceType.KnightsLance:
-                //    itemIcon = SpriteName.WarsResource_KnightsLance;
-                //    itemName = DssRef.lang.Resource_TypeName_KnightsLance;
-                //    break;
 
                 // --- Weapons (Ranged) ---
                 case ItemResourceType.SlingShot:
@@ -738,6 +741,14 @@ namespace VikingEngine.DSSWars
                 case ItemResourceType.Toolkit:
                     itemIcon = SpriteName.WarsResource_Toolkit;
                     itemName = DssRef.lang.Resource_TypeName_Toolkit;
+                    break;
+                case ItemResourceType.LockMechanic:
+                    itemIcon = SpriteName.MissingImage;
+                    itemName = DssRef.todoLang.Resource_TypeName_LockMechanic;
+                    break;
+                case ItemResourceType.AdvancedLockMechanic:
+                    itemIcon = SpriteName.MissingImage;
+                    itemName = DssRef.todoLang.Resource_TypeName_AdvancedLockMechanic;
                     break;
                 case ItemResourceType.WoodContainer:
                 case ItemResourceType.PotContainer:

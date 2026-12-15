@@ -125,7 +125,7 @@ namespace VikingEngine.DataStream
             //Automatically find empty/corrupt files, remove and find the next one
             string path;
 
-            if (file.Storage && file.UseTimeMark)
+            if (file.pathArea == FilePathArea.Storage && file.UseTimeMark)
             {
                 List<string> files = GetTimeMarkedStoragePaths(file);
                 if (files.Count == 0)
@@ -186,7 +186,7 @@ namespace VikingEngine.DataStream
             //            stream?.Dispose();
 
             byte[] data = null;
-            if ((OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()) && !file.Storage)
+            if ((OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()) && file.Content)
             {
                 if (TryReadAndroidContentAsset(path, out data))
                 {
@@ -359,7 +359,15 @@ namespace VikingEngine.DataStream
 
         public static bool FileExists(FilePath file)
         {
-            if (file.Storage)
+            if (file.Content)
+            {
+                if (OperatingSystem.IsAndroid())
+                {
+                    return AndroidContentAssetExists(file.CompletePath(false));
+                }
+                return DataLib.SaveLoad.FilesInContentDir(file.LocalDirectoryPath).Length > 0;
+            }
+            else
             {
                 if (file.UseTimeMark)
                 {
@@ -369,14 +377,6 @@ namespace VikingEngine.DataStream
                 {
                     return File.Exists(file.CompletePath(false));
                 }
-            }
-            else
-            {
-                if (OperatingSystem.IsAndroid())
-                {
-                    return AndroidContentAssetExists(file.CompletePath(false));
-                }
-                return DataLib.SaveLoad.FilesInContentDir(file.LocalDirectoryPath).Length > 0;
             }
         }
 

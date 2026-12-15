@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Reflection.Metadata;
+using System.Security.Authentication.ExtendedProtection;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Interface;
@@ -24,13 +26,108 @@ using VikingEngine.Timer;
 
 namespace VikingEngine.DSSWars.Work
 {
-    class WorkerUnit : AbsGameObject
+    abstract class AbsWorkerUnit : AbsGameObject
     {
-        WalkingAnimation walkingAnimation;
-        //protected WorkerStatus status;
-
+        protected WalkingAnimation walkingAnimation;
         public Graphics.AbsVoxelObj model;
-        Graphics.Mesh resourceModel;
+        protected Graphics.Mesh resourceModel;
+
+        protected bool isShip = false;
+
+        protected void updateResourceModel()
+        {
+            resourceModel.position = model.Rotation.TranslateAlongAxis(
+                DssVar.WorkerUnit_ResourcePosDiff, model.position);
+        }
+        protected void updateWalkAnim(float speed)
+        {
+            if (isShip)
+            {
+                if (Ref.peRnd.ChanceF(0.3f / Ref.UpdateTimes60FPS))
+                {
+                    Engine.ParticleHandler.AddParticleAreaFlat(Graphics.ParticleSystemType.WaterFoam, VectorExt.SetY(model.position, MapHeight2.WaterSurfaceY),
+                        DssConst.Men_StandardModelScale * 0.2f, 4);
+                }
+            }
+            else
+            {
+                walkingAnimation.update(speed, model, out _);
+
+            }
+        }
+        protected void updateGroundY(bool set)
+        {
+            if (DssRef.world.unitBounds.IntersectPoint(model.position.X, model.position.Z))
+            {
+                float y = WP.SubTileHeight(model.position) + 0.01f;
+
+                if (y < MapHeight2.UnitMinY)
+                {
+                    y = MapHeight2.UnitMinY;
+                }
+
+                if (y != model.position.Y)
+                {
+                    if (set)
+                    {
+                        model.position.Y = y;
+                    }
+                    else
+                    {
+                        float diff = y - model.position.Y;
+                        if (Math.Abs(diff) < 0.01f)
+                        {
+                            model.position.Y = y;
+                        }
+                        else
+                        {
+                            model.position.Y += diff * 0.06f;
+#if DEBUG
+                            if (Debug.CorruptValue(model.position))
+                            {
+                                throw new Exception();
+                            }
+#endif
+                        }
+                    }
+                }
+            }
+
+            if (resourceModel != null)
+            {
+                updateResourceModel();
+            }
+        }
+        public void DeleteMe()
+        {
+            model.preRemoveFromDrawBatch();
+            resourceModel?.DeleteMe();
+        }
+
+        protected void createResourcePlane(SpriteName sprite)
+        {
+            if (resourceModel == null)
+            {
+                resourceModel = new Graphics.Mesh(LoadedMesh.plane, Vector3.Zero,
+                    new Vector3(DssConst.Men_StandardModelScale * 0.6f), Graphics.TextureEffectType.Flat, SpriteName.NO_IMAGE, Color.White, false);
+#if DEBUG
+                resourceModel.DebugName = "resourceModel";
+#endif
+                resourceModel.AddToRender(DrawGame.NearLayer);
+                resourceModel.Rotation = DssLib.FaceCameraRotation;
+            }
+            updateResourceModel();
+            resourceModel.SetSpriteName(sprite);
+        }
+    }
+
+    class WorkerUnit : AbsWorkerUnit
+    {
+        //WalkingAnimation walkingAnimation;
+        ////protected WorkerStatus status;
+
+        //public Graphics.AbsVoxelObj model;
+        //Graphics.Mesh resourceModel;
 
         WorkerUnitState state = WorkerUnitState.None;
         Vector3 goalPos;
@@ -38,11 +135,11 @@ namespace VikingEngine.DSSWars.Work
         AbsArmy parentMapObject;
         float finalizeWorkTime;
         GameTimer workAnimation = new GameTimer(1f, true, true);
-        bool isShip = false;
+        //bool isShip = false;
         IntVector2 prevmapTile;//X, prevZ;
         float walkDist_beforeRefresh = 0f;
         AbsWorkEffect workEffect = null;
-        PFaction pFaction;
+        //PFaction pFaction;
 
         public WorkerUnit(AbsArmy mapObject, WorkerStatus status, int statusIndex)
         {
@@ -63,7 +160,7 @@ namespace VikingEngine.DSSWars.Work
 #endif
             checkForGoal(true, mapObject.GetCity());
 
-            updateGroudY(true);
+            updateGroundY(true);
             refreshCarryModel();
         }
 
@@ -103,7 +200,7 @@ namespace VikingEngine.DSSWars.Work
                         //state = WorkerUnitState.FinalizeWork;
                        
                         model.Frame = 0;
-                        updateGroudY(true);
+                        updateGroundY(true);
 
                         if ((status.work == WorkType.Build || status.work == WorkType.Upgrade || status.work == WorkType.Demolish) &&
                             !status.orderIsActive(city))
@@ -126,13 +223,13 @@ namespace VikingEngine.DSSWars.Work
                             throw new Exception();
                         }
 #endif
-                        updateGroudY(false);
+                        updateGroundY(false);
 
                         IntVector2 maptile = WP.ToMapTilePos(model.position);
-                        if (maptile != prevmapTile)//Convert.ToInt32(model.position.X) != prevX || Convert.ToInt32(model.position.Z) != prevZ)
+                        if (maptile != prevmapTile)
                         {
                             prevmapTile = maptile;
-                            //Tile tile;
+
                             if (DssRef.world.subTileGrid.TryGet(prevmapTile, out var tile))
                             {
                                 isShip = tile.IsWater();
@@ -143,19 +240,7 @@ namespace VikingEngine.DSSWars.Work
                             }
                         }
 
-                        if (isShip)
-                        {
-                            if (/*Ref.TimePassed16ms &&*/ Ref.peRnd.ChanceF(0.3f/Ref.UpdateTimes60FPS))
-                            {
-                                Engine.ParticleHandler.AddParticleAreaFlat(Graphics.ParticleSystemType.WaterFoam, VectorExt.SetY(model.position, MapHeight2.WaterSurfaceY),
-                                    DssConst.Men_StandardModelScale * 0.2f, 4);
-                            }
-                        }
-                        else
-                        {
-                            walkingAnimation.update(speed, model, out _);
-                           
-                        }
+                        updateWalkAnim(speed);
 
                     }
 
@@ -383,6 +468,8 @@ namespace VikingEngine.DSSWars.Work
             return model.IsDeleted;
         }
 
+        
+
         bool workAnimation_soundframe()
         {
             if (workAnimation.timeOut())
@@ -574,18 +661,7 @@ namespace VikingEngine.DSSWars.Work
 
             if (hasImage)
             {
-                if (resourceModel == null)
-                {
-                    resourceModel = new Graphics.Mesh(LoadedMesh.plane, Vector3.Zero,
-                        new Vector3(DssConst.Men_StandardModelScale * 0.6f), Graphics.TextureEffectType.Flat, SpriteName.NO_IMAGE, Color.White, false);
-#if DEBUG
-                    resourceModel.DebugName = "resourceModel";
-#endif
-                    resourceModel.AddToRender(DrawGame.NearLayer);
-                    resourceModel.Rotation = DssLib.FaceCameraRotation;
-                }
-                updateResourceModel();
-                resourceModel.SetSpriteName(sprite);
+                createResourcePlane(sprite);
             }
             else
             {
@@ -594,56 +670,12 @@ namespace VikingEngine.DSSWars.Work
             }
         }
 
-        const float ModelGroundYAdj = 0.01f;
-        protected void updateGroudY(bool set)
-        {
-            if (DssRef.world.unitBounds.IntersectPoint(model.position.X, model.position.Z))
-            {
-                float y = WP.SubTileHeight(model.position) + 0.01f;//ModelGroundYAdj;
+        
 
-                if (y < MapHeight2.UnitMinY)
-                {
-                    y = MapHeight2.UnitMinY;
-                }
+        //const float ModelGroundYAdj = 0.01f;
 
-                if (y != model.position.Y)
-                {
-                    if (set)
-                    {
-                        model.position.Y = y;
-                    }
-                    else
-                    {
-                        float diff = y - model.position.Y;
-                        if (Math.Abs(diff) < 0.01f)
-                        {
-                            model.position.Y = y;
-                        }
-                        else
-                        {
-                            model.position.Y += diff * 0.06f;
-#if DEBUG
-                            if (Debug.CorruptValue(model.position))
-                            {
-                                throw new Exception();
-                            }
-#endif
-                        }
-                    }
-                }
-            }
 
-            if (resourceModel != null)
-            {
-                updateResourceModel();
-            }
-        }
 
-        void updateResourceModel()
-        {
-            resourceModel.position = model.Rotation.TranslateAlongAxis(
-                DssVar.WorkerUnit_ResourcePosDiff, model.position);
-        }
 
         void WorkerPresentationHud(ObjectHudArgs args, bool tooltip)
         {
@@ -689,7 +721,7 @@ namespace VikingEngine.DSSWars.Work
             {
                 args.content.newParagraph();
                 Color? fontColor = DssRef.difficulty.GodPowers()? HudLib.GodPower_Color : null;
-                foreach (var exp in XpLib.ExperienceTypes)
+                for (TechFieldType exp = 0; exp < TechFieldType.NUM_NONE; exp++) //foreach (var exp in XpLib.ExperienceTypes)
                 {
                     LangLib.ExperienceType(exp, out string text, out SpriteName icon);
                     
@@ -701,8 +733,8 @@ namespace VikingEngine.DSSWars.Work
                         new RbText(text, fontColor),
                     };
 
-                    args.content.Add(new ArtButton(RbButtonStyle.GodPower, buttonContent, new RbAction1Arg<WorkExperienceType>(
-                        (WorkExperienceType xp) =>
+                    args.content.Add(new ArtButton(RbButtonStyle.GodPower, buttonContent, new RbAction1Arg<TechFieldType>(
+                        (TechFieldType xp) =>
                     {
                         var current = status.getXpFor(xp);
                         int maxAdd = DssConst.WorkLevel_Master - current.xp;
@@ -766,11 +798,7 @@ namespace VikingEngine.DSSWars.Work
 
         }
 
-        public void DeleteMe()
-        {
-            model.preRemoveFromDrawBatch();//.DeleteMe();
-            resourceModel?.DeleteMe();
-        }
+       
 
         public override GameObjectType gameobjectType()
         {

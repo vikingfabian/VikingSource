@@ -318,7 +318,6 @@ namespace VikingEngine.DSSWars.Resource
                 }
                 else
                 {
-
                     content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
                         new RbImage(SpriteName.WarsHudIconExport) ,
                         new RbSpace(),
@@ -340,110 +339,117 @@ namespace VikingEngine.DSSWars.Resource
         void stockpile(LocalPlayer player, ItemResourceType item, int? profileResourceIndex = null)
         {
             //GroupedResource res;
-            IconName.Item(item, out SpriteName itemIcon, out string itemName);
-
-            if (profileResourceIndex==null)
+            //ItemPropertyColl.Blueprint(item, out var bp1, out var bp2);
+            //if (bp1.techRequirement == Core.DSSWars.XP.TechTree.TechNodeType.NUM_NONE ||
+            //    city.GetProgress(bp1.techRequirement).points_bUnlocked_non_bComplete.Flag3)
             {
-                content.newLine();
-            }
-            GroupedResource groupedResource;
-            BoolGetSet_Tag useLimitProperty;
 
-            if (profileResourceIndex.HasValue)
-            {
-                var resProfile = DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value];
-                groupedResource = resProfile.resource;
-                useLimitProperty = (object tag, bool set, bool value) =>
+                IconName.Item(item, out SpriteName itemIcon, out string itemName);
+
+                if (profileResourceIndex == null)
                 {
-                    if (set)
+                    content.newLine();
+                }
+                GroupedResource groupedResource;
+                BoolGetSet_Tag useLimitProperty;
+
+                if (profileResourceIndex.HasValue)
+                {
+                    var resProfile = DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value];
+                    groupedResource = resProfile.resource;
+                    useLimitProperty = (object tag, bool set, bool value) =>
                     {
-                        resProfile.resource.useStockLimit = !resProfile.resource.useStockLimit;
-                        DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value] = resProfile;
-                    }
-                    return resProfile.resource.useStockLimit;
-                };
-                
-            }
-            else if (city != null)
-            {
-                groupedResource = city.GetGroupedResource(item);
+                        if (set)
+                        {
+                            resProfile.resource.useStockLimit = !resProfile.resource.useStockLimit;
+                            DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value] = resProfile;
+                        }
+                        return resProfile.resource.useStockLimit;
+                    };
 
-                useLimitProperty = (object tag, bool set, bool value) =>
+                }
+                else if (city != null)
                 {
-                    var res = city.GetGroupedResource(item);
-                    if (set)
+                    groupedResource = city.GetGroupedResource(item);
+
+                    useLimitProperty = (object tag, bool set, bool value) =>
                     {
-                        res.useStockLimit = !res.useStockLimit;
-                        
-                        city.SetGroupedResource(item, res);
-                    }
-                    return res.useStockLimit;
-                };
-            }
-            else
-            {
-                groupedResource = faction.GetRefResourceOverview(item);
+                        var res = city.GetGroupedResource(item);
+                        if (set)
+                        {
+                            res.useStockLimit = !res.useStockLimit;
 
-                useLimitProperty = (object tag, bool set, bool value) =>
-                {
-                    ref var res = ref faction.GetRefResourceOverview(item);
-                    if (set)
-                    {
-                        res.useStockLimit = !res.useStockLimit;
-                        //todo set all cities
-                    }
-
-                    return res.useStockLimit;
-                };
-            }
-
-            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { 
-                new RbImage(itemIcon),
-                new RbSpace(0.5f),
-                new RbImage(SpriteName.WarsStockpileLimit) },
-                useLimitProperty, new RbTooltip((RichBoxContent content, object tag)=> {
-                    content.h1(DssRef.lang.StockPile_LimitTitle, HudLib.TitleColor_Head);
-                    content.text(DssRef.lang.Resource_StockPile_Info);
-                    content.text(DssRef.lang.StockPile_ItemsAreNotLost, HudLib.InfoYellow_Light);
-
-                    content.newParagraph();
-                    content.Add(new RbSeperationLine());
-                    ResourceLib.FullResourceInfo(faction, city, item, content);
-                })));
-
-            if (groupedResource.useStockLimit)
-            {
-                stockPileEdit(content, item, groupedResource, profileResourceIndex);
-            }
-            else
-            {
-                List<AbsRichBoxMember> buttonContent = new List<AbsRichBoxMember>(2);
-                IconName.Storage(ItemPropertyColl.Get(item).storageType, out SpriteName storageIcon, out string storageName);
-                buttonContent.Add(new RbImage(storageIcon));
-                buttonContent.Add(new RbSpace());
-                if (city == null)
-                {
-                    buttonContent.Add(new RbText(DssRef.lang.Hud_Maximum));
+                            city.SetGroupedResource(item, res);
+                        }
+                        return res.useStockLimit;
+                    };
                 }
                 else
                 {
-                    buttonContent.Add(new RbText(groupedResource.capacity.ToString()));
+                    groupedResource = faction.GetRefResourceOverview(item);
+
+                    useLimitProperty = (object tag, bool set, bool value) =>
+                    {
+                        ref var res = ref faction.GetRefResourceOverview(item);
+                        if (set)
+                        {
+                            res.useStockLimit = !res.useStockLimit;
+                            //todo set all cities
+                        }
+
+                        return res.useStockLimit;
+                    };
                 }
-                content.Add(new ArtButton(RbButtonStyle.HoverArea, buttonContent, null, new RbTooltip_Text(storageName)));
-            }
-                
+
+                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
+                new RbImage(itemIcon),
+                new RbSpace(0.5f),
+                new RbImage(SpriteName.WarsStockpileLimit) },
+                    useLimitProperty, new RbTooltip((RichBoxContent content, object tag) =>
+                    {
+                        content.h1(DssRef.lang.StockPile_LimitTitle, HudLib.TitleColor_Head);
+                        content.text(DssRef.lang.Resource_StockPile_Info);
+                        content.text(DssRef.lang.StockPile_ItemsAreNotLost, HudLib.InfoYellow_Light);
+
+                        content.newParagraph();
+                        content.Add(new RbSeperationLine());
+                        ResourceLib.FullResourceInfo(faction, city, item, content);
+                    })));
+
+                if (groupedResource.useStockLimit)
+                {
+                    stockPileEdit(content, item, groupedResource, profileResourceIndex);
+                }
+                else
+                {
+                    List<AbsRichBoxMember> buttonContent = new List<AbsRichBoxMember>(2);
+                    IconName.Storage(ItemPropertyColl.Get(item).storageType, out SpriteName storageIcon, out string storageName);
+                    buttonContent.Add(new RbImage(storageIcon));
+                    buttonContent.Add(new RbSpace());
+                    if (city == null)
+                    {
+                        buttonContent.Add(new RbText(DssRef.lang.Hud_Maximum));
+                    }
+                    else
+                    {
+                        buttonContent.Add(new RbText(groupedResource.capacity.ToString()));
+                    }
+                    content.Add(new ArtButton(RbButtonStyle.HoverArea, buttonContent, null, new RbTooltip_Text(storageName)));
+                }
 
 
-            if (groupedResource.hasCesspit)
-            {
-                content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+
+                if (groupedResource.hasCesspit)
+                {
+                    content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
                     new RbImage(SpriteName.KeyDelete)},
-                    new RbAction2Arg<LocalPlayer, ItemResourceType>(city.itemCesspitClick, player, item),
-                    new RbTooltip_Text(DssRef.lang.BuildingType_Cesspit))
-                { AddXRadius = -2 });
-                
+                        new RbAction2Arg<LocalPlayer, ItemResourceType>(city.itemCesspitClick, player, item),
+                        new RbTooltip_Text(DssRef.lang.BuildingType_Cesspit))
+                    { AddXRadius = -2 });
+
+                }
+
             }
-            
         }
 
         struct LimitTooltipArgs

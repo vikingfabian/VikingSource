@@ -10,10 +10,11 @@ using System.Net.Http.Headers;
 using System.Reflection.Metadata;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Data.GameSetup;
-using VikingEngine.Core.DSSWars.Interface.MapObjMenu;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.Core.DSSWars.Map.MapProcess;
 using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
+using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.Core.EngineSpace.Engine.Extensions.Struct;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Build;
@@ -840,9 +841,10 @@ namespace VikingEngine.DSSWars.GameObject
 
                 writeAutomation(w);
 
+
                 Tag.write(w);
 
-                w.Write(res_food_safeguard);
+                w.Write(generalizedResearch);
 
                 technology.writeGameState(w, false);
                 money.write(w);
@@ -973,7 +975,7 @@ namespace VikingEngine.DSSWars.GameObject
 
             Tag.read(r);
             
-            res_food_safeguard = r.ReadBoolean();
+            generalizedResearch = r.ReadBoolean();
 
             technology.readGameState(r, subversion, false);
 
@@ -1549,6 +1551,14 @@ namespace VikingEngine.DSSWars.GameObject
             setTimeOnAllWorkers();
 
             fogExplored |= DssRef.storage.ruleset_instance.module_fogOfWar == false;
+
+            if (newGame)
+            {
+                for (TechFieldType fieldType = 0; fieldType < TechFieldType.NUM_NONE; fieldType++)
+                {
+                    autoSelectNextProgressNode(fieldType);
+                }
+            }
         }
 
         

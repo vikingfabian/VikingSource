@@ -258,8 +258,8 @@ namespace VikingEngine.DSSWars.Data
         BuildAndExpandType.ServiceHouse_Small,        
         BuildAndExpandType.GuardHouse_Small,
         
-        BuildAndExpandType.Postal,
-        BuildAndExpandType.Recruitment,
+        BuildAndExpandType.LocalTransport,
+        BuildAndExpandType.MerchantTransport,
        
         BuildAndExpandType.Noblehouse,
         BuildAndExpandType.Tavern,
@@ -276,6 +276,7 @@ namespace VikingEngine.DSSWars.Data
         BuildAndExpandType.DigSite_Lvl1,
 
         BuildAndExpandType.Smith,
+        BuildAndExpandType.Whitesmith,
         BuildAndExpandType.Carpenter,
         BuildAndExpandType.WheatFarm,
         BuildAndExpandType.LinenFarm,
@@ -310,7 +311,7 @@ namespace VikingEngine.DSSWars.Data
         BuildAndExpandType.School,
 
         
-        BuildAndExpandType.GoldDeliveryLvl1,
+        BuildAndExpandType.ArmedTransport,
         
         BuildAndExpandType.DirtRoad,
         BuildAndExpandType.GravelRoad,

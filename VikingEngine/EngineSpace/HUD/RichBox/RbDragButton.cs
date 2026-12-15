@@ -49,43 +49,43 @@ namespace VikingEngine.HUD.RichBox
         /// A drag button sourronded by + - buttons
         /// </summary>
         /// <param name="options">Positive values, low to high</param>
-        public static void RbDragButtonGroup(RichBoxContent content, List<float> options, DragButtonSettings settings, IntGetSetTag intValue, bool useSymbols, object tag = null)
+        public static void RbDragButtonGroup(RichBoxContent content, List<float> options, DragButtonSettings settings, IntGetSetTag intValue, bool useSymbols, AbsRbAction enter = null, object tag = null)
         {
-            var dragButton = new RbDragButton(settings, intValue, null, tag);
+            var dragButton = new RbDragButton(settings, intValue, enter, tag);
             int value = intValue(tag, false, 0);
 
             for (int i = options.Count - 1; i >= 0; --i)
             {
-                content.Add(new RbDragOptionButton(dragButton, -options[i], useSymbols, value > settings.min));
+                content.Add(new RbDragOptionButton(dragButton, -options[i], useSymbols, value > settings.min, enter));
             }
 
             content.Add(dragButton);
 
             for (int i = 0; i < options.Count; ++i)
             {
-                content.Add(new RbDragOptionButton(dragButton, options[i], useSymbols, value < settings.max));
+                content.Add(new RbDragOptionButton(dragButton, options[i], useSymbols, value < settings.max, enter));
             }
         }
         public static void EqualToButton(RichBoxContent content,float setValue, FloatGetSetTag floatValue, object tag = null)
         { 
             content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText("=" + setValue.ToString()) }, new RbAction(() => { floatValue(tag, true, setValue); }), null));
         }
-        public static void RbDragButtonGroup(RichBoxContent content, List<float> options, DragButtonSettings settings, FloatGetSetTag floatValue, bool oneDecimal = true, object tag = null)
+        public static void RbDragButtonGroup(RichBoxContent content, List<float> options, DragButtonSettings settings, FloatGetSetTag floatValue, bool oneDecimal = true, AbsRbAction enter = null, object tag = null)
         {
             
-            var dragButton = new RbDragButton(settings, floatValue, oneDecimal, null, tag);
+            var dragButton = new RbDragButton(settings, floatValue, oneDecimal, enter, tag);
             float value = floatValue(tag, false, 0);
 
             for (int i = options.Count - 1; i >= 0; --i)
             {
-                content.Add(new RbDragOptionButton(dragButton, -options[i], false, value > settings.min));
+                content.Add(new RbDragOptionButton(dragButton, -options[i], false, value > settings.min, enter));
             }
 
             content.Add(dragButton);
 
             for (int i = 0; i < options.Count; ++i)
             {
-                content.Add(new RbDragOptionButton(dragButton, options[i], false, value < settings.max));
+                content.Add(new RbDragOptionButton(dragButton, options[i], false, value < settings.max, enter));
             }
         }
 
@@ -284,23 +284,12 @@ namespace VikingEngine.HUD.RichBox
         RbDragButton parent;
         float add;
 
-        //public RbDragOptionButton(RbDragButton parent, float add)
-        //{
-        //    this.parent = parent;
-        //    this.buttonStyle = Artistic.RbButtonStyle.Primary;
-        //    this.add = add;
-
-        //    content = new List<AbsRichBoxMember> { new RbText(TextLib.PlusMinus(add)) };            
-        //}
-
-        public RbDragOptionButton(RbDragButton parent, float add, bool useSymbols, bool enabled)
+        public RbDragOptionButton(RbDragButton parent, float add, bool useSymbols, bool enabled, AbsRbAction enter)
         {
             this.parent = parent;
             this.buttonStyle = Artistic.RbButtonStyle.Primary;
-
-            
+            this.enter = enter;            
             this.add = add;
-
 
             if (useSymbols)
             {

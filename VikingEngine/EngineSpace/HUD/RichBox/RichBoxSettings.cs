@@ -41,6 +41,7 @@ namespace VikingEngine.HUD.RichBox
         public NineSplitSettings windowBackground;
 
         public NineSplitSettings Module;
+        public NineSplitSettings ListItem;
         public NineSplitSettings TechHover;
         public NineSplitSettings TechSelect;
 

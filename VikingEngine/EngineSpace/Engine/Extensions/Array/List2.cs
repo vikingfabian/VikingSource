@@ -22,7 +22,19 @@ namespace VikingEngine
         {
             Array = new T[capacity];
         }
-
+        public List2(List2<T> values)
+        {
+            if (values.Array != null)
+            {
+                Array = (T[])values.Array.Clone();
+                Count = values.Count;
+                this.selIndex = values.selIndex;
+            }
+            else
+            {
+                Array = null;
+            }
+        }
         //public List2(Span<T> values)
         //{
         //    this.Array = values;
@@ -69,6 +81,14 @@ namespace VikingEngine
                 Array[index] = Array[Count];
             }
             Array[Count] = default;
+        }
+        public void RemoveAtSwapBack_NoClean(int index)
+        {
+            Count--;
+            if (index < Count)
+            {
+                Array[index] = Array[Count];
+            }
         }
 
         // 3. Locked Index RemoveAt: Replaces with default, leaves Count intact so indices don't shift
@@ -160,7 +180,12 @@ namespace VikingEngine
             return System.Array.IndexOf(Array, item, 0, Count);
         }
 
-        private void EnsureCapacity(int min)
+        public void AddCapacity(int add)
+        {
+            EnsureCapacity(Count + add);
+        }
+
+        public void EnsureCapacity(int min)
         {
             if (Array == null)
             {

@@ -150,7 +150,7 @@ namespace VikingEngine.DSSWars
                         Ref.update.AddSyncAction(new SyncAction(() =>
                         {
                             Ref.SetPause(waitingForClientHandover_Paused);
-                            new SaveScene(waitingForClientHandover_autosave).ExitGame = waitingForClientHandover_exit;
+                            new SaveScene(waitingForClientHandover_autosave, null).ExitGame = waitingForClientHandover_exit;
                         }));
                     }
                 }

@@ -19,7 +19,7 @@ namespace VikingEngine.DSSWars.Map.Path3
         int index;
         int startFaction;
         int endFaction;
-
+        //public bool transportUnitsPath;
         public MoveCostLayer layer1_temp;
         public MoveCostLayer layer3_temp;
 
@@ -102,6 +102,8 @@ namespace VikingEngine.DSSWars.Map.Path3
             {
                 p.asyncPlayerPathUpdate(time, this);
             }
+
+            DssRef.state.async_transportUnitsPathUpdate(this);
 
             return DssRef.state.exitThreads;
         }

@@ -25,6 +25,10 @@ namespace VikingEngine
 
         public void write(System.IO.BinaryWriter w)
         {
+            if (string.IsNullOrEmpty(_value))
+            {
+                _value = Empty._value;
+            }
             w.Write(_value.ToCharArray());
         }
         public static Guid_8char Read(System.IO.BinaryReader r)
@@ -54,6 +58,17 @@ namespace VikingEngine
             {
                 buffer[i] = Alphabet[Random.Shared.Next(Alphabet.Length)];
             }
+
+            return new Guid_8char(new string(buffer));
+        }
+
+        public static Guid_8char ContentId(int index)
+        {
+            if (index < 0 || index > 99_999_999)
+                throw new ArgumentOutOfRangeException(nameof(index), "Index must be between 0 and 99,999,999.");
+
+            Span<char> buffer = stackalloc char[IdLength];
+            index.TryFormat(buffer, out _, "D8");
 
             return new Guid_8char(new string(buffer));
         }

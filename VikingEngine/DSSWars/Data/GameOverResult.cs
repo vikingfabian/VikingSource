@@ -269,7 +269,7 @@ namespace VikingEngine.DSSWars.Data
         public static DataStream.FilePath BasePath()
         {
             return new DataStream.FilePath(Ref.steam.UserCloudPath + FilePath.Dir +
-               "GameOverResult", null, ".gos", true, false);
+               "GameOverResult", null, ".gos",  FilePathArea.Storage, false);
         }
 
         void Save()

@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using VikingEngine;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Resource;
@@ -158,7 +159,7 @@ namespace VikingEngine.DSSWars.GameObject
                                 int statusIx = getOrCreateFreeWorker();
                                 var status = workerStatuses[statusIx];
                                 //status.createWorkOrder(WorkType.TrossCityTrade, (int)foodType, 0, XP.WorkExperienceType.NUM_NONE, -1, city.maptilePos, null);
-                                status.createWorkOrder(WorkType.TrossCityTrade, (int)foodType, 0, XP.WorkExperienceType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, city.maptilePos, null);
+                                status.createWorkOrder(WorkType.TrossCityTrade, (int)foodType, 0, TechFieldType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, city.maptilePos, null);
                                 if (goldValue > 0)
                                 {
                                     foodCosts_import.add(status.carry.amount);

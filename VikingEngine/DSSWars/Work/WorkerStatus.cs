@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.Core.DSSWars.Resource;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.EntityComponent;
@@ -30,7 +31,7 @@ namespace VikingEngine.DSSWars.Work
         static readonly IntervalF EnergyBounds = new IntervalF(DssConst.Worker_Starvation, DssConst.Worker_MaxEnergy);
 
         
-        //public WorkExperienceType xpType1, xpType2, xpType3;
+        //public TechFieldType xpType1, xpType2, xpType3;
         ////5 levels, using 50xp each
         //public byte xp1, xp2, xp3;
         public byte workBonus;
@@ -74,7 +75,7 @@ namespace VikingEngine.DSSWars.Work
 
                 foreach (var xpPair in xpPairs)
                 {
-                    /*if (xpPair.xp > 0 && xpPair.type != WorkExperienceType.NUM_NONE*/
+                    /*if (xpPair.xp > 0 && xpPair.type != TechFieldType.NUM_NONE*/
                     //{
                     LangLib.ExperienceType(xpPair.type, out string typeName, out SpriteName typeIcon);
                     var level = xpPair.xp.Level();
@@ -212,9 +213,9 @@ namespace VikingEngine.DSSWars.Work
                         ItemResource recieved = toCity.MakeTrade(foodType, carry.amount, DssConst.Worker_TrossWorkerCarryWeight);
                         carry = recieved;
 
-                        createWorkOrder(WorkType.TrossReturnToArmy, 0, 0, WorkExperienceType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, army.maptilePos, null);
+                        createWorkOrder(WorkType.TrossReturnToArmy, 0, 0, TechFieldType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, army.maptilePos, null);
                     }
-                    //createWorkOrder(WorkType.TrossReturnToArmy, 0, 0, WorkExperienceType.NUM_NONE, -1, army.maptilePos, null);
+                    //createWorkOrder(WorkType.TrossReturnToArmy, 0, 0, TechFieldType.NUM_NONE, -1, army.maptilePos, null);
                     break;
                 case WorkType.TrossReturnToArmy:
                     if (carry.type == ItemResourceType.ConservedFood)
@@ -389,7 +390,7 @@ namespace VikingEngine.DSSWars.Work
         {
             var faction = city.pfaction.GetFaction();
             
-            WorkExperienceType gainXp= WorkExperienceType.NUM_NONE;
+            TechFieldType gainXp= TechFieldType.NUM_NONE;
 
             float energyCost = processTimeLengthSec * DssConst.WorkTeamEnergyCost;
             if (city.cityCulture == CityCulture.CrabMentality)
@@ -699,17 +700,17 @@ namespace VikingEngine.DSSWars.Work
                         {
                             case TerrainSubFoilType.TreeSoft:
                                 gatherWood(Resource.ItemResourceType.SoftWood, ref subTile, city);
-                                gainXp = WorkExperienceType.WoodWork;
+                                gainXp = TechFieldType.Wood;
                                 break;
 
                             case TerrainSubFoilType.TreeHard:
                                 gatherWood(Resource.ItemResourceType.HardWood, ref subTile, city);
-                                gainXp = WorkExperienceType.WoodWork;
+                                gainXp = TechFieldType.Wood;
                                 break;
 
                             case TerrainSubFoilType.DryWood:
                                 gatherWood(Resource.ItemResourceType.DryWood, ref subTile, city);
-                                gainXp = WorkExperienceType.WoodWork;
+                                gainXp = TechFieldType.Wood;
                                 break;
                             case TerrainSubFoilType.LargeStones:
                             case TerrainSubFoilType.SmallStones:
@@ -726,7 +727,7 @@ namespace VikingEngine.DSSWars.Work
 
                                 carry = new ItemResource(ItemResourceType.Stone_G, amount/*, Convert.ToInt32(processTimeLengthSec), ItemPropertyColl.CarryStones*/);
 
-                                gainXp = WorkExperienceType.StoneCutter;
+                                gainXp = TechFieldType.Build;
                                 break;
 
                            
@@ -753,7 +754,7 @@ namespace VikingEngine.DSSWars.Work
 
                             subTile.terrainAmount = TerrainContent.OrchardPlucked;
 
-                            gainXp = WorkExperienceType.Farm;
+                            gainXp = TechFieldType.Farm;
                             break;
 
                         case TerrainSubFarmType.WheatFarm:
@@ -766,7 +767,7 @@ namespace VikingEngine.DSSWars.Work
 
                             subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
 
-                            gainXp = WorkExperienceType.Farm;
+                            gainXp = TechFieldType.Farm;
                             break;
 
                         case TerrainSubFarmType.LinenFarm:
@@ -781,7 +782,7 @@ namespace VikingEngine.DSSWars.Work
                             subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
                             //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
 
-                            gainXp = WorkExperienceType.Farm;
+                            gainXp = TechFieldType.Farm;
                             break;
 
                         case TerrainSubFarmType.RapeSeedFarm:
@@ -796,7 +797,7 @@ namespace VikingEngine.DSSWars.Work
                             //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
 
 
-                            gainXp = WorkExperienceType.Farm;
+                            gainXp = TechFieldType.Farm;
                             break;
 
                         case TerrainSubFarmType.HempFarm:
@@ -810,7 +811,7 @@ namespace VikingEngine.DSSWars.Work
                             subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
                             //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
 
-                            gainXp = WorkExperienceType.Farm;
+                            gainXp = TechFieldType.Farm;
                             break;
                     }
                     break;
@@ -836,7 +837,7 @@ namespace VikingEngine.DSSWars.Work
                         subTile.terrainAmount++;
                         //city.res_water.amount -= waterCost;
                         city.payResource(CityResourceIndex.water, waterCost, true);
-                        gainXp = WorkExperienceType.Farm;                        
+                        gainXp = TechFieldType.Farm;                        
                     }
                     break;
 
@@ -1280,7 +1281,7 @@ namespace VikingEngine.DSSWars.Work
                         }
 
 
-                        gainXp = WorkExperienceType.AnimalCare;
+                        gainXp = TechFieldType.Farm;
                     }
                     //work = WorkType.Idle;
                     break;
@@ -1302,7 +1303,7 @@ namespace VikingEngine.DSSWars.Work
                     }
 
 
-                    gainXp = WorkExperienceType.Transport;
+                    gainXp = TechFieldType.NUM_NONE;
                     break;
 
                 case WorkType.LocalTrade:
@@ -1340,7 +1341,7 @@ namespace VikingEngine.DSSWars.Work
                             edit = new EditSubTile(city.pfaction, true, subTileEnd, terrainFound, true, false, false, false, false);
                         }
                         edit.Submit();
-                        gainXp = WorkExperienceType.Mining;
+                        gainXp = TechFieldType.Casting;
                     }
                     break;
 
@@ -1348,7 +1349,7 @@ namespace VikingEngine.DSSWars.Work
                     {
                         //Resource.ItemResourceType resourceType = ItemResourceType.NONE;
                         //int amount = TerrainContent.DefaultMineAmount;
-                        gainXp = WorkExperienceType.Mining;
+                        gainXp = TechFieldType.Casting;
 
                         if (workPriorityType == WorkPriorityType.collectWater)
                         {
@@ -1356,7 +1357,7 @@ namespace VikingEngine.DSSWars.Work
                                  ItemResourceType.Water_G,
                                 DssConst.CollectGroundWaterAmount);
                             city.waterDepthLevel.value += DssConst.GroundWaterDepthAddPerCollect;
-                            gainXp = WorkExperienceType.Transport;
+                            gainXp = TechFieldType.NUM_NONE;
                         }
                         else
                         {
@@ -1373,7 +1374,7 @@ namespace VikingEngine.DSSWars.Work
                                 //        resourceType = ItemResourceType.IronOre_G;
                                 //        break;
                                 //    case TerrainMineType.ClayPit:
-                                //        gainXp = WorkExperienceType.StoneCutter;
+                                //        gainXp = TechFieldType.StoneCutter;
                                 //        resourceType = ItemResourceType.Clay;
                                 //        break;
 
@@ -1385,7 +1386,7 @@ namespace VikingEngine.DSSWars.Work
                                 //        break;
                                 //    case TerrainMineType.StoneBlock:
                                 //        resourceType = ItemResourceType.Brick;
-                                //        gainXp = WorkExperienceType.StoneCutter;
+                                //        gainXp = TechFieldType.StoneCutter;
                                 //        break;
                                 //    case TerrainMineType.TinOre:
                                 //        resourceType = ItemResourceType.TinOre;
@@ -1587,7 +1588,7 @@ namespace VikingEngine.DSSWars.Work
                             subTile.orient_variantOrLvl.Value2 = 1;
                             EditSubTile edit = new EditSubTile(city.pfaction, true, subTileEnd, subTile, false, false, false, false, true);
                             edit.Submit();
-                            gainXp = WorkExperienceType.HouseBuilding;
+                            gainXp = TechFieldType.Build;
                         }
                         else
                         {
@@ -1624,7 +1625,7 @@ namespace VikingEngine.DSSWars.Work
                     break;
 
                 case WorkType.School:
-                    setExperience((WorkExperienceType)workSubType, workBonus);
+                    setExperience((TechFieldType)workSubType, workBonus);
                     city.onSchoolComplete_async(subTileEnd);
                     work = WorkType.Idle;
                     processTimeStartStampSec = Ref.TotalGameTimeSec;
@@ -1636,7 +1637,7 @@ namespace VikingEngine.DSSWars.Work
                         {
                             Build.BuildTool.Demolish(city, subTileEnd, false);
 
-                            gainXp = WorkExperienceType.HouseBuilding;
+                            gainXp = TechFieldType.Build;
                         }
                     }
                     break;
@@ -1669,7 +1670,7 @@ namespace VikingEngine.DSSWars.Work
 
         }
 
-        public WorkExperience getXpFor(XP.WorkExperienceType type)
+        public WorkExperience getXpFor(TechFieldType type)
         {
             if (XpEntityIndex >= 0)
             {
@@ -1683,7 +1684,7 @@ namespace VikingEngine.DSSWars.Work
             return DssRef.world.GetWorkXpScore(XpEntityIndex);           
         }
 
-        public void setXpFor(XP.WorkExperienceType type, byte toXp)
+        public void setXpFor(TechFieldType type, byte toXp)
         {
             if (XpEntityIndex >= 0)
             {
@@ -1691,10 +1692,10 @@ namespace VikingEngine.DSSWars.Work
             }
         }
 
-        public void addExperience(XP.WorkExperienceType type, City city, byte add = 0)
+        public void addExperience(TechFieldType type, City city, byte add = 0)
         {
             int entityIx_sp = XpEntityIndex;
-            if (type == WorkExperienceType.NUM_NONE || entityIx_sp < 0)
+            if (type == TechFieldType.NUM_NONE || entityIx_sp < 0)
             {
                 return;
             }
@@ -1751,7 +1752,7 @@ namespace VikingEngine.DSSWars.Work
                     TechnologyGainReason.WorkerLevel);
             }
 
-            //if (type != XP.WorkExperienceType.NUM_NONE)
+            //if (type != TechFieldType.NUM_NONE)
             //{
             //    if (type == xpType1)
             //    {
@@ -1809,18 +1810,18 @@ namespace VikingEngine.DSSWars.Work
             //                break;
             //        }
 
-            //        bool shouldReplace(WorkExperienceType previous, byte previousXp, WorkExperienceType newXp)
+            //        bool shouldReplace(TechFieldType previous, byte previousXp, TechFieldType newXp)
             //        {
-            //            if (previous == WorkExperienceType.NUM_NONE)
+            //            if (previous == TechFieldType.NUM_NONE)
             //            {
             //                return true;
             //            }
-            //            if (newXp == WorkExperienceType.Transport)
+            //            if (newXp == TechFieldType.Transport)
             //            {
             //                return false;
             //            }
 
-            //            if (previous == WorkExperienceType.HouseBuilding &&
+            //            if (previous == TechFieldType.HouseBuilding &&
             //                skillPriority(newXp) <= 1)
             //            {
             //                //Extra protection for building skill
@@ -1831,24 +1832,24 @@ namespace VikingEngine.DSSWars.Work
             //            return previousXp < DssConst.WorkLevel_Expert || skillPriority(newXp) >= skillPriority(previous);
             //        }
 
-            //        int skillPriority(WorkExperienceType experienceType)
+            //        int skillPriority(TechFieldType experienceType)
             //        {
             //            switch (experienceType)
             //            {
-            //                case WorkExperienceType.Transport:
+            //                case TechFieldType.Transport:
             //                    return 0;
 
-            //                case WorkExperienceType.AnimalCare:
-            //                case WorkExperienceType.Cook:
-            //                case WorkExperienceType.Farm:
-            //                case WorkExperienceType.Mining:
-            //                case WorkExperienceType.StoneCutter:
+            //                case TechFieldType.AnimalCare:
+            //                case TechFieldType.Cook:
+            //                case TechFieldType.Farm:
+            //                case TechFieldType.Mining:
+            //                case TechFieldType.StoneCutter:
             //                    return 1;
 
             //                default: 
             //                    return 2;
 
-            //                case WorkExperienceType.HouseBuilding:
+            //                case TechFieldType.HouseBuilding:
             //                    return 3;
             //            }
             //        }
@@ -1857,7 +1858,7 @@ namespace VikingEngine.DSSWars.Work
 
 
 
-            //void addTo(ref XP.WorkExperienceType type, ref byte xp, byte add = 0)
+            //void addTo(ref TechFieldType type, ref byte xp, byte add = 0)
             //{
             //    //bool expert = false;
             //    //bool master = false;
@@ -1912,9 +1913,9 @@ namespace VikingEngine.DSSWars.Work
             //}
         }
 
-        void setExperience(XP.WorkExperienceType type, int toLevel)
+        void setExperience(TechFieldType type, int toLevel)
         {
-            if (type != XP.WorkExperienceType.NUM_NONE)
+            if (type != TechFieldType.NUM_NONE)
             {
                 
                 ref var xp = ref DssRef.world.GetRefWorkXp(XpEntityIndex, type);
@@ -1924,7 +1925,7 @@ namespace VikingEngine.DSSWars.Work
 
 
 
-            //void setTo(ref XP.WorkExperienceType type, ref byte xp)
+            //void setTo(ref TechFieldType type, ref byte xp)
             //{
             //    xp = (byte)(toLevel * DssConst.WorkXpToLevel);
             ////    bool master = false;
@@ -2030,7 +2031,7 @@ namespace VikingEngine.DSSWars.Work
         }
 
 
-        public void createWorkOrder(WorkType work, int subWork, byte workBonus, XP.WorkExperienceType experienceType, WorkPriorityType priorityType, int order, IntVector2 targetSubTile, City city)
+        public void createWorkOrder(WorkType work, int subWork, byte workBonus, TechFieldType experienceType, WorkPriorityType priorityType, int order, IntVector2 targetSubTile, City city)
         {
             this.workBonus = workBonus;
             this.work = work;
@@ -2075,7 +2076,7 @@ namespace VikingEngine.DSSWars.Work
         }
 
 
-        public float finalizeWorkTime(XP.WorkExperienceType experienceType, City city)
+        public float finalizeWorkTime(TechFieldType experienceType, City city)
         {
             float timeSec;
 

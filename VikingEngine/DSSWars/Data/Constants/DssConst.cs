@@ -98,7 +98,12 @@ namespace VikingEngine.DSSWars
         public static float SwordAttackRange = 0.04f;
         public static float MeleeAwareRange = SwordAttackRange * 3f;
 
-        public static int WeaponDamage_Handspear = 15;
+        public static int WeaponDamage_Handspear = 30;
+        public static int WeaponDamage_Pike = 70;
+        public static int WeaponDamage_Lance = 60;
+        public static int WeaponDamage_Halberd = 80;
+
+
         public static int WeaponHealthAdd_Handspear = 200;
         public static int WeaponDamage_SharpStick = 24;
         public static int WeaponDamage_BronzeSword = 45;
@@ -106,7 +111,7 @@ namespace VikingEngine.DSSWars
         public static int WeaponDamage_Sword = 80;
         public static int WeaponDamage_LongSword = 120;
 
-        public static int WeaponDamage_Pike = 80;
+        
         public static int WeaponDamage_Warhammer = 50;
         public static int WeaponDamage_TwoHandSword = 140;
         public static int WeaponDamage_KnigtsLance = 200;
@@ -138,6 +143,7 @@ namespace VikingEngine.DSSWars
         public static int WeaponDamage_Hound = 150;
 
         public static float AntiCavalryBonusMultiply = 2;
+        public static float SlaughterCavalryBonusMultiply = 10;
         public static float ArrowWeaknessBonusMultiply = 1.5f;
 
         public static int ArmorHealth_None = (int)(Soldier_DefaultHealth * 0.25);
@@ -171,7 +177,7 @@ namespace VikingEngine.DSSWars
 
         //OTHER
         public static float Livestock_WalkingSpeed = Men_StandardWalkingSpeed * 0.2f;
-        public static int DeliveryMaxDistance = 80;
+        public static int DeliveryMaxDistance = 800;
         public const int Gold_RichStatus = 1000000;
 
         //CITY
@@ -283,11 +289,11 @@ namespace VikingEngine.DSSWars
         public static float WorkTime_Plant_Upgraded = 15;
 
         public static float WorkTime_ExplorePoint =
-#if DEBUG
-            20;
-#else
+//#if DEBUG
+//            20;
+//#else
             TimeExt.MinuteInSeconds * 2;
-#endif
+//#endif
         public static float WorkTime_Mine = 35;
         public static float WorkTime_BogIron = WorkTime_Mine * 4;
         public static float WorkTime_ClayPit = WorkTime_Mine;

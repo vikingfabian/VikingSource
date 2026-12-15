@@ -21,16 +21,12 @@ namespace VikingEngine.Voxels
         }
         protected override void runQuedAsynchTask()
         {
-            //base.runQuedAsynchTask();
             updateArea = selection.getMinMax();
             designer.MakeThreadedStamp(selection, updateArea, frame);
-            //return true;
+         
         }
         public override void runSyncAction()
         {
-        //    base.runQuedMainTask();
-        //}
-        //{
             designer.UpdateImageAfterThread(updateArea);
         }
     }

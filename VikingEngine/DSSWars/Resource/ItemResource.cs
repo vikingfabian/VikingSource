@@ -112,7 +112,12 @@ namespace VikingEngine.DSSWars.Resource
         WagonClosed,
         WagonIron,
         WagonSteel,
-        Toolkit,
+
+        Toolkit,        
+        LockMechanic,
+        AdvancedLockMechanic,
+        FineLockMechanic,
+
         CoolingFluid,
 
         SoftWood,
@@ -151,7 +156,7 @@ namespace VikingEngine.DSSWars.Resource
 
         SharpStick,
         Sword,
-        Pike,
+        
 
         BucklerShield, RoundShield, HeaterShield, TowerShield,
 
@@ -180,7 +185,11 @@ namespace VikingEngine.DSSWars.Resource
 
         BronzeSword,
         ShortSword,
-        HandSpear,
+        HandSpear,       
+        Pike,
+        Lance,
+        Halberd,
+
         LongSword,
         Warhammer,
         MithrilSword,

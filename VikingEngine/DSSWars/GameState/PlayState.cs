@@ -14,6 +14,7 @@ using System.Linq;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Event;
@@ -25,8 +26,8 @@ using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Interface.CutScene;
 using VikingEngine.DSSWars.Map;
 using VikingEngine.DSSWars.Map.Path;
-using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Map.Path3;
+using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.XP;
@@ -49,7 +50,6 @@ namespace VikingEngine.DSSWars
     partial class PlayState : AbsPlayState
     {
         public int nextGroupId = 0;
-        //public bool PartyMode = false;   
         public bool casualControls;
 
         TechnologyManager technologyManager = new TechnologyManager();
@@ -407,7 +407,7 @@ namespace VikingEngine.DSSWars
 
             updateMouseVisible();
             Ref.music.OnGameStart();
-
+            TechNodePropertyLib.Init();
             if (host)
             {
                 DssRef.difficulty.refreshSettings();
@@ -657,6 +657,8 @@ namespace VikingEngine.DSSWars
                         }
                     }
 
+                    updateTransport();
+
                     if (profiling && factionsStart > 0)
                     {
                         factionsMs = (float)Stopwatch.GetElapsedTime(factionsStart).TotalMilliseconds;
@@ -679,6 +681,8 @@ namespace VikingEngine.DSSWars
                     {
                         factions.sel.PauseUpdate();
                     }
+
+                    updateTransport();
                 }                
             }
 
@@ -847,7 +851,7 @@ namespace VikingEngine.DSSWars
             {
                 if (cutScene == null)
                 {
-                    new SaveScene(true);
+                    new SaveScene(true, null);
                 }
             }
             AutoSaveTimeStamp.setNow();
@@ -891,9 +895,10 @@ namespace VikingEngine.DSSWars
                     {
                         if (citiesC.sel.IsNetHosted)
                         {
-                            citiesC.sel.async_workUpdate((int)Ref.TargetGameTimeSpeed);
+                            citiesC.sel.async_workUpdate((int)Ref.TargetGameTimeSpeed);                           
                             citiesC.sel.async_conscriptUpdate(time);
-                            citiesC.sel.async_deliveryUpdate();
+                            //citiesC.sel.async_deliveryUpdate();
+                            citiesC.sel.async_transportUpdate(time);
                         }
                         else
                         {

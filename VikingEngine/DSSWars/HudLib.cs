@@ -2,8 +2,9 @@
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection.Metadata;
-
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DataLib;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
@@ -223,6 +224,7 @@ namespace VikingEngine.DSSWars
             RbSettings.TechSelect = new NineSplitSettings(SpriteName.WarsTechButtonEnabled, 1, 8, nineTextureEdge, true, true);
             RbSettings.TechHover = new NineSplitSettings(SpriteName.WarsTechButtonDisabled, 1, 8, nineTextureEdge, true, true);
             RbSettings.Module = new NineSplitSettings(SpriteName.WarsHudModuleButton, 1, 8, nineTextureEdge, true, true);
+            RbSettings.ListItem = new NineSplitSettings(SpriteName.WarsHudListItemButton, 1, 8, nineTextureEdge, true, true);
 
 
             PopMenuButtonTexture = new HUD.NineSplitSettings(SpriteName.WarsHudPopUpButton, 1, 8, nineTextureEdge, true, true);
@@ -528,7 +530,7 @@ namespace VikingEngine.DSSWars
             content.newParagraph();
         }
 
-        public static void Experience(RichBoxContent content, XP.WorkExperienceType exp, XP.ExperienceLevel level)
+        public static void Experience(RichBoxContent content, TechFieldType exp, XP.ExperienceLevel level)
         {
             LangLib.ExperienceType(exp, out string expName, out SpriteName expIcon);
             content.Add(new RbImage(expIcon));
@@ -697,9 +699,16 @@ namespace VikingEngine.DSSWars
             content.Add(button);
         }
 
-        public static new List<AbsRichBoxMember> AddMoreArrowToButton(List<AbsRichBoxMember> buttonContent)
+        public static new List<AbsRichBoxMember> AddMoreArrowToButton(List<AbsRichBoxMember> buttonContent, bool fillWidth = true)
         {
-            buttonContent.Add(new RbTab(MoreArrowTabbing));
+            if (fillWidth)
+            {
+                buttonContent.Add(new RbTab(MoreArrowTabbing));
+            }
+            else
+            {
+                buttonContent.Add(new RbSpace());
+            }
             buttonContent.Add(new RbImage(moreOptArrow, MoreArrowScale, MenuMoreOptionsArrowCol));
             return buttonContent;
         }

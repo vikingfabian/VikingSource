@@ -149,20 +149,20 @@ namespace VikingEngine.DSSWars.Map.MapLib
         Work_Bench,
         Work_CoalPit,
         Work_Smith,
-        
+        Work_Whitesmith,
         Tavern,
         
-        Postal,
-        PostalLevel2,
-        PostalLevel3,
+        LocalTransport,
+        //PostalLevel2,
+        //PostalLevel3,
 
-        Recruitment,
-        RecruitmentLevel2,
-        RecruitmentLevel3,
+        MerchantTransport,
+        //RecruitmentLevel2,
+        //RecruitmentLevel3,
 
-        GoldDeliveryLevel1,
-        GoldDeliveryLevel2,
-        GoldDeliveryLevel3,
+        ArmedTransport,
+        //GoldDeliveryLevel2,
+        //GoldDeliveryLevel3,
 
         SoldierBarracks,
         ArcherBarracks,
@@ -299,7 +299,7 @@ namespace VikingEngine.DSSWars.Map.MapLib
         Explored1,
         Explored2,
         ExploredFully,
-        ClosedMine,
+        //ClosedMine,
 
         WaterNaturalSpring,
         WaterWell,

@@ -122,7 +122,7 @@ namespace VikingEngine.DSSWars.XP
                     while (citiesC.Next(ref factionsC.sel.cities, DssRef.world.cities, out City citySel))
                     {
                         var unlocks = citySel.technology.GetUnlocks(false);
-                        citySel.workTemplate.applyUnlock(unlocks);
+                        //citySel.workTemplate.applyUnlock(unlocks);
                         factionTech.countUnlocks(citySel.technology);
                         if (unlocks.allUnlocked && factionsC.sel.player.IsLocalPlayer())
                         {
@@ -131,7 +131,7 @@ namespace VikingEngine.DSSWars.XP
                     }
 
                     factionsC.sel.technology = factionTech;
-                    factionsC.sel.workTemplate.applyUnlock(factionTech.GetUnlocks(true));
+                    //factionsC.sel.workTemplate.applyUnlock(factionTech.GetUnlocks(true));
                 }
             }
         }

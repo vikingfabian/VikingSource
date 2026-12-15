@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Delivery;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Presentation;
@@ -19,6 +20,8 @@ namespace VikingEngine.DSSWars.GameObject
 {
     partial class City
     {
+
+
         public TechnologyTemplate technology = new TechnologyTemplate();
         public CityExperienceLevels cityExperienceLevels = new CityExperienceLevels();
       
@@ -182,39 +185,49 @@ namespace VikingEngine.DSSWars.GameObject
 
             return -1;
         }
-        //public ExperienceLevel GetTopSkill(WorkExperienceType experienceType)
-        //{
-        //    switch (experienceType)
-        //    {
-        //        case WorkExperienceType.Farm: return topskill_Farm;
-        //        case WorkExperienceType.AnimalCare: return topskill_AnimalCare;
-        //        case WorkExperienceType.HouseBuilding: return topskill_HouseBuilding;
-        //        case WorkExperienceType.WoodWork: return topskill_WoodCutter;
-        //        case WorkExperienceType.StoneCutter: return topskill_StoneCutter;
-        //        case WorkExperienceType.Mining: return topskill_Mining;
-        //        case WorkExperienceType.Transport: return topskill_Transport;
-        //        case WorkExperienceType.Cook: return topskill_Cook;
-        //        case WorkExperienceType.Fletcher: return topskill_Fletcher;
-        //        case WorkExperienceType.Smelting: return topskill_Smelting;
-        //        case WorkExperienceType.CastMetal: return topskill_Casting;
-        //        case WorkExperienceType.CraftMetal: return topskill_CraftMetal;
-        //        case WorkExperienceType.CraftArmor: return topskill_CraftArmor;
-        //        //case WorkExperienceType.CraftWeapon: return topskill_CraftWeapon;
-        //        case WorkExperienceType.CraftFuel: return topskill_CraftFuel;
-        //        case WorkExperienceType.Chemistry: return topskill_Chemistry;
+      
 
-        //        default: throw new NotImplementedException();
-        //    }
-        //}
-
-        public void addTechPoints(WorkExperienceType experienceType, int gain, TechnologyGainReason reason)
+        public void addTechPoints(TechFieldType field, int gain, TechnologyGainReason reason)
         {
-            TechnologyTreeType techType = technology.ExperienceToTechField(experienceType);
-            if (techType != TechnologyTreeType.NUM_NONE)
+            ////old
+            //TechnologyTreeType techType = technology.ExperienceToTechField(experienceType);
+            //if (techType != TechnologyTreeType.NUM_NONE)
+            //{
+            //    addTechPoints(techType, gain, reason);
+            //}
+
+            //new
+            //var field = TechTreeStructure.ExperienceToTechField(experienceType);
+            if (field != TechFieldType.NUM_NONE)
             {
-                addTechPoints(techType, gain, reason);
+                addTechPoints2(field, gain, reason);
             }
         }
+
+        public void addTechPoints2(TechFieldType field, int gain, TechnologyGainReason reason)
+        {
+            var research = GetFieldResearch(field);
+            if (research.parent != TechNodeType.NUM_NONE)
+            {
+                ref var progress = ref GetRefProgress(research.parent);
+                int points = progress.points_bUnlocked_non_bComplete.Value12Bit + gain;
+                if (points >= research.pointsNeeded)
+                {
+                    progress.points_bUnlocked_non_bComplete.Value12Bit = research.pointsNeeded;
+                    progress.points_bUnlocked_non_bComplete.Flag3 = true;
+
+                    //unlock
+                    unlockChildNodes(field, research.parent);
+                    refreshProgressNode(field);
+                }
+                else
+                {
+                    progress.points_bUnlocked_non_bComplete.Value12Bit_int = points;
+                }
+            }
+        }
+
+
         public void addTechPoints(TechnologyTreeType techType, int gain, TechnologyGainReason reason)
         {
             ref var progress = ref TechnologyTemplate.GetResearchProgressRef(ref technology, techType);
@@ -228,7 +241,7 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 progress.points += gain;
             }
-
+            
             onTechnologyGain(techType, gain, reason, progress);
         }
 
@@ -345,12 +358,5 @@ namespace VikingEngine.DSSWars.GameObject
             
             return false;
         }
-        //void onTechnologyGain(TechnologyTreeType techType, int gained, TechnologyGainReason reason)
-        //{
-        //    if (reason != TechnologyGainReason.BookPress)
-        //    {
-
-        //    }
-        //}
     }
 }

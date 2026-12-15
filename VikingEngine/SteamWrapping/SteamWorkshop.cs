@@ -2,10 +2,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection.Metadata;
 using System.Text;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars;
 using VikingEngine.HUD.RichBox;
+using VikingEngine.HUD.RichBox.Artistic;
 
 namespace VikingEngine.SteamWrapping
 {
@@ -16,6 +19,10 @@ namespace VikingEngine.SteamWrapping
         Completed,
         Failed
     }
+
+    public delegate void OnSubscribedItemsLoaded(bool success, List<SubscribedWorkshopItem> items, int totalPages);
+    public delegate void OnUploadComplete(bool success, object tag);
+    
     partial class SteamManager
     {
         WorkshopItem workShopItem;
@@ -26,10 +33,38 @@ namespace VikingEngine.SteamWrapping
         private UGCUpdateHandle_t updateHandle = UGCUpdateHandle_t.Invalid;
         private bool _isUploading = false;
 
+        private CallResult<SteamUGCQueryCompleted_t> _queryCompletedResult;
+        private OnSubscribedItemsLoaded _onSubscribedItemsLoaded;
+        OnUploadComplete _onUploadComplete;
+        object _onUploadCompleteTag;
+
+        bool displayAfterUpload = true;
+        public bool isBugReport = false;
+        public bool DisplayAfterUploadProperty(object tag, bool set, bool value)
+        {
+            if (set)
+            {
+                displayAfterUpload = value;
+            }
+            return displayAfterUpload;
+        }
+        public bool BugReportProperty(object tag, bool set, bool value)
+        {
+            if (set)
+            {
+                isBugReport = value;
+            }
+            return isBugReport;
+        }
+
+        PublishedFileId_t previusUpload = PublishedFileId_t.Invalid;
+
         void initWorkShop()
         {
             _createItemResult = CallResult<CreateItemResult_t>.Create(OnItemCreated);
             _submitItemUpdateResult = CallResult<SubmitItemUpdateResult_t>.Create(OnItemSubmitted);
+
+            _queryCompletedResult = CallResult<SteamUGCQueryCompleted_t>.Create(OnSubscribedQueryCompleted);
         }
         public void OpenWorkshopFilteredByTag(string tag)
         {
@@ -43,16 +78,29 @@ namespace VikingEngine.SteamWrapping
             // Steamworks automatically handles this by opening their default desktop web browser instead.
             SteamFriends.ActivateGameOverlayToWebPage(url);
         }
-        public void BeginUpload(WorkshopItem workShopItem)
-        { 
-
+        public bool BeginUpload(WorkshopItem workShopItem, 
+            OnUploadComplete onUploadComplete = null,
+            object onUploadCompleteTag = null)
+        {
             if (workshopUploadState == WorkshopUploadState.Uploading)
             {
-                throw new Exception("Workshop upload is already in progress");
+                return false;
+                //throw new Exception("Workshop upload is already in progress");
             }
-            if (Directory.Exists(workShopItem.itempath.CompleteDirectory) == false)
+
+
+            this._onUploadComplete = onUploadComplete;
+            _onUploadCompleteTag = onUploadCompleteTag;
+
+            if (isBugReport)
             {
-                throw new Exception($"Workshop item path does not exist: {workShopItem.itempath.CompleteDirectory}");
+                workShopItem.SetupAsBugReport();
+                isBugReport = false;
+            }
+            
+            if (Directory.Exists(workShopItem.folderPath.CompleteDirectory) == false)
+            {
+                throw new Exception($"Workshop item path does not exist: {workShopItem.folderPath.CompleteDirectory}");
             }
 
             this.workShopItem = workShopItem;
@@ -89,6 +137,8 @@ namespace VikingEngine.SteamWrapping
                 SteamAPICall_t handle = SteamUGC.CreateItem(applicationSettings.appId, EWorkshopFileType.k_EWorkshopFileTypeCommunity);
                 _createItemResult.Set(handle);
             }
+
+            return true;
         }
 
         private void OnItemCreated(CreateItemResult_t param, bool bIOFailure)
@@ -97,6 +147,8 @@ namespace VikingEngine.SteamWrapping
             {
                 Console.WriteLine($"Failed to create item. Error: {param.m_eResult}");
                 workshopUploadState = WorkshopUploadState.Failed;
+
+                _onUploadComplete(false, _onUploadCompleteTag);
                 return;
             }
 
@@ -116,16 +168,18 @@ namespace VikingEngine.SteamWrapping
             // 3. Submit the transaction to begin the upload
             SteamAPICall_t submitHandle = SteamUGC.SubmitItemUpdate(updateHandle, $"Date: {DateTime.Now.ToString()}, Version: {HudLib.EngineVersionString}");
             _submitItemUpdateResult.Set(submitHandle);
+
+            //_onUploadComplete(true, _onUploadCompleteTag);
         }
 
         private void setItemProperties(UGCUpdateHandle_t updateHandle)
         {
             // Set text metadata
-            SteamUGC.SetItemTitle(updateHandle, workShopItem.itemName);
-            SteamUGC.SetItemDescription(updateHandle, workShopItem.itemDescription);
+            SteamUGC.SetItemTitle(updateHandle, workShopItem.title);
+            SteamUGC.SetItemDescription(updateHandle, workShopItem.description);
             SteamUGC.SetItemVisibility(updateHandle, workShopItem.visibility);
-            SteamUGC.SetItemContent(updateHandle, workShopItem.itempath.CompleteDirectory);
-            SteamUGC.SetItemTags(updateHandle, workShopItem.itemTags);
+            SteamUGC.SetItemContent(updateHandle, workShopItem.folderPath.CompleteDirectory);
+            SteamUGC.SetItemTags(updateHandle, workShopItem.tags);
             // Optional: Add a preview image (must be under 1MB and an absolute file path)
             if (workShopItem.iconpath != null)
             {
@@ -144,6 +198,7 @@ namespace VikingEngine.SteamWrapping
             {
                 Console.WriteLine($"Upload failed. Error: {param.m_eResult}");
                 workshopUploadState = WorkshopUploadState.Failed;
+                _onUploadComplete(false, _onUploadCompleteTag);
                 return;
             }
 
@@ -158,7 +213,14 @@ namespace VikingEngine.SteamWrapping
             {
                 Console.WriteLine("Workshop item uploaded successfully!");
                 workshopUploadState = WorkshopUploadState.Completed;
+                if (displayAfterUpload && param.m_nPublishedFileId.m_PublishedFileId != previusUpload.m_PublishedFileId)
+                {
+                    previusUpload = param.m_nPublishedFileId;
+                    string url = $"https://steamcommunity.com/sharedfiles/filedetails/?id={param.m_nPublishedFileId}";
+                    SteamFriends.ActivateGameOverlayToWebPage(url);
+                }
             }
+            _onUploadComplete(true, _onUploadCompleteTag);
         }
 
         public bool InWorkshopUploadProgress()
@@ -204,20 +266,156 @@ namespace VikingEngine.SteamWrapping
             }
 
         }
+        public void browseToHud(RichBoxContent content, string tag)
+        {
+            content.newLine();
+            content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.SteamIcon, 0.8f), new RbSpace(),
+                new RbText("Browse") }, new RbAction1Arg<string>(Ref.steam.OpenWorkshopFilteredByTag, tag),
+                new RbTooltip_Text(DssRef.lang.Steam_OpenSteamOverlay), true));
+        }
+        public void optionsToHud(RichBoxContent content, bool bugReportOption)
+        {
+            if (isInitialized)
+            {
+                content.newLine();
+                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Display upload") },
+                    DisplayAfterUploadProperty, null)
+                { enabled = true });
+                if (bugReportOption)
+                {
+                    content.newLine();
+                    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
+                        new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Send as bug report") },
+                        BugReportProperty, null)
+                    { enabled = true });
+                }
+            }
+        }
+
+        /// <summary>
+        /// Queries the user's subscribed items, optionally filtering by required or excluded tags.
+        /// Example: QuerySubscribedItems(onComplete, requiredTag: "Maps", excludedTag: "SaveFiles");
+        /// </summary>
+        public void QuerySubscribedItems(
+            OnSubscribedItemsLoaded onComplete,
+            string requiredTag = null,
+            string excludedTag = null,
+            uint page = 1)
+        {
+            _onSubscribedItemsLoaded = onComplete;
+            //if (page == 1)
+            //{
+            //    _subscribedBuffer.Clear();
+            //}
+
+            UGCQueryHandle_t queryHandle = SteamUGC.CreateQueryUserUGCRequest(
+                SteamUser.GetSteamID().GetAccountID(),
+                EUserUGCList.k_EUserUGCList_Subscribed,
+                EUGCMatchingUGCType.k_EUGCMatchingUGCType_Items_ReadyToUse,
+                EUserUGCListSortOrder.k_EUserUGCListSortOrder_SubscriptionDateDesc,
+                applicationSettings.appId,
+                applicationSettings.appId,
+                page
+            );
+
+            if (!string.IsNullOrEmpty(requiredTag))
+            {
+                SteamUGC.AddRequiredTag(queryHandle, requiredTag);
+            }
+
+            if (!string.IsNullOrEmpty(excludedTag))
+            {
+                SteamUGC.AddExcludedTag(queryHandle, excludedTag);
+            }
+
+            SteamAPICall_t apiCall = SteamUGC.SendQueryUGCRequest(queryHandle);
+            _queryCompletedResult.Set(apiCall);
+        }
+
+        private void OnSubscribedQueryCompleted(SteamUGCQueryCompleted_t param, bool bIOFailure)
+        {
+            if (bIOFailure || param.m_eResult != EResult.k_EResultOK)
+            {
+                Console.WriteLine($"Failed to query subscribed items: {param.m_eResult}");
+                SteamUGC.ReleaseQueryUGCRequest(param.m_handle);
+                _onSubscribedItemsLoaded?.Invoke(false, null, 0);
+                return;
+            }
+
+            List<SubscribedWorkshopItem> _subscribedBuffer = new List<SubscribedWorkshopItem>((int)param.m_unNumResultsReturned);
+            for (uint i = 0; i < param.m_unNumResultsReturned; i++)
+            {
+                if (SteamUGC.GetQueryUGCResult(param.m_handle, i, out SteamUGCDetails_t details))
+                {
+                    // Check local installation status
+                    EItemState state = (EItemState)SteamUGC.GetItemState(details.m_nPublishedFileId);
+                    bool installed = (state & EItemState.k_EItemStateInstalled) != 0;
+
+                    string installFolder = null;
+                    if (installed)
+                    {
+                        SteamUGC.GetItemInstallInfo(
+                            details.m_nPublishedFileId,
+                            out ulong sizeOnDisk,
+                            out installFolder,
+                            1024,
+                            out uint timeStamp
+                        );
+                    }
+
+                    // Optional: Read all tags attached to this item
+                    uint tagCount = SteamUGC.GetQueryUGCNumTags(param.m_handle, i);
+                    List<string> itemTags = new List<string>((int)tagCount);
+                    for (uint t = 0; t < tagCount; t++)
+                    {
+                        if (SteamUGC.GetQueryUGCTag(param.m_handle, i, t, out string tagName, 256))
+                        {
+                            itemTags.Add(tagName);
+                        }
+                    }
+
+                    _subscribedBuffer.Add(new SubscribedWorkshopItem
+                    {
+                        item = new WorkshopItem
+                        {
+                            title = details.m_rgchTitle,
+                            description = details.m_rgchDescription,
+                            folderPath = new FilePath(installFolder),
+                            tags = itemTags
+                        },
+                        publishedFileId = details.m_nPublishedFileId,
+                        isInstalled = installed,
+                        
+                    });
+                }
+            }
+
+            // Always release the query handle to prevent memory leaks
+            SteamUGC.ReleaseQueryUGCRequest(param.m_handle);
+
+            const uint ResultsPerPage = 50;
+            uint totalItems = param.m_unTotalMatchingResults;
+            int totalPages = (int)((totalItems + ResultsPerPage - 1) / ResultsPerPage);
+
+            _onSubscribedItemsLoaded?.Invoke(true, _subscribedBuffer, totalPages);
+        }
     }
     public struct WorkshopItem
     {
+        public const string BugReport_Tag = "Bug  report";
         /// <summary>
         /// tags will place items in a category
         /// </summary>
-        public List<string> itemTags = new List<string>();
-        public string itemName;
-        public string itemDescription;
+        public List<string> tags = new List<string>();
+        public string title;
+        public string description;
 
         /// <summary>
         /// Folder path to the content you want to upload. This should be an absolute path to a folder containing the files for your workshop item.
         /// </summary>
-        public FilePath itempath;
+        public FilePath folderPath;
 
         /// <summary>
         /// Image file, max 1MB, to be used as the icon for the workshop item. This should be an absolute path to an image file. Can be inside or 
@@ -232,11 +430,25 @@ namespace VikingEngine.SteamWrapping
 
         public FilePath workshopIdPath()
         {
-            FilePath path = itempath;
+            FilePath path = folderPath;
             path.UseTimeMark = false;
             path.FileName = "workshop_id";
             path.FileEnd = ".txt";
             return path;
         }
+
+        public void SetupAsBugReport()
+        {
+            title = "*BUG REPORT* " + title;
+            description = "BUG REPORT FOR THE DEVELOPER: [please describe the issue]" + Environment.NewLine + description;
+            tags.Add(BugReport_Tag);
+        }
+    }
+    public struct SubscribedWorkshopItem
+    {
+        public PublishedFileId_t publishedFileId;
+        public bool isInstalled;
+
+        public WorkshopItem item;
     }
 }

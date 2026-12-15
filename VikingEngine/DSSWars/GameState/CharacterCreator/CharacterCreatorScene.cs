@@ -491,11 +491,12 @@ namespace VikingEngine.DSSWars.GameState.CharacterCreator
 
         void listAndEditFlag(RichBoxContent content, int playerNum, LocalPlayerStorage playerData, bool editor)
         {
+            /*
             DropDownBuilder flagOptions = new DropDownBuilder("listflags" + playerNum.ToString());
             {
-                for (int i = 0; i < DssRef.storage.flagStorage.flagDesigns.Count; ++i)
+                for (int i = 0; i < DssRef.storage.flagStorage.defaultFlagDesigns.Count; ++i)
                 {
-                    flagOptions.AddSubOption(DssRef.storage.flagStorage.flagDesigns[i].RbButton(), i == DssRef.storage.flagStorage.selectedIx, false, new RbAction2Arg<int, int>(selectFlagLink, playerNum, i), null);
+                    flagOptions.AddSubOption(DssRef.storage.flagStorage.defaultFlagDesigns[i].RbButton(), i == DssRef.storage.flagStorage.selectedIx, false, new RbAction2Arg<int, int>(selectFlagLink, playerNum, i), null);
                 }
                 flagOptions.menuCaption = DssRef.storage.flagStorage.Selected().RbButton();
                 flagOptions.injectAfter = new List<AbsRichBoxMember>() {
@@ -504,10 +505,12 @@ namespace VikingEngine.DSSWars.GameState.CharacterCreator
                                 };
                 flagOptions.Build(content, SpriteName.NO_IMAGE, null, menu);
             }
+            */
         }
 
         void selectFlagLink(int playerNumber, int profile)
         {
+            /*
             int ix = playerNumber - 1;
             LocalPlayerStorage playerData = DssRef.storage.localPlayers[ix];
 
@@ -522,6 +525,7 @@ namespace VikingEngine.DSSWars.GameState.CharacterCreator
 
             //underMenu.CloseDropDown();
             refreshPreview();
+            */
         }
 
         void listAndEditCharacter(RichBoxContent content)
@@ -530,9 +534,9 @@ namespace VikingEngine.DSSWars.GameState.CharacterCreator
             {
                 for (int i = 0; i < DssRef.storage.characterStorage.profiles.Count; ++i)
                 {
-                    flagOptions.AddSubOption((DropDownOption)DssRef.storage.characterStorage.profiles[i].RbButton(DssRef.storage.flagStorage.selectedIx, false), i == DssRef.storage.characterStorage.selectedIx, false, new RbAction1Arg<int>(selectCharacterLink, i), null);
+                    flagOptions.AddSubOption((DropDownOption)DssRef.storage.characterStorage.profiles[i].RbButton(/*DssRef.storage.flagStorage.selectedIx,*/ false), i == DssRef.storage.characterStorage.selectedIx, false, new RbAction1Arg<int>(selectCharacterLink, i), null);
                 }
-                flagOptions.menuCaption = DssRef.storage.characterStorage.Selected().RbButton(DssRef.storage.flagStorage.selectedIx, false);
+                flagOptions.menuCaption = DssRef.storage.characterStorage.Selected().RbButton(/*DssRef.storage.flagStorage.selectedIx,*/ false);
                 
                 flagOptions.Build(content, SpriteName.NO_IMAGE, null, menu);
             }
@@ -550,17 +554,17 @@ namespace VikingEngine.DSSWars.GameState.CharacterCreator
         void refreshPreview()
         {
             soldierPreview.characterIndex = DssRef.storage.characterStorage.selectedIx;
-            soldierPreview.flagIndex = DssRef.storage.flagStorage.selectedIx;
+            //soldierPreview.flagIndex = DssRef.storage.flagStorage.selectedIx;
 
             soldierPreview.refresh();
         }
 
-        void openProfileEditor(int ProfileIx)
-        {
-            int p = -1;
-            bool bController = Input.XInput.KeyIsDown(Buttons.A, ref p) || Input.XInput.KeyIsDown(Buttons.X, ref p);
-            new StartEditor(ProfileIx, bController, 0);
-        }
+        //void openProfileEditor(int ProfileIx)
+        //{
+        //    int p = -1;
+        //    bool bController = Input.XInput.KeyIsDown(Buttons.A, ref p) || Input.XInput.KeyIsDown(Buttons.X, ref p);
+        //    new StartEditor(ProfileIx, bController, EditorType.Flag);
+        //}
 
         void setHatGenre(CharacterHatGenre genre)
         {

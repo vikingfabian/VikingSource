@@ -455,18 +455,39 @@ namespace VikingEngine.DSSWars.Players.Profile
         }
 
         public Texture2D CreateTexture(FlagAndColor factionVisual)
-        {
-            //var texture = new Texture2D(Engine.Draw.graphicsDeviceManager.GraphicsDevice,
-            //    DssLib.UserHeraldicWidth, DssLib.UserHeraldicWidth);
-            //texture.SetData(toColorArray(factionVisual));
-            //return texture;
-//xxx
+        {           
             Color[] colors = toColorArray(factionVisual);
             using (Graphics.GpuResourceSync.Acquire())
             {
                 var texture = new Texture2D(Engine.Draw.graphicsDeviceManager.GraphicsDevice, 
                     DssLib.UserHeraldicWidth, DssLib.UserHeraldicWidth);
                 texture.SetData(colors);
+                return Graphics.GpuResourceSync.Track(texture);
+            }
+        }
+        public Texture2D CreateTexture_2x(FlagAndColor factionVisual)
+        {
+            //Duplicate the size x2
+            Color[] colors = toColorArray(factionVisual);
+            Color[] colors2x = new Color[colors.Length * 4];
+            for (int y = 0; y < DssLib.UserHeraldicWidth; y++)
+            {
+                for (int x = 0; x < DssLib.UserHeraldicWidth; x++)
+                {
+                    Color c = colors[y * DssLib.UserHeraldicWidth + x];
+                    int baseIndex = (y * 2) * (DssLib.UserHeraldicWidth * 2) + (x * 2);
+                    colors2x[baseIndex] = c;
+                    colors2x[baseIndex + 1] = c;
+                    colors2x[baseIndex + (DssLib.UserHeraldicWidth * 2)] = c;
+                    colors2x[baseIndex + (DssLib.UserHeraldicWidth * 2) + 1] = c;
+                }
+            }
+
+            using (Graphics.GpuResourceSync.Acquire())
+            {
+                var texture = new Texture2D(Engine.Draw.graphicsDeviceManager.GraphicsDevice,
+                    DssLib.UserHeraldicWidth * 2, DssLib.UserHeraldicWidth * 2);
+                texture.SetData(colors2x);
                 return Graphics.GpuResourceSync.Track(texture);
             }
         }

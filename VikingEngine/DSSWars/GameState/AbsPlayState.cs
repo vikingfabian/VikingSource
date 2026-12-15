@@ -17,6 +17,7 @@ using VikingEngine.DSSWars.Map.Generate;
 using VikingEngine.DSSWars.Map.MapLayer;
 using VikingEngine.DSSWars.Map.MapModels;
 using VikingEngine.DSSWars.Map.Path;
+using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.XP;
@@ -292,8 +293,7 @@ namespace VikingEngine.DSSWars.GameState
                 }
 
                 culling.asynch_update(time);
-
-               
+                async_transportCullingUpdate();
                 mapLayerNear.asynchUpdate();
                 mapLayerMid.unitsOnMap.asynchUpdate();
                 mapLayerFar.unitsOnMap.asynchUpdate();
@@ -303,6 +303,9 @@ namespace VikingEngine.DSSWars.GameState
             }
             return exitThreads;
         }
+
+        virtual protected void async_transportCullingUpdate() { }
+        virtual public void async_transportUnitsPathUpdate(Path3Thread thread) { }
 
         bool asyncMapBorders(int id, float time)
         {

@@ -3,10 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using VikingEngine.Core.DSSWars.Interface.MapObjMenu;
-using VikingEngine.DSSWars.Communication;
+using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Map.MapLayer;
 using VikingEngine.DSSWars.Players;
@@ -257,7 +254,7 @@ namespace VikingEngine.DSSWars.Interface
                 RichBoxContent secondMenuContent = null;
                 if (menu.menuStack.Count > 0)
                 {
-                    new CityProfileMenu().ToHud(obj.GetCity(), menu, content);
+                    new CityProfileMenu().ToHud(obj.GetCity(), menu, content, player);
                     _inMenuStack = true;
                 }
                 else

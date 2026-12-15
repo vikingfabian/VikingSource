@@ -11,7 +11,6 @@ x adjust "all facts"
 World map 2.0
 The world map is rebuilt from the ground up to allow for more details, higher performance and is easier to modify in runtime.
 * Worlds are now twice the size. 
-* All terrain is textured
 
 Some downsides of the new map
 * Longer load times
@@ -20,6 +19,7 @@ Some downsides of the new map
 * The refresh rate of minimap textures are slower
 
 Ground properties
+* All terrain is textured to show ground type
 * Tiles have a ground type, these limit what you can build and soldier movement
 * Some tiles can be terraformed into others
 
@@ -39,6 +39,11 @@ Map editor 2.0
 * Node editor to give more control over the world shape
 * Icon editor: Allows fast editing in 1/16 scale
 * Height map: Load images and use them to generate the world
+* Detail editor: Full control to change any tile on the map
+
+Steam workshop integration
+x Share city profiles, heightmaps, maps, saves and flags
+x Official workshop content is available for download
 
 Fog of war
 * The fog dont represent eye sight like most games, instead its the area you recieve information from
@@ -48,7 +53,7 @@ x Share information with diplomatic relations
 City profiles (prototype)
 * Premade setups for cities, will replace the automatic city button
 * Also planned to replace the faction wide settings
-* Currently affects resource management and buildings
+* Currently affects research, resource management and buildings
 
 Onboarding and Game modules
 * Optional challenge modules have been added
@@ -57,9 +62,26 @@ Onboarding and Game modules
 
 Resources
 * Item conversion menu
-* 2 new resources: fine wood and meat
+* 7 new resources: fine wood, meat, lock, advanced lock, pike, lance, halberd
 * Income and upkeep is now updated each minute instead of every second
 * Water is now collected by by workers
+
+Tech tree 2.0
+* Each city now have six tech trees, and deeper progression options.
+* Resources and building have a more gradual unlock rate.
+* This also replaces worker XP restrictions, that have been removed.
+* Worker XP have been simplified to follow the six research fields.
+
+Delivery 2.0 (prototype)
+* A new tycoon style delivery where you add routes.
+* Workers from transport buildings will pick tasks from the list of routes.
+* Transport is now calculated in weight. A weight of one represents a worker max carry capacity.
+X save
+! the auto options doesnt work in this version
+! adding equipment will come later
+! some tooltip are wrong
+! the merchants dont work yet (will have max 5 nodes, and further distance)
+! active transports wont save properly
 
 Land survey
 * Your workers much search the map for resource pools
@@ -88,12 +110,17 @@ Performance
 * Reduced menu render calls (Uygar "Agent" Yilmaz)
 * Flags are changed to linears arrays
 * Flag textures are only created once and share one big texture
-* Compressed the memory size of resources
-* Map saves are done in a squre pattern for higher compression
+* Reduced the (RAM) memory size of resources
+* Map saves are done in a square pattern for higher compression
 
 (Vulkan)
 * DSS now runs on Vulkan, which is more performant and modern than OpenGL (Uygar "Agent" Yilmaz)
 * Map terrain loading is now done on multiple CPU cores and runs smoother
+
+Voxel editor
+* Updated the interface
+* Improved model loading speed
+* Added stamp empty blocks option
 
 Other
 * 20 new songs added, made by Cosme Leites
@@ -103,6 +130,8 @@ Other
 * Truce timer is pinned to hud
 * Made the dark horde slow and idle
 * All animal pens have double upkeep, and predators have meat upkeep
+* Saves are now in two categories, quicksaves and named saves. Quick saves now share a list of 20 saves before being recylced. 
+* Also made it possible to repair broken meta files
 
 Black Bolt Industries
 * Made an evil factory puzzle game in a one week game jam. Available as extra content.

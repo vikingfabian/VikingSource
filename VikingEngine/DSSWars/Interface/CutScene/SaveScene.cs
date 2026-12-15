@@ -87,11 +87,15 @@ namespace VikingEngine.DSSWars.Interface.CutScene
 
         SaveGamestate saveGamestate;
         bool autoSave;
-        public SaveScene(bool auto)
+
+        string customSave;
+
+        public SaveScene(bool auto, string customSave)
             : base()
         {
             this.autoSave = auto;
             SoundLib.saving.Play();
+            this.customSave = customSave;
         }
 
         protected override string SaveString => DssRef.lang.Progressbar_SaveProgress;
@@ -120,7 +124,7 @@ namespace VikingEngine.DSSWars.Interface.CutScene
                         {
                             //Begin save
                             state_0Hold_1Save_2meta_3Done++;
-                            meta = new SaveStateMeta(autoSave);
+                            meta = new SaveStateMeta(autoSave, customSave);
                             meta.storageSetup();
                             saveGamestate = new SaveGamestate(meta);
                             saveGamestate.save();

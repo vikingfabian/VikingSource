@@ -12,7 +12,7 @@ namespace VikingEngine.DSSWars
     {
         //public PathFindingPool pathFindingPool = new PathFindingPool();
         //public DetailPathFindingPool detailPathFindingPool = new DetailPathFindingPool();
-        public Path3Thread path3Thread_test;
+        //public Path3Thread path3Thread_test;
 
         Path3Thread[] pathThreads;
         Path3Thread_Player pathThreadPlayer;
@@ -22,6 +22,8 @@ namespace VikingEngine.DSSWars
         ConcurrentQueue<LayerWalkingPathResult> poolLayerResult = new ConcurrentQueue<LayerWalkingPathResult>();
         ConcurrentStack<DetailPathFinding> poolPathDetail = new ConcurrentStack<DetailPathFinding>();
         ConcurrentQueue<DetailWalkingPathResult> poolDetailResult = new ConcurrentQueue<DetailWalkingPathResult>();
+
+        
 
         public void initPaths(int count)
         {

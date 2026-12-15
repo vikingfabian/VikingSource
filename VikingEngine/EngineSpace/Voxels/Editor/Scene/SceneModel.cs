@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using VikingEngine.DataStream;
 using VikingEngine.LootFest;
 
 namespace VikingEngine.Voxels
@@ -63,7 +64,7 @@ namespace VikingEngine.Voxels
         void loadModel(SceneCollection gamestate, bool fromStorage)
         {
             DataStream.FilePath path = DesignerStorage.CustomVoxelObjPath(Name);
-            path.Storage = fromStorage;
+            path.pathArea = fromStorage ? FilePathArea.Storage : FilePathArea.Content;
             if (!fromStorage)
             {
                 path.LocalDirectoryPath = LfLib.SceneModelFolder;//Scene.SceneCollection.ContentPath +"\\Models";

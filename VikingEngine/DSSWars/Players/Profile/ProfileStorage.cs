@@ -68,7 +68,7 @@ namespace VikingEngine.DSSWars.Players.Profile
         FilePath path(int index)
         {
             string num = index >= 0 ? (index + 1).ToString() : string.Empty;
-            return new FilePath(Ref.steam.UserCloudPath + System.IO.Path.AltDirectorySeparatorChar +
+            return new FilePath(Ref.steam.UserCloudPath + FilePath.Dir +
                "ProfileSave", "profile_" + num, ".prs");
         }
 

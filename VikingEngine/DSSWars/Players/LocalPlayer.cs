@@ -7,6 +7,9 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.Transport;
+using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Communication;
@@ -97,6 +100,8 @@ namespace VikingEngine.DSSWars.Players
         //const double MercenaryMarketAddPerSec_Speed2 = 0.3;
         //public FloatingInt mercenaryMarket = new FloatingInt() { value = DssLib.MercenaryPurchaseCount * 2 };
 
+        public CityProfileMenuTab cityProfileTab = 0;
+        public TechFieldType techFieldTab = TechFieldType.Build;
         public MenuTab factionTab = MenuTab.NUM_NONE;
         public MenuTab cityTab;
         public MenuTab armyTab = MapObjMenu.ArmyTabs[0];
@@ -106,6 +111,8 @@ namespace VikingEngine.DSSWars.Players
         public UnitFilter armyFilterClasses = new UnitFilter();
         public MovingGroupsCollection movingGroupsCollection = null;
 
+        public TransportMenuSelection transportSel = new TransportMenuSelection();
+        public bool transportMenuRoutesTab = true;
         public ProgressSubTab progressSubTab = 0;
         public MarketTab marketSubTab = 0;
         public TagSubTab tagSubTab = 0;
@@ -129,7 +136,6 @@ namespace VikingEngine.DSSWars.Players
 
         public FactionPixelTexture factionPixelTexture;
         public FactionPixelTexture minimapPixelTexture;
-
         public UnitsPixelTexture unitsPixelTexture;
         public int BlackMarketCount = 500;
         public int PrevCityCount = 1;
@@ -1976,6 +1982,7 @@ namespace VikingEngine.DSSWars.Players
         public MapDetailLayerType mapLayer()
         {
             if (MapLayerManager.CameraIndexToView == null ||
+                playerData.view.ScreenIndex < 0 ||
                 MapLayerManager.CameraIndexToView[playerData.view.ScreenIndex] == null)
             {
                 return MapDetailLayerType.Layer2_Mid;

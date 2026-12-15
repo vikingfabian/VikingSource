@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameSetup;
+using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
@@ -57,11 +59,11 @@ namespace VikingEngine.DSSWars.Map.Map2
                 }
             });
 
-            //Find full tiles
-            Task.Factory.StartNew(() =>
-            {
+            ////Find full tiles
+            //Task.Factory.StartNew(() =>
+            //{
 
-            });
+            //});
 
             CityType defaultSize;
             switch (DssRef.storage.ruleset_instance.factionStartSize)
@@ -79,22 +81,37 @@ namespace VikingEngine.DSSWars.Map.Map2
 
             }
 
+            UnitCollAreaGrid tempgrid = new UnitCollAreaGrid(world.Size);
+            CityCollection cities = new CityCollection();
+            int MinRadius = CityHallSetup.ClaimRadius_Capital * SumTile4_4.TileWidth;
             foreach (var cityPos in generator.iconWorldScaledUp.cities)
             {
-                City c = new City(world.cities.Count, cityPos.pos, defaultSize, world) { primaryCity = true };                
-                world.cities.Add(c);
+                tempgrid.CollectCitiesWithinRadius(cityPos.pos, CityHallSetup.ClaimRadius_Capital * SumTile4_4.TileWidth,
+                    null, cities, world);
 
-                if (DssRef.storage.ruleset_instance.factionStartSize == FactionStartSize.Full)
+                if (cities.list.Count == 0)
                 {
-                    int pullCount = Math.Min(cityPos.secondary.count, 2);
-                    for (int i = 0; i < pullCount; ++i)
-                    {
-                        var secondPos = cityPos.secondary.PullRandom();
+                    City c = new City(world.cities.Count, cityPos.pos, defaultSize, world) { primaryCity = true };
+                    world.cities.Add(c);
+                    tempgrid.add(c);
 
-                        City c2 = new City(world.cities.Count, secondPos, CityType.Village, world);
-                        world.cities.Add(c2);
-                        c.naturalExpansion.Add(c2.myIndex);
-                    } 
+                    if (DssRef.storage.ruleset_instance.factionStartSize == FactionStartSize.Full)
+                    {
+                        int pullCount = Math.Min(cityPos.secondary.count, 2);
+                        for (int i = 0; i < pullCount; ++i)
+                        {
+                            var secondPos = cityPos.secondary.PullRandom();
+                            tempgrid.CollectCitiesWithinRadius(secondPos, MinRadius, null, cities, world);
+                            
+                            if (cities.list.Count == 0)
+                            {
+                                City c2 = new City(world.cities.Count, secondPos, CityType.Village, world);
+                                world.cities.Add(c2);
+                                tempgrid.add(c2);
+                                c.naturalExpansion.Add(c2.myIndex);
+                            }
+                        }
+                    }
                 }
             }
         }

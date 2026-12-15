@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Interface.HudPinUi;
 using VikingEngine.DSSWars.Players;
@@ -43,47 +44,48 @@ namespace VikingEngine.DSSWars.XP
             content.Add(new RbImage(SpriteName.WarsTechnology_Unlocked));
             content.space();
 
-            tech(technology.advancedBuilding.points, XpLib.Unlock.AdvancedBuildingUnlock, SpriteName.WarsBuild_Nobelhouse, DssRef.lang.Technology_AdvancedBuildings);
-            tech(technology.advancedFarming.points, XpLib.Unlock.AdvancedFarmingUnlock, SpriteName.WarsWorkFarm, DssRef.lang.Technology_AdvancedFarming);
-            tech(technology.advancedCasting.points, XpLib.Unlock.AdvancedCastingUnlock, SpriteName.WarsResource_IronManCannon, DssRef.lang.Technology_AdvancedCasting);
+            //tech(technology.advancedBuilding.points, XpLib.Unlock.AdvancedBuildingUnlock, SpriteName.WarsBuild_Nobelhouse, DssRef.lang.Technology_AdvancedBuildings);
+            //tech(technology.advancedFarming.points, XpLib.Unlock.AdvancedFarmingUnlock, SpriteName.WarsWorkFarm, DssRef.lang.Technology_AdvancedFarming);
+            //tech(technology.advancedCasting.points, XpLib.Unlock.AdvancedCastingUnlock, SpriteName.WarsResource_IronManCannon, DssRef.lang.Technology_AdvancedCasting);
 
-            tech(technology.iron.points, XpLib.Unlock.IronUnlock, SpriteName.WarsResource_Iron, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Iron));
-            tech(technology.steel.points, XpLib.Unlock.SteelUnlock, SpriteName.WarsResource_Steel, DssRef.lang.Resource_TypeName_Steel);
-            tech(technology.catapult.points, XpLib.Unlock.CatapultUnlock, SpriteName.WarsResource_Catapult, DssRef.lang.Resource_TypeName_Catapult);
-            tech(technology.blackPowder.points, XpLib.Unlock.BlackPowderUnlock, SpriteName.WarsResource_BronzeRifle, XpLib.TechnologyName_BlackPowder());
-            tech(technology.gunPowder.points, XpLib.Unlock.GunPowderUnlock, SpriteName.WarsResource_IronRifle, DssRef.lang.Resource_TypeName_GunPowder);
+            //tech(technology.iron.points, XpLib.Unlock.IronUnlock, SpriteName.WarsResource_Iron, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Iron));
+            //tech(technology.steel.points, XpLib.Unlock.SteelUnlock, SpriteName.WarsResource_Steel, DssRef.lang.Resource_TypeName_Steel);
+            //tech(technology.catapult.points, XpLib.Unlock.CatapultUnlock, SpriteName.WarsResource_Catapult, DssRef.lang.Resource_TypeName_Catapult);
+            //tech(technology.blackPowder.points, XpLib.Unlock.BlackPowderUnlock, SpriteName.WarsResource_BronzeRifle, XpLib.TechnologyName_BlackPowder());
+            //tech(technology.gunPowder.points, XpLib.Unlock.GunPowderUnlock, SpriteName.WarsResource_IronRifle, DssRef.lang.Resource_TypeName_GunPowder);
 
 
-            void tech(int value, int unlock, SpriteName icon, string caption)
-            {
-                bool unlocked = value >= unlock;
+            //void tech(int value, int unlock, SpriteName icon, string caption)
+            //{
+            //    bool unlocked = value >= unlock;
 
-                if (unlocked)
-                {
-                    var infoContent = new RichBoxContent();
+            //    if (unlocked)
+            //    {
+            //        var infoContent = new RichBoxContent();
 
-                    infoContent.Add(new RbImage(icon));
+            //        infoContent.Add(new RbImage(icon));
 
-                    var infoButton = new ArtButton( RbButtonStyle.HoverArea, infoContent, null, 
-                        new RbTooltip((RichBoxContent content, object tag) =>
-                    {
-                        //RichBoxContent content = new RichBoxContent();
+            //        var infoButton = new ArtButton( RbButtonStyle.HoverArea, infoContent, null, 
+            //            new RbTooltip((RichBoxContent content, object tag) =>
+            //        {
+            //            //RichBoxContent content = new RichBoxContent();
 
-                        content.h2(DssRef.lang.Technology_Title).overrideColor = HudLib.TitleColor_Label;
-                        content.newLine();
-                        content.Add(new RbImage(icon));
-                        content.space();
-                        content.Add(new RbText(caption));
+            //            content.h2(DssRef.lang.Technology_Title).overrideColor = HudLib.TitleColor_Label;
+            //            content.newLine();
+            //            content.Add(new RbImage(icon));
+            //            content.space();
+            //            content.Add(new RbText(caption));
 
-                    }));
+            //        }));
                                         
-                    content.Add(infoButton);
-                }
-            }
+            //        content.Add(infoButton);
+            //    }
+            //}
         }
 
         public void technologyHud(RichBoxContent content, Faction faction)
         {
+            /*
             bool cityView;
             TechnologyTemplate technology;
             //int unlockValue; //cityView ? TechnologyTemplate.Unlocked : 1;
@@ -166,7 +168,7 @@ namespace VikingEngine.DSSWars.XP
 
             Unlocks gunpowUnlock = new Unlocks(); gunpowUnlock.UnlockGunPowder();
             tech(TechnologyTreeType.gunPowder, technology.gunPowder.points, XpLib.Unlock.GunPowderUnlock, SpriteName.WarsResource_IronRifle, DssRef.lang.Resource_TypeName_GunPowder, gunpowUnlock, gunPowderFields);
-
+            */
 
             content.newParagraph();
             content.h2(DssRef.lang.Technology_GainTitle, HudLib.TitleColor_Label);
@@ -274,77 +276,77 @@ namespace VikingEngine.DSSWars.XP
                 content.Add(info);
             }
 
-            void tech(TechnologyTreeType type, int value, int unlock, SpriteName icon, string caption, Unlocks unlocks, List<WorkExperienceType> experienceField)
-            {
-                content.newLine();
+            //void tech(TechnologyTreeType type, int value, int unlock, SpriteName icon, string caption, Unlocks unlocks, List<TechFieldType> experienceField)
+            //{
+            //    content.newLine();
 
 
-                bool unlocked = value >= unlock;
+            //    bool unlocked = value >= unlock;
 
-                if (!cityView)
-                {
-                    if (value >= faction.cities.Count)
-                    {
-                        caption += $" ({DssRef.lang.Hud_AllCities})";
-                    }
-                    else
-                    {
-                        caption += $" ({value}/{faction.cities.Count})";
-                    }
-                }
+            //    if (!cityView)
+            //    {
+            //        if (value >= faction.cities.Count)
+            //        {
+            //            caption += $" ({DssRef.lang.Hud_AllCities})";
+            //        }
+            //        else
+            //        {
+            //            caption += $" ({value}/{faction.cities.Count})";
+            //        }
+            //    }
 
-                var infoContent = new RichBoxContent();
+            //    var infoContent = new RichBoxContent();
 
-                infoContent.Add(new RbImage(unlocked ? SpriteName.WarsTechnology_Unlocked : SpriteName.WarsTechnology_Locked));
-                infoContent.Add(new RbImage(icon));
-                infoContent.space();
+            //    infoContent.Add(new RbImage(unlocked ? SpriteName.WarsTechnology_Unlocked : SpriteName.WarsTechnology_Locked));
+            //    infoContent.Add(new RbImage(icon));
+            //    infoContent.space();
 
-                var captionText = new RbText(caption);
-                captionText.overrideColor = unlocked ? HudLib.AvailableColor : HudLib.NotAvailableColor;
-                infoContent.Add(captionText);
+            //    var captionText = new RbText(caption);
+            //    captionText.overrideColor = unlocked ? HudLib.AvailableColor : HudLib.NotAvailableColor;
+            //    infoContent.Add(captionText);
 
-                var infoButton = new ArtButton(RbButtonStyle.HoverArea, infoContent, null,
-                    new RbTooltip(techTip, new TechTipArgs() { experienceField = experienceField, unlocks = unlocks }));
+            //    var infoButton = new ArtButton(RbButtonStyle.HoverArea, infoContent, null,
+            //        new RbTooltip(techTip, new TechTipArgs() { experienceField = experienceField, unlocks = unlocks }));
                 
-                content.Add(infoButton);
+            //    content.Add(infoButton);
 
-                if (cityView && !unlocked)
-                {
-                    content.space(0.5f);
-                    content.Add(new RbText($"({value} / {unlock})"));
-                }
+            //    if (cityView && !unlocked)
+            //    {
+            //        content.space(0.5f);
+            //        content.Add(new RbText($"({value} / {unlock})"));
+            //    }
 
-                if (DssRef.difficulty.GodPowers())
-                {
-                    content.space();
-                    content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsTechnology_Locked) },
-                     new RbAction1Arg<TechnologyTreeType>(godPowerLockTech, type)));
-                    content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsTechnology_Unlocked) },
-                     new RbAction1Arg<TechnologyTreeType>(godPowerUnLockTech, type)));
-                }
+            //    if (DssRef.difficulty.GodPowers())
+            //    {
+            //        content.space();
+            //        content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsTechnology_Locked) },
+            //         new RbAction1Arg<TechnologyTreeType>(godPowerLockTech, type)));
+            //        content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsTechnology_Unlocked) },
+            //         new RbAction1Arg<TechnologyTreeType>(godPowerUnLockTech, type)));
+            //    }
 
-                if (city != null)
-                {
-                    content.Add(new RbTab(0.7f));
-                    CityHudPinId pinId = new CityHudPinId(city.myIndex, new HudPin(type));
-                    player.hud.pins.toggleButton(content, pinId);
-                }
-                //bool onHud = player.hud.pins.isPinnedProperty(pinId, false, false);
-                //content.Add(new ArtToggle(onHud, new List<AbsRichBoxMember> {
-                //    new RbImage(SpriteName.HudPinIcon, 1f, onHud? Color.White : Color.Gray) }, new RbAction(() => { player.hud.pins.Set(pinId, !onHud); }),
-                //    new RbTooltip_Text( DssRef.lang.HudPins)));
-            }
+            //    if (city != null)
+            //    {
+            //        content.Add(new RbTab(0.7f));
+            //        CityHudPinId pinId = new CityHudPinId(city.myIndex, new HudPin(type));
+            //        player.hud.pins.toggleButton(content, pinId);
+            //    }
+            //    //bool onHud = player.hud.pins.isPinnedProperty(pinId, false, false);
+            //    //content.Add(new ArtToggle(onHud, new List<AbsRichBoxMember> {
+            //    //    new RbImage(SpriteName.HudPinIcon, 1f, onHud? Color.White : Color.Gray) }, new RbAction(() => { player.hud.pins.Set(pinId, !onHud); }),
+            //    //    new RbTooltip_Text( DssRef.lang.HudPins)));
+            //}
 
-            void godPowerLockTech(TechnologyTreeType type)
-            {
-                ref var progress = ref TechnologyTemplate.GetResearchProgressRef(ref city.technology, type);
-                progress.points = 0;
-            }
-            void godPowerUnLockTech(TechnologyTreeType type)
-            {
-                ref var progress = ref TechnologyTemplate.GetResearchProgressRef(ref city.technology, type);
-                progress.points = 100000;
-            }
+            //void godPowerLockTech(TechnologyTreeType type)
+            //{
+            //    ref var progress = ref TechnologyTemplate.GetResearchProgressRef(ref city.technology, type);
+            //    progress.points = 0;
+            //}
+            //void godPowerUnLockTech(TechnologyTreeType type)
+            //{
+            //    ref var progress = ref TechnologyTemplate.GetResearchProgressRef(ref city.technology, type);
+            //    progress.points = 100000;
+            //}
         }
 
         class TechTipArgs
@@ -352,7 +354,7 @@ namespace VikingEngine.DSSWars.XP
             public bool cityView;
             public int value;
             public Unlocks unlocks;
-            public List<WorkExperienceType> experienceField;
+            public List<TechFieldType> experienceField;
         }
         void techTip(RichBoxContent content, object tag)
         {

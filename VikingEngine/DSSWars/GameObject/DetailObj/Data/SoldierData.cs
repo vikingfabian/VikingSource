@@ -16,8 +16,11 @@ namespace VikingEngine.DSSWars.GameObject.DetailObj.Data
     { 
         AntiSpear,
         AntiCavalry,
+        SlaughterCavalry,
+        MountedBonus,
         AntiPlateArmor,
         ArrowWeakness,
+        SwordWeakness,
         //DefenceBreak,
         NUM
     }

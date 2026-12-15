@@ -218,6 +218,7 @@ namespace VikingEngine.DSSWars
             loadVoxelModel(VoxelModelName.war_town_factory, false);
             loadVoxelModel(VoxelModelName.war_workerhut, false);
             loadVoxelModel(VoxelModelName.city_mine, false);
+            loadVoxelModel(VoxelModelName.interest_treasure, false);
             loadVoxelModel(VoxelModelName.city_workstation, false);
             loadVoxelModel(VoxelModelName.city_meatstation, false);
             loadVoxelModel(VoxelModelName.city_storage, false);
@@ -231,6 +232,7 @@ namespace VikingEngine.DSSWars
             loadVoxelModel(VoxelModelName.city_stonetower, false);
 
             loadVoxelModel(VoxelModelName.city_stonehall, false);
+            loadVoxelModel(VoxelModelName.city_expansionhall, false);
             loadVoxelModel(VoxelModelName.city_tenthut, false);
             loadVoxelModel(VoxelModelName.city_workerhut, false);
             loadVoxelModel(VoxelModelName.city_workerhut_long, false);
@@ -247,6 +249,7 @@ namespace VikingEngine.DSSWars
             loadVoxelModel(VoxelModelName.city_postal, false);
             //loadVoxelModel(VoxelModelName.city_recruitment, false);
             loadVoxelModel(VoxelModelName.city_barracks, false);
+            loadVoxelModel(VoxelModelName.city_quarters, false);
             loadVoxelModel(VoxelModelName.city_carpenter, false);
             loadVoxelModel(VoxelModelName.city_nobelhouse, false);
             loadVoxelModel(VoxelModelName.city_logistic, false);

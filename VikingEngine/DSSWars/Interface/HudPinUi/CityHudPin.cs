@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Resource;
@@ -53,7 +54,7 @@ namespace VikingEngine.DSSWars.Interface.HudPinUi
             id = (int)techType;
         }
 
-        public HudPin(WorkExperienceType experienceType)
+        public HudPin(TechFieldType experienceType)
         {
             type = HudPinType.WorkerXp;
             id = (int)experienceType;
@@ -101,7 +102,7 @@ namespace VikingEngine.DSSWars.Interface.HudPinUi
                     break;
 
                 case HudPinType.WorkerXp:
-                    WorkExperienceType experienceType = (WorkExperienceType)id;
+                    TechFieldType experienceType = (TechFieldType)id;
                     LangLib.ExperienceType(experienceType, out string xpName, out SpriteName xpIcon);
                     WorkExperienceLevels levels = city.cityExperienceLevels.Get(experienceType);
 

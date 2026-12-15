@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Xml.Schema;
-using VikingEngine.Core.DSSWars.Data;
+using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Map.Generate;
@@ -56,10 +56,17 @@ namespace VikingEngine.DSSWars.Data
 
         public List<int> mutedSongs = new List<int>();
 
-        public GameStorage()
-        {
-            //DssRef.storage = this;
+        //public void SelectPlayer(LocalPlayerStorage)
+        //{ 
+            
+        //}
 
+        public GameStorage(bool publicStorage)
+        {
+            if (publicStorage)
+            {
+                DssRef.storage = this;
+            }
             flagStorage = new FlagStorage();
             characterStorage = new CharacterStorage();
             profileStorage = new ProfileStorage();
@@ -114,15 +121,17 @@ namespace VikingEngine.DSSWars.Data
 
         public void Load()
         {
-            DataStream.FileToDiskManager.TryReadBinaryIO(path, read);
-            if (StartupSettings.Saves)
-            {
-                meta.Load();
-            }
-            flagStorage.Load();
-            characterStorage.Load();
-            profileStorage.Load();
-            cityProfileStorage.Load();
+            
+                DataStream.FileToDiskManager.TryReadBinaryIO(path, read);
+                if (StartupSettings.Saves)
+                {
+                    meta.Load();
+                }
+                //flagStorage.Load();
+                characterStorage.Load();
+                profileStorage.Load();
+                cityProfileStorage.Load();
+            
         }
 
        
@@ -270,7 +279,7 @@ namespace VikingEngine.DSSWars.Data
             catch (Exception e)
             {
                 fileCheck.exception = e;
-                DssRef.storage = new Data.GameStorage();
+                new Data.GameStorage(true);
                 DssRef.difficulty = new Difficulty();
                 Ref.netsett = new NetworkSettings();    
             }

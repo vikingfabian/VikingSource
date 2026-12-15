@@ -72,19 +72,19 @@ namespace VikingEngine.DSSWars.Players
                 groupPath.DeleteMe();
             }
 
-            //Test the same path
-            if (path != null && path != prevpath && path.nodes.Count >= 3)
-            {
-                prevpath = path;
-                IntVector2 fromPos = path.nodes.Last().position;
-                IntVector2 toPos = path.nodes.First().position;
+            ////Test the same path
+            //if (path != null && path != prevpath && path.nodes.Count >= 3)
+            //{
+            //    prevpath = path;
+            //    IntVector2 fromPos = path.nodes.Last().position;
+            //    IntVector2 toPos = path.nodes.First().position;
 
-                //var layerPath = DssRef.world.GetPath3FromPool();
-                var highPath = DssRef.world.path3Thread_test.FindHighPath(WP.MaptileToWorldPosXZ(fromPos), WP.MaptileToWorldPosXZ(toPos), 0, false, false);
-                var layPath = DssRef.world.path3Thread_test.FindDetailPath(highPath, WP.MaptileToWorldPosXZ(fromPos), WP.MaptileToWorldPosXZ(toPos), Rotation1D.D0, false, false, false);
+            //    //var layerPath = DssRef.world.GetPath3FromPool();
+            //    var highPath = DssRef.world.path3Thread_test.FindHighPath(WP.MaptileToWorldPosXZ(fromPos), WP.MaptileToWorldPosXZ(toPos), 0, false, false);
+            //    var layPath = DssRef.world.path3Thread_test.FindDetailPath(highPath, WP.MaptileToWorldPosXZ(fromPos), WP.MaptileToWorldPosXZ(toPos), Rotation1D.D0, false, false, false);
 
-                testPath3Visuals.refresh2(layPath, isHover);
-            }
+            //    testPath3Visuals.refresh2(layPath, isHover);
+            //}
         }
 
         public void TargetLine(ref Vector3 from, ref Vector3 to)

@@ -58,6 +58,14 @@ namespace VikingEngine.DSSWars.GameObject
                     groupsC.sel.asyncPathUpdate(thread);
                 }
             }
+
+            for (int i = 0; i < transportPaths.Count; i++)
+            {
+                if (!transportPaths[i].complete)
+                {
+                    transportPaths[i].asyncPathCalc(thread);
+                }
+            }
         }
 
         protected void async_SoldiersUpdate(bool oneMinute)
