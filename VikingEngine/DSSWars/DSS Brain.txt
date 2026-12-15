@@ -1,8 +1,7 @@
 
 Change log:
-* Fixed new relation empty faction crash
-* Fixed AI purchase crash when faction is null
-* Added two sound packs for Supporter DLC
+* Fixed city guard conscript
+
 
 KNOWN ISSUES
 x hide achievements
