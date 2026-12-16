@@ -63,10 +63,10 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     for (int i = 0; i < workerStatuses.Count; i++)
                     {
-                        if (workerStatuses.Array[i].work != WorkType.IsDeleted &&
+                        if (workerStatuses.array[i].work != WorkType.IsDeleted &&
                             !ExistingWorkers.Contains(i))
                         {
-                            workerUnits.Add(new WorkerUnit(this, workerStatuses.Array[i], i));
+                            workerUnits.Add(new WorkerUnit(this, workerStatuses.array[i], i));
                         }
                     }
                 }
@@ -77,7 +77,7 @@ namespace VikingEngine.DSSWars.GameObject
         {
             for (int i = 0; i < workerStatuses.Count; ++i)
             {
-                ref var status = ref workerStatuses.Array[i];
+                ref var status = ref workerStatuses.array[i];
                 status.processTimeStartStampSec = Ref.TotalGameTimeSec;
             }
         }
@@ -110,20 +110,20 @@ namespace VikingEngine.DSSWars.GameObject
         {
             //lock (workerStatuses.array)
             //{
-                return workerStatuses.Array[index];
+                return workerStatuses.array[index];
             //}
         }
 
         public ref WorkerStatus getRefWorkerStatus(int index)
         {
-            return ref workerStatuses.Array[index];
+            return ref workerStatuses.array[index];
         }
 
         public void setWorkerStatus(int index, ref WorkerStatus status)
         {
             lock (WorkerStatusLock)
             {
-                workerStatuses.Array[index] = status;
+                workerStatuses.array[index] = status;
             }
         }
     }

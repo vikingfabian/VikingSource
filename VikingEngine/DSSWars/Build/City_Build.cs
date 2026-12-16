@@ -164,98 +164,98 @@ namespace VikingEngine.DSSWars.GameObject
                                 }
                                 break;
 
-                            case TerrainBuildingType.Postal:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Resource));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.PostalLevel2:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Resource));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.PostalLevel3:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Resource));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
+                            //case TerrainBuildingType.LocalTransport:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Resource));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.PostalLevel2:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Resource));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.PostalLevel3:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Resource));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
 
-                            case TerrainBuildingType.Recruitment:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Men));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.RecruitmentLevel2:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Men));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.RecruitmentLevel3:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Men));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
+                            //case TerrainBuildingType.MerchantTransport:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Men));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.RecruitmentLevel2:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Men));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.RecruitmentLevel3:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Men));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
 
-                            case TerrainBuildingType.GoldDeliveryLevel1:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Gold));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.GoldDeliveryLevel2:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Gold));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.GoldDeliveryLevel3:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Gold));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
+                            //case TerrainBuildingType.ArmedTransport:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Gold));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.GoldDeliveryLevel2:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Gold));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.GoldDeliveryLevel3:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Gold));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
 
 
                             case TerrainBuildingType.School:

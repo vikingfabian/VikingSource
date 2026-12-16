@@ -54,24 +54,28 @@ namespace VikingEngine.DSSWars.GameObject
 
         void unlockChildNodes(TechFieldType fieldtype, TechNodeType nodeType)
         {
-            XpLib.TechTree.findNode(fieldtype, nodeType, out var node, out int branschIx, out int nodeIx);
-            XpLib.TechTree.branschStatus(this, branschIx, out var unlocked, out var completed, out int nextNode);
-            if (completed)
+            if (XpLib.TechTree.findNode(fieldtype, nodeType, out var node, out int branschIx, out int nodeIx))
             {
-                var level = XpLib.TechTree.bransches_all[branschIx].childNodeLevel;
-                for (int i = branschIx + 1; i < XpLib.TechTree.bransches_all.Count; ++i)
+                XpLib.TechTree.branschStatus(this, branschIx, out var unlocked, out var completed, out int nextNode);
+                //XpLib.TechTree.findNode(fieldtype, nodeType, out node, out branschIx, out nodeIx);
+
+                if (completed)
                 {
-                    if (XpLib.TechTree.bransches_all[i].childNodeLevel == level + 1)
+                    var level = XpLib.TechTree.bransches_all[branschIx].childNodeLevel;
+                    for (int i = branschIx + 1; i < XpLib.TechTree.bransches_all.Count; ++i)
                     {
-                        var childNodes = XpLib.TechTree.bransches_all[i].nodes;
-                        for (nodeIx = childNodes.StartIndex; nodeIx < childNodes.ExEndIndex; nodeIx++)
+                        if (XpLib.TechTree.bransches_all[i].childNodeLevel == level + 1)
                         {
-                            GetRefProgress(XpLib.TechTree.nodes_all[nodeIx].type).points_bUnlocked_non_bComplete.Flag1 = true;
+                            var childNodes = XpLib.TechTree.bransches_all[i].nodes;
+                            for (nodeIx = childNodes.StartIndex; nodeIx < childNodes.ExEndIndex; nodeIx++)
+                            {
+                                GetRefProgress(XpLib.TechTree.nodes_all[nodeIx].type).points_bUnlocked_non_bComplete.Flag1 = true;
+                            }
                         }
-                    }
-                    else
-                    {
-                        return;
+                        else
+                        {
+                            return;
+                        }
                     }
                 }
             }
@@ -80,8 +84,11 @@ namespace VikingEngine.DSSWars.GameObject
         void refreshProgressNode(TechFieldType fieldtype)
         {
             var research = GetFieldResearch(fieldtype);
-            
-            XpLib.TechTree.findNode(fieldtype, research.selected, out var node, out int branschIx, out int nodeIx);
+
+            if (!XpLib.TechTree.findNode(fieldtype, research.selected, out var node, out int branschIx, out int nodeIx))
+            {
+                return;
+            }
             XpLib.TechTree.branschStatus(this, branschIx, out var unlocked, out var completed, out int nextNode);
 
             if (completed)

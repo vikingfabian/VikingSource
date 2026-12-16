@@ -336,120 +336,120 @@ namespace VikingEngine.DSSWars.Build
             TechFieldType.Build, XP.ExperienceLevel.Beginner_1
         );
 
-        public static readonly CraftBlueprint Postal = new CraftBlueprint(
+        public static readonly CraftBlueprint LocalTransport = new CraftBlueprint(
             CraftResultType.Building,
-            (int)Build.BuildAndExpandType.Postal,
+            (int)Build.BuildAndExpandType.LocalTransport,
            1,
            new UseResource[]
            {
-               new UseResource(ItemResourceType.ServiceMen, 1),
+               new UseResource(ItemResourceType.ServiceMen, GameObject.City.TransportCapacityPerBuilding),
                 new UseResource(ItemResourceType.Wood_G, 60),
            },
             TechFieldType.Build, XP.ExperienceLevel.Beginner_1
        );
 
-        public static readonly CraftBlueprint Postal_Level2 = new CraftBlueprint(
-            CraftResultType.Building,
-            (int)Build.BuildAndExpandType.PostalLevel2,
-           1,
-           new UseResource[]
-           {
-                new UseResource(ItemResourceType.Wagon2Wheel, 1),
-           },
-            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
-       )
-        { upgradeFrom = Postal };
+       // public static readonly CraftBlueprint Postal_Level2 = new CraftBlueprint(
+       //     CraftResultType.Building,
+       //     (int)Build.BuildAndExpandType.PostalLevel2,
+       //    1,
+       //    new UseResource[]
+       //    {
+       //         new UseResource(ItemResourceType.Wagon2Wheel, 1),
+       //    },
+       //     TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
+       //)
+       // { upgradeFrom = LocalTransport };
 
-        public static readonly CraftBlueprint Postal_Level3 = new CraftBlueprint(
-            CraftResultType.Building,
-            (int)Build.BuildAndExpandType.PostalLevel3,
-           1,
-           new UseResource[]
-           {
-                new UseResource(ItemResourceType.Wagon4Wheel, 1),
-           },
-            TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
-       )
-        { upgradeFrom = Postal };
+       // public static readonly CraftBlueprint Postal_Level3 = new CraftBlueprint(
+       //     CraftResultType.Building,
+       //     (int)Build.BuildAndExpandType.PostalLevel3,
+       //    1,
+       //    new UseResource[]
+       //    {
+       //         new UseResource(ItemResourceType.Wagon4Wheel, 1),
+       //    },
+       //     TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
+       //)
+       // { upgradeFrom = LocalTransport };
 
-        public static readonly CraftBlueprint Recruitment = new CraftBlueprint(
+        public static readonly CraftBlueprint MerchantTransport = new CraftBlueprint(
             CraftResultType.Building,
-            (int)Build.BuildAndExpandType.Recruitment,
+            (int)Build.BuildAndExpandType.MerchantTransport,
             1,
             new UseResource[]
             {
-               new UseResource(ItemResourceType.ServiceMen, 1),
+               new UseResource(ItemResourceType.ServiceMen, GameObject.City.TransportCapacityPerBuilding),
         new UseResource(ItemResourceType.Wood_G, 50),
-        new UseResource(ItemResourceType.SkinLinen_G, 10)
+        new UseResource(ItemResourceType.Brick, 40),
             },
             TechFieldType.Build
         );
 
-        public static readonly CraftBlueprint Recruitment_Level2 = new CraftBlueprint(
-           CraftResultType.Building,
-           (int)Build.BuildAndExpandType.RecruitmentLevel2,
-           1,
-          new UseResource[]
-           {
-                new UseResource(ItemResourceType.Wagon2Wheel, 1),
-           },
-           TechFieldType.Build
-        )
-        { upgradeFrom = Recruitment };
+        //public static readonly CraftBlueprint Recruitment_Level2 = new CraftBlueprint(
+        //   CraftResultType.Building,
+        //   (int)Build.BuildAndExpandType.RecruitmentLevel2,
+        //   1,
+        //  new UseResource[]
+        //   {
+        //        new UseResource(ItemResourceType.Wagon2Wheel, 1),
+        //   },
+        //   TechFieldType.Build
+        //)
+        //{ upgradeFrom = Recruitment };
 
 
-        public static readonly CraftBlueprint GoldDelivery = new CraftBlueprint(
+        public static readonly CraftBlueprint ArmedTransport = new CraftBlueprint(
             CraftResultType.Building,
-            (int)Build.BuildAndExpandType.GoldDeliveryLvl1,
+            (int)Build.BuildAndExpandType.ArmedTransport,
            1,
            new UseResource[]
            {
-               new UseResource(ItemResourceType.ServiceMen, 1),
+               new UseResource(ItemResourceType.ServiceMen, GameObject.City.TransportCapacityPerBuilding),
             new UseResource(ItemResourceType.Iron_G, 10),
             new UseResource(ItemResourceType.Wood_G, 20),
-            new UseResource(ItemResourceType.Stone_G, 40),
+            new UseResource(ItemResourceType.Brick, 40),
            },
             TechFieldType.Build, XP.ExperienceLevel.Practitioner_2
        );
 
-        public static readonly CraftBlueprint GoldDelivery_Level2 = new CraftBlueprint(
-            CraftResultType.Building,
-            (int)Build.BuildAndExpandType.GoldDeliveryLvl2,
-           1,
-           new UseResource[]
-           {
-                new UseResource(ItemResourceType.Iron_G, 5),
-                new UseResource(ItemResourceType.Wagon2Wheel, 1),
-           },
-            TechFieldType.Build, XP.ExperienceLevel.Expert_3
-       )
-        {  upgradeFrom = GoldDelivery };
+       // public static readonly CraftBlueprint GoldDelivery_Level2 = new CraftBlueprint(
+       //     CraftResultType.Building,
+       //     (int)Build.BuildAndExpandType.GoldDeliveryLvl2,
+       //    1,
+       //    new UseResource[]
+       //    {
+       //         new UseResource(ItemResourceType.Iron_G, 5),
+       //         new UseResource(ItemResourceType.Wagon2Wheel, 1),
+       //    },
+       //     TechFieldType.Build, XP.ExperienceLevel.Expert_3
+       //)
+       // {  upgradeFrom = GoldDelivery };
 
-        public static readonly CraftBlueprint GoldDelivery_Level3 = new CraftBlueprint(
-            CraftResultType.Building,
-            (int)Build.BuildAndExpandType.GoldDeliveryLvl3,
-           1,
-           new UseResource[]
-           {
-                new UseResource(ItemResourceType.Steel, 5),
-                new UseResource(ItemResourceType.Wagon4Wheel, 1),
-           },
-            TechFieldType.Build, XP.ExperienceLevel.Expert_3
-       )
-        { upgradeFrom = GoldDelivery };
+       // public static readonly CraftBlueprint GoldDelivery_Level3 = new CraftBlueprint(
+       //     CraftResultType.Building,
+       //     (int)Build.BuildAndExpandType.GoldDeliveryLvl3,
+       //    1,
+       //    new UseResource[]
+       //    {
+       //         new UseResource(ItemResourceType.Steel, 5),
+       //         new UseResource(ItemResourceType.Wagon4Wheel, 1),
+       //    },
+       //     TechFieldType.Build, XP.ExperienceLevel.Expert_3
+       //)
+       // { upgradeFrom = GoldDelivery };
 
 
-        public static readonly CraftBlueprint Recruitment_Level3 = new CraftBlueprint(
-          CraftResultType.Building,
-          (int)Build.BuildAndExpandType.RecruitmentLevel3,
-          1,
-         new UseResource[]
-          {
-                new UseResource(ItemResourceType.Wagon4Wheel, 1),
-          },
-          TechFieldType.Build
-       )
-        { upgradeFrom = Recruitment };
+       // public static readonly CraftBlueprint Recruitment_Level3 = new CraftBlueprint(
+       //   CraftResultType.Building,
+       //   (int)Build.BuildAndExpandType.RecruitmentLevel3,
+       //   1,
+       //  new UseResource[]
+       //   {
+       //         new UseResource(ItemResourceType.Wagon4Wheel, 1),
+       //   },
+       //   TechFieldType.Build
+       //)
+       // { upgradeFrom = Recruitment };
 
         public static readonly CraftBlueprint SoldierBarracks = new CraftBlueprint(
             CraftResultType.Building,

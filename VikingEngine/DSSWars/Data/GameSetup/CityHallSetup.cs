@@ -32,10 +32,10 @@ namespace VikingEngine.Core.DSSWars.Data.GameSetup
         public static int TownHall_SoldierQuarters = 6;
         public static int CapitalHall_SoldierQuarters = 8;
 
-        const int ClaimRadius_Campsite = 10;
-        const int ClaimRadius_Village = ClaimRadius_Campsite + 2;
-        const int ClaimRadius_Town = ClaimRadius_Village + 2;
-        const int ClaimRadius_Capital = ClaimRadius_Town + 2;
+        public const int ClaimRadius_Campsite = 10;
+        public const int ClaimRadius_Village = ClaimRadius_Campsite + 2;
+        public const int ClaimRadius_Town = ClaimRadius_Village + 2;
+        public const int ClaimRadius_Capital = ClaimRadius_Town + 2;
 
         const int ExpansionRadius_Level1 = 8;
         const int ExpansionRadius_Level2 = ExpansionRadius_Level1 + 2;

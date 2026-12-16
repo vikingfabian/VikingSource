@@ -111,7 +111,7 @@ namespace VikingEngine.DSSWars.GameObject
         {
             int groupIndex = 0;
             int packetIndex = 0;
-            while (groupIndex < groups.Array.Length)
+            while (groupIndex < groups.array.Length)
             {
                 var w = Ref.netSession.BeginWritingPacket_Asynch(IsArmy() ? Network.PacketType.DssSoldierGroupStatus_Army : Network.PacketType.DssSoldierGroupStatus_City, reliability, out var packet);
                 {

@@ -352,19 +352,19 @@ namespace VikingEngine.DSSWars.Map.MapData
                         {
                             default: return false;
 
-                            case TerrainBuildingType.Postal:
-                                upgrade = true;
-                                return build == BuildAndExpandType.PostalLevel2 || build == BuildAndExpandType.PostalLevel3;
-                            case TerrainBuildingType.PostalLevel2:
-                                upgrade = true;
-                                return build == BuildAndExpandType.PostalLevel3;
+                            //case TerrainBuildingType.LocalTransport:
+                            //    upgrade = true;
+                            //    return build == BuildAndExpandType.PostalLevel2 || build == BuildAndExpandType.PostalLevel3;
+                            //case TerrainBuildingType.PostalLevel2:
+                            //    upgrade = true;
+                            //    return build == BuildAndExpandType.PostalLevel3;
 
-                            case TerrainBuildingType.Recruitment:
-                                upgrade = true;
-                                return build == BuildAndExpandType.RecruitmentLevel2 || build == BuildAndExpandType.RecruitmentLevel3;
-                            case TerrainBuildingType.RecruitmentLevel2:
-                                upgrade = true;
-                                return build == BuildAndExpandType.RecruitmentLevel3;
+                            //case TerrainBuildingType.MerchantTransport:
+                            //    upgrade = true;
+                            //    return build == BuildAndExpandType.RecruitmentLevel2 || build == BuildAndExpandType.RecruitmentLevel3;
+                            //case TerrainBuildingType.RecruitmentLevel2:
+                            //    upgrade = true;
+                            //    return build == BuildAndExpandType.RecruitmentLevel3;
                         }
                     case TerrainMainType.Road:
                         return !autoPlace;

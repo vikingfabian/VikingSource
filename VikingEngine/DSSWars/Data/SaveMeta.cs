@@ -176,7 +176,7 @@ namespace VikingEngine.DSSWars.Data
 
         public List<SaveStateMeta> listSaves(bool loadWorkshop, out List<SaveStateMeta> workshop)
         {
-            if (workshopItems == null && loadWorkshop)
+            if (workshopItems == null && loadWorkshop && Ref.steam.isInitialized)
             {
                 
                 Ref.steam.QuerySubscribedItems(OnSubscribedItemsLoaded, DssWorkshop.Save_Tag);

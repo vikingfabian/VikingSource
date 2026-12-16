@@ -2535,6 +2535,11 @@ namespace VikingEngine.DSSWars.Players
                 var faction = pfaction.GetFaction();
                 var otherFaction = otherPFaction.GetFaction();
 
+                if (faction == null || otherFaction == null)
+                {
+                    return;
+                }
+
                 if (otherFaction.factiontype == FactionType.Player &&
                     DssRef.difficulty.aiAggressivity == AiAggressivity.High)
                 {

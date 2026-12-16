@@ -2,9 +2,12 @@
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using VikingEngine.Core.BlackBolts.Data;
+using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
+using VikingEngine.DSSWars.Resource;
 using VikingEngine.Graphics;
 
 namespace VikingEngine.DSSWars.Map.MapModels
@@ -16,7 +19,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
         bool processing = true;
         SpottedArrayCounter<Faction> factions;
-
+        SpottedArrayCounter<City> cities;
         Graphics.IVerticeData verticeData;
         protected Graphics.VoxelModel model;
         LoadedTexture textureType;
@@ -27,6 +30,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
         {
             this.textureType = textureType;
             factions = DssRef.world.factions.counter();
+            cities = DssRef.world.cities.counter();
             model = new Graphics.VoxelModel(false);
             
             model.AddToRender(layer);
@@ -48,6 +52,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
                 processFactionCount = Bound.Min(DssRef.world.factions.Count / 10, 1);
                 factions = DssRef.world.factions.counter();
+                cities = DssRef.world.cities.counter();
                 begin();
 
                 processing = true;
@@ -145,6 +150,42 @@ namespace VikingEngine.DSSWars.Map.MapModels
                         typeSymbol.SetColor(second);
 
 
+                    }
+                }
+            }
+
+            topPoly = new PolygonColor();
+            topPoly.setSprite(SpriteName.WarsDelivery, Dir4.E);
+            topPoly.SetColor(Color.White);
+
+            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+            while (citiesC.Next(ref faction_sp.cities, DssRef.world.cities, out City citySel))
+            {
+                if (citySel.fogExplored)
+                {
+                    for (int i = 0; i < citySel.transportWorkers.Count; i++)
+                    {
+                        if (citySel.transportWorkers[i].state == Core.DSSWars.Transport.TransportState.InRoute)
+                        {
+                            if (citySel.transportWorkers[i].moveAlongHighPath.WorldPos(citySel.transportPaths.array[citySel.transportWorkers[i].pathIndex].path,
+                                out var position, out _, out _))
+                            {
+                                position.Y = WP.GroundY(position) + 0.06f;
+                                topPoly.quadXZPlacement(position,
+                                    new Vector2(0.8f), 0);
+                                polygons.Add(topPoly);
+
+                                IconName.Item(citySel.transportWorkers[i].carry.type, out var icon, out _);
+                                PolygonColor typeSymbol = topPoly;
+                                position.Y += 0.05f;
+                                position.Z -= 1f;
+
+                                typeSymbol.quadXZPlacement(position,
+                                    new Vector2(0.5f), 0);
+                                typeSymbol.setSprite(icon, Dir4.E);
+                                polygons.Add(typeSymbol);
+                            }
+                        }
                     }
                 }
             }

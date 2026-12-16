@@ -32,6 +32,7 @@ namespace VikingEngine.HUD.RichBox.Artistic
 
         Filter,
         FilterSelected,
+        ListItem,
         Module,
         TechHover,
         TechSelect,
@@ -125,6 +126,9 @@ namespace VikingEngine.HUD.RichBox.Artistic
                     break;
                 case RbButtonStyle.Module:
                     textureSett = group.settings.Module;
+                    break;
+                case RbButtonStyle.ListItem:
+                    textureSett = group.settings.ListItem;
                     break;
                 case RbButtonStyle.TechSelect:
                     textureSett = group.settings.TechSelect;

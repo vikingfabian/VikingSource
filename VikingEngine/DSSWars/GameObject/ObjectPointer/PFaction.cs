@@ -64,7 +64,7 @@ namespace VikingEngine.DSSWars.GameObject.ObjectPointer
             var ix_sp = factionIndex;
             if (ix_sp >= 0 && ix_sp < DssRef.world.factions.Count)
             {
-                faction = DssRef.world.factions.Array[ix_sp];
+                faction = DssRef.world.factions.array[ix_sp];
                 return true;
             }
             faction = null;
@@ -76,7 +76,7 @@ namespace VikingEngine.DSSWars.GameObject.ObjectPointer
             var ix_sp = factionIndex;
             if (ix_sp >= 0 && ix_sp < DssRef.world.factions.Count)
             {
-                faction = DssRef.world.factions.Array[ix_sp];
+                faction = DssRef.world.factions.array[ix_sp];
                 player = faction.player;
                 return player != null;
             }
@@ -130,19 +130,19 @@ namespace VikingEngine.DSSWars.GameObject.ObjectPointer
                 return null;
             }
 
-            return DssRef.world.factions.Array[factionIndex]?.player;
+            return DssRef.world.factions.array[factionIndex]?.player;
         }
 
         public bool TryGetPlayer(out Players.AbsPlayer player)
         {
 
-            if (factionIndex < 0 || factionIndex >= DssRef.world.factions.Array.Length)
+            if (factionIndex < 0 || factionIndex >= DssRef.world.factions.array.Length)
             {
                 player = null;
             }
             else
             {
-                player = DssRef.world.factions.Array[factionIndex]?.player;
+                player = DssRef.world.factions.array[factionIndex]?.player;
             }
             return player != null;
         }

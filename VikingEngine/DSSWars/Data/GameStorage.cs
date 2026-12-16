@@ -52,6 +52,8 @@ namespace VikingEngine.DSSWars.Data
 
         public CityProfileStorage cityProfileStorage = new CityProfileStorage();
 
+        public AdvisorSoundType advisorSoundType = AdvisorSoundType.Default;
+
         public List<int> mutedSongs = new List<int>();
 
         //public void SelectPlayer(LocalPlayerStorage)
@@ -192,6 +194,8 @@ namespace VikingEngine.DSSWars.Data
             }
             w.Write(blockImportAchievements);
 
+            w.Write((byte)advisorSoundType);
+
             Debug.WriteCheck(w);
             
             Ref.netsett.write(w);
@@ -255,6 +259,11 @@ namespace VikingEngine.DSSWars.Data
                         mutedSongs.Add(r.ReadInt32());
                     }
                     blockImportAchievements = r.ReadBoolean();
+
+                if (version >= 40)
+                {
+                    advisorSoundType = (AdvisorSoundType)r.ReadByte();
+                }
 
                 Debug.ReadCheck(r);
 

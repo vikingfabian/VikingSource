@@ -89,7 +89,7 @@ namespace VikingEngine
             sel = array.PrevIteration(ref selIndex);
             if (sel == null)
             {
-                selIndex = array.Array.Length;
+                selIndex = array.array.Length;
                 sel = array.PrevIteration(ref selIndex);
             }
             return sel != null;
@@ -112,7 +112,7 @@ namespace VikingEngine
         }
         public T GetFromIndex(int index)
         {
-            return array.Array[index];
+            return array.array[index];
         }
 
         public SpottedArrayCounter<T> Clone()
@@ -185,7 +185,7 @@ namespace VikingEngine
         }
         public T GetFromIndex(int index)
         {
-            return array.Array[index];
+            return array.array[index];
         }
 
         public ISpottedArrayCounter<T> IClone()
@@ -257,10 +257,10 @@ namespace VikingEngine
         }
         public T GetFromIndex(int index)
         {
-            if (index < array1.Array.Length)
-                return array1.Array[index];
+            if (index < array1.array.Length)
+                return array1.array[index];
             else
-                return array2.Array[index - array1.Array.Length];
+                return array2.array[index - array1.array.Length];
         }
         public ISpottedArrayCounter<T> IClone()
         {
@@ -273,7 +273,7 @@ namespace VikingEngine
             if (firstArray)
                 return this.index; 
             else
-                return this.index + array1.Array.Length;
+                return this.index + array1.array.Length;
         } }
     }
 
@@ -290,26 +290,26 @@ namespace VikingEngine
         /// </summary>
         public int SpottedLength;
         public int Count;
-        public T[] Array;
+        public T[] array;
 
         public SpottedArray()
             : this(4)
         { }
         public SpottedArray(int length)
         {
-            Array = new T[length];
+            array = new T[length];
         }
 
         /// <returns>At array index</returns>
         public int Add(T obj)
         {
             int placementIndex = NextAvailableIndex();
-            if (placementIndex >= Array.Length)
+            if (placementIndex >= array.Length)
             {
                 adjustLength();
             }
 
-            Array[placementIndex] = obj;
+            array[placementIndex] = obj;
             SpottedLength = lib.LargestValue(SpottedLength, placementIndex + 1);
             if (obj is ISpottedArrayMember)
                 ((ISpottedArrayMember)obj).SpottedArrayMemberIndex = placementIndex;
@@ -323,16 +323,16 @@ namespace VikingEngine
         {
             int result = mostLeftFreePosition;
 
-            if (result >= Array.Length)
-            { return Array.Length; }
+            if (result >= array.Length)
+            { return array.Length; }
             else
             {
-                while (Array[result] != null)
+                while (array[result] != null)
                 {
                     ++result;
-                    if (result >= Array.Length)
+                    if (result >= array.Length)
                     {
-                        return Array.Length;
+                        return array.Length;
                     }
                 }
             }
@@ -342,7 +342,7 @@ namespace VikingEngine
 
         public bool AddIfNotExists(T obj)
         {
-            if (!Array.Contains(obj))
+            if (!array.Contains(obj))
             { 
                 Add(obj);
                 return true;
@@ -363,7 +363,7 @@ namespace VikingEngine
 
         public void HardSet(T obj, int arrayIndex)
         {
-            while (arrayIndex >= Array.Length)
+            while (arrayIndex >= array.Length)
             {
                 adjustLength();
             }
@@ -373,11 +373,11 @@ namespace VikingEngine
                 SpottedLength = arrayIndex + 1;
                 Count++;
             }
-            else if (Array[arrayIndex] == null)
+            else if (array[arrayIndex] == null)
             {
                 Count++;
             }
-            Array[arrayIndex] = obj;
+            array[arrayIndex] = obj;
         }
 
         public void Remove(T obj)
@@ -390,7 +390,7 @@ namespace VikingEngine
                     if (member.SpottedArrayUseIndex)
                     {
                         int memberIx = member.SpottedArrayMemberIndex;
-                        if (memberIx < Array.Length && Array[memberIx] != null && Array[memberIx].Equals(obj))
+                        if (memberIx < array.Length && array[memberIx] != null && array[memberIx].Equals(obj))
                             RemoveAt(memberIx);
 
                         return;
@@ -405,7 +405,7 @@ namespace VikingEngine
         {
             for (int i = 0; i < SpottedLength; ++i)
             {
-                if (Array != null && Array[i] != null && Array[i].Equals(obj))
+                if (array != null && array[i] != null && array[i].Equals(obj))
                 {
                     RemoveAt(i);
                     return;
@@ -416,17 +416,17 @@ namespace VikingEngine
         public void RemoveAt(int index)
         {
             --Count;
-            Array[index] = default(T);
+            array[index] = default(T);
             mostLeftFreePosition = lib.SmallestValue(mostLeftFreePosition, index);
             updateSpottedLength();
         }
 
         public void RemoveAt_EqualSafeCheck(T obj, int index)
         {
-            if (index>= 0 && index < Array.Length && obj.Equals(Array[index]))
+            if (index>= 0 && index < array.Length && obj.Equals(array[index]))
             {
                 --Count;
-                Array[index] = default(T);
+                array[index] = default(T);
                 mostLeftFreePosition = lib.SmallestValue(mostLeftFreePosition, index);
                 updateSpottedLength();
             }
@@ -438,12 +438,12 @@ namespace VikingEngine
 
         public T Get(int position)
         {
-            for (int i = 0; i < Array.Length; ++i)
+            for (int i = 0; i < array.Length; ++i)
             {
-                if (Array[i] != null)
+                if (array[i] != null)
                 {
                     if (position <= 0)
-                        return Array[i];
+                        return array[i];
                     --position;
                 }
             }
@@ -452,18 +452,18 @@ namespace VikingEngine
 
         public T GetIndex_Safe(int index)
         {
-            if (index >= 0 && index < Array.Length)
+            if (index >= 0 && index < array.Length)
             {
-                return Array[index];
+                return array[index];
             }
             return default(T);
         }
 
         public bool TryGetIndex(int index, out T value)
         {
-            if (index >= 0 && index < Array.Length)
+            if (index >= 0 && index < array.Length)
             {
-                value = Array[index];
+                value = array[index];
                 return value != null;
             }
             value = default(T);
@@ -472,13 +472,13 @@ namespace VikingEngine
 
         public T PullIndex_Safe(int index)
         {
-            if (index >= 0 && index < Array.Length)
+            if (index >= 0 && index < array.Length)
             {
-                T value = Array[index];
+                T value = array[index];
                 if (value != null)
                 {
                     --Count;
-                    Array[index] = default(T);
+                    array[index] = default(T);
                     mostLeftFreePosition = lib.SmallestValue(mostLeftFreePosition, index);
                     updateSpottedLength();
 
@@ -491,7 +491,7 @@ namespace VikingEngine
 
         void updateSpottedLength()
         {
-            while (SpottedLength > 0 && Array[SpottedLength - 1] == null)
+            while (SpottedLength > 0 && array[SpottedLength - 1] == null)
             {
                 --SpottedLength;
             }
@@ -512,12 +512,12 @@ namespace VikingEngine
             //T[] newArray = new T[Math.Max(this.Array.Length * 2, 8)];
             //this.Array.AsSpan().CopyTo(newArray);
             //this.Array = newArray;
-            adjustLength(Math.Max(this.Array.Length * 2, 8));
+            adjustLength(Math.Max(this.array.Length * 2, 8));
         }
 
         public void adjustMinimumLength(int minLength)
         {
-            if (minLength > Array.Length)
+            if (minLength > array.Length)
             {
                 adjustLength(minLength * 2);
             }
@@ -526,8 +526,8 @@ namespace VikingEngine
         public void adjustLength(int toLength)
         {
             T[] newArray = new T[toLength];
-            this.Array.AsSpan().CopyTo(newArray);
-            this.Array = newArray;
+            this.array.AsSpan().CopyTo(newArray);
+            this.array = newArray;
         }
 
         /// <summary>
@@ -537,14 +537,14 @@ namespace VikingEngine
         /// </summary>
         public bool TrimExcess()
         {
-            if (Array.Length > 16 && SpottedLength <= Array.Length / 2)
+            if (array.Length > 16 && SpottedLength <= array.Length / 2)
             {
                 int newLength = Math.Max(SpottedLength * 2, 8);
-                if (newLength < Array.Length)
+                if (newLength < array.Length)
                 {
                     T[] newArray = new T[newLength];
-                    System.Array.Copy(this.Array, 0, newArray, 0, SpottedLength);
-                    this.Array = newArray;
+                    System.Array.Copy(this.array, 0, newArray, 0, SpottedLength);
+                    this.array = newArray;
                     mostLeftFreePosition = Math.Min(mostLeftFreePosition, newLength);
                     return true;
                 }
@@ -559,11 +559,11 @@ namespace VikingEngine
         public bool TrimExcessExact(int minCapacity = 8)
         {
             int newLength = Math.Max(SpottedLength, minCapacity);
-            if (newLength < Array.Length)
+            if (newLength < array.Length)
             {
                 T[] newArray = new T[newLength];
-                System.Array.Copy(this.Array, 0, newArray, 0, SpottedLength);
-                this.Array = newArray;
+                System.Array.Copy(this.array, 0, newArray, 0, SpottedLength);
+                this.array = newArray;
                 mostLeftFreePosition = Math.Min(mostLeftFreePosition, newLength);
                 return true;
             }
@@ -575,7 +575,7 @@ namespace VikingEngine
             --i;
             for (; i >=0; --i)
             {
-                T result = Array[i];
+                T result = array[i];
                 if (result != null)
                     return result;
             }
@@ -588,7 +588,7 @@ namespace VikingEngine
             ++i;
             for (; i < SpottedLength; ++i)
             {
-                T result = Array[i];
+                T result = array[i];
                 if (result != null)
                     return result;
             }
@@ -600,7 +600,7 @@ namespace VikingEngine
         {
             if (Count > 0)
             {
-                foreach (var m in Array)
+                foreach (var m in array)
                 {
                     if (m != null)
                     {
@@ -622,18 +622,18 @@ namespace VikingEngine
             //First try a classic random
             for (int i = 0; i < 3; ++i)
             {
-                int ix = rnd.Int(Array.Length);
+                int ix = rnd.Int(array.Length);
 
-                if (Array[ix] != null)
-                { return Array[ix]; }
+                if (array[ix] != null)
+                { return array[ix]; }
             }
 
             int maxTrials = 100;
             while (--maxTrials > 0)
             {
                 int ix = rnd.Int(SpottedLength);
-                if (Array[ix] != null)
-                { return Array[ix]; }
+                if (array[ix] != null)
+                { return array[ix]; }
             }
 
             return default(T);
@@ -649,17 +649,17 @@ namespace VikingEngine
             //First try a classic random
             for (int i = 0; i < 3; ++i)
             {
-                int ix = rnd.Int(Array.Length);
+                int ix = rnd.Int(array.Length);
 
-                if (Array[ix] != null)
-                { return Array[ix]; }
+                if (array[ix] != null)
+                { return array[ix]; }
             }
 
             while (true)
             {
                 int ix = rnd.Int(SpottedLength);
-                if (Array[ix] != null)
-                { return Array[ix]; }
+                if (array[ix] != null)
+                { return array[ix]; }
             }
            
         }
@@ -669,9 +669,9 @@ namespace VikingEngine
             int ix = rnd.Int(Count);
             for (int i = 0; i < SpottedLength; ++i)
             {
-                if (Array[i] != null)
+                if (array[i] != null)
                 {
-                    if (ix <= 0) return Array[i];
+                    if (ix <= 0) return array[i];
                     --ix;
                 }
             }
@@ -683,11 +683,11 @@ namespace VikingEngine
             int ix = rnd.Int(Count);
             for (int i = 0; i < SpottedLength; ++i)
             {
-                if (Array[i] != null)
+                if (array[i] != null)
                 {
                     if (ix <= 0)
                     {
-                        T result = Array[i];
+                        T result = array[i];
                         RemoveAt(i);
                         return result;
                     }
@@ -699,7 +699,7 @@ namespace VikingEngine
 
         public bool Contains(T value)
         {
-            return Array.Contains(value);
+            return array.Contains(value);
         }
 
         public void Clear()
@@ -707,7 +707,7 @@ namespace VikingEngine
             Count = 0;
             for (int i = 0; i < SpottedLength; ++i)
             {
-                Array[i] = default(T);
+                array[i] = default(T);
             }
         }
         public int updateCount()
@@ -715,7 +715,7 @@ namespace VikingEngine
             int result = 0;
             for (int i = 0; i < SpottedLength; ++i)
             {
-                if (Array[i] != null) ++result;
+                if (array[i] != null) ++result;
             }
             Count = result;
             return result;
@@ -723,13 +723,13 @@ namespace VikingEngine
 
         public T this[int index] 
         {
-            get { return Array[index]; } 
-            set { Array[index] = value; } 
+            get { return array[index]; } 
+            set { array[index] = value; } 
         }
 
         public List<T> toList()
         {
-            List<T> list = new List<T>(Math.Clamp(this.Count, 0, Array.Length));
+            List<T> list = new List<T>(Math.Clamp(this.Count, 0, array.Length));
             SpottedArrayCounter<T> counter = new SpottedArrayCounter<T>(this);
             while (counter.Next())
             {

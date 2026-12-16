@@ -2313,7 +2313,7 @@ namespace VikingEngine.DSSWars.GameObject
 #endif
 
             //AbsGroup attack_sp = null;
-            attackTarget_soldierGroupOrCity.Clone().TryGetGroup(out var attack_sp);
+            attackTarget_soldierGroupOrCity.TryGetGroup(out var attack_sp);
             var command_sp = command;
 
             if (command_sp != null && command_sp.hasPathCommand(out bool towardsUnit))
@@ -2451,7 +2451,7 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 endOnWater = endTile.IsWater();
             }
-            path = DssRef.world.path3Thread_test.FindHighPath(WP.MaptileToWorldPosXZ(maptilePos), goalWp, conv.ToDir8_INT(rotation), isShip, endOnWater);
+            path = thread.FindHighPath(WP.MaptileToWorldPosXZ(maptilePos), goalWp, conv.ToDir8_INT(rotation), isShip, endOnWater);
         }
 
 
@@ -2483,15 +2483,15 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 endOnWater = endTile.IsWater();
             }
-            detailPath = DssRef.world.path3Thread_test.FindDetailPath(path, position, goal, conv.ToDir8_INT(rotation), isShip, endOnWater, isTravelNode);
+            detailPath = thread.FindDetailPath(path, position, goal, conv.ToDir8_INT(rotation), isShip, endOnWater, isTravelNode);
 
             var detailPath_sp = detailPath;
 
             if (detailPath_sp != null && detailPath_sp.blockedPath)
             {
-                if (detailPath.HasMoreNodes())
+                if (detailPath_sp.HasMoreNodes())
                 {
-                    goalWp = WP.MaptileToWorldPosXZ(detailPath.LastNode());
+                    goalWp = WP.MaptileToWorldPosXZ(detailPath_sp.LastNode());
                 }
                 else
                 {

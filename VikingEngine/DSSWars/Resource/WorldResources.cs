@@ -28,10 +28,10 @@ namespace VikingEngine.DSSWars.Resource
 
         public void writeGameState(System.IO.BinaryWriter w)
         {
-            w.Write(resourceRegister.Array.Length);
-            for (int i = 0; i < resourceRegister.Array.Length; i++)
+            w.Write(resourceRegister.array.Length);
+            for (int i = 0; i < resourceRegister.array.Length; i++)
             {
-                resourceRegister.Array[i].writeGameState(w);
+                resourceRegister.array[i].writeGameState(w);
             }
         }
         public void readGameState(System.IO.BinaryReader r, int subversion)
@@ -43,7 +43,7 @@ namespace VikingEngine.DSSWars.Resource
             {
                 ResourceChunk chunk = new ResourceChunk();
                 chunk.readGameState(r, subversion);
-                resourceRegister.Array[i] = chunk;
+                resourceRegister.array[i] = chunk;
             }
         }
         //int addNew(ItemResource resource)
@@ -68,24 +68,24 @@ namespace VikingEngine.DSSWars.Resource
             {
                 resourceRegister.adjustMinimumLength(collIndex +1);
 
-                var chunk = resourceRegister.Array[collIndex];
+                var chunk = resourceRegister.array[collIndex];
                 chunk.Add(resource);
-                resourceRegister.Array[collIndex] = chunk;
+                resourceRegister.array[collIndex] = chunk;
             }
         }
 
         public ResourceChunk get(int index)
         {
-            if (index < resourceRegister.Array.Length)
+            if (index < resourceRegister.array.Length)
             {
-                return resourceRegister.Array[index];
+                return resourceRegister.array[index];
             }
             return ResourceChunk.Empty;
         }
 
         public void update(int index, ref ResourceChunk resourceChunk)
         {
-            resourceRegister.Array[index] = resourceChunk;
+            resourceRegister.array[index] = resourceChunk;
         }
 
         public void asyncGrowUpdate()

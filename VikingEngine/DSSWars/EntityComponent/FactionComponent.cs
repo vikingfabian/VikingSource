@@ -27,11 +27,11 @@ namespace VikingEngine.DSSWars
             //diplomaticRelations = new DiplomaticRelation[MathExt.GaussSum(factions.Array.Length)];
             diplomacy = new Diplomacy(factionCount);
 
-            for (int i = 0; i < factions.Array.Length; i++)
+            for (int i = 0; i < factions.array.Length; i++)
             {
-                if (factions.Array[i] != null)
+                if (factions.array[i] != null)
                 { 
-                    initFaction(factions.Array[i]);
+                    initFaction(factions.array[i]);
                 }
             }
         }
@@ -44,14 +44,14 @@ namespace VikingEngine.DSSWars
             //    return;
             //}
 
-            if (factions.Array.Length * CityResourceIndex.COUNT >= factionResourceOverviews.Length)
+            if (factions.array.Length * CityResourceIndex.COUNT >= factionResourceOverviews.Length)
             {
                 int startIndex = factionResourceOverviews.Length;
                 Array.Resize(ref factionResourceOverviews, factionResourceOverviews.Length * 2);
                 Array.Resize(ref factionWork, factionWork.Length * 2);
                 Array.Resize(ref faction_techNodes, faction_techNodes.Length * 2);
                 //Array.Resize(ref diplomaticRelations, MathExt.GaussSum((factions.Array.Length -1) * 2));
-                diplomacy = new Diplomacy((factions.Array.Length - 1) * 2);
+                diplomacy = new Diplomacy((factions.array.Length - 1) * 2);
             }
 
             initFaction(faction);            

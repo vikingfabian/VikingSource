@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using VikingEngine.Core.DSSWars.Resource;
+using VikingEngine.Core.DSSWars.Transport;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
@@ -223,15 +224,11 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                 //string text = null;
                 switch (sTab)
                 {
-                    case Interface.MapObjMenu.MarketTab.BlackMarket:
-                        //tabContent.Add(new RbImage(SpriteName.));
-                        //tabContent.space(0.6f);
+                    case Interface.MapObjMenu.MarketTab.BlackMarket:                       
                         tabContent.Add(new RbText(DssRef.lang.Hud_BlackMarket));
                         break;
 
                     case Interface.MapObjMenu.MarketTab.Convert:
-                        //tabContent.Add(new RbImage(SpriteName.WarsUnitLevelProfessional));
-                        //tabContent.space(0.6f);
                         tabContent.Add(new RbText(DssRef.todoLang.Resource_ConvertTitle));
                         break;
 
@@ -1482,7 +1479,8 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
         void deliveryTab(RichBoxContent content)
         {
-            new DeliveryMenu().ToHud(city, player, content);
+            new TransportMenu().ToHud(city, player, content);
+            //new DeliveryMenu().ToHud(city, player, content);
         }
 
         public void burnToolTip()

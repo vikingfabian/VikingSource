@@ -346,7 +346,7 @@ namespace VikingEngine.Network
             w.Write((ushort)storedGamers.Count);
             for (int i = 0; i < storedGamers.Count; i++)
             {
-                storedGamers.Array[i].write(w);
+                storedGamers.array[i].write(w);
             }
 
             Debug.WriteCheck(w);
@@ -701,9 +701,9 @@ namespace VikingEngine.Network
         {
             for (int i = 0; i < storedGamers.Count; i++)
             {
-                if (storedGamers.Array[i].id == id)
+                if (storedGamers.array[i].id == id)
                 { 
-                    return storedGamers.Array[i];
+                    return storedGamers.array[i];
                 }
             }
 
@@ -718,9 +718,9 @@ namespace VikingEngine.Network
         {
             for (int i = 0; i < storedGamers.Count; i++)
             {
-                if (storedGamers.Array[i].id == id)
+                if (storedGamers.array[i].id == id)
                 {
-                    return storedGamers.Array[i].ban;
+                    return storedGamers.array[i].ban;
                 }
             }
             return BanStatus.None;
@@ -729,9 +729,9 @@ namespace VikingEngine.Network
 
         public void setUpdatedStoredGamer(StoredNetworkGamer gamer)
         {
-            if (storedGamers.Array[gamer.index].id == gamer.id)
+            if (storedGamers.array[gamer.index].id == gamer.id)
             {
-                storedGamers.Array[gamer.index] = gamer;
+                storedGamers.array[gamer.index] = gamer;
             }
         }
 

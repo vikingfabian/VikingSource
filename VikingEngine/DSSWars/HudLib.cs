@@ -224,6 +224,7 @@ namespace VikingEngine.DSSWars
             RbSettings.TechSelect = new NineSplitSettings(SpriteName.WarsTechButtonEnabled, 1, 8, nineTextureEdge, true, true);
             RbSettings.TechHover = new NineSplitSettings(SpriteName.WarsTechButtonDisabled, 1, 8, nineTextureEdge, true, true);
             RbSettings.Module = new NineSplitSettings(SpriteName.WarsHudModuleButton, 1, 8, nineTextureEdge, true, true);
+            RbSettings.ListItem = new NineSplitSettings(SpriteName.WarsHudListItemButton, 1, 8, nineTextureEdge, true, true);
 
 
             PopMenuButtonTexture = new HUD.NineSplitSettings(SpriteName.WarsHudPopUpButton, 1, 8, nineTextureEdge, true, true);

@@ -1536,20 +1536,20 @@ namespace VikingEngine.DSSWars.Build
                     mayCraftList(content, CraftResourceLib.Charcoal);
                     break;
 
-                case BuildAndExpandType.Postal:
-                case BuildAndExpandType.Recruitment:
+                case BuildAndExpandType.LocalTransport:
+                case BuildAndExpandType.MerchantTransport:
                     deliveryHud(1);
                     break;
 
-                case BuildAndExpandType.PostalLevel2:
-                case BuildAndExpandType.RecruitmentLevel2:
-                    deliveryHud(2);
-                    break;
+                //case BuildAndExpandType.PostalLevel2:
+                //case BuildAndExpandType.RecruitmentLevel2:
+                //    deliveryHud(2);
+                //    break;
 
-                case BuildAndExpandType.PostalLevel3:
-                case BuildAndExpandType.RecruitmentLevel3:
-                    deliveryHud(3);
-                    break;
+                //case BuildAndExpandType.PostalLevel3:
+                //case BuildAndExpandType.RecruitmentLevel3:
+                //    deliveryHud(3);
+                //    break;
 
                 case BuildAndExpandType.Bank:
                     content.h2(DssRef.lang.XP_UnlockBuilding).overrideColor = HudLib.TitleColor_Label;

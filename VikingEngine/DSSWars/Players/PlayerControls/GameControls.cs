@@ -702,8 +702,8 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
 
                             switch ((TerrainBuildingType)map.hover.subTile.subTile.subTerrain)
                             {
-                                case TerrainBuildingType.Recruitment:
-                                case TerrainBuildingType.Postal:
+                                case TerrainBuildingType.MerchantTransport:
+                                case TerrainBuildingType.LocalTransport:
                                     if (input.Copy.DownEvent)
                                     {
                                         int ix = map.hover.subTile.city.deliveryIxFromSubTile(map.hover.subTile.subTilePos);
@@ -1092,7 +1092,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
         {
             tabWarFaction++;
             
-            for (int i = tabWarFaction; i < DssRef.world.factions.Array.Length; i++)
+            for (int i = tabWarFaction; i < DssRef.world.factions.array.Length; i++)
             {
                 if (checkRelation(i))
                 {

@@ -72,8 +72,8 @@ namespace VikingEngine.ToGG
                 while (reader.ReadBoolean())
                 {
                     int unitIx = reader.ReadByte();
-                    if (player.unitsColl.units.Array[unitIx] != null)
-                        player.unitsColl.units.Array[unitIx].Resting = true;
+                    if (player.unitsColl.units.array[unitIx] != null)
+                        player.unitsColl.units.array[unitIx].Resting = true;
                 }
             }
 

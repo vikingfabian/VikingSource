@@ -50,7 +50,6 @@ namespace VikingEngine.DSSWars
     partial class PlayState : AbsPlayState
     {
         public int nextGroupId = 0;
-        //public bool PartyMode = false;   
         public bool casualControls;
 
         TechnologyManager technologyManager = new TechnologyManager();
@@ -125,7 +124,7 @@ namespace VikingEngine.DSSWars
             prePlayerInit();
 
             var playerFaction = new Faction(DssRef.world, FactionType.Player);
-            DssRef.world.factions.Array[0] = playerFaction;
+            DssRef.world.factions.array[0] = playerFaction;
             //playerFaction.initClient(DssRef.world);
             var local = new Players.LocalPlayer(playerFaction, false);
             localPlayers = new List<Players.LocalPlayer>(1);
@@ -658,6 +657,8 @@ namespace VikingEngine.DSSWars
                         }
                     }
 
+                    updateTransport();
+
                     if (profiling && factionsStart > 0)
                     {
                         factionsMs = (float)Stopwatch.GetElapsedTime(factionsStart).TotalMilliseconds;
@@ -680,6 +681,8 @@ namespace VikingEngine.DSSWars
                     {
                         factions.sel.PauseUpdate();
                     }
+
+                    updateTransport();
                 }                
             }
 
@@ -892,9 +895,10 @@ namespace VikingEngine.DSSWars
                     {
                         if (citiesC.sel.IsNetHosted)
                         {
-                            citiesC.sel.async_workUpdate((int)Ref.TargetGameTimeSpeed);
+                            citiesC.sel.async_workUpdate((int)Ref.TargetGameTimeSpeed);                           
                             citiesC.sel.async_conscriptUpdate(time);
-                            citiesC.sel.async_deliveryUpdate();
+                            //citiesC.sel.async_deliveryUpdate();
+                            citiesC.sel.async_transportUpdate(time);
                         }
                         else
                         {

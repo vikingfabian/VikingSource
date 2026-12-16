@@ -79,7 +79,10 @@ namespace VikingEngine.DSSWars.Conscript
             animal = ItemResourceType.NONE;
             mountArmor = ItemResourceType.NONE;
             vehicle = ItemResourceType.NONE;
-            specialization = SpecializationType.None;
+            if (specialization != SpecializationType.CityGuard)
+            {
+                specialization = SpecializationType.None;
+            }
         }
 
         public float copperUpkeepPerSoldier()

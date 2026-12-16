@@ -322,7 +322,7 @@ namespace VikingEngine.DSSWars.GameObject
         Soldier,
         Battle,
         Worker,
-
+        TransportWorker,
         ObjectCollection,
         DetailCollection,
         LocationPin,
