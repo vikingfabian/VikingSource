@@ -101,20 +101,23 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             NodeProperties[(int)TechNodeType.HeaterShield] = new TechNodeProperty("Heater Shield", SpriteName.WarsResource_HeaterShield);
             NodeProperties[(int)TechNodeType.BucklerShield] = new TechNodeProperty("Buckler Shield", SpriteName.WarsResource_BucklerShield);
             NodeProperties[(int)TechNodeType.TowerShield] = new TechNodeProperty("Tower Shield", SpriteName.WarsResource_TowerShield);
-            NodeProperties[(int)TechNodeType.heavyPaddedArmor] = new TechNodeProperty("Heavy Padded Armor", SpriteName.MissingImage); // Not assigned in metalFieldStructure
+            NodeProperties[(int)TechNodeType.heavyPaddedArmor] = new TechNodeProperty("Heavy Padded Armor", SpriteName.WarsResource_HeavyPaddedArmor); // Not assigned in metalFieldStructure
             NodeProperties[(int)TechNodeType.lightIronArmor] = new TechNodeProperty("Light Iron Armor", SpriteName.WarsResource_IronArmor);
             NodeProperties[(int)TechNodeType.heavyIronArmor] = new TechNodeProperty("Heavy Iron Armor", SpriteName.WarsResource_HeavyIronArmor);
             NodeProperties[(int)TechNodeType.steelarmor] = new TechNodeProperty("Steel Armor", SpriteName.WarsResource_LightPlateArmor);
             NodeProperties[(int)TechNodeType.warhammer] = new TechNodeProperty("Warhammer", SpriteName.WarsResource_Warhammer);
             NodeProperties[(int)TechNodeType.heavySteelarmor] = new TechNodeProperty("Heavy Steel Armor", SpriteName.WarsResource_FullPlateArmor);
-            NodeProperties[(int)TechNodeType.mechanics_base] = new TechNodeProperty("Mechanics Base", SpriteName.IconMenuSettings);
+            NodeProperties[(int)TechNodeType.Pike] = new TechNodeProperty("Pike", SpriteName.WarsResource_Pike2); // Not assigned in metalFieldStructure
+            NodeProperties[(int)TechNodeType.Lance] = new TechNodeProperty("Lance", SpriteName.WarsResource_Lance);
+            NodeProperties[(int)TechNodeType.Halberd] = new TechNodeProperty("Halberd", SpriteName.WarsResource_Halberd);
+            NodeProperties[(int)TechNodeType.mechanics_base] = new TechNodeProperty("Mechanics Base", SpriteName.WarsBuild_WhiteSmith);
             NodeProperties[(int)TechNodeType.wagon4] = new TechNodeProperty("Wagon 4", SpriteName.WarsResource_Wagon4Wheel);
             NodeProperties[(int)TechNodeType.wagonClosed] = new TechNodeProperty("Wagon Closed", SpriteName.WarsResource_WagonClosed);
             NodeProperties[(int)TechNodeType.ironwagon] = new TechNodeProperty("Iron Wagon", SpriteName.WarsResource_WagonIron);
             NodeProperties[(int)TechNodeType.steelwagon] = new TechNodeProperty("Steel Wagon", SpriteName.WarsResource_WagonSteel);
             NodeProperties[(int)TechNodeType.toolkit] = new TechNodeProperty("Toolkit", SpriteName.WarsResource_Toolkit);
-            NodeProperties[(int)TechNodeType.LockMechanic] = new TechNodeProperty("Lock mechanic", SpriteName.MissingImage);
-            NodeProperties[(int)TechNodeType.AdvancedLockMechanic] = new TechNodeProperty("Advanced lock mechanic", SpriteName.MissingImage);
+            NodeProperties[(int)TechNodeType.LockMechanic] = new TechNodeProperty("Lock mechanic", SpriteName.WarsResource_LockMechanism);
+            NodeProperties[(int)TechNodeType.AdvancedLockMechanic] = new TechNodeProperty("Advanced lock mechanic", SpriteName.WarsResource_AdvancedLockMechanism);
 
             //WOOD
             NodeProperties[(int)TechNodeType.woodBase] = new TechNodeProperty("Wood Base", SpriteName.WarsBuild_Carpenter);

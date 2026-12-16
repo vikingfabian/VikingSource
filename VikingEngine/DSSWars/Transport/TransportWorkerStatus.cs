@@ -31,15 +31,15 @@ namespace VikingEngine.Core.DSSWars.Transport
     }
     struct TransportWorkerStatus
     {
-        //public TimeInGameCountdown countdown;
         public DeliveryTier tier;
         public ItemResourceType wagon;
         public ItemResourceType animal;
 
         public TransportState state;
         public byte nodeIx;
-        public ushort routeIx, routeVersion;        
+        public ushort routeIx, routeVersion;
 
+        public PCity prevCity;
         public ItemResource carry;
 
         public int pathIndex;
@@ -69,7 +69,7 @@ namespace VikingEngine.Core.DSSWars.Transport
         {
             tier = DeliveryTier.LocalTransport;
             var currentNode = home.transportRoutes.array[routeIx].nodes.GetIndex(DssRef.world.transportNodes, nodeIx);
-            currentNode.toCity.City().dropOffItem(carry, out _, out _);
+            currentNode.toCity.City().deliverTransportItem(carry, prevCity);
             carry = ItemResource.Empty;
             nodeIx++;
             if (nodeIx < home.transportRoutes.array[routeIx].nodes.Count)

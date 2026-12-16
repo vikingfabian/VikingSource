@@ -354,6 +354,8 @@ namespace VikingEngine.DSSWars
         public const int StorageBuildingSizeAdd = 500;
 
         //XP
+        public const int ScrollTransferePoints = 10;
+
         public static byte WorkXpToLevel = 50;
         public static int WorkXpToLevel_Squared = WorkXpToLevel * WorkXpToLevel;
         public static int WorkLevel_Expert = WorkXpToLevel * 2;

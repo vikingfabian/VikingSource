@@ -45,7 +45,7 @@ namespace VikingEngine.DSSWars
     class MainMenuState : AbsDssState
     {
         static bool FirstTimeLoad = true;
-        Interface.MenuSystem menuSystem;
+        //Interface.MenuSystem menuSystem;
         LeaderboardMenu leaderboardMenu;
         MapBackgroundLoading mapBackgroundLoading;
         //NetworkLobby netLobby = new NetworkLobby();
@@ -122,7 +122,7 @@ namespace VikingEngine.DSSWars
 
             Ref.draw.ClrColor = new Color(2, 9, 12);
 
-            menuSystem = new Interface.MenuSystem(new InputMap(Engine.XGuide.LocalHostIndex), Interface.MenuType.Lobby);
+            //menuSystem = new Interface.MenuSystem(new InputMap(Engine.XGuide.LocalHostIndex), Interface.MenuType.Lobby);
             DssRef.storage.checkConnected();
            
             Graphics.TextG version = new Graphics.TextG(LoadedFont.Console, Screen.SafeArea.RightBottom,
@@ -1445,55 +1445,55 @@ namespace VikingEngine.DSSWars
             Data.Constants.ModLoader loader = new Data.Constants.ModLoader(dir);
         }
 
-        public void credits()
-        {
-            GuiLayout layout = new GuiLayout("Credits", menuSystem.menu);
-            layout.scrollOnly = true;
-            {
-                //var oldFormat = menu.style.textFormat;
-                //menu.style.textFormat.Font = LoadedFont.Console;
-                //menu.style.textFormat.size *= 1.6f;
+        //public void credits()
+        //{
+        //    GuiLayout layout = new GuiLayout("Credits", menuSystem.menu);
+        //    layout.scrollOnly = true;
+        //    {
+        //        //var oldFormat = menu.style.textFormat;
+        //        //menu.style.textFormat.Font = LoadedFont.Console;
+        //        //menu.style.textFormat.size *= 1.6f;
 
-                new GuiLabel("DSS war party", layout);
+        //        new GuiLabel("DSS war party", layout);
 
-                new GuiLabel("Art, Design & Programming:" + Environment.NewLine +
-                    "Fabian \"Viking\" Jakobsson", layout);
+        //        new GuiLabel("Art, Design & Programming:" + Environment.NewLine +
+        //            "Fabian \"Viking\" Jakobsson", layout);
 
-                new GuiLabel("Music:" + Environment.NewLine +
-                    "Diva Production Music / Melody Loops" + Environment.NewLine +
-                    "EdRecords / Melody Loops" + Environment.NewLine +
-                    "Jon Wright / Melody Loops" + Environment.NewLine +
-                    "Erick McNereney / Melody Loops" + Environment.NewLine +
-                    "Soundroll / Melody Loops", layout);
+        //        new GuiLabel("Music:" + Environment.NewLine +
+        //            "Diva Production Music / Melody Loops" + Environment.NewLine +
+        //            "EdRecords / Melody Loops" + Environment.NewLine +
+        //            "Jon Wright / Melody Loops" + Environment.NewLine +
+        //            "Erick McNereney / Melody Loops" + Environment.NewLine +
+        //            "Soundroll / Melody Loops", layout);
 
-                new GuiLabel("Main playtesters:" + Environment.NewLine +
-                    "Pontus Bengtsson" + Environment.NewLine +
-                    "Craig \"Total Miner\" Martin" + Environment.NewLine +
-                    "Rocky Johnsson" + Environment.NewLine +
-                    "blumpo" + Environment.NewLine +
-                    "Staticwombat"
-                    , layout);
+        //        new GuiLabel("Main playtesters:" + Environment.NewLine +
+        //            "Pontus Bengtsson" + Environment.NewLine +
+        //            "Craig \"Total Miner\" Martin" + Environment.NewLine +
+        //            "Rocky Johnsson" + Environment.NewLine +
+        //            "blumpo" + Environment.NewLine +
+        //            "Staticwombat"
+        //            , layout);
 
-                //new GuiLabel("Winner of the Creative Coast \"Game Concept Challenge\" 2018 Award", layout);
+        //        //new GuiLabel("Winner of the Creative Coast \"Game Concept Challenge\" 2018 Award", layout);
 
-                new GuiSectionSeparator(layout);
+        //        new GuiSectionSeparator(layout);
 
-                new GuiLabel("vikingfabian games", layout);
-            }
-            layout.End();
-        }
+        //        new GuiLabel("vikingfabian games", layout);
+        //    }
+        //    layout.End();
+        //}
         //void settingsGui(GuiLayout layout)
         //{
 
-        void keyMappingMenu()
-        {
-            GuiLayout layout = new GuiLayout(DssRef.lang.Settings_ButtonMapping, menuSystem.menu);
-            {
-                new GuiTextButton(HudLib.InputName(InputSourceType.Keyboard), null, new GuiAction1Arg<bool>(keyMappingMenu_InputSource, true), true, layout);
-                //new GuiTextButton(HudLib.InputName(InputSourceType.XController), null, new GuiAction1Arg<bool>(keyMappingMenu_InputSource, false), true, layout);
-            }
-            layout.End();
-        }
+        //void keyMappingMenu()
+        //{
+        //    GuiLayout layout = new GuiLayout(DssRef.lang.Settings_ButtonMapping, menuSystem.menu);
+        //    {
+        //        new GuiTextButton(HudLib.InputName(InputSourceType.Keyboard), null, new GuiAction1Arg<bool>(keyMappingMenu_InputSource, true), true, layout);
+        //        //new GuiTextButton(HudLib.InputName(InputSourceType.XController), null, new GuiAction1Arg<bool>(keyMappingMenu_InputSource, false), true, layout);
+        //    }
+        //    layout.End();
+        //}
 
         void keyMappingMenu_InputSource(bool keyboard)
         {
@@ -1550,16 +1550,16 @@ namespace VikingEngine.DSSWars
         //    inKeyMapsMenu = false;
         //}
 
-        void listMapOptions_keyboardlink(Keys key)
-        {
-            IButtonMap buttonMap = new KeyboardButtonMap(key);
-            Ref.gamesett.keyboardMap.getset(mappingFor, ref buttonMap, true);
+        //void listMapOptions_keyboardlink(Keys key)
+        //{
+        //    IButtonMap buttonMap = new KeyboardButtonMap(key);
+        //    Ref.gamesett.keyboardMap.getset(mappingFor, ref buttonMap, true);
 
-            menuSystem.menu.PopLayout();
-            menuSystem.menu.PopLayout();
-            keyMappingMenu_InputSource(true);
+        //    menuSystem.menu.PopLayout();
+        //    menuSystem.menu.PopLayout();
+        //    keyMappingMenu_InputSource(true);
 
-        }
+        //}
         void listMapOptions_controllerlink(InputActionType input, IButtonMap buttonmap)
         {
 
@@ -2548,14 +2548,14 @@ namespace VikingEngine.DSSWars
         //    layout.End();
         //}
 
-        void selectDifficultyMenu()
-        {
-            GuiLayout layout = new GuiLayout(string.Empty, menuSystem.menu);
-            {
-                Difficulty.OptionsGui(layout, difficultyOptionsLink);
-            }
-            layout.End();
-        }
+        //void selectDifficultyMenu()
+        //{
+        //    GuiLayout layout = new GuiLayout(string.Empty, menuSystem.menu);
+        //    {
+        //        Difficulty.OptionsGui(layout, difficultyOptionsLink);
+        //    }
+        //    layout.End();
+        //}
 
 
         void difficultyOptionsLink(int difficulty)
@@ -2857,18 +2857,18 @@ namespace VikingEngine.DSSWars
             }
         }
 
-        void localMultiplayerMenu()
-        {
-            GuiLayout layout = new GuiLayout(DssRef.lang.Lobby_LocalMultiplayerTitle, menuSystem.menu);
-            {
-                new GuiLabel(DssRef.lang.Lobby_LocalMultiplayerControllerRequired, layout);
-                for (int i = 1; i <= GameStorage.MaxLocalPlayerCount; ++i)
-                {
-                    new GuiTextButton(i.ToString(), null, new GuiAction2Arg<int, bool>(setPlayerCount, i, true), false, layout);
-                }
-            }
-            layout.End();
-        }
+        //void localMultiplayerMenu()
+        //{
+        //    GuiLayout layout = new GuiLayout(DssRef.lang.Lobby_LocalMultiplayerTitle, menuSystem.menu);
+        //    {
+        //        new GuiLabel(DssRef.lang.Lobby_LocalMultiplayerControllerRequired, layout);
+        //        for (int i = 1; i <= GameStorage.MaxLocalPlayerCount; ++i)
+        //        {
+        //            new GuiTextButton(i.ToString(), null, new GuiAction2Arg<int, bool>(setPlayerCount, i, true), false, layout);
+        //        }
+        //    }
+        //    layout.End();
+        //}
 
         void setPlayerCount(int count, bool menuReturn)
         {
@@ -2883,17 +2883,17 @@ namespace VikingEngine.DSSWars
             Ref.update.exitApplication = true;
         }
 
-        void listProfiles(int playerNumber)
-        {
-            GuiLayout layout = new GuiLayout(DssRef.lang.Lobby_FlagSelectTitle, menuSystem.menu);
-            {
-                for (int i = 0; i < DssRef.storage.flagStorage.defaultFlagDesigns.Count; ++i)
-                {
-                    DssRef.storage.flagStorage.defaultFlagDesigns[i].Button(layout, new GuiAction2Arg<int, int>(selectProfileLink, playerNumber, i), false);
-                }
-            }
-            layout.End();
-        }
+        //void listProfiles(int playerNumber)
+        //{
+        //    GuiLayout layout = new GuiLayout(DssRef.lang.Lobby_FlagSelectTitle, menuSystem.menu);
+        //    {
+        //        for (int i = 0; i < DssRef.storage.flagStorage.defaultFlagDesigns.Count; ++i)
+        //        {
+        //            DssRef.storage.flagStorage.defaultFlagDesigns[i].Button(layout, new GuiAction2Arg<int, int>(selectProfileLink, playerNumber, i), false);
+        //        }
+        //    }
+        //    layout.End();
+        //}
         void optionsMenu()
         { 
             RichBoxContent content = new RichBoxContent();
@@ -3017,7 +3017,7 @@ namespace VikingEngine.DSSWars
 
 
 
-            menuSystem.menu?.Update();
+            //menuSystem?.menu?.Update();
 
             topMenu.updateMouseInput(ref mouseOver);
             if (underMenu != null)

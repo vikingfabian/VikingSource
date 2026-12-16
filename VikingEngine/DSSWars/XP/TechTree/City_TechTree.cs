@@ -15,8 +15,75 @@ namespace VikingEngine.DSSWars.GameObject
     partial class City
     {
         bool generalizedResearch;
-
         public TechFieldType techFocus = TechFieldType.Build;
+
+        void scrollDeliver(TechFieldType techField, int scrollCount, PCity deliveredFromCity)
+        {
+            var fromCity = deliveredFromCity.City();
+            if (fromCity != null)
+            {
+                //1. Try add points to the node in focus
+                var fieldResearch = GetFieldResearch(techField);
+                if (fieldResearch.HasValue())
+                {
+                    tryAddPointsToNode(fieldResearch.parent, fieldResearch.pointsNeeded);
+                }
+
+
+                if (scrollCount > 0)
+                {
+                    //2. Pull a random node that further along from the sending city
+                    var branshes = XpLib.TechTree.fields.Array[(int)techField].branshes;
+                    
+                    Span<int> pool = stackalloc int[branshes.Count];
+                    for (int i = 0; i < pool.Length; i++)
+                    {
+                        pool[i] = i;
+                    }
+
+                    Random.Shared.Shuffle(pool);
+
+                    for (int i = 0; i < pool.Length; i++)
+                    {
+                        var branshIx = pool[i];
+
+                        var bransh = branshes.Get(ref XpLib.TechTree.bransches_all, branshIx);
+                        for (int nodeIx = bransh.nodes.StartIndex; nodeIx < bransh.nodes.ExEndIndex; nodeIx++)
+                        {
+                            var node = XpLib.TechTree.nodes_all.Array[nodeIx];
+
+                            if (tryAddPointsToNode(node.type, node.pointsCost))
+                            {
+                                if (scrollCount <= 0)
+                                {
+                                    return;
+                                }
+                            }
+                        }
+                    }
+
+                    //Found none, leftover scrolls are wasted
+                    return;
+                }                
+            }
+            bool tryAddPointsToNode(TechNodeType nodeType, int pointsNeeded)
+            {
+                int localProgress = GetProgress(nodeType).points_bUnlocked_non_bComplete.Value12Bit;
+
+                if (localProgress < pointsNeeded &&
+                    fromCity.GetProgress(nodeType).points_bUnlocked_non_bComplete.Value12Bit > localProgress)
+                {
+                    int scrollUse = lib.SmallestValue(MathExt.Div_Ceiling(pointsNeeded, DssConst.ScrollTransferePoints), scrollCount);
+                    GetRefProgress(nodeType).points_bUnlocked_non_bComplete.SafeAdd(DssConst.ScrollTransferePoints * scrollUse);
+                    scrollCount -= scrollUse;
+                    return true;
+                }
+
+                return false;
+            }
+        }
+
+       
 
         public bool GeneralizedResearchProperty(object tag, bool set, bool value)
         {

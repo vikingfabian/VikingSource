@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.EntityComponent;
+using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Map;
 using VikingEngine.DSSWars.Players;
@@ -418,6 +419,36 @@ namespace VikingEngine.DSSWars.GameObject
             
             return new ItemResource(itemResourceType, carry);
         }
+        public void deliverTransportItem(ItemResource item, PCity deliveredFromCity)
+        {
+            switch (item.type)
+            {
+                case ItemResourceType.TechScoll_Build:
+                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Build, item.amount, deliveredFromCity);
+                    break;
+                case ItemResourceType.TechScoll_Casting:
+                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Casting, item.amount, deliveredFromCity);
+                    break;
+                case ItemResourceType.TechScoll_Chemistry:
+                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Chemistry, item.amount, deliveredFromCity);
+                    break;
+                case ItemResourceType.TechScoll_Farm:
+                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Farm, item.amount, deliveredFromCity);
+                    break;
+                case ItemResourceType.TechScoll_MetalWork:
+                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.MetalWork, item.amount, deliveredFromCity);
+                    break;
+                case ItemResourceType.TechScoll_Wood:
+                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Wood, item.amount, deliveredFromCity);
+                    break;
+
+                default:
+                    dropOffItem(item, out _, out _);
+                    break;
+            }
+        }
+
+       
 
         public void dropOffItem(ItemResource item, out ItemResource convert1, out ItemResource convert2)
         {

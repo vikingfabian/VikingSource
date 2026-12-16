@@ -2122,11 +2122,11 @@ namespace VikingEngine
                     //add(SpriteName.rtsApDotHalf);
                     //add(SpriteName.rtsApDotEmpty);
                     //add(SpriteName.rtsDisbandArmy);
-                    add(SpriteName.rtsAnalyzeBattle);
+                    add(SpriteName.rtsAnalyzeBattle, 2, 2);
 
                     //add(SpriteName.rtsBattleXpMeter, currentIndex, 4, 2);
                     //add(SpriteName.rtsFatigueMeter, currentIndex, 4, 2);
-                    add(SpriteName.rtsBattleIcon);
+                    add(SpriteName.rtsBattleIcon, 2, 2);
 
 
                     add(SpriteName.WarsBuild_ScribersDesk, 2, 2);

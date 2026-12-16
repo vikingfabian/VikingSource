@@ -167,6 +167,7 @@ namespace VikingEngine.Core.DSSWars.Transport
             var properties = ItemPropertyColl.Get(node.resourceType);
             var carry = workerStatus.WeightCarry();
             int max = (int)(carry / properties.weight);
+            workerStatus.prevCity = pickUpCity.Pointer();
 
             if (node.resourceType == ItemResourceType.NONE || 
                 pickUpCity.payResource(properties.cityResourceIndex, max, false))

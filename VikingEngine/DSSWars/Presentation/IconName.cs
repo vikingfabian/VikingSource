@@ -645,15 +645,15 @@ namespace VikingEngine.DSSWars
                     itemName = DssRef.lang.Resource_TypeName_HandSpear;
                     break;
                 case ItemResourceType.Pike:
-                    itemIcon = SpriteName.WarsResource_Pike; // Assumed SpriteName
+                    itemIcon = SpriteName.WarsResource_Pike2;
                     itemName = DssRef.lang.Resource_TypeName_Pike;
                     break;
                 case ItemResourceType.Lance:
-                    itemIcon = SpriteName.MissingImage; // Assumed SpriteName
+                    itemIcon = SpriteName.WarsResource_Lance; 
                     itemName = DssRef.todoLang.Resource_TypeName_Lance;
                     break;
                 case ItemResourceType.Halberd:
-                    itemIcon = SpriteName.MissingImage; // Assumed SpriteName
+                    itemIcon = SpriteName.WarsResource_Halberd; 
                     itemName = DssRef.todoLang.Resource_TypeName_Halberd;
                     break;
                 case ItemResourceType.Warhammer:
@@ -743,11 +743,11 @@ namespace VikingEngine.DSSWars
                     itemName = DssRef.lang.Resource_TypeName_Toolkit;
                     break;
                 case ItemResourceType.LockMechanic:
-                    itemIcon = SpriteName.MissingImage;
+                    itemIcon = SpriteName.WarsResource_LockMechanism;
                     itemName = DssRef.todoLang.Resource_TypeName_LockMechanic;
                     break;
                 case ItemResourceType.AdvancedLockMechanic:
-                    itemIcon = SpriteName.MissingImage;
+                    itemIcon = SpriteName.WarsResource_AdvancedLockMechanism;
                     itemName = DssRef.todoLang.Resource_TypeName_AdvancedLockMechanic;
                     break;
                 case ItemResourceType.WoodContainer:
@@ -890,6 +890,31 @@ namespace VikingEngine.DSSWars
                 case ItemResourceType.ElfCoin:
                     itemIcon = SpriteName.WarsResource_ElfCoin;
                     itemName = DssRef.lang.Resource_TypeName_Coin;
+                    break;
+
+                case ItemResourceType.TechScoll_Build:
+                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Build);
+                    break;
+                case ItemResourceType.TechScoll_Casting:
+                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Casting);
+                    break;
+                case ItemResourceType.TechScoll_Chemistry:
+                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Chemistry);
+                    break;
+                case ItemResourceType.TechScoll_Farm:
+                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Farm);
+                    break;
+                case ItemResourceType.TechScoll_MetalWork:
+                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_MetalWork);
+                    break;
+                case ItemResourceType.TechScoll_Wood:
+                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Wood);
                     break;
 
                 // --- Misc ---

@@ -78,7 +78,13 @@ namespace VikingEngine.DSSWars.Presentation
 
         public string Resource_TypeName_FineWood => "Fine wood";
         public string Resource_ConvertTitle => "Convert";
-
+        public string Resource_TypeName_TechScroll => "Tech scroll";
+        public string TechField_Build => "Build";
+        public string TechField_Farm => "Farm";
+        public string TechField_Casting => "Casting";
+        public string TechField_MetalWork => "Smith";
+        public string TechField_Wood => "Wood";
+        public string TechField_Chemistry => "Chemistry";
         public string ArmySupplyCount => "Army supply count";
         public string ArmySupplyCount_ExpandByX => "Will expand army supply count by {0}";
 

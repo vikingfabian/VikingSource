@@ -1099,6 +1099,25 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     city.GetGroupedResource(CityResourceIndex.LedBullet).toMenu(content, ItemResourceType.LedBullet, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.LedBullets);
 
+                    content.newParagraph();
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Build).toMenu(content, ItemResourceType.TechScoll_Build, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Farm).toMenu(content, ItemResourceType.TechScoll_Farm, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Casting).toMenu(content, ItemResourceType.TechScoll_Casting, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_MetalWork).toMenu(content, ItemResourceType.TechScoll_MetalWork, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Wood).toMenu(content, ItemResourceType.TechScoll_Wood, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Chemistry).toMenu(content, ItemResourceType.TechScoll_Chemistry, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
                     godPowerSetAllResources(content, ResourceLib.MovableCityResource_Misc);
 
                     break;

@@ -25,7 +25,6 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void async_transportUpdate(float time)
         {
-            //int fullCount = transports.Count;
             int localTransportCount = 0;
             int merchantTransportCount = 0;
             bool assignedTask = false;
