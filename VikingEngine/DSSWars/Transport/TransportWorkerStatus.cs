@@ -67,11 +67,12 @@ namespace VikingEngine.Core.DSSWars.Transport
 
         public void completeTransport(City home)
         {
-            var currentNode = home.transportRoutes.Array[routeIx].nodes.GetIndex(DssRef.world.transportNodes, nodeIx);
+            tier = DeliveryTier.LocalTransport;
+            var currentNode = home.transportRoutes.array[routeIx].nodes.GetIndex(DssRef.world.transportNodes, nodeIx);
             currentNode.toCity.City().dropOffItem(carry, out _, out _);
             carry = ItemResource.Empty;
             nodeIx++;
-            if (nodeIx < home.transportRoutes.Array[routeIx].nodes.Count)
+            if (nodeIx < home.transportRoutes.array[routeIx].nodes.Count)
             {
                 state = TransportState.WaitingForResource;
             }

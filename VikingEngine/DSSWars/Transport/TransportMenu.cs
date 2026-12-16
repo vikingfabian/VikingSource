@@ -38,8 +38,6 @@ namespace VikingEngine.Core.DSSWars.Transport
         None,
         Resource,
         City,
-
-
     }
 
     class TransportMenu

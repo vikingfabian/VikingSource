@@ -494,12 +494,21 @@ namespace VikingEngine
         }
 
         public void Resize(int newSize)
-        {
-           
+        {           
             Array.Resize(ref array, newSize);
         }
+        public void AddCapacity(int add)
+        {
+            EnsureCapacity(Count + add);
+        }
+        public void EnsureCapacity(int min)
+        {
+            if (array.Length < min)
+            {
+                Resize(min);
+            }
+        }
 
-       
         /// <summary>
         /// Removes the element at the index, no shifting to preserve indexes
         /// </summary>

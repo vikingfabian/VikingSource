@@ -30,6 +30,7 @@ namespace VikingEngine.Core.DSSWars.Transport
 
         public TransportRoute(PCity home)
         {
+            tier = DeliveryTier.LocalTransport;
             nodes = new PSpottedStructList<TransportRouteNode>();
 
             nodes.Add(ref DssRef.world.transportNodes, new TransportRouteNode()

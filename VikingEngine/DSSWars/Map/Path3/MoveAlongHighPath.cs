@@ -37,7 +37,7 @@ namespace VikingEngine.Core.DSSWars.Map.Path3
                 float l = diff.Length();
                 if (l <= moveLength)
                 {
-                    currentNode--;
+                    currentNode = (ushort)Bound.Min(currentNode - Convert.ToInt32( moveLength / l), 0);
                     moveLengthPerc = Half.Zero;
                 }
                 else

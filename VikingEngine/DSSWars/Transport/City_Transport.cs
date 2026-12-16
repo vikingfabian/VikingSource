@@ -54,10 +54,10 @@ namespace VikingEngine.DSSWars.GameObject
                                 bool allFilled = true;
                                 for (int routeIx = 0; routeIx < transportRoutes.Count; ++routeIx)
                                 {
-                                    if (transportRoutes.Array[routeIx].IsReady(Pointer(), out var left))
+                                    if (transportRoutes.array[routeIx].IsReady(Pointer(), out var left))
                                     {
                                         allFilled = false;
-                                        transportRoutes.Array[routeIx].BeginRoute(worker.WeightCarry());
+                                        transportRoutes.array[routeIx].BeginRoute(worker.WeightCarry());
                                         transportWorkers[i].BeginTransport(routeIx);
                                     }
                                 }
@@ -66,7 +66,7 @@ namespace VikingEngine.DSSWars.GameObject
                                 {
                                     for (int routeIx = 0; routeIx < transportRoutes.Count; ++routeIx)
                                     {
-                                        transportRoutes.Array[routeIx].reset();
+                                        transportRoutes.array[routeIx].reset();
                                     }
                                 }
                             }                            
