@@ -292,7 +292,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
                                                 },
                                                 new RbAction2Arg<int, int>((int index, int prio) =>
                                                 {
-                                                    profile.buildProfiles.Array[index].buildPriority = (byte)prio;
+                                                    profile.buildProfiles.array[index].buildPriority = (byte)prio;
                                                 },i, prio), new RbTooltip_Text(DssRef.lang.Work_OrderPrioTitle));
 
                                                 content.Add(button);
@@ -317,7 +317,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
                                     {
                                         for (int i = 0; i < profile.research.Count; i++)
                                         {
-                                            var prop = TechNodePropertyLib.Get(profile.research.Array[i]);
+                                            var prop = TechNodePropertyLib.Get(profile.research.array[i]);
                                             content.Add(new ArtButton(RbButtonStyle.HoverArea, new List<AbsRichBoxMember> {
                                             new RbImage(prop.icon),
                                             new RbSpace(0.5f),
@@ -679,7 +679,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
                     content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconCopy) },
                         new RbAction1Arg<int>((int selected) =>
                         {
-                            var clone = profiles.profiles.Array[selected].Clone();
+                            var clone = profiles.profiles.array[selected].Clone();
                             profiles.profiles.Add(clone);
                             SoundLib.copy.Play();
                         }, i), new RbTooltip_Text(DssRef.lang.Hud_CopySetup)));

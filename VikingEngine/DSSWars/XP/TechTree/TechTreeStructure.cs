@@ -39,14 +39,14 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             woodFieldStructure(earlyGamePoints, midGamePoints, lateGamePoints);
             chemistryFieldStructure(earlyGamePoints, midGamePoints, lateGamePoints);
 
-            for (int fieldIx = 0; fieldIx < fields.Array.Length; fieldIx++)
+            for (int fieldIx = 0; fieldIx < fields.array.Length; fieldIx++)
             {
-                var field = fields.Array[fieldIx];
+                var field = fields.array[fieldIx];
                 int[] currentParentOnLevel = new int[4];
 
                 for (int branschIx = field.branshes.StartIndex; branschIx < field.branshes.ExEndIndex; branschIx++)
                 {
-                    bransches_all.Array[branschIx].inFieldIndex = fieldIx;
+                    bransches_all.array[branschIx].inFieldIndex = fieldIx;
                     
                     var bransch = bransches_all[branschIx];
 #if DEBUG
@@ -220,7 +220,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                     field.branshes.Add(ref bransches_all, branch);
                 }
             }
-            fields.Array[(int)field.techField] = field;
+            fields.array[(int)field.techField] = field;
         }
 
         void farmFieldStructure(double earlyGamePoints, double midGamePoints, double lateGamePoints)
@@ -319,7 +319,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                     field.branshes.Add(ref bransches_all, branch);
                 }
             }
-            fields.Array[(int)field.techField] = field;
+            fields.array[(int)field.techField] = field;
         }
 
         void castFieldStructure(double earlyGamePoints, double midGamePoints, double lateGamePoints)
@@ -400,7 +400,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                     field.branshes.Add(ref bransches_all, branch);
                 }
             }
-            fields.Array[(int)field.techField] = field;
+            fields.array[(int)field.techField] = field;
         }
 
         void metalFieldStructure(double earlyGamePoints, double midGamePoints, double lateGamePoints)
@@ -532,7 +532,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                     field.branshes.Add(ref bransches_all, branch);
                 }
             }
-            fields.Array[(int)field.techField] = field;
+            fields.array[(int)field.techField] = field;
         }
 
         void woodFieldStructure(double earlyGamePoints, double midGamePoints, double lateGamePoints)
@@ -596,7 +596,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                     field.branshes.Add(ref bransches_all, branch);
                 }
             }
-            fields.Array[(int)field.techField] = field;
+            fields.array[(int)field.techField] = field;
         }
 
         void chemistryFieldStructure(double earlyGamePoints, double midGamePoints, double lateGamePoints)
@@ -661,7 +661,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                     field.branshes.Add(ref bransches_all, branch);
                 }
             }
-            fields.Array[(int)field.techField] = field;
+            fields.array[(int)field.techField] = field;
         }
         public bool findNode(TechFieldType fieldtype, TechNodeType nodeType, out TechTreeNode node, 
             out int branschIx, out int nodeIx)
@@ -673,7 +673,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             }
             else
             {
-                var field = XpLib.TechTree.fields.Array[(int)fieldtype];
+                var field = XpLib.TechTree.fields.array[(int)fieldtype];
                 start = field.branshes.StartIndex;
                 exend = field.branshes.ExEndIndex;
             }

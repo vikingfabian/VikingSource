@@ -24,13 +24,13 @@ namespace VikingEngine.Core.Wand.weaponEffect
 
         public MagicCastEffect(MagicWand magic, MapPlacement placementData)
         {
-            if (magic.magicEffects.Array[0].effect == Data.MagicEffect.Activate)
+            if (magic.magicEffects.array[0].effect == Data.MagicEffect.Activate)
             {
                 activated = false;
             }
             for (int effectIx = 0; effectIx < magic.magicEffects.Count; effectIx++)
             {
-                magic.magicEffects.Array[effectIx].Recharge();
+                magic.magicEffects.array[effectIx].Recharge();
             }
             this.magic = magic;
             currentPos = placementData;

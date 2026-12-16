@@ -147,7 +147,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CustomPlayerProfile
                 content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconCopy) },
                     new RbAction1Arg<int>((int selected) =>
                     {
-                        var clone = profiles.profiles.Array[selected].Clone();
+                        var clone = profiles.profiles.array[selected].Clone();
                         profiles.profiles.Add(clone);
                         SoundLib.copy.Play();
                     }, i), new RbTooltip_Text(DssRef.lang.Hud_CopySetup)));

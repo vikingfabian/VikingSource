@@ -52,14 +52,14 @@ namespace VikingEngine.DSSWars.Delivery
             BoolGetSet_Tag useLimitProperty;
             if (profileResourceIndex.HasValue)
             {
-                var resProfile = DssRef.storage.cityProfileStorage.profiles.Sel().resourceProfiles.Array[profileResourceIndex.Value];
+                var resProfile = DssRef.storage.cityProfileStorage.profiles.Sel().resourceProfiles.array[profileResourceIndex.Value];
                 groupedResource = resProfile.resource;
                 useLimitProperty = (object tag, bool set, bool value) =>
                 {
                     if (set)
                     {
                         resProfile.resource.requestDelivery = !resProfile.resource.requestDelivery;
-                        DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value] = resProfile;
+                        DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.array[profileResourceIndex.Value] = resProfile;
                     }
                     return resProfile.resource.requestDelivery;
                 };

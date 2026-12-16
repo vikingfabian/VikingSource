@@ -80,7 +80,7 @@ namespace VikingEngine
         public T Get(ref List2<T> parent, int localIndex)
         {
             ValidateLocalIndex(localIndex);
-            return parent.Array[StartIndex + localIndex];
+            return parent.array[StartIndex + localIndex];
         }
 
         public T First(List2<T> parent)
@@ -89,13 +89,13 @@ namespace VikingEngine
             {
                 return default;
             }
-            return parent.Array[StartIndex];
+            return parent.array[StartIndex];
         }
 
         public void Set(ref List2<T> parent, int localIndex, T value)
         {
             ValidateLocalIndex(localIndex);
-            parent.Array[StartIndex + localIndex] = value;
+            parent.array[StartIndex + localIndex] = value;
         }
 
         public ref T Ref(ref List2<T> parent, int localIndex)
@@ -110,7 +110,7 @@ namespace VikingEngine
             if (Count <= 0)
                 return Span<T>.Empty;
 
-            return new Span<T>(parent.Array, StartIndex, Count);
+            return new Span<T>(parent.array, StartIndex, Count);
         }
 
         public void Add(ref List2<T> parent, T item)
@@ -130,10 +130,10 @@ namespace VikingEngine
 
             if (parentIndex < oldParentCount)
             {
-                System.Array.Copy(parent.Array, parentIndex, parent.Array, parentIndex + 1, oldParentCount - parentIndex);
+                System.Array.Copy(parent.array, parentIndex, parent.array, parentIndex + 1, oldParentCount - parentIndex);
             }
 
-            parent.Array[parentIndex] = item;
+            parent.array[parentIndex] = item;
             ExEndIndex++;
         }
 
@@ -153,7 +153,7 @@ namespace VikingEngine
 
             if (parentIndex < lastInSlice)
             {
-                parent.Array[parentIndex] = parent.Array[lastInSlice];
+                parent.array[parentIndex] = parent.array[lastInSlice];
             }
 
             parent.RemoveAt(lastInSlice);
@@ -179,19 +179,19 @@ namespace VikingEngine
             int trailingCount = parent.Count - ExEndIndex;
             if (trailingCount > 0)
             {
-                System.Array.Copy(parent.Array, ExEndIndex, parent.Array, StartIndex, trailingCount);
+                System.Array.Copy(parent.array, ExEndIndex, parent.array, StartIndex, trailingCount);
             }
 
             int newParentCount = parent.Count - removeCount;
-            System.Array.Clear(parent.Array, newParentCount, removeCount);
+            System.Array.Clear(parent.array, newParentCount, removeCount);
             parent.Count = newParentCount;
             ExEndIndex = StartIndex;
         }
 
         public int IndexOf(ref List2<T> parent, T item)
         {
-            if (parent.Array == null || Count <= 0) return -1;
-            int found = System.Array.IndexOf(parent.Array, item, StartIndex, Count);
+            if (parent.array == null || Count <= 0) return -1;
+            int found = System.Array.IndexOf(parent.array, item, StartIndex, Count);
             return found >= 0 ? found - StartIndex : -1;
         }
 
@@ -232,7 +232,7 @@ namespace VikingEngine
             currentIndex++;
             if (currentIndex < partialList.ExEndIndex)
             {
-                value = parent.Array[currentIndex];
+                value = parent.array[currentIndex];
                 return true;
             }
 

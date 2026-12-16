@@ -48,7 +48,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
 
             void field(TechFieldType fieldType)
             {
-                TechTreeField field = tree.fields.Array[(int)fieldType];
+                TechTreeField field = tree.fields.array[(int)fieldType];
                 var research = city.GetFieldResearch(field.techField);
                 var branshesC = new PartialListCounter<TechFieldBransch>(tree.bransches_all, field.branshes);
                 while (branshesC.Next(out var bransh))

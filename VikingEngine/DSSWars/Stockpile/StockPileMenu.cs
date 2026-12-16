@@ -355,14 +355,14 @@ namespace VikingEngine.DSSWars.Resource
 
                 if (profileResourceIndex.HasValue)
                 {
-                    var resProfile = DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value];
+                    var resProfile = DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.array[profileResourceIndex.Value];
                     groupedResource = resProfile.resource;
                     useLimitProperty = (object tag, bool set, bool value) =>
                     {
                         if (set)
                         {
                             resProfile.resource.useStockLimit = !resProfile.resource.useStockLimit;
-                            DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value] = resProfile;
+                            DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.array[profileResourceIndex.Value] = resProfile;
                         }
                         return resProfile.resource.useStockLimit;
                     };
@@ -466,14 +466,14 @@ namespace VikingEngine.DSSWars.Resource
 
             if (profileResourceIndex.HasValue)
             {
-                var resProfile = DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value];
+                var resProfile = DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.array[profileResourceIndex.Value];
                 max = DssConst.StockPileMaxBound;
                 property = (object tag, bool set, int value) =>
                 {
                     if (set)
                     {
                         resProfile.resource.stockPileLimit = (ushort)value;
-                        DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.Array[profileResourceIndex.Value] = resProfile;
+                        DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.array[profileResourceIndex.Value] = resProfile;
                     }
                     return resProfile.resource.stockPileLimit;
                 };

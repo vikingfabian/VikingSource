@@ -344,7 +344,7 @@ namespace VikingEngine.DSSWars
         {
             if (profilePropertyIndex.HasValue)
             {
-                ref var work = ref DssRef.storage.cityProfileStorage.profiles.SelRef().workProfiles.Array[profilePropertyIndex.Value].workPriority;
+                ref var work = ref DssRef.storage.cityProfileStorage.profiles.SelRef().workProfiles.array[profilePropertyIndex.Value].workPriority;
                 work.value = (byte)set;
                 work.followFaction = false;
             }

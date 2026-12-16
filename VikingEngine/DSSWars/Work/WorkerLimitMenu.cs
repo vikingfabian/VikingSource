@@ -140,14 +140,14 @@ namespace VikingEngine.DSSWars.Work
 
             if (profilePropertyIndex.HasValue)
             {
-                var res = DssRef.storage.cityProfileStorage.profiles.Sel().workProfiles.Array[profilePropertyIndex.Value].workPriority;
+                var res = DssRef.storage.cityProfileStorage.profiles.Sel().workProfiles.array[profilePropertyIndex.Value].workPriority;
                 
                 property = (object tag, bool set, int value) =>
                 {
                     if (set)
                     {
                         res.workerCountLimit = (ushort)value;
-                        DssRef.storage.cityProfileStorage.profiles.SelRef().workProfiles.Array[profilePropertyIndex.Value].workPriority = res;
+                        DssRef.storage.cityProfileStorage.profiles.SelRef().workProfiles.array[profilePropertyIndex.Value].workPriority = res;
                     }
                     return res.workerCountLimit;
                 };

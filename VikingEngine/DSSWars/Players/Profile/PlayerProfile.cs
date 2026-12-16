@@ -14,7 +14,7 @@ using VikingEngine.ToGG.MoonFall;
 
 namespace VikingEngine.DSSWars.Players.Profile
 {
-    struct PlayerProfile
+    struct PlayerProfile : IBinaryIOobj
     {
         //public const int MaxNamedCityCount = 4;
 
@@ -214,15 +214,16 @@ namespace VikingEngine.DSSWars.Players.Profile
                 EightBit bools = new EightBit(
                     customCharacter,
                     customFlag,
-                    //TextLib.HasValue(city1),
-                    //TextLib.HasValue(city2),
-                    //TextLib.HasValue(city3),
-                    //TextLib.HasValue(city4),
                     TextLib.HasValue(name),
-                    casualControls);
+                    casualControls,
+                    id.HasValue());
 
                 bools.write(w);
 
+            if (id.HasValue())
+            {
+                id.write(w);
+            }
 
                 if (customCharacter)
                 {
@@ -257,15 +258,25 @@ namespace VikingEngine.DSSWars.Players.Profile
             if (version < 2 || version > Version) { return; }
 
             EightBit bools = new EightBit(r);
-            bool customCharacter = bools.Get(0);
-            //bool customFlag = bools.Get(1);
+            bools.Get(out bool customCharacter,
+                    out bool customFlag,
+                    out bool hasName,
+                    out casualControls,
+                    out bool hasId);
+            //bool customCharacter = bools.Get(0);
+            ////bool customFlag = bools.Get(1);
 
-            bool hasCity1 = bools.Get(2);
-            bool hasCity2 = bools.Get(3);
-            bool hasCity3 = bools.Get(4);
-            bool hasCity4 = bools.Get(5);
-            bool hasName = bools.Get(6);
-            casualControls = bools.Get(7);
+            //bool hasCity1 = bools.Get(2);
+            //bool hasCity2 = bools.Get(3);
+            //bool hasCity3 = bools.Get(4);
+            //bool hasCity4 = bools.Get(5);
+            //bool hasName = bools.Get(6);
+            //casualControls = bools.Get(7);
+
+            if (hasId)
+            {
+                id = Guid_8char.Read(r);
+            }
 
             if (customCharacter)
             {

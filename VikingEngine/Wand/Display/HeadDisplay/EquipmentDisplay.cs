@@ -78,7 +78,7 @@ namespace VikingEngine.Core.Wand.Display.HeadDisplay
                 {
                     bool selected = equipmentSetup.selectedWand.HasValue && equipmentSetup.selectedWand.Value == i;
                     
-                    equipmentSetup.wands.Array[i].ToHud(content, i, selected, altar);
+                    equipmentSetup.wands.array[i].ToHud(content, i, selected, altar);
                 }
                 content.Add(new RbSeperationLine());
                 content.newParagraph();

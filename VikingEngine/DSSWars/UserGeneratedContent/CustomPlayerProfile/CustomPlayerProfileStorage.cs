@@ -26,8 +26,23 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CustomFaction
 
         public List2<PlayerProfile> profiles = new List2<PlayerProfile>(8);
 
+        public List2<int> availableCustomProfiles;
+
         public CustomPlayerProfileStorage()
         {             
+        }
+
+        public void BuildAvailableList()
+        {
+            availableCustomProfiles = new List2<int>(profiles.Count);
+            for (int i = 0; i < profiles.Count; i++)
+            {
+                if (profiles[i].useCustomProfile)
+                {
+                    availableCustomProfiles.Add(i);
+                }
+            }
+            availableCustomProfiles.RandomShuffle();
         }
 
         public void Save()
@@ -43,7 +58,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CustomFaction
                     if (profile.needsSave && profile.workshopPath == null)
                     {
                         SaveProfile(i, null);
-                        profiles.Array[i].needsSave = false;
+                        profiles.array[i].needsSave = false;
                         _needSave = true;
                     }
                 }
@@ -77,8 +92,8 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CustomFaction
             try
             {
                 profiles.Clear();
-
-                var list = FilePath.ListFilesInStorageDir2(ProfilePath(Guid_8char.Empty, out _));
+                var rootpath = ProfilePath(Guid_8char.Empty, out _);
+                var list = FilePath.ListFilesInStorageDir2(rootpath);
                 foreach (var path in list)
                 {
                     var profile = LoadProfile_Async(path, null);
@@ -101,10 +116,10 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CustomFaction
         }
         public PlayerProfile LoadProfile_Async(FilePath path, Action<IconWorldData> onComplete)
         {
-            PlayerProfile data = new PlayerProfile();
-            DataStream.BeginReadWrite.BinaryIO(false, path, null, data.read, null, false);
+            BinaryIOobjContainer<PlayerProfile> container = new VikingEngine.BinaryIOobjContainer<PlayerProfile>(new PlayerProfile());
+            DataStream.BeginReadWrite.BinaryIO(false, path, null, container.read, null, false);
 
-            return data;
+            return container.data;
         }
 
         /// <param name="callback">Tag is true for icon</param>
@@ -199,7 +214,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CustomFaction
             Dictionary<int, int> hashToIndex = new Dictionary<int, int>();
             for (int i = 0; i < profiles.Count; i++)
             {
-                hashToIndex.Add(profiles[i].id.GetHashCode(), i);
+                hashToIndex.TryAdd(profiles[i].id.GetHashCode(), i);
             }
 
             int hashcount = r.ReadUInt16();
@@ -208,7 +223,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CustomFaction
                 int hash = Guid_8char.ReadHash(r);
                 if (hashToIndex.TryGetValue(hash, out int ix))
                 {
-                    profiles.Array[ix].useCustomProfile = false;
+                    profiles.array[ix].useCustomProfile = false;
                 }
             }
 
@@ -219,7 +234,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CustomFaction
         {
             for (int i = profiles.Count - 1; i > 0; i--)
             {
-                if (profiles.Array[i].workshopPath != null)
+                if (profiles.array[i].workshopPath != null)
                 {
                     profiles.RemoveAt(i);
                 }

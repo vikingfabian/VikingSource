@@ -139,10 +139,32 @@ namespace VikingEngine.DSSWars.Players
         public AiPlayer(Faction faction, bool newGame)
             : base(faction, newGame)
         {
-            SetProfile(new Profile.PlayerProfile(faction.factiontype, DssRef.world.metaData, faction.myIndex));
-       
+            if (faction.factiontype == FactionType.CustomFaction)
+            {
+                var profile = DssRef.storage.customPlayerStorage.profiles.array[faction.factionTypeIndex];
+                SetProfile(profile);
+                name = profile.DisplayName();
+            }
+            else
+            {
+                SetProfile(new Profile.PlayerProfile(faction.factiontype, DssRef.world.metaData, faction.myIndex));
+#if DEBUG
+                if (profile.flag.moralSide == MoralSide.Random)
+                {
+                    throw new Exception();
+                }
+#endif
+            }
             switch (faction.factiontype)
             {
+                case FactionType.CustomFaction:
+                    defaultSetup();
+                    techSetup();
+                    if (profile.flag.moralSide == MoralSide.Random)
+                    {
+                        profile.flag.moralSide = MoralSide.Neutral;
+                    }
+                    break;
                 case FactionType.Ellium:
                     defaultSetup();
                     techSetup();

@@ -1452,14 +1452,17 @@ namespace VikingEngine.DSSWars.GameObject
                     }
 
                 case WorkType.Explore:
-                    switch ((TerrainMineType)DssRef.world.subTileGrid.Get(mapTile).subTerrain)
+                    if (DssRef.world.subTileGrid.TryGet(mapTile, out var tile))
                     {
-                        case TerrainMineType.PointOfInterest:
-                            return true;
-                        default:
-                            return false;
+                        switch ((TerrainMineType)tile.subTerrain)
+                        {
+                            case TerrainMineType.PointOfInterest:
+                                return true;
+                            default:
+                                return false;
+                        }
                     }
-
+                    return false;
                 default:
                     return true;
             }

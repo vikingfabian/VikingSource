@@ -528,15 +528,16 @@ namespace VikingEngine.DSSWars.Players.Profile
         People,
         Desert,
         City,
+        Random,
     }
 
     enum MoralSide
-    {
+    {   
         Neutral,
         Light,
-        Dark,
-
-        NUM
+        Dark,       
+        NUM,
+        Random,
     }
 
     enum PlayerRelation

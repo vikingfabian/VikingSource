@@ -144,10 +144,13 @@ namespace VikingEngine.Core.DSSWars.Map.Generate
             //    namedFactionsOnMap_QuickMatch(DssRef.difficulty.QuickMatchPlayerStartSize(), oneCity);
             //}
             //else
-            {
+            //{
                 namedFactionsOnMap(goalWorkForce, oneCity);
-            }
+            //}
             //var last = world.cities.Last();
+            DssRef.storage.customPlayerStorage.BuildAvailableList();
+            world.availableGenericAiTypes = WorldData.AvailableGenericAiTypes();
+
             var citiesC = DssRef.world.cities.counter();
             while (citiesC.Next())
             {

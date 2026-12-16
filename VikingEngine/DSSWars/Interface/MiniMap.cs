@@ -192,7 +192,7 @@ namespace VikingEngine.DSSWars.Interface
                     mouseOver = true;
                     for (int i = 0; i < buttons.Count; ++i)
                     {
-                        if (buttons.Array[i].area.IntersectPoint(mouse.Position))
+                        if (buttons.array[i].area.IntersectPoint(mouse.Position))
                         {
                             hoverButton = i;
                             break;
@@ -203,14 +203,14 @@ namespace VikingEngine.DSSWars.Interface
 
             if (hoverButton.HasValue)
             {
-                var area = buttons.Array[hoverButton.Value].area;
+                var area = buttons.array[hoverButton.Value].area;
                 area.AddRadius(2);
                 buttonHighLight.Area = area;
                 buttonHighLight.Visible = true;
 
                 if (player.gameControls.input.mouseSelect.DownEvent)
                 {
-                    buttons.Array[hoverButton.Value].onClick(player);
+                    buttons.array[hoverButton.Value].onClick(player);
                 }
             }
             else

@@ -63,6 +63,7 @@ namespace VikingEngine.DSSWars
         public bool availableForPlayer = false;
         public int availableForPlayerScore = -1;
         public FactionType factiontype;
+        public int factionTypeIndex;
         public FactionGroupType grouptype = FactionGroupType.Other;
         
         public float growthMultiplier = 1f;
@@ -97,7 +98,13 @@ namespace VikingEngine.DSSWars
         {
             if (factiontype == FactionType.DefaultAi)
             {
-                if (world.availableGenericAiTypes.Count > 0)
+                if (DssRef.storage.customPlayerStorage.availableCustomProfiles.Count > 0)
+                {
+                    factiontype = FactionType.CustomFaction;
+                    factionTypeIndex = DssRef.storage.customPlayerStorage.availableCustomProfiles.PullLast_NoClean();
+                    
+                }
+                else if (world.availableGenericAiTypes.Count > 0)
                 {
                     factiontype = arraylib.RandomListMemberPop(world.availableGenericAiTypes, world.metaData.objRnd);
                 }
@@ -1497,18 +1504,19 @@ namespace VikingEngine.DSSWars
     enum FactionType
     {
         DefaultAi = 0,
-        Player = 1,
-        DarkLord = 2,
-        DarkFollower = 3,
-        UnitedKingdom = 4,
-        GreenWood = 5,
-        EasternEmpire = 6,
-        NordicRealm = 7,
-        BearClaw = 8,
-        NordicSpur = 9,
-        IceRaven = 10,
-        DragonSlayer = 11,
-        SouthHara = 12,
+        CustomFaction,
+        Player = 2,
+        DarkLord = 3,
+        DarkFollower = 4,
+        UnitedKingdom = 5,
+        GreenWood = 6,
+        EasternEmpire = 7,
+        NordicRealm = 8,
+        BearClaw = 9,
+        NordicSpur = 10,
+        IceRaven = 11,
+        DragonSlayer = 12,
+        SouthHara = 13,
 
         DyingMonger,
         NewMonger,

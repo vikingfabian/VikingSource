@@ -10,29 +10,37 @@ namespace VikingEngine
     /// </summary>
     public struct List2<T> : IEnumerable<T>
     {
-        public T[] Array;
+        public T[] array;
         //public T sel = default;
         public int selIndex = -1;
         public int Count = 0;
 
         // Handles the null array scenario
-        public int Capacity => Array?.Length ?? 0;
+        public int Capacity => array?.Length ?? 0;
 
         public List2(int capacity)
         {
-            Array = new T[capacity];
+            array = new T[capacity];
         }
         public List2(List2<T> values)
         {
-            if (values.Array != null)
+            if (values.array != null)
             {
-                Array = (T[])values.Array.Clone();
+                array = (T[])values.array.Clone();
                 Count = values.Count;
                 this.selIndex = values.selIndex;
             }
             else
             {
-                Array = null;
+                array = null;
+            }
+        }
+
+        public void RandomShuffle()
+        {
+            if (array != null && Count > 1)
+            {
+                Random.Shared.Shuffle(array.AsSpan(0, Count));
             }
         }
         //public List2(Span<T> values)
@@ -42,16 +50,21 @@ namespace VikingEngine
 
         public T PullIndex(int index)
         {
-            T result = Array[index];
+            T result = array[index];
             RemoveAt(index);
             return result;
         }
         public T PullRandom_SwapBack()
         {
             int index = Ref.rnd.Int(Count);
-            T result = Array[index];
+            T result = array[index];
             RemoveAtSwapBack(index);
             return result;
+        }
+
+        public T PullLast_NoClean()
+        {
+            return array[--Count];
         }
 
         public void SelectRandom()
@@ -66,9 +79,9 @@ namespace VikingEngine
             Count--;
             if (index < Count)
             {
-                System.Array.Copy(Array, index + 1, Array, index, Count - index);
+                System.Array.Copy(array, index + 1, array, index, Count - index);
             }
-            Array[Count] = default;
+            array[Count] = default;
         }
 
         // 2. Performant RemoveAt: Swaps the last element into the removed slot
@@ -78,16 +91,16 @@ namespace VikingEngine
             Count--;
             if (index < Count)
             {
-                Array[index] = Array[Count];
+                array[index] = array[Count];
             }
-            Array[Count] = default;
+            array[Count] = default;
         }
         public void RemoveAtSwapBack_NoClean(int index)
         {
             Count--;
             if (index < Count)
             {
-                Array[index] = Array[Count];
+                array[index] = array[Count];
             }
         }
 
@@ -95,7 +108,7 @@ namespace VikingEngine
         public void RemoveAtPreserveIndex(int index)
         {
             ValidateIndex(index);
-            Array[index] = default;
+            array[index] = default;
             // Note: Count is not decremented to maintain array alignment
         }
 
@@ -120,19 +133,19 @@ namespace VikingEngine
 
         public T Sel()
         {
-            return Array[selIndex];
+            return array[selIndex];
         }
         public T Sel_safe()
         {
             if (selIndex >= 0 && selIndex < Count)
             {
-                return Array[selIndex];
+                return array[selIndex];
             }
             return default;
         }
         public ref T SelRef()
         {
-            return ref Array[selIndex];
+            return ref array[selIndex];
         }
 
         // Standard List Features
@@ -141,14 +154,14 @@ namespace VikingEngine
             get
             {
                 ValidateIndex(index);
-                return ref Array[index];
+                return ref array[index];
             }
         }
 
         public void Add(T item)
         {
             EnsureCapacity(Count + 1);
-            Array[Count++] = item;
+            array[Count++] = item;
         }
 
         public bool Remove(T item)
@@ -164,9 +177,9 @@ namespace VikingEngine
 
         public void Clear()
         {
-            if (Array != null)
+            if (array != null)
             {
-                System.Array.Clear(Array, 0, Count);
+                System.Array.Clear(array, 0, Count);
             }
             Count = 0;
             selIndex = -1;
@@ -176,8 +189,8 @@ namespace VikingEngine
 
         public int IndexOf(T item)
         {
-            if (Array == null) return -1;
-            return System.Array.IndexOf(Array, item, 0, Count);
+            if (array == null) return -1;
+            return System.Array.IndexOf(array, item, 0, Count);
         }
 
         public void AddCapacity(int add)
@@ -187,20 +200,20 @@ namespace VikingEngine
 
         public void EnsureCapacity(int min)
         {
-            if (Array == null)
+            if (array == null)
             {
-                Array = new T[min == 0 ? 4 : min];
+                array = new T[min == 0 ? 4 : min];
                 return;
             }
 
-            if (Array.Length < min)
+            if (array.Length < min)
             {
-                int newCapacity = Array.Length == 0 ? 4 : Array.Length * 2;
+                int newCapacity = array.Length == 0 ? 4 : array.Length * 2;
                 if (newCapacity < min) newCapacity = min;
 
                 T[] newArray = new T[newCapacity];
-                System.Array.Copy(Array, newArray, Count);
-                Array = newArray;
+                System.Array.Copy(array, newArray, Count);
+                array = newArray;
             }
         }
 
@@ -214,7 +227,7 @@ namespace VikingEngine
         {
             for (int i = 0; i < Count; i++)
             {
-                yield return Array[i];
+                yield return array[i];
             }
         }
 

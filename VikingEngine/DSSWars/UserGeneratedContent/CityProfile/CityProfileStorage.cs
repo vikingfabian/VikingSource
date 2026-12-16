@@ -83,7 +83,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
                     if (profile.needsSave && profile.workshopItem == null)
                     {
                         SaveProfile(i, null);
-                        profiles.Array[i].needsSave = false;
+                        profiles.array[i].needsSave = false;
                         _needSave = true;
                     }
                 }
@@ -141,8 +141,8 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
                 int hash = Guid_8char.ReadHash(r);
                 if (hashToIndex.TryGetValue(hash, out int ix))
                 {
-                    profiles.Array[ix].favorite = r.ReadBoolean();
-                    profiles.Array[ix].autoApply = r.ReadBoolean();
+                    profiles.array[ix].favorite = r.ReadBoolean();
+                    profiles.array[ix].autoApply = r.ReadBoolean();
                 }
             }
 
@@ -218,7 +218,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
         {
             for (int i = profiles.Count - 1; i > 0; i--)
             {
-                if (profiles.Array[i].IsWorkshopItem)
+                if (profiles.array[i].IsWorkshopItem)
                 {
                     profiles.RemoveAt(i);
                 }

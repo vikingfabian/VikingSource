@@ -140,7 +140,7 @@ namespace VikingEngine.Core.Wand.Data
 
                 for (int i = 0; i < formulas.Count; ++i)
                 {
-                    if (!canBeCombined(form, formulas.Array[i]))
+                    if (!canBeCombined(form, formulas.array[i]))
                     {
                         canBeUsed = false;
                         break;

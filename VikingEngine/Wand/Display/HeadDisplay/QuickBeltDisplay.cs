@@ -113,24 +113,24 @@ namespace VikingEngine.Core.Wand.Display.HeadDisplay
             {
                 if (freeSlot == null)
                 {
-                    if (members.Array[i].item.IsEmpty())
+                    if (members.array[i].item.IsEmpty())
                     {
                         freeSlot = i;
                     }
                 }
 
-                if (members.Array[i].item.CanStack(item))
+                if (members.array[i].item.CanStack(item))
                 {
-                    members.Array[i].item.count += item.count;
-                    members.Array[i].refresh();
+                    members.array[i].item.count += item.count;
+                    members.array[i].refresh();
                     return true;
                 }
             }
 
             if (freeSlot.HasValue)
             {
-                members.Array[freeSlot.Value].item = item;
-                members.Array[freeSlot.Value].refresh();
+                members.array[freeSlot.Value].item = item;
+                members.array[freeSlot.Value].refresh();
                 return true;
             }
 
@@ -146,7 +146,7 @@ namespace VikingEngine.Core.Wand.Display.HeadDisplay
 
                 for (int i = 0; i < members.Count; i++)
                 {
-                    if (members.Array[i].area.IntersectPoint(Input.Mouse.Position))
+                    if (members.array[i].area.IntersectPoint(Input.Mouse.Position))
                     {
                         selected = i;
                     }
@@ -156,16 +156,16 @@ namespace VikingEngine.Core.Wand.Display.HeadDisplay
             if (selected.HasValue)
             {
                 outline.Visible = true;
-                outline.SetRectangle(members.Array[selected.Value].area);
+                outline.SetRectangle(members.array[selected.Value].area);
 
                 if (Input.Mouse.ButtonDownEvent(MouseButton.Left))
                 {
-                    if (members.Array[selected.Value].item.HasValue())
+                    if (members.array[selected.Value].item.HasValue())
                     {
-                        switch (members.Array[selected.Value].item.itemType)
+                        switch (members.array[selected.Value].item.itemType)
                         {
                             case TileItemType.Health_potion:
-                                members.Array[selected.Value].SpendItem();
+                                members.array[selected.Value].SpendItem();
                                 WandRef.world.hero.Heal(2);
                                 break;
                             case TileItemType.Throwing_knife:
