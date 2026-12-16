@@ -82,6 +82,14 @@ namespace VikingEngine
             }
             Array[Count] = default;
         }
+        public void RemoveAtSwapBack_NoClean(int index)
+        {
+            Count--;
+            if (index < Count)
+            {
+                Array[index] = Array[Count];
+            }
+        }
 
         // 3. Locked Index RemoveAt: Replaces with default, leaves Count intact so indices don't shift
         public void RemoveAtPreserveIndex(int index)

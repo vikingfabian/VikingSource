@@ -15,6 +15,75 @@ namespace VikingEngine.DSSWars.GameObject
     partial class City
     {
         bool generalizedResearch;
+        public TechFieldType techFocus = TechFieldType.Build;
+
+        void scrollDeliver(TechFieldType techField, int scrollCount, PCity deliveredFromCity)
+        {
+            var fromCity = deliveredFromCity.City();
+            if (fromCity != null)
+            {
+                //1. Try add points to the node in focus
+                var fieldResearch = GetFieldResearch(techField);
+                if (fieldResearch.HasValue())
+                {
+                    tryAddPointsToNode(fieldResearch.parent, fieldResearch.pointsNeeded);
+                }
+
+
+                if (scrollCount > 0)
+                {
+                    //2. Pull a random node that further along from the sending city
+                    var branshes = XpLib.TechTree.fields.Array[(int)techField].branshes;
+                    
+                    Span<int> pool = stackalloc int[branshes.Count];
+                    for (int i = 0; i < pool.Length; i++)
+                    {
+                        pool[i] = i;
+                    }
+
+                    Random.Shared.Shuffle(pool);
+
+                    for (int i = 0; i < pool.Length; i++)
+                    {
+                        var branshIx = pool[i];
+
+                        var bransh = branshes.Get(ref XpLib.TechTree.bransches_all, branshIx);
+                        for (int nodeIx = bransh.nodes.StartIndex; nodeIx < bransh.nodes.ExEndIndex; nodeIx++)
+                        {
+                            var node = XpLib.TechTree.nodes_all.Array[nodeIx];
+
+                            if (tryAddPointsToNode(node.type, node.pointsCost))
+                            {
+                                if (scrollCount <= 0)
+                                {
+                                    return;
+                                }
+                            }
+                        }
+                    }
+
+                    //Found none, leftover scrolls are wasted
+                    return;
+                }                
+            }
+            bool tryAddPointsToNode(TechNodeType nodeType, int pointsNeeded)
+            {
+                int localProgress = GetProgress(nodeType).points_bUnlocked_non_bComplete.Value12Bit;
+
+                if (localProgress < pointsNeeded &&
+                    fromCity.GetProgress(nodeType).points_bUnlocked_non_bComplete.Value12Bit > localProgress)
+                {
+                    int scrollUse = lib.SmallestValue(MathExt.Div_Ceiling(pointsNeeded, DssConst.ScrollTransferePoints), scrollCount);
+                    GetRefProgress(nodeType).points_bUnlocked_non_bComplete.SafeAdd(DssConst.ScrollTransferePoints * scrollUse);
+                    scrollCount -= scrollUse;
+                    return true;
+                }
+
+                return false;
+            }
+        }
+
+       
 
         public bool GeneralizedResearchProperty(object tag, bool set, bool value)
         {
@@ -52,24 +121,28 @@ namespace VikingEngine.DSSWars.GameObject
 
         void unlockChildNodes(TechFieldType fieldtype, TechNodeType nodeType)
         {
-            XpLib.TechTree.findNode(fieldtype, nodeType, out var node, out int branschIx, out int nodeIx);
-            XpLib.TechTree.branschStatus(this, branschIx, out var unlocked, out var completed, out int nextNode);
-            if (completed)
+            if (XpLib.TechTree.findNode(fieldtype, nodeType, out var node, out int branschIx, out int nodeIx))
             {
-                var level = XpLib.TechTree.bransches_all[branschIx].childNodeLevel;
-                for (int i = branschIx + 1; i < XpLib.TechTree.bransches_all.Count; ++i)
+                XpLib.TechTree.branschStatus(this, branschIx, out var unlocked, out var completed, out int nextNode);
+                //XpLib.TechTree.findNode(fieldtype, nodeType, out node, out branschIx, out nodeIx);
+
+                if (completed)
                 {
-                    if (XpLib.TechTree.bransches_all[i].childNodeLevel == level + 1)
+                    var level = XpLib.TechTree.bransches_all[branschIx].childNodeLevel;
+                    for (int i = branschIx + 1; i < XpLib.TechTree.bransches_all.Count; ++i)
                     {
-                        var childNodes = XpLib.TechTree.bransches_all[i].nodes;
-                        for (nodeIx = childNodes.StartIndex; nodeIx < childNodes.ExEndIndex; nodeIx++)
+                        if (XpLib.TechTree.bransches_all[i].childNodeLevel == level + 1)
                         {
-                            GetRefProgress(XpLib.TechTree.nodes_all[nodeIx].type).points_bUnlocked_non_bComplete.Flag1 = true;
+                            var childNodes = XpLib.TechTree.bransches_all[i].nodes;
+                            for (nodeIx = childNodes.StartIndex; nodeIx < childNodes.ExEndIndex; nodeIx++)
+                            {
+                                GetRefProgress(XpLib.TechTree.nodes_all[nodeIx].type).points_bUnlocked_non_bComplete.Flag1 = true;
+                            }
                         }
-                    }
-                    else
-                    {
-                        return;
+                        else
+                        {
+                            return;
+                        }
                     }
                 }
             }
@@ -78,8 +151,11 @@ namespace VikingEngine.DSSWars.GameObject
         void refreshProgressNode(TechFieldType fieldtype)
         {
             var research = GetFieldResearch(fieldtype);
-            
-            XpLib.TechTree.findNode(fieldtype, research.selected, out var node, out int branschIx, out int nodeIx);
+
+            if (!XpLib.TechTree.findNode(fieldtype, research.selected, out var node, out int branschIx, out int nodeIx))
+            {
+                return;
+            }
             XpLib.TechTree.branschStatus(this, branschIx, out var unlocked, out var completed, out int nextNode);
 
             if (completed)

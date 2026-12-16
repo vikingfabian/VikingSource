@@ -262,7 +262,7 @@ namespace VikingEngine.DSSWars
                 w.Write((ushort)indexRegister.Length);
                 pfaction.write(w);
 
-                for (int i = 0; i < DssRef.world.factions.Array.Length; i++)
+                for (int i = 0; i < DssRef.world.factions.array.Length; i++)
                 {
                     //if (factionsRecieved == null || !factionsRecieved[i])
                     //{
@@ -305,7 +305,7 @@ namespace VikingEngine.DSSWars
 
         public void writeRelationsForClient(PFaction pfaction)
         {
-            int length = DssRef.world.factions.Array.Length;
+            int length = DssRef.world.factions.array.Length;
 
             int otherFaction = 0;
             const int ChunkLength = 512;
@@ -680,7 +680,7 @@ namespace VikingEngine.DSSWars
 
         public void SetDefaultSpeakTerms(PFaction faction, SpeakTerms speakTerms)
         {
-            for (int i = 0; i < DssRef.world.factions.Array.Length; i++)
+            for (int i = 0; i < DssRef.world.factions.array.Length; i++)
             {
                 if (i != faction.factionIndex)
                 {

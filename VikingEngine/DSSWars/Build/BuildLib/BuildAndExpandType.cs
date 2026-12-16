@@ -83,16 +83,16 @@ namespace VikingEngine.DSSWars.Build
         School,
 
 
-        Postal,
-        PostalLevel2,
-        PostalLevel3,
-        Recruitment,
-        RecruitmentLevel2,
-        RecruitmentLevel3,
+        LocalTransport,
+        //PostalLevel2,
+        //PostalLevel3,
+        MerchantTransport,
+        //RecruitmentLevel2,
+        //RecruitmentLevel3,
 
-        GoldDeliveryLvl1,
-        GoldDeliveryLvl2,
-        GoldDeliveryLvl3,
+        ArmedTransport,
+        //GoldDeliveryLvl2,
+        //GoldDeliveryLvl3,
 
         DirtRoad,
         GravelRoad,
@@ -140,6 +140,7 @@ namespace VikingEngine.DSSWars.Build
         Palisade,
         ImmigrationTent,
         ResearchCenter,
+        ScriberDesk,
         BookPress,
 
         TreeSeedlingSoft,
@@ -148,8 +149,10 @@ namespace VikingEngine.DSSWars.Build
         TreeSoft,
         TreeHard,
 
+        /// <summary>
+        /// Place on mines to extract
+        /// </summary>
         DigSite_Lvl1,
-        //MineShaft
 
         StonesMine,
         CoalMine,

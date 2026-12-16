@@ -69,6 +69,12 @@ namespace VikingEngine.DSSWars.Resource
             ItemResourceType.BlackPowder,
             ItemResourceType.GunPowder,
             ItemResourceType.LedBullet,
+            ItemResourceType.TechScoll_Build,
+             ItemResourceType.TechScoll_Farm,
+             ItemResourceType.TechScoll_Casting,
+             ItemResourceType.TechScoll_MetalWork,
+             ItemResourceType.TechScoll_Wood,
+             ItemResourceType.TechScoll_Chemistry,
         };
         public static readonly ItemResourceType[] MovableCityResource_Metals =
        {
@@ -378,6 +384,9 @@ namespace VikingEngine.DSSWars.Resource
                 content.space();
                 content.Add(new RbText(storeText, HudLib.SecondaryTextColor));
             }
+
+            HudLib.LabelAndText(content, SpriteName.WarsIconWeight, ".Weight", TextLib.TwoDecimal(properties.weight));
+
             bool hasPriority;
             Work.WorkPriority priority = city != null? city.workTemplate.GetWorkPriority(item, out hasPriority, out _) : faction.workTemplate.GetWorkPriority(item, out hasPriority, out _);
             if (hasPriority)

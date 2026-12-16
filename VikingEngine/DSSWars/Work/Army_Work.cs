@@ -188,9 +188,9 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     for (int i = 0; i < workerStatuses.Count; i++)
                     {
-                        if (workerStatuses.Array[i].work == WorkType.IsDeleted)
+                        if (workerStatuses.array[i].work == WorkType.IsDeleted)
                         {
-                            workerStatuses.Array[i] = worker;
+                            workerStatuses.array[i] = worker;
                             return i;
                         }
                     }

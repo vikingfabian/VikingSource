@@ -539,7 +539,7 @@ namespace VikingEngine.Core.Wand.Laws
                             pathfinder.FindPath(WandRef.world.map,
                              creaturesC.sel.currentPos.tilePos, WandRef.world.hero.currentPos.tilePos, ref pathResult) && pathResult.Count > 1)
                         {
-                            IntVector2 toPos = pathResult.Array[1];
+                            IntVector2 toPos = pathResult.array[1];
                             if (WandRef.world.map.CanMove_CreatureCheck(toPos, out var pcreature))
                             {
                                 //MOVE

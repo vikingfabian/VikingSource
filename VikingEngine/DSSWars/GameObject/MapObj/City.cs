@@ -13,6 +13,7 @@ using VikingEngine.Core.DSSWars.Data.GameSetup;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.Core.DSSWars.Map.MapProcess;
 using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
+using VikingEngine.Core.DSSWars.Transport;
 using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.Core.EngineSpace.Engine.Extensions.Struct;
@@ -816,11 +817,11 @@ namespace VikingEngine.DSSWars.GameObject
                 w.Write((ushort)defenceBuildingsCount);
                 if (defenceBuildingsCount > 0)
                 {
-                    lock (defenceBuildings.Array)
+                    lock (defenceBuildings.array)
                     {
                         for (int i = 0; i < defenceBuildingsCount; ++i)
                         {
-                            defenceBuildings.Array[i].writeGameState(w);
+                            defenceBuildings.array[i].writeGameState(w);
                         }
                     }
                 }
@@ -829,12 +830,12 @@ namespace VikingEngine.DSSWars.GameObject
                 w.Write((ushort)cesspitsCount);
                 if (cesspitsCount > 0)
                 {
-                    lock (cesspits.Array)
+                    lock (cesspits.array)
                     {
 
                         for (int i = 0; i < cesspitsCount; ++i)
                         {
-                            cesspits.Array[i].writeGameState(w);
+                            cesspits.array[i].writeGameState(w);
                         }
                     }
                 }
@@ -862,6 +863,14 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     w.Write(true);
                     casualProgress.writeGameState(w);
+                }
+
+                Debug.WriteCheck(w);
+
+                w.Write((ushort)transportRoutes.Count);
+                for (int i = 0; i < transportRoutes.Count; i++)
+                {
+                    transportRoutes.array[i].write(w);
                 }
 
                 Debug.WriteCheck(w);
@@ -1000,6 +1009,16 @@ namespace VikingEngine.DSSWars.GameObject
                 //casualCityProfile.refreshTech(casualProgress);
             }
             
+            Debug.ReadCheck(r);
+
+            int transportRoutesCount = r.ReadUInt16();
+            transportRoutes.EnsureCapacity(transportRoutesCount);
+            for (int i = 0; i < transportRoutesCount; ++i)
+            {
+                TransportRoute route = new TransportRoute();
+                route.read(r, subversion);
+                transportRoutes.Add(route);
+            }
             Debug.ReadCheck(r);
         }
                 

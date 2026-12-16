@@ -80,11 +80,17 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             parent = selected;
             pointsNeeded = (ushort)node.pointsCost;
         }
+
+        public bool HasValue()
+        {
+            return selected != TechNodeType.NONE && pointsNeeded > 0;
+        }
     }
 
     enum TechNodeType : byte
     {
         //BUILDINGS
+        NONE,
         Logistics, 
             CraftBuildings, CommonHall,
             Economics, Logistics2, TingsHouse,

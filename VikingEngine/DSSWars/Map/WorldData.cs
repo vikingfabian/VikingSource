@@ -353,14 +353,14 @@ namespace VikingEngine.DSSWars
             int firstEmpty = -1;
 
 
-            if (setIndex >= 0 && factions.Array[setIndex] != null && factions.Array[setIndex].factiontype != factionType)
+            if (setIndex >= 0 && factions.array[setIndex] != null && factions.array[setIndex].factiontype != factionType)
             {
                 setIndex = -1;
             }
 
             if (setIndex >= 0)
             {
-                faction = factions.Array[setIndex];
+                faction = factions.array[setIndex];
                 if (faction != null)
                 {
                     faction.isAlive = true;
@@ -373,9 +373,9 @@ namespace VikingEngine.DSSWars
             }
             else
             {
-                for (int i = 0; i < factions.Array.Length; ++i)
+                for (int i = 0; i < factions.array.Length; ++i)
                 {
-                    faction = factions.Array[i];
+                    faction = factions.array[i];
                     if (faction != null)
                     {
                         if (faction.factiontype == factionType)
@@ -426,7 +426,7 @@ namespace VikingEngine.DSSWars
 
             chunkBounds = chunkGrid.TileBound();
 
-            path3Thread_test = new Path3Thread();
+            //path3Thread_test = new Path3Thread();
 
             if (Size.Area() > MapScale.SizeDimentions(MapSizeCategory.Medium).Area())
             {
@@ -497,8 +497,8 @@ namespace VikingEngine.DSSWars
 
             Debug.WriteCheck(w);
 
-            w.Write((ushort)factions.Array.Length);
-            foreach (var faction in factions.Array)
+            w.Write((ushort)factions.array.Length);
+            foreach (var faction in factions.array)
             {
                 if (faction != null && (faction.isAlive || faction.quickMatchFaction))
                 {
@@ -588,14 +588,14 @@ namespace VikingEngine.DSSWars
 
             Debug.ReadCheck(r);
 
-            int factionLegth = factions.Array.Length;
+            int factionLegth = factions.array.Length;
             factionLegth = r.ReadUInt16();
             
             int darkLordCount = 0;
 
             for (int i = 0; i < factionLegth; i++)
             {
-                var f = factions.Array[i];
+                var f = factions.array[i];
 
                 if (r.ReadBoolean())
                 {
@@ -648,7 +648,7 @@ namespace VikingEngine.DSSWars
             Size.write(w);
 
             w.Write(cities.Count);
-            w.Write(factions.Array.Length);
+            w.Write(factions.array.Length);
         }
         public void readNet(System.IO.BinaryReader r)
         {
@@ -790,7 +790,7 @@ namespace VikingEngine.DSSWars
             //int faction = factions.First();
             //w.Write((ushort)faction);
             faction.write(w);
-            this.factions.Array[faction.factionIndex].writeNet(w);
+            this.factions.array[faction.factionIndex].writeNet(w);
             Debug.WriteCheck(w);
             
             SteamP2PManager.CrashOnTooLargePacket(w);
@@ -806,7 +806,7 @@ namespace VikingEngine.DSSWars
         {
              
             int faction = r.ReadUInt16();
-            this.factions.Array[faction].readNet(r);
+            this.factions.array[faction].readNet(r);
             Debug.ReadCheck(r);
         }
 
@@ -927,16 +927,16 @@ namespace VikingEngine.DSSWars
 
                 Debug.WriteCheck(w);
                 //var factionsCount = factions.counter();
-                w.Write(factions.Array.Length);
+                w.Write(factions.array.Length);
                 //SaveGamestate.LoopProgress = 0;
 
-                for (int i = 0; i < factions.Array.Length; ++i)
+                for (int i = 0; i < factions.array.Length; ++i)
                 {
-                    if (factions.Array[i] != null)
+                    if (factions.array[i] != null)
                     {
                         w.Write(true);
-                        w.Write((byte)factions.Array[i].StoredFactionType());
-                        factions.Array[i].writeMapFile(w);
+                        w.Write((byte)factions.array[i].StoredFactionType());
+                        factions.array[i].writeMapFile(w);
                     }
                     else
                     {
@@ -1189,7 +1189,7 @@ namespace VikingEngine.DSSWars
             }
 
             //Calculate scores
-            foreach (var f in factions.Array)
+            foreach (var f in factions.array)
             {
                 if (f != null && f.player.IsBot() && f.cities.Count > 0)
                 { 

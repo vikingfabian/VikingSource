@@ -433,7 +433,7 @@ namespace VikingEngine.DSSWars.GameObject
                     auto_addBuildingType(BuildAndExpandType.WheatFarm);
                     auto_addBuildingType(BuildAndExpandType.Cook);
                     auto_addBuildingType(BuildAndExpandType.CoalPit);
-                    auto_addBuildingType(BuildAndExpandType.Postal);
+                    auto_addBuildingType(BuildAndExpandType.LocalTransport);
                     break;
                 case AutomationFocus.Grow:
 
@@ -449,8 +449,8 @@ namespace VikingEngine.DSSWars.GameObject
                     //}
                     break;
                 case AutomationFocus.Export:
-                    auto_addBuildingType(BuildAndExpandType.Postal);
-                    auto_addBuildingType(BuildAndExpandType.Recruitment);
+                    auto_addBuildingType(BuildAndExpandType.LocalTransport);
+                    auto_addBuildingType(BuildAndExpandType.MerchantTransport);
                     break;
                 case AutomationFocus.Military:
                     auto_addBuildingType(BuildAndExpandType.SoldierBarracks);
@@ -595,9 +595,9 @@ namespace VikingEngine.DSSWars.GameObject
                         maxCount = 8;
                         break;
 
-                    case BuildAndExpandType.Postal:
-                    case BuildAndExpandType.PostalLevel2:
-                    case BuildAndExpandType.PostalLevel3:
+                    case BuildAndExpandType.LocalTransport:
+                    //case BuildAndExpandType.PostalLevel2:
+                    //case BuildAndExpandType.PostalLevel3:
                         if (automationFocus == AutomationFocus.Export)
                         {
                             chance = 60;
@@ -610,9 +610,9 @@ namespace VikingEngine.DSSWars.GameObject
                         }
                         break;
 
-                    case BuildAndExpandType.Recruitment:
-                    case BuildAndExpandType.RecruitmentLevel2:
-                    case BuildAndExpandType.RecruitmentLevel3:
+                    case BuildAndExpandType.MerchantTransport:
+                    //case BuildAndExpandType.RecruitmentLevel2:
+                    //case BuildAndExpandType.RecruitmentLevel3:
                         if (automationFocus == AutomationFocus.Export)
                         {
                             chance = 60;

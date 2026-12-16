@@ -25,7 +25,7 @@ namespace VikingEngine.DSSWars.Communication
             {
                 otherFactionIx++;
             }
-            if (otherFactionIx >= DssRef.world.factions.Array.Length)
+            if (otherFactionIx >= DssRef.world.factions.array.Length)
             { 
                 return false;
             }
@@ -58,7 +58,7 @@ namespace VikingEngine.DSSWars.Communication
 
         public bool OtherFaction(out Faction other)
         { 
-            other = DssRef.world.factions.Array[otherFactionIx];
+            other = DssRef.world.factions.array[otherFactionIx];
             return other != null;
         }
 

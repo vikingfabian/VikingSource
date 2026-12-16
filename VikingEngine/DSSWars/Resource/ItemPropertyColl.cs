@@ -44,13 +44,13 @@ namespace VikingEngine.DSSWars.Resource
             const int NoCityResource = -1;
 
             items = new ItemProperties[(int)ItemResourceType.NUM];
-
+            new ItemProperties(ItemResourceType.NONE, CityResourceIndex.COUNT, -1, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE);
             new ItemProperties(ItemResourceType.Water_G, CityResourceIndex.water, DefaultWeight, WorkPriorityType.collectWater, null, null, StorageType.WaterStorage).AddItemSource(new ItemSource(ItemSourceType.Building, Build.BuildAndExpandType.WaterWell));
 
             //men
-            new ItemProperties(ItemResourceType.Men, NoCityResource, 0, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE).AddItemSource(new ItemSource(ItemSourceType.Building, Build.BuildAndExpandType.WorkerHut));
-            new ItemProperties(ItemResourceType.NobleMen, NoCityResource, 0, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE).AddItemSource(new ItemSource(ItemSourceType.Building, Build.BuildAndExpandType.Noblehouse));
-            new ItemProperties(ItemResourceType.ServiceMen, NoCityResource, 0, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE).AddItemSource(new ItemSource(ItemSourceType.Building, Build.BuildAndExpandType.ServiceHouse_Small));
+            new ItemProperties(ItemResourceType.Men, NoCityResource, 1, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE).AddItemSource(new ItemSource(ItemSourceType.Building, Build.BuildAndExpandType.WorkerHut));
+            new ItemProperties(ItemResourceType.NobleMen, NoCityResource, 1, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE).AddItemSource(new ItemSource(ItemSourceType.Building, Build.BuildAndExpandType.Noblehouse));
+            new ItemProperties(ItemResourceType.ServiceMen, NoCityResource, 1, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE).AddItemSource(new ItemSource(ItemSourceType.Building, Build.BuildAndExpandType.ServiceHouse_Small));
 
             // wood variants
             new ItemProperties(ItemResourceType.HardWood, CityResourceIndex.wood, 1f / 20, WorkPriorityType.NUM_NONE, null, null, StorageType.NUM_NONE);
@@ -59,7 +59,7 @@ namespace VikingEngine.DSSWars.Resource
 
             new ItemProperties(ItemResourceType.Wood_G, CityResourceIndex.wood, DefaultWeight, WorkPriorityType.NUM_NONE, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainSubFoilType.TreeSoft));
             new ItemProperties(ItemResourceType.FineWood_G, CityResourceIndex.FineWood, DefaultWeight * 1.2f, WorkPriorityType.NUM_NONE, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainSubFoilType.TreeHard));
-            new ItemProperties(ItemResourceType.Clay, CityResourceIndex.Clay, DefaultWeight, WorkPriorityType.collectClay, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.ClayPit));
+            new ItemProperties(ItemResourceType.Clay, CityResourceIndex.Clay, 1f / CarryStones, WorkPriorityType.collectClay, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainMineType.ClayPit));
 
             // basic resources
             new ItemProperties(ItemResourceType.Stone_G, CityResourceIndex.stone, 1f / CarryStones, WorkPriorityType.stone, null, null, StorageType.MaterialStorage).AddItemSource(new ItemSource(TerrainSubFoilType.SmallStones));
@@ -71,8 +71,8 @@ namespace VikingEngine.DSSWars.Resource
             new ItemProperties(ItemResourceType.RawFood_G, CityResourceIndex.rawFood, DefaultWeight, WorkPriorityType.NUM_NONE, null, null, StorageType.FoodStorage).AddItemSource(
             new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.WheatFarm), new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.HenPen), new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.PigPen));
 
-            new ItemProperties(ItemResourceType.Linen, CityResourceIndex.skinLinnen, 1f / 10, WorkPriorityType.farmlinen, null, null, StorageType.MaterialStorage);
-            new ItemProperties(ItemResourceType.SkinLinen_G, CityResourceIndex.skinLinnen, 1f / 10, WorkPriorityType.farmlinen, null, null, StorageType.MaterialStorage).AddItemSource(
+            new ItemProperties(ItemResourceType.Linen, CityResourceIndex.skinLinnen, DefaultWeight * 0.5f, WorkPriorityType.farmlinen, null, null, StorageType.MaterialStorage);
+            new ItemProperties(ItemResourceType.SkinLinen_G, CityResourceIndex.skinLinnen, DefaultWeight * 0.5f, WorkPriorityType.farmlinen, null, null, StorageType.MaterialStorage).AddItemSource(
             new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.LinenFarm), new ItemSource(ItemSourceType.Farm, Build.BuildAndExpandType.PigPen));
             new ItemProperties(ItemResourceType.WoodContainer, CityResourceIndex.Container, DefaultWeight, WorkPriorityType.craftContainer, CraftResourceLib.Container_wood, null, StorageType.NUM_NONE);
             new ItemProperties(ItemResourceType.PotContainer, CityResourceIndex.Container, DefaultWeight, WorkPriorityType.craftContainer, CraftResourceLib.Container_clay, null, StorageType.NUM_NONE);
@@ -110,6 +110,14 @@ namespace VikingEngine.DSSWars.Resource
             new ItemProperties(ItemResourceType.Steel, CityResourceIndex.Steel, DefaultWeight, WorkPriorityType.craftSteel, CraftResourceLib.Steel, CraftResourceLib.Steel_AndCooling, StorageType.MaterialStorage);
             new ItemProperties(ItemResourceType.Mithril, CityResourceIndex.Mithril, DefaultWeight, WorkPriorityType.craftMithril, CraftResourceLib.Mithril, null, StorageType.MaterialStorage);
 
+            float scrollWeight = 0.1f;
+            new ItemProperties(ItemResourceType.TechScoll_Build, CityResourceIndex.TechScoll_Build, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.TechScoll_Farm, CityResourceIndex.TechScoll_Farm, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.TechScoll_Casting, CityResourceIndex.TechScoll_Casting, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.TechScoll_MetalWork, CityResourceIndex.TechScoll_MetalWork, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.TechScoll_Wood, CityResourceIndex.TechScoll_Wood, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.TechScoll_Chemistry, CityResourceIndex.TechScoll_Chemistry, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+           
             // --- Human Armor ---
             // None
             {

@@ -57,7 +57,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
                 }
             }
 
-            const double DefaultCommoness = 0.03;
+            const double DefaultCommoness = 0.026;
 
             addCount(MineLocationType.Mithril, mithrilCount);
             addCount(MineLocationType.SilverOre, MathExt.MultiplyInt(world.rnd.Double(1, 1.2) * DefaultCommoness, totalMineCount));
@@ -65,6 +65,10 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
 
 
             addCount(MineLocationType.WaterNaturalSpring, MathExt.MultiplyInt(world.rnd.Double(0.9, 1.1) * DefaultCommoness, totalMineCount));
+            addCount(MineLocationType.TreasureRuins, MathExt.MultiplyInt(world.rnd.Double(2, 2.5) * DefaultCommoness, totalMineCount));
+            addCount(MineLocationType.TreasureChest, MathExt.MultiplyInt(world.rnd.Double(2, 2.5) * DefaultCommoness, totalMineCount));
+            addCount(MineLocationType.TreasureScrolls, MathExt.MultiplyInt(world.rnd.Double(1.6, 2) * DefaultCommoness, totalMineCount));
+
             addCount(MineLocationType.BogIron, MathExt.MultiplyInt(world.rnd.Double(4, 4.5) * DefaultCommoness, totalMineCount));
             addCount(MineLocationType.IronOre, MathExt.MultiplyInt(world.rnd.Double(2, 2.5) * DefaultCommoness, totalMineCount));
             addCount(MineLocationType.TinOre, MathExt.MultiplyInt(world.rnd.Double(1, 1.2) * DefaultCommoness, totalMineCount));
@@ -154,6 +158,23 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
                 case MineLocationType.WaterNaturalSpring:
                     result.subTerrain = (int)TerrainMineType.WaterNaturalSpring;
                     break;
+
+                case MineLocationType.TreasureRuins:
+                    result.mainTerrain = TerrainMainType.Resourses;
+                    result.subTerrain = (int)TerrainResourcesType.TreasureRuins;
+                    result.terrainAmount = (byte)Ref.rnd.Int(3, 7);
+                    break;
+                case MineLocationType.TreasureChest:
+                    result.mainTerrain = TerrainMainType.Resourses;
+                    result.subTerrain = (int)TerrainResourcesType.TreasureChest;
+                    result.terrainAmount = (byte)Ref.rnd.Int(2, 4);
+                    break;
+                case MineLocationType.TreasureScrolls:
+                    result.mainTerrain = TerrainMainType.Resourses;
+                    result.subTerrain = (int)TerrainResourcesType.TreasureScrolls;
+                    result.terrainAmount = 1;
+                    break;
+
                 case MineLocationType.BogIron:
                     result.subTerrain = (int)TerrainMineType.BogIron;
                     break;
@@ -228,6 +249,9 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
         None,
         WaterNaturalSpring,
 
+        TreasureRuins,
+        TreasureChest,
+        TreasureScrolls,
         StoneBlock,
         BogIron,
         ClayPit,

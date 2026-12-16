@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Transport;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
@@ -29,12 +30,15 @@ namespace VikingEngine.DSSWars
         int nextXpIndex = 0;
         bool[] WorkXpInUse;
         public StructList<WorkExperience> workerXp;
+        public SpottedStructList<TransportRouteNode> transportNodes = new SpottedStructList<TransportRouteNode>(256);
         
         public void InitCity(City city)
         {
             city.resourceComponentStartIndex = CityResourceIndex.COUNT * city.myIndex;
            
         }
+
+        
 
         public void initWorkerXp(int cityCount)
         {
@@ -88,7 +92,7 @@ namespace VikingEngine.DSSWars
                 //Clear out!
                 for (int i = 0; i < WorkerXpCOUNT; ++i)
                 {
-                    workerXp.Array[i + start] = WorkExperience.Empty;
+                    workerXp.array[i + start] = WorkExperience.Empty;
                 }
             }
         }
@@ -104,7 +108,7 @@ namespace VikingEngine.DSSWars
             int arrayIx = index * WorkerXpCOUNT + (int)type;
             if (workerXp.InBound_Array(arrayIx))
             {
-                return workerXp.Array[arrayIx];
+                return workerXp.array[arrayIx];
             }
 
             return empty;
@@ -117,7 +121,7 @@ namespace VikingEngine.DSSWars
                 throw new Exception();
             }
 #endif
-            workerXp.Array[index * WorkerXpCOUNT + (int)type].xp = xp;
+            workerXp.array[index * WorkerXpCOUNT + (int)type].xp = xp;
         }
 
         WorkExperience empty = new WorkExperience();
@@ -132,7 +136,7 @@ namespace VikingEngine.DSSWars
 #endif
             if (index >= 0)
             {
-                return ref workerXp.Array[arrayIx];
+                return ref workerXp.array[arrayIx];
             }
 
             return ref empty;
@@ -146,7 +150,7 @@ namespace VikingEngine.DSSWars
 
                 for (int i = 0; i < WorkerXpCOUNT; ++i)
                 {
-                    workerXp.Array[i + start].write(w);
+                    workerXp.array[i + start].write(w);
                 }
             }
             else
@@ -163,7 +167,7 @@ namespace VikingEngine.DSSWars
 
             for (int i = 0; i < WorkerXpCOUNT; ++i)
             {
-                workerXp.Array[i + start].read(r);
+                workerXp.array[i + start].read(r);
             }
         }
 
@@ -176,7 +180,7 @@ namespace VikingEngine.DSSWars
 
                 for (int i = 0; i < WorkerXpCOUNT; ++i)
                 {
-                    score += MathExt.Square(workerXp.Array[i + start].xp);
+                    score += MathExt.Square(workerXp.array[i + start].xp);
                 } 
             }
             return score;
@@ -190,9 +194,9 @@ namespace VikingEngine.DSSWars
 
             for (int i = 0; i < WorkerXpCOUNT; ++i)
             {
-                if (workerXp.Array[i + start].xp >= DssConst.WorkXpToLevel)
+                if (workerXp.array[i + start].xp >= DssConst.WorkXpToLevel)
                 {
-                    xpPairs.Add(new (workerXp.Array[i + start], (TechFieldType)i));
+                    xpPairs.Add(new (workerXp.array[i + start], (TechFieldType)i));
                 }
             }
             

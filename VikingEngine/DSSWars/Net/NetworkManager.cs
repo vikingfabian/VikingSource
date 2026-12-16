@@ -379,7 +379,7 @@ namespace VikingEngine.DSSWars
                 case PacketType.DssFactionStatus:
                     {
                         int faction = packet.r.ReadUInt16();
-                        DssRef.world.factions.Array[faction].readNet_Status(packet.r);
+                        DssRef.world.factions.array[faction].readNet_Status(packet.r);
                     }
                     break;
 

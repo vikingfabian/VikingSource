@@ -726,7 +726,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                     ////SendFood,
                     //TwoBools sendFood_buildPostal = TwoBools.False;
                     //content.iconicontext(HudLib.CheckImage(sendFood_buildPostal.Value1), SpriteName.WarsBuild_Postal, string.Format(DssRef.lang.Tutorial_PlaceBuildOrder, Build.BuildLib.BuildOptions[(int)Build.BuildAndExpandType.Postal].Label()));
-                    buildOrder(sendFood_buildPostal.Value1, BuildAndExpandType.Postal);
+                    buildOrder(sendFood_buildPostal.Value1, BuildAndExpandType.LocalTransport);
                     //TwoBools sendFood_selectTab = TwoBools.False;
                     content.iconicontext(HudLib.CheckImage(sendFood_selectTab.Value1), SpriteName.WarsHudTabSelected, string.Format(DssRef.lang.Tutorial_SelectTabX, DssRef.lang.MenuTab_Delivery));
                     //TwoBools sendFood_postalQueue = TwoBools.False;
@@ -1762,7 +1762,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                         {
                             //TwoBools sendFood_buildPostal = TwoBools.False;
                             if (!sendFood_buildPostal.Value1 && 
-                                hasBuildOrder(BuildAndExpandType.Postal))
+                                hasBuildOrder(BuildAndExpandType.LocalTransport))
                             {
                                 sendFood_buildPostal.Value1 = true;
                                 onPartSuccess();

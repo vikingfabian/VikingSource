@@ -1031,12 +1031,13 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     break;
 
                 case TerrainBuildingType.SoldiersQuarter_Small:
-
                     surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_guard_house, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_quarters, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
                     break;
+
                 case TerrainBuildingType.SoldiersQuarter_Large:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_guard_house, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.5f));
+                    surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_quarters, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
                     break;
 
                 case TerrainBuildingType.Stakes:
@@ -1049,24 +1050,33 @@ namespace VikingEngine.DSSWars.Map.MapModels
                 case TerrainBuildingType.Storehouse:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_storehouse, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
-                case TerrainBuildingType.Postal:
+                case TerrainBuildingType.LocalTransport:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 0, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
                     break;
-                case TerrainBuildingType.PostalLevel2:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 1, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
-                case TerrainBuildingType.PostalLevel3:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 2, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
-                case TerrainBuildingType.Recruitment:
+                //case TerrainBuildingType.PostalLevel2:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 1, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
+                //case TerrainBuildingType.PostalLevel3:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 2, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
+                case TerrainBuildingType.MerchantTransport:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 3, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
                     break;
-                case TerrainBuildingType.RecruitmentLevel2:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 4, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //case TerrainBuildingType.RecruitmentLevel2:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 4, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
+                //case TerrainBuildingType.RecruitmentLevel3:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 5, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
+                case TerrainBuildingType.ArmedTransport:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 6, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
                     break;
-                case TerrainBuildingType.RecruitmentLevel3:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 5, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
+                //case TerrainBuildingType.GoldDeliveryLevel2:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 7, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
+                //case TerrainBuildingType.GoldDeliveryLevel3:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 8, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
                 case TerrainBuildingType.SoldierBarracks:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_barracks, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
@@ -1108,18 +1118,18 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     }
                     break;
                 case TerrainBuildingType.ExpansionHall_Lvl1:
+                    {
+                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_expansionhall, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
+                    }
+                    break;
                 case TerrainBuildingType.ExpansionHall_Lvl2:
+                    {
+                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_expansionhall, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
+                    }
+                    break;
                 case TerrainBuildingType.ExpansionHall_Lvl3:
                     {
-                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_stonehall, 2, wp, Map.MapData.MapTile1_1.ModelScale * 0.5f));
-
-                        var faction = sumTile.pcity.Faction();
-                        if (faction != null)
-                        {
-                            var flag = new FoliageModel(
-                            faction, 8, wp + new Vector3(0.013f, -0.020f, 0.07f), Map.MapData.MapTile1_1.ModelScale * 1.1f);
-                            foliageModels.Add(flag);
-                        }
+                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_expansionhall, 2, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     }
                     break;
                 case TerrainBuildingType.CityHall_Village:
@@ -1173,7 +1183,6 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
                 case TerrainBuildingType.Work_Bench:
-
                     surfaceSprite = SpriteName.DssMapTextureGeneralWithStones1;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 3, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
@@ -1184,6 +1193,9 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
                 case TerrainBuildingType.Work_Smith:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
+                    break;
+                case TerrainBuildingType.Work_Whitesmith:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 10, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
                     break;
                 case TerrainBuildingType.Smelter:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 5, wp, Map.MapData.MapTile1_1.ModelScale * 1.0f));
@@ -1232,10 +1244,10 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, subTile.terrainAmount - 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.0f));
                     break;
                 case TerrainBuildingType.Economics:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_bank, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 5, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
                 case TerrainBuildingType.TingsHouse:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 2, wp, Map.MapData.MapTile1_1.ModelScale * 1.5f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 6, wp, Map.MapData.MapTile1_1.ModelScale * 1.1f));
                     break;
                 case TerrainBuildingType.ManorLord:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 3, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
@@ -1253,15 +1265,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 2, wp, Map.MapData.MapTile1_1.ModelScale * 1.0f));
                     break;
 
-                case TerrainBuildingType.GoldDeliveryLevel1:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 6, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
-                case TerrainBuildingType.GoldDeliveryLevel2:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 7, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
-                case TerrainBuildingType.GoldDeliveryLevel3:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 8, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
+               
 
                 case TerrainBuildingType.ImmigrationTent:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_tent, 0, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
@@ -1326,16 +1330,11 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
             switch (decorType) 
             {
-               
-
-
                 case TerrainDecorType.Statue_ThePlayer:
                     surfaceColor = PavementGroundCol;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.decor_statue, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
 
-
-                
                 case TerrainDecorType.GardenFourBushes:
                     bSurfacePolygonTexture = true;
                     surfaceColor = GardenGrassColShadow;
@@ -1652,7 +1651,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
         {
             wp.X += MapTile1_1.SubTileHalfWidth;
             wp.Z += MapTile1_1.SubTileHalfWidth;
-            LootFest.VoxelModelName modelName;
+            //LootFest.VoxelModelName modelName;
             float scale = Map.MapData.MapTile1_1.ModelScale * 1.4f;
 
             switch (resourceType)
@@ -1660,18 +1659,30 @@ namespace VikingEngine.DSSWars.Map.MapModels
                
                 case TerrainResourcesType.Wood:
                     scale = 0.1f;
-                    modelName = LootFest.VoxelModelName.resource_tree;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.resource_tree, rnd, wp, scale));
                     break;
                 case TerrainResourcesType.Rubble:
                     scale = 0.1f;
-                    modelName = LootFest.VoxelModelName.resource_rubble;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.resource_rubble, rnd, wp, scale));
+                    break;
+
+                case TerrainResourcesType.TreasureRuins:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workerhut, 1, wp, scale * 0.25f));
+                    break;
+
+                case TerrainResourcesType.TreasureChest:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 1, wp, scale * 0.25f));
+                    break;
+
+                case TerrainResourcesType.TreasureScrolls:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_research, 1, wp, scale * 0.25f));
                     break;
 
                 default:
                     throw new NotImplementedException();
             }
 
-            foliageModels.Add(new FoliageModel(modelName, rnd, wp, scale));
+            
 
         }
 
@@ -1705,7 +1716,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
             for (int i = 0; i < foliageModels.Count; ++i)
             {
-                ref var m = ref foliageModels.Array[i];
+                ref var m = ref foliageModels.array[i];
                 m.addToRender();
             }
            

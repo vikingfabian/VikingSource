@@ -42,6 +42,7 @@ namespace VikingEngine.DSSWars
 
         public static readonly Color TitleColor_Head = new Color(104, 149, 219);
         public static readonly Color TitleColor_Head2 = ColorExt.ChangeBrighness(TitleColor_Head, -20);
+        public static readonly Color TitleColor_HeadDark = ColorExt.ChangeBrighness(TitleColor_Head, -50);
         public static readonly Color TitleColor_Action = Color.LightBlue;
         public static readonly Color TitleColor_Attack = Color.Red;
         public static readonly Color TitleColor_Name = Color.LightYellow;
@@ -224,6 +225,7 @@ namespace VikingEngine.DSSWars
             RbSettings.TechSelect = new NineSplitSettings(SpriteName.WarsTechButtonEnabled, 1, 8, nineTextureEdge, true, true);
             RbSettings.TechHover = new NineSplitSettings(SpriteName.WarsTechButtonDisabled, 1, 8, nineTextureEdge, true, true);
             RbSettings.Module = new NineSplitSettings(SpriteName.WarsHudModuleButton, 1, 8, nineTextureEdge, true, true);
+            RbSettings.ListItem = new NineSplitSettings(SpriteName.WarsHudListItemButton, 1, 8, nineTextureEdge, true, true);
 
 
             PopMenuButtonTexture = new HUD.NineSplitSettings(SpriteName.WarsHudPopUpButton, 1, 8, nineTextureEdge, true, true);

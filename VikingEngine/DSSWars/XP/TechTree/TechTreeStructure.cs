@@ -343,7 +343,6 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
 
                     field.branshes.Add(ref bransches_all, branch);
                 }
-
                 {
                     var branch = new TechFieldBransch()
                     {
@@ -351,7 +350,33 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
+                            new TechTreeNode(TechNodeType.ironProduction, 4 * midGamePoints)
+                        )
+                    };
+
+                    field.branshes.Add(ref bransches_all, branch);
+                }
+                {
+                    var branch = new TechFieldBransch()
+                    {
+                        locked = true,
+                        childNodeLevel = 1,
+                        isOption = true,
+                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
                             new TechTreeNode(TechNodeType.CastIron, 1 * midGamePoints),
+                            new TechTreeNode(TechNodeType.steelProduction, 1.5 * lateGamePoints)
+                            ),
+                    };
+
+                    field.branshes.Add(ref bransches_all, branch);
+                }
+                {
+                    var branch = new TechFieldBransch()
+                    {
+                        locked = true,
+                        childNodeLevel = 1,
+                        isOption = true,
+                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
                             new TechTreeNode(TechNodeType.CastIronGun, 5 * midGamePoints),
                             new TechTreeNode(TechNodeType.CastIronCannon, 3 * midGamePoints)
                             ),
@@ -359,7 +384,6 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
 
                     field.branshes.Add(ref bransches_all, branch);
                 }
-
                 {
                     var branch = new TechFieldBransch()
                     {
@@ -384,21 +408,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             var field = new TechTreeField() { techField = TechFieldType.MetalWork };
             {
                 field.branshes = new PartialList2<TechFieldBransch>(bransches_all);
-                {
-                    var branch = new TechFieldBransch()
-                    {
-                        locked = false,
-                        childNodeLevel = 0,
-                        isOption = true,
-                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
-                            new TechTreeNode(TechNodeType.ironProduction, 4 * midGamePoints),
-                            new TechTreeNode(TechNodeType.steelProduction, 1.5 * lateGamePoints)
-                        )
-                    };
-
-                    field.branshes.Add(ref bransches_all, branch);
-                }
-
+                
                 {
                     var branch = new TechFieldBransch()
                     {

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using VikingEngine.Core.DSSWars.Resource;
+using VikingEngine.Core.DSSWars.Transport;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
@@ -223,15 +224,11 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                 //string text = null;
                 switch (sTab)
                 {
-                    case Interface.MapObjMenu.MarketTab.BlackMarket:
-                        //tabContent.Add(new RbImage(SpriteName.));
-                        //tabContent.space(0.6f);
+                    case Interface.MapObjMenu.MarketTab.BlackMarket:                       
                         tabContent.Add(new RbText(DssRef.lang.Hud_BlackMarket));
                         break;
 
                     case Interface.MapObjMenu.MarketTab.Convert:
-                        //tabContent.Add(new RbImage(SpriteName.WarsUnitLevelProfessional));
-                        //tabContent.space(0.6f);
                         tabContent.Add(new RbText(DssRef.todoLang.Resource_ConvertTitle));
                         break;
 
@@ -1102,6 +1099,25 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     city.GetGroupedResource(CityResourceIndex.LedBullet).toMenu(content, ItemResourceType.LedBullet, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.LedBullets);
 
+                    content.newParagraph();
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Build).toMenu(content, ItemResourceType.TechScoll_Build, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Farm).toMenu(content, ItemResourceType.TechScoll_Farm, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Casting).toMenu(content, ItemResourceType.TechScoll_Casting, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_MetalWork).toMenu(content, ItemResourceType.TechScoll_MetalWork, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Wood).toMenu(content, ItemResourceType.TechScoll_Wood, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Chemistry).toMenu(content, ItemResourceType.TechScoll_Chemistry, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
+
                     godPowerSetAllResources(content, ResourceLib.MovableCityResource_Misc);
 
                     break;
@@ -1482,7 +1498,8 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
         void deliveryTab(RichBoxContent content)
         {
-            new DeliveryMenu().ToHud(city, player, content);
+            new TransportMenu().ToHud(city, player, content);
+            //new DeliveryMenu().ToHud(city, player, content);
         }
 
         public void burnToolTip()

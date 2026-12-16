@@ -187,7 +187,7 @@ namespace VikingEngine.DSSWars.Players
             var w = Ref.netSession.BeginWritingPacket(Network.PacketType.DssPinUpdate, Network.PacketReliability.Unrelyable, 
                 GetLocalPlayer().playerData.localPlayerIndex);
 
-            int pinsArrayLength = pins.Array.Length;
+            int pinsArrayLength = pins.array.Length;
             w.Write((ushort)pinsArrayLength);
             w.Write((ushort)netSharePinIndex);
             for (int i = 0; i < NetWriteMaxPins; ++i)
@@ -214,7 +214,7 @@ namespace VikingEngine.DSSWars.Players
             }
 
             netSharePinIndex += NetWriteMaxPins;
-            if (netSharePinIndex >= pins.Array.Length)
+            if (netSharePinIndex >= pins.array.Length)
             {
                 netSharePinIndex = 0;
             }           

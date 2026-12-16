@@ -35,7 +35,7 @@ namespace VikingEngine.DSSWars.Communication
         public DiplomacyMap(LocalPlayer player) 
         { 
             this.player = player;
-            relationFlags = new RelationFlag[DssRef.world.factions.Array.Length];
+            relationFlags = new RelationFlag[DssRef.world.factions.array.Length];
             
 
             relIconSize = Screen.IconSizeV2 * 0.6f;

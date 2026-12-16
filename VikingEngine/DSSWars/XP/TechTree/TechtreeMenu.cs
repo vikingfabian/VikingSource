@@ -26,10 +26,18 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             var tree = XpLib.TechTree;
 
             content.h2("Tech tree - " + fieldTab.ToString(), HudLib.TitleColor_Head2);
+            content.space();
+            content.Add(new ArtToggle(city.techFocus == fieldTab, new List<AbsRichBoxMember> { 
+                new RbImage(city.techFocus == fieldTab? HudLib.RbSettings.optionOn:HudLib.RbSettings.optionOff, 0.6f),
+                new RbSpace(0.1f),
+                new RbText("In focus", HudLib.TitleColor_HeadDark) },
+                new RbAction(() => { city.techFocus = fieldTab; }), new RbTooltip_Text("Research production will happen in this field")));
+
             field(fieldTab);
 
             content.newParagraph();
-            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText("Generalized research") }, city.GeneralizedResearchProperty, new RbTooltip_Text(".Will research the low level tech first")));
+            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { 
+                new RbText("Generalized research") }, city.GeneralizedResearchProperty, new RbTooltip_Text(".Will research the low level tech first")));
 
             content.newParagraph();
             if (DssRef.state.GodPowers() || StartupSettings.EndlessResources)

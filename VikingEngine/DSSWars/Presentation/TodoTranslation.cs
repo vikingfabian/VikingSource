@@ -67,6 +67,8 @@ namespace VikingEngine.DSSWars.Presentation
         public string BuildingType_Stakes => "Stakes";
         public string Terrain_ReducesMovement => "Will reduce movement speed";
 
+        public string BuildingType_ScriberDesk => "Scribers desk";
+
         public string BuildingType_DigSite => "Dig site";
         public string BuildingType_DigSite_Description => "Place on resource pools to extract them";
 
@@ -76,7 +78,13 @@ namespace VikingEngine.DSSWars.Presentation
 
         public string Resource_TypeName_FineWood => "Fine wood";
         public string Resource_ConvertTitle => "Convert";
-
+        public string Resource_TypeName_TechScroll => "Tech scroll";
+        public string TechField_Build => "Build";
+        public string TechField_Farm => "Farm";
+        public string TechField_Casting => "Casting";
+        public string TechField_MetalWork => "Smith";
+        public string TechField_Wood => "Wood";
+        public string TechField_Chemistry => "Chemistry";
         public string ArmySupplyCount => "Army supply count";
         public string ArmySupplyCount_ExpandByX => "Will expand army supply count by {0}";
 
@@ -120,5 +128,13 @@ namespace VikingEngine.DSSWars.Presentation
         public string Work_WorkerCount_Description => "Limit how many workers who will do the same task.";
 
         public string Editor_StampEmpty => "Stamp empty blocks";
+
+        public string Transport_Title => "Transport";
+        public string Local_Transport => "Local transport";
+        public string Merchant_Transport => "Merchant transport";
+        public string Armed_Transport => "Armed transport";
+        public string IncreaseXCapacityWithY => "Increase {0} capacity with {1}";
+
+
     }
 }

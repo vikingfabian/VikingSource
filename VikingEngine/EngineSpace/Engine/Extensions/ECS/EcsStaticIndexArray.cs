@@ -60,7 +60,7 @@ namespace VikingEngine
             {
                 int idx = array.array[index];
                 index++;
-                value = list.Array[idx];
+                value = list.array[idx];
                 return true;
             }
 
