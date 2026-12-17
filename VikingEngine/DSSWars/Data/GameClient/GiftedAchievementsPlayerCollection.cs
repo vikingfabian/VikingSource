@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.DSSWars;
+using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
 
-namespace VikingEngine.DSSWars.Data
+namespace VikingEngine.Core.DSSWars.Data.GameClient
 {
     struct GiftedAchievementsTypeAndTime
     {

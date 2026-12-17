@@ -740,14 +740,9 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 
         void importHeightMap(string path)
         {
-            //SaveStateMeta meta = new SaveStateMeta();
-            //meta.import = name;
-            //meta.importedWorld = true;
-            //loadGame = meta;
-            //openPlayerSetupForMode(StartGameMode.Play);
-
             state.generator.addHeightMap(new HeightMapTexture(path));
             state.generateHeightMap();
+            DssRef.stats.import_heightmap.addOne();
 
         }
 

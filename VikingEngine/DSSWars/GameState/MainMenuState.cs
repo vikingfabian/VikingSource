@@ -7,6 +7,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.Core.DSSWars.UserGeneratedContent.CustomPlayerProfile;
 using VikingEngine.DataStream;
@@ -1068,7 +1070,7 @@ namespace VikingEngine.DSSWars
         {
             if (Ref.music != null)
             {
-                Ref.music.PlaySong(Data.Music.Intro, false);
+                Ref.music.PlaySong(Music.Intro, false);
             }
         }
 

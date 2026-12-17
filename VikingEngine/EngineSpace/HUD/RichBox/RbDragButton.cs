@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using VikingEngine.DSSWars;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.Engine;
 using VikingEngine.Graphics;
@@ -216,7 +216,7 @@ namespace VikingEngine.HUD.RichBox
                 if (hasChanged)
                 {
 #if DSS
-                    (change > 0 ? DSSWars.SoundLib.scroll_forward : DSSWars.SoundLib.scroll_back).Play();
+                    (change > 0 ? SoundLib.scroll_forward : SoundLib.scroll_back).Play();
 #endif
 #if PJ
                     (change > 0 ? PJ.SoundManager.scroll_forward : PJ.SoundManager.scroll_back).Play();
@@ -225,7 +225,7 @@ namespace VikingEngine.HUD.RichBox
                 else
                 {
 #if DSS
-                    DSSWars.SoundLib.soft_buzz_error.Play();
+                    SoundLib.soft_buzz_error.Play();
 #endif
 #if PJ
                     PJ.SoundManager.soft_buzz_error.Play();

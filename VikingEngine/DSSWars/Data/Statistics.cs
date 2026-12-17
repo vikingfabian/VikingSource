@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net.Security;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameClient;
 using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.HUD.RichBox;
 

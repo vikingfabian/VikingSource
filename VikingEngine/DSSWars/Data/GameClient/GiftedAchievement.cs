@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace VikingEngine.DSSWars.Data
+namespace VikingEngine.Core.DSSWars.Data.GameClient
 {
     struct GiftedAchievement
     {

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Linq;
 using System.Xml.Linq;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.Core.DSSWars.Work;
 using VikingEngine.Core.DSSWars.XP.TechTree;
@@ -22,8 +23,6 @@ using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.HUD.RichMenu;
 using VikingEngine.Input;
 using VikingEngine.SteamWrapping;
-using VikingEngine.ToGG.MoonFall;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
 {
@@ -71,6 +70,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
                         profiles.needsSave = true;
                         menu.menuStack.Add(EditProfileMenu);
                         SoundLib.add_item.Play();
+                        DssRef.stats.create_city_profile.addOne();
                     })));
 
                     if (Ref.steam.isInitialized)

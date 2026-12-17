@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using VikingEngine.Engine;
 using VikingEngine.Graphics;
 using VikingEngine.LootFest;
-using VikingEngine.ToGG.MoonFall.GO;
+
 using VikingEngine.Voxels;
 
 namespace VikingEngine.Voxels

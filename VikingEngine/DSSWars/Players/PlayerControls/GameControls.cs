@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Resource;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Communication;

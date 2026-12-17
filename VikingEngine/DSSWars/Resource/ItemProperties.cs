@@ -16,7 +16,7 @@ using VikingEngine.DSSWars.Map;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Work;
 using VikingEngine.HUD.RichBox;
-using VikingEngine.ToGG.MoonFall.GO;
+
 
 namespace VikingEngine.DSSWars.Resource
 {

@@ -4,16 +4,18 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.DebugExtensions;
+using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Event;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
+using VikingEngine.DSSWars.GameState;
 using VikingEngine.DSSWars.Map.MapLib;
+using VikingEngine.DSSWars.Resource;
 using VikingEngine.SteamWrapping;
-using VikingEngine.ToGG.MoonFall;
 
-namespace VikingEngine.DSSWars
+namespace VikingEngine.Core.DSSWars.Data.GameClient
 {
     /*
      * BRAINSTORM
@@ -201,8 +203,8 @@ namespace VikingEngine.DSSWars
                         {
                             switch (groupsC.sel.soldierConscript.conscript.weapon)
                             {
-                                case Resource.ItemResourceType.SharpStick:
-                                case Resource.ItemResourceType.SlingShot:
+                                case ItemResourceType.SharpStick:
+                                case ItemResourceType.SlingShot:
                                     farmers++; 
                                     break;
                             }
@@ -329,7 +331,7 @@ namespace VikingEngine.DSSWars
 
         public bool achivementsAreModeBlocked()
         {
-            return DssRef.state.PlayType() != GameState.PlayStateType.Play ||
+            return DssRef.state.PlayType() != PlayStateType.Play ||
                 DssRef.difficulty.setting_gameMode == GameModeMainType.Peaceful ||
                 DssRef.difficulty.setting_gameMode == GameModeMainType.Spectator;
         }
@@ -865,6 +867,15 @@ namespace VikingEngine.DSSWars
         Gift_ChickenShit,
         Gift_TheLeakyCanteen,
 
+
+        //Map 2 achievements
+        /*
+         * Enemy of your own creation - create a custom faction and defeat it
+         * Trade League - move 1000 items in one game session
+         * Major Trade League - move 10 000 items in one game session
+         * Maxed out capital - expand and upgrade a city to its limits
+         * Profiling - create a city profile and use it
+         */
 
         NUM_ACHIEVEMENTS
     }

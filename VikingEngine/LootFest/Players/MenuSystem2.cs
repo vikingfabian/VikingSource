@@ -303,7 +303,7 @@ namespace VikingEngine.LootFest
             {
                 for (int i = 0; i < player.Storage.progress.achievements.Length; ++i)
                 {
-                    Data.AchievementIndex aIndex = (Data.AchievementIndex)i;
+                    Data.LfAchievementIndex aIndex = (Data.LfAchievementIndex)i;
                     bool unlocked = player.Storage.progress.achievements[i];
                     TwoStrings name = Data.Achievements.NameAndDesc(aIndex);
                     SpriteName ic = Data.Achievements.icon(aIndex ,unlocked);

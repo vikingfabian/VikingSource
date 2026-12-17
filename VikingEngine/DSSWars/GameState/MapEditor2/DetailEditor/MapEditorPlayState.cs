@@ -19,7 +19,6 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.DetailEditor
         {
             initGameState();
             onGameStart();
-            DssRef.stats.start_battle_lab.addOne_ifUnset();
         }
 
         public override PlayStateType PlayType()

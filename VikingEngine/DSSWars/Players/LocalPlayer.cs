@@ -6,6 +6,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.Core.DSSWars.Transport;
 using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
@@ -42,7 +43,7 @@ using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichMenu;
 using VikingEngine.Network;
 using VikingEngine.Sound;
-using VikingEngine.ToGG.MoonFall;
+
 
 namespace VikingEngine.DSSWars.Players
 {
@@ -677,6 +678,8 @@ namespace VikingEngine.DSSWars.Players
 
         public void InitTutorial(bool newGame)
         {
+            return;
+
             if ((newGame || PlatformSettings.STEAM_DEMO) &&
                 DssRef.storage.runTutorial &&
                 DssRef.state.PlayType() == PlayStateType.Play &&

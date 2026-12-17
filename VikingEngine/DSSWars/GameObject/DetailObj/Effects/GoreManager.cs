@@ -5,6 +5,7 @@ using System.Text;
 //using VikingEngine.Wars.GameObject;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using VikingEngine.Core.DSSWars.Data.Sound;
 
 namespace VikingEngine.DSSWars.GameObject
 {

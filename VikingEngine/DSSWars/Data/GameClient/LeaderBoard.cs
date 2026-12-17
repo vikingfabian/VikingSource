@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.DSSWars;
+using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Event;
 using VikingEngine.DSSWars.Interface.CutScene;
 using VikingEngine.Engine;
@@ -14,7 +16,7 @@ using VikingEngine.HUD.RichMenu;
 using VikingEngine.LootFest.Players;
 using VikingEngine.SteamWrapping;
 
-namespace VikingEngine.DSSWars.Data
+namespace VikingEngine.Core.DSSWars.Data.GameClient
 {
     class LeaderboardList
     {

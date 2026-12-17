@@ -9,7 +9,7 @@ x adjust "all facts"
 # MAP 2.0 UPDATE #
 
 World map 2.0
-The world map is rebuilt from the ground up to allow for more details, higher performance and is easier to modify in runtime.
+The world map is rebuilt from the ground up to allow for more details, dynamic borders, higher performance and is easier to modify in runtime.
 * Worlds are now twice the size. 
 
 Some downsides of the new map
@@ -74,14 +74,13 @@ Tech tree 2.0
 * Resources and building have a more gradual unlock rate.
 * This also replaces worker XP restrictions, that have been removed.
 * Worker XP have been simplified to follow the six research fields.
-X The old tech share between cities have been replaced with scroll trading
+* The old tech share between cities have been replaced with scroll trading
 X The tech buildings (school, research center, book press) are simplified to always work towards a common tech field.
 
 Delivery 2.0 (prototype)
 * A new tycoon style delivery where you add routes.
 * Workers from transport buildings will pick tasks from the list of routes.
 * Transport is now calculated in weight. A weight of one represents a worker max carry capacity.
-X save
 ! the auto options doesnt work in this version
 ! adding equipment will come later
 ! some tooltip are wrong
@@ -138,6 +137,7 @@ Other
 * All animal pens have double upkeep, and predators have meat upkeep
 * Saves are now in two categories, quicksaves and named saves. Quick saves now share a list of 20 saves before being recylced. 
 * Also made it possible to repair broken meta files
+x new stats and achievements
 
 Black Bolt Industries
 * Made an evil factory puzzle game in a one week game jam. Available as extra content.

@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.BlackBolts.Scene;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Resource;
 using VikingEngine.Core.DSSWars.Work;
 using VikingEngine.Core.DSSWars.XP.TechTree;
@@ -241,7 +242,7 @@ namespace VikingEngine.DSSWars
 #if !BLACK
             DssRef.models.rawModels_temporary = null;
             Ref.main.criticalContentIsLoaded = true;
-            new Achievements();
+            new Core.DSSWars.Data.GameClient.Achievements();
             
             DssRef.stats.startUp.addOne();
 

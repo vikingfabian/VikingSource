@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Data;
-using VikingEngine.LootFest;
 
 namespace VikingEngine.DSSWars.GameObject.DetailObj.Soldiers
 {

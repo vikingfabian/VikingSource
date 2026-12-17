@@ -135,7 +135,7 @@ namespace VikingEngine.LootFest.GO.NPC
             if (start)
             {
                 targetHero = hero;
-                SoundLib.NpcChatSound.PlayFlat();
+                LfSoundLib.NpcChatSound.PlayFlat();
                 speechbobble = new Display.NpcSpeechBobble(hero.player);
                 speechbobble.killTrollTutorial();
                

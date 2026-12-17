@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 #if PCGAME
 using Steamworks;
-using VikingEngine.DSSWars;
+using VikingEngine.Core.DSSWars.Data.GameClient;
 
 namespace VikingEngine.SteamWrapping
 {
@@ -45,9 +45,9 @@ namespace VikingEngine.SteamWrapping
 
             if (PlatformSettings.RunProgram == StartProgram.LootFest3)
             {
-                achievements = new SteamAchievementData[(int)LootFest.Data.AchievementIndex.NUM_ACHIEVEMENTS];
+                achievements = new SteamAchievementData[(int)LootFest.Data.LfAchievementIndex.NUM_ACHIEVEMENTS];
 
-                for (LootFest.Data.AchievementIndex ix = 0; ix < LootFest.Data.AchievementIndex.NUM_ACHIEVEMENTS; ++ix)
+                for (LootFest.Data.LfAchievementIndex ix = 0; ix < LootFest.Data.LfAchievementIndex.NUM_ACHIEVEMENTS; ++ix)
                 {
                     var achivement = new SteamAchievementData((int)ix, ix.ToString());
                     achievements[achivement.enumValue] = achivement;
@@ -55,9 +55,9 @@ namespace VikingEngine.SteamWrapping
             }
             else if (PlatformSettings.RunProgram == StartProgram.DSS)
             {
-                achievements = new SteamAchievementData[(int)DSSWars.AchievementIndex.NUM_ACHIEVEMENTS];
+                achievements = new SteamAchievementData[(int)AchievementIndex.NUM_ACHIEVEMENTS];
 
-                for (DSSWars.AchievementIndex ix = 0; ix < DSSWars.AchievementIndex.NUM_ACHIEVEMENTS; ++ix)
+                for (AchievementIndex ix = 0; ix < AchievementIndex.NUM_ACHIEVEMENTS; ++ix)
                 {
                     var achivement = new SteamAchievementData((int)ix, ix.ToString());
                     achievements[achivement.enumValue] = achivement;

@@ -1372,7 +1372,7 @@ namespace VikingEngine.LootFest.GO.PlayerCharacter
                             }
                             if (gotAllCards)
                             {
-                                Data.Achievements.UnlockAchievement(Data.AchievementIndex.CaptureAllCardTypes, player);
+                                Data.Achievements.UnlockAchievement(Data.LfAchievementIndex.CaptureAllCardTypes, player);
                                 LfRef.progress.UnlockEvent(player, VikingEngine.LootFest.Players.UnlockType.Cape);
                             }
                         }

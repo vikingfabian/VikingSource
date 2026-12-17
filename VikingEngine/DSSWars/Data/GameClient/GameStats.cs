@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.SteamWrapping;
 
-namespace VikingEngine.DSSWars.Data
+namespace VikingEngine.Core.DSSWars.Data.GameClient
 {
     class GameStats : AbsGameStats
     {
@@ -82,9 +83,15 @@ namespace VikingEngine.DSSWars.Data
         public StatsInt startNew_Module_PhysicalGold = new StatsInt("startNew_Module_PhysicalGold");
         public StatsInt startNew_Module_NoPause = new StatsInt("startNew_Module_NoPause");
 
+        public StatsInt create_custom_faction = new StatsInt("create_custom_faction");
+        public StatsInt create_city_profile = new StatsInt("create_city_profile");
+        public StatsInt import_heightmap = new StatsInt("import_heightmap");
+
         public StatsInt saveCustomFlag = new StatsInt("save_flag");
         public StatsInt start_voxeleditor = new StatsInt("start_voxeleditor");
-        public StatsInt start_mapgenerator = new StatsInt("start_mapgenerator");
+        //public StatsInt start_mapgenerator = new StatsInt("start_mapgenerator");
+        public StatsInt start_icon_map = new StatsInt("start_icon_map");
+        public StatsInt start_detail_map = new StatsInt("start_detail_map");
         public StatsInt start_character_creator = new StatsInt("start_character_creator");
         public StatsInt start_battle_lab = new StatsInt("start_battle_lab");
         public StatsInt battle_lab_newbattle = new StatsInt("battle_lab_newbattle");
@@ -93,6 +100,7 @@ namespace VikingEngine.DSSWars.Data
         public StatsInt commander_lost = new StatsInt("commander_lost");
 
         public StatsInt start_blackbolt = new StatsInt("start_blackbolt");
+
         public StatsInt blackbolt_tutorial_success = new StatsInt("blackbolt_tutorial_success");
         public StatsInt blackbolt_whiteknight_success = new StatsInt("blackbolt_whiteknight_success");
         public StatsInt blackbolt_whiteknight_bonuses_success = new StatsInt("blackbolt_whiteknight_bonuses_success");
@@ -143,64 +151,64 @@ namespace VikingEngine.DSSWars.Data
         StatsInt gameLength_passed30hour = new StatsInt("lenght_30h");
         StatsInt gameLength_passed100hour = new StatsInt("lenght_100h");
 
-        public StatsInt Gifted_WhiteKnight = new StatsInt("Gifted_WhiteKnight");
-        public StatsInt Gifted_HeroComplexSaviorComplex = new StatsInt("Gifted_HeroComplexSaviorComplex");
-        public StatsInt Gifted_CryBaby = new StatsInt("Gifted_CryBaby");
-        public StatsInt Gifted_KingMaker = new StatsInt("Gifted_KingMaker");
-        public StatsInt Gifted_Turtle = new StatsInt("Gifted_Turtle");
-        public StatsInt Gifted_MetaPlayer = new StatsInt("Gifted_MetaPlayer");
-        public StatsInt Gifted_Tryhard = new StatsInt("Gifted_Tryhard");
-        public StatsInt Gifted_DidPracticeInSecret = new StatsInt("Gifted_DidPracticeInSecret");
-        public StatsInt Gifted_TheEncyclopedia = new StatsInt("Gifted_TheEncyclopedia");
-        public StatsInt Gifted_WarCriminal = new StatsInt("Gifted_WarCriminal");
-        public StatsInt Gifted_FarmerRush = new StatsInt("Gifted_FarmerRush");
-        public StatsInt Gifted_Politian = new StatsInt("Gifted_Politian");
-        public StatsInt Gifted_Socializer = new StatsInt("Gifted_Socializer");
-        public StatsInt Gifted_OverAchiever = new StatsInt("Gifted_OverAchiever");
-        public StatsInt Gifted_Noob = new StatsInt("Gifted_Noob");
-        public StatsInt Gifted_SwedishNeutrality = new StatsInt("Gifted_SwedishNeutrality");
-        public StatsInt Gifted_TroubleMaker = new StatsInt("Gifted_TroubleMaker");
-        public StatsInt Gifted_ScorchedEarth = new StatsInt("Gifted_ScorchedEarth");
-        public StatsInt Gifted_WarMonger = new StatsInt("Gifted_WarMonger");
-        public StatsInt Gifted_LivingInABobble = new StatsInt("Gifted_LivingInABobble");
-        public StatsInt Gifted_Bully = new StatsInt("Gifted_Bully");
-        public StatsInt Gifted_ControlFreak = new StatsInt("Gifted_ControlFreak");
-        public StatsInt Gifted_RandomNothingMakesSense = new StatsInt("Gifted_RandomNothingMakesSense");
-        public StatsInt Gifted_Hoarder = new StatsInt("Gifted_Hoarder");
-        public StatsInt Gifted_Scatterbrained = new StatsInt("Gifted_Scatterbrained");
-        public StatsInt Gifted_NearSighted = new StatsInt("Gifted_NearSighted");//
-        public StatsInt Gifted_AutomationAbuser = new StatsInt("Gifted_AutomationAbuser");
-        public StatsInt Gifted_Troll = new StatsInt("Gifted_Troll");
-        public StatsInt Gifted_MemeLord = new StatsInt("Gifted_MemeLord");
-        public StatsInt Gifted_SupportSlave = new StatsInt("Gifted_SupportSlave");
-        public StatsInt Gifted_DarkSidePlayer = new StatsInt("Gifted_DarkSidePlayer");
-        public StatsInt Gifted_SlaughterHouse = new StatsInt("Gifted_SlaughterHouse");
-        public StatsInt Gifted_AnimalCruelty = new StatsInt("Gifted_AnimalCruelty");
-        public StatsInt Gifted_LuckyBastard = new StatsInt("Gifted_LuckyBastard");
-        public StatsInt Gifted_Cursed = new StatsInt("Gifted_Cursed");
-        public StatsInt Gifted_Backstabber = new StatsInt("Gifted_Backstabber");
-        public StatsInt Gifted_Oathbreaker = new StatsInt("Gifted_Oathbreaker");
-        public StatsInt Gifted_Wormtongue = new StatsInt("Gifted_Wormtongue");
-        public StatsInt Gifted_ArmchairGeneral = new StatsInt("Gifted_ArmchairGeneral");
-        public StatsInt Gifted_Salty = new StatsInt("Gifted_Salty");
-        public StatsInt Gifted_SaltMiner = new StatsInt("Gifted_SaltMiner");
-        public StatsInt Gifted_PuppetMaster = new StatsInt("Gifted_PuppetMaster");
-        public StatsInt Gifted_TheCarry = new StatsInt("Gifted_TheCarry");
-        public StatsInt Gifted_OneManArmy = new StatsInt("Gifted_OneManArmy");
-        public StatsInt Gifted__4DChessPlayer = new StatsInt("Gifted__4DChessPlayer");
-        public StatsInt Gifted_SpreadsheetWarrior = new StatsInt("Gifted_SpreadsheetWarrior");
-        public StatsInt Gifted_MeatShield = new StatsInt("Gifted_MeatShield");
-        public StatsInt Gifted_InDebt = new StatsInt("Gifted_InDebt");
-        public StatsInt Gifted_OnLifeSupport = new StatsInt("Gifted_OnLifeSupport");
-        public StatsInt Gifted_LoneWolf = new StatsInt("Gifted_LoneWolf");
-        public StatsInt Gifted_ShaggyTooDopeAlwaysChilling = new StatsInt("Gifted_ShaggyTooDopeAlwaysChilling");
-        public StatsInt Gifted_BadInfluence = new StatsInt("Gifted_BadInfluence");
-        public StatsInt Gifted_HindsightTactician = new StatsInt("Gifted_HindsightTactician");
-        public StatsInt Gifted_Houseplant = new StatsInt("Gifted_Houseplant");
-        public StatsInt Gifted_Sheep = new StatsInt("Gifted_Sheep");
-        public StatsInt Gifted_GlitchRider = new StatsInt("Gifted_GlitchRider");
-        public StatsInt Gifted_ChickenShit = new StatsInt("Gifted_ChickenShit");
-        public StatsInt Gifted_TheLeakyCanteen = new StatsInt("Gifted_TheLeakyCanteen");
+        //public StatsInt Gifted_WhiteKnight = new StatsInt("Gifted_WhiteKnight");
+        //public StatsInt Gifted_HeroComplexSaviorComplex = new StatsInt("Gifted_HeroComplexSaviorComplex");
+        //public StatsInt Gifted_CryBaby = new StatsInt("Gifted_CryBaby");
+        //public StatsInt Gifted_KingMaker = new StatsInt("Gifted_KingMaker");
+        //public StatsInt Gifted_Turtle = new StatsInt("Gifted_Turtle");
+        //public StatsInt Gifted_MetaPlayer = new StatsInt("Gifted_MetaPlayer");
+        //public StatsInt Gifted_Tryhard = new StatsInt("Gifted_Tryhard");
+        //public StatsInt Gifted_DidPracticeInSecret = new StatsInt("Gifted_DidPracticeInSecret");
+        //public StatsInt Gifted_TheEncyclopedia = new StatsInt("Gifted_TheEncyclopedia");
+        //public StatsInt Gifted_WarCriminal = new StatsInt("Gifted_WarCriminal");
+        //public StatsInt Gifted_FarmerRush = new StatsInt("Gifted_FarmerRush");
+        //public StatsInt Gifted_Politian = new StatsInt("Gifted_Politian");
+        //public StatsInt Gifted_Socializer = new StatsInt("Gifted_Socializer");
+        //public StatsInt Gifted_OverAchiever = new StatsInt("Gifted_OverAchiever");
+        //public StatsInt Gifted_Noob = new StatsInt("Gifted_Noob");
+        //public StatsInt Gifted_SwedishNeutrality = new StatsInt("Gifted_SwedishNeutrality");
+        //public StatsInt Gifted_TroubleMaker = new StatsInt("Gifted_TroubleMaker");
+        //public StatsInt Gifted_ScorchedEarth = new StatsInt("Gifted_ScorchedEarth");
+        //public StatsInt Gifted_WarMonger = new StatsInt("Gifted_WarMonger");
+        //public StatsInt Gifted_LivingInABobble = new StatsInt("Gifted_LivingInABobble");
+        //public StatsInt Gifted_Bully = new StatsInt("Gifted_Bully");
+        //public StatsInt Gifted_ControlFreak = new StatsInt("Gifted_ControlFreak");
+        //public StatsInt Gifted_RandomNothingMakesSense = new StatsInt("Gifted_RandomNothingMakesSense");
+        //public StatsInt Gifted_Hoarder = new StatsInt("Gifted_Hoarder");
+        //public StatsInt Gifted_Scatterbrained = new StatsInt("Gifted_Scatterbrained");
+        //public StatsInt Gifted_NearSighted = new StatsInt("Gifted_NearSighted");//
+        //public StatsInt Gifted_AutomationAbuser = new StatsInt("Gifted_AutomationAbuser");
+        //public StatsInt Gifted_Troll = new StatsInt("Gifted_Troll");
+        //public StatsInt Gifted_MemeLord = new StatsInt("Gifted_MemeLord");
+        //public StatsInt Gifted_SupportSlave = new StatsInt("Gifted_SupportSlave");
+        //public StatsInt Gifted_DarkSidePlayer = new StatsInt("Gifted_DarkSidePlayer");
+        //public StatsInt Gifted_SlaughterHouse = new StatsInt("Gifted_SlaughterHouse");
+        //public StatsInt Gifted_AnimalCruelty = new StatsInt("Gifted_AnimalCruelty");
+        //public StatsInt Gifted_LuckyBastard = new StatsInt("Gifted_LuckyBastard");
+        //public StatsInt Gifted_Cursed = new StatsInt("Gifted_Cursed");
+        //public StatsInt Gifted_Backstabber = new StatsInt("Gifted_Backstabber");
+        //public StatsInt Gifted_Oathbreaker = new StatsInt("Gifted_Oathbreaker");
+        //public StatsInt Gifted_Wormtongue = new StatsInt("Gifted_Wormtongue");
+        //public StatsInt Gifted_ArmchairGeneral = new StatsInt("Gifted_ArmchairGeneral");
+        //public StatsInt Gifted_Salty = new StatsInt("Gifted_Salty");
+        //public StatsInt Gifted_SaltMiner = new StatsInt("Gifted_SaltMiner");
+        //public StatsInt Gifted_PuppetMaster = new StatsInt("Gifted_PuppetMaster");
+        //public StatsInt Gifted_TheCarry = new StatsInt("Gifted_TheCarry");
+        //public StatsInt Gifted_OneManArmy = new StatsInt("Gifted_OneManArmy");
+        //public StatsInt Gifted__4DChessPlayer = new StatsInt("Gifted__4DChessPlayer");
+        //public StatsInt Gifted_SpreadsheetWarrior = new StatsInt("Gifted_SpreadsheetWarrior");
+        //public StatsInt Gifted_MeatShield = new StatsInt("Gifted_MeatShield");
+        //public StatsInt Gifted_InDebt = new StatsInt("Gifted_InDebt");
+        //public StatsInt Gifted_OnLifeSupport = new StatsInt("Gifted_OnLifeSupport");
+        //public StatsInt Gifted_LoneWolf = new StatsInt("Gifted_LoneWolf");
+        //public StatsInt Gifted_ShaggyTooDopeAlwaysChilling = new StatsInt("Gifted_ShaggyTooDopeAlwaysChilling");
+        //public StatsInt Gifted_BadInfluence = new StatsInt("Gifted_BadInfluence");
+        //public StatsInt Gifted_HindsightTactician = new StatsInt("Gifted_HindsightTactician");
+        //public StatsInt Gifted_Houseplant = new StatsInt("Gifted_Houseplant");
+        //public StatsInt Gifted_Sheep = new StatsInt("Gifted_Sheep");
+        //public StatsInt Gifted_GlitchRider = new StatsInt("Gifted_GlitchRider");
+        //public StatsInt Gifted_ChickenShit = new StatsInt("Gifted_ChickenShit");
+        //public StatsInt Gifted_TheLeakyCanteen = new StatsInt("Gifted_TheLeakyCanteen");
 
         public GameStats()
         {
@@ -231,6 +239,9 @@ namespace VikingEngine.DSSWars.Data
                     controller_user,
 
                     saveCustomFlag,
+                    create_custom_faction,
+                    create_city_profile,
+
             #if DEMO
                     startNewDemo,
                     completeDemo,
@@ -282,7 +293,10 @@ namespace VikingEngine.DSSWars.Data
                     
 
                     start_voxeleditor,
-                    start_mapgenerator,
+                    //start_mapgenerator,
+                    start_icon_map,
+                    import_heightmap,
+                    start_detail_map,
                     start_character_creator,
 
                     start_battle_lab,
@@ -338,60 +352,60 @@ namespace VikingEngine.DSSWars.Data
                     language_polish,
                     language_thai,
 
-                    Gifted_WhiteKnight,
-                    Gifted_HeroComplexSaviorComplex,
-                    Gifted_CryBaby,
-                    Gifted_KingMaker,
-                    Gifted_Turtle,
-                    Gifted_MetaPlayer,
-                    Gifted_Tryhard,
-                    Gifted_DidPracticeInSecret,
-                    Gifted_TheEncyclopedia,
-                    Gifted_WarCriminal,
-                    Gifted_FarmerRush,
-                    Gifted_Politian,
-                    Gifted_Socializer,
-                    Gifted_OverAchiever,
-                    Gifted_Noob,
-                    Gifted_SwedishNeutrality,
-                    Gifted_TroubleMaker,
-                    Gifted_ScorchedEarth,
-                    Gifted_WarMonger,
-                    Gifted_LivingInABobble,
-                    Gifted_Bully,
-                    Gifted_ControlFreak,
-                    Gifted_RandomNothingMakesSense,
-                    Gifted_Hoarder,
-                    Gifted_Scatterbrained,
-                    Gifted_NearSighted,
-                    Gifted_AutomationAbuser,
-                    Gifted_Troll,
-                    Gifted_MemeLord,
-                    Gifted_SupportSlave,
-                    Gifted_DarkSidePlayer,
-                    Gifted_SlaughterHouse,
-                    Gifted_AnimalCruelty,
-                    Gifted_LuckyBastard,
-                    Gifted_Cursed,
-                    Gifted_Backstabber,
-                    Gifted_Oathbreaker,
-                    Gifted_Wormtongue,
-                    Gifted_ArmchairGeneral,
-                    Gifted_Salty,
-                    Gifted_SaltMiner,
-                    Gifted_PuppetMaster,
-                    Gifted_TheCarry,
-                    Gifted_OneManArmy,
-                    Gifted__4DChessPlayer,
-                    Gifted_SpreadsheetWarrior,
-                    Gifted_MeatShield,
-                    Gifted_InDebt,
-                    Gifted_OnLifeSupport,
-                    Gifted_LoneWolf,
-                    Gifted_ShaggyTooDopeAlwaysChilling,
-                    Gifted_BadInfluence,
-                    Gifted_HindsightTactician,
-                    Gifted_Houseplant,
+                    //Gifted_WhiteKnight,
+                    //Gifted_HeroComplexSaviorComplex,
+                    //Gifted_CryBaby,
+                    //Gifted_KingMaker,
+                    //Gifted_Turtle,
+                    //Gifted_MetaPlayer,
+                    //Gifted_Tryhard,
+                    //Gifted_DidPracticeInSecret,
+                    //Gifted_TheEncyclopedia,
+                    //Gifted_WarCriminal,
+                    //Gifted_FarmerRush,
+                    //Gifted_Politian,
+                    //Gifted_Socializer,
+                    //Gifted_OverAchiever,
+                    //Gifted_Noob,
+                    //Gifted_SwedishNeutrality,
+                    //Gifted_TroubleMaker,
+                    //Gifted_ScorchedEarth,
+                    //Gifted_WarMonger,
+                    //Gifted_LivingInABobble,
+                    //Gifted_Bully,
+                    //Gifted_ControlFreak,
+                    //Gifted_RandomNothingMakesSense,
+                    //Gifted_Hoarder,
+                    //Gifted_Scatterbrained,
+                    //Gifted_NearSighted,
+                    //Gifted_AutomationAbuser,
+                    //Gifted_Troll,
+                    //Gifted_MemeLord,
+                    //Gifted_SupportSlave,
+                    //Gifted_DarkSidePlayer,
+                    //Gifted_SlaughterHouse,
+                    //Gifted_AnimalCruelty,
+                    //Gifted_LuckyBastard,
+                    //Gifted_Cursed,
+                    //Gifted_Backstabber,
+                    //Gifted_Oathbreaker,
+                    //Gifted_Wormtongue,
+                    //Gifted_ArmchairGeneral,
+                    //Gifted_Salty,
+                    //Gifted_SaltMiner,
+                    //Gifted_PuppetMaster,
+                    //Gifted_TheCarry,
+                    //Gifted_OneManArmy,
+                    //Gifted__4DChessPlayer,
+                    //Gifted_SpreadsheetWarrior,
+                    //Gifted_MeatShield,
+                    //Gifted_InDebt,
+                    //Gifted_OnLifeSupport,
+                    //Gifted_LoneWolf,
+                    //Gifted_ShaggyTooDopeAlwaysChilling,
+                    //Gifted_BadInfluence,
+                    //Gifted_HindsightTactician,
+                    //Gifted_Houseplant,
             #endif
                 };
         }
@@ -460,7 +474,7 @@ namespace VikingEngine.DSSWars.Data
                 }
             }
         }
-
+        /*
         public void onSendGift(GiftedAchievementType type)
         {
             switch (type)
@@ -644,6 +658,7 @@ namespace VikingEngine.DSSWars.Data
                     break;
             }
         }
+        */
 
     }
 }

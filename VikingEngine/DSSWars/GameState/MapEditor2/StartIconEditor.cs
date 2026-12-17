@@ -20,12 +20,10 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2
 
         {
             this.revertWorld = revertWorld;
-            //this.ProfileIx = ProfileIx;
-            //this.controller = controller;
             draw.ClrColor = Color.Black;
             Ref.lobby?.disconnect(null);
 
-            //this.editor = editor;
+            
         }
 
         public override void Time_Update(float time)

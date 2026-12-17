@@ -8,6 +8,7 @@ using System.Reflection.Metadata;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameClient;
 using VikingEngine.DSSWars.Event;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.Graphics;

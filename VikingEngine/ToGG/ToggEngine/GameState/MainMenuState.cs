@@ -86,10 +86,10 @@ namespace VikingEngine.ToGG.GameState
                 {
                     hqLobby(true);
                 }
-                else if (StartUpSett.RunMoonFall)
-                {
-                    new MoonFall.MoonFallState();
-                }
+                //else if (StartUpSett.RunMoonFall)
+                //{
+                //    new MoonFall.MoonFallState();
+                //}
                 else if (StartUpSett.RunCommander)
                 {
                     quickPlayCommanderVersus();

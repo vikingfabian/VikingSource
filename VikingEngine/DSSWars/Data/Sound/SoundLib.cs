@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject.Animal;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Interface.MapObjMenu;
+using VikingEngine.DSSWars.Resource;
 using VikingEngine.EngineSpace.HUD.RichBox;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.LootFest;
@@ -14,7 +16,7 @@ using VikingEngine.LootFest.Map;
 using VikingEngine.Sound;
 using VikingEngine.ToGG;
 
-namespace VikingEngine.DSSWars
+namespace VikingEngine.Core.DSSWars.Data.Sound
 {
     static class SoundLib
     {
@@ -359,20 +361,20 @@ namespace VikingEngine.DSSWars
         }
 
 
-        public static void SubTab(Resource.ResourceManagementType subTab)
+        public static void SubTab(ResourceManagementType subTab)
         {
             switch (subTab)
             {
-                case Resource.ResourceManagementType.Overview:
+                case ResourceManagementType.Overview:
                     tab_resources.Play();
                     break;
-                case Resource.ResourceManagementType.WorkPrio:
+                case ResourceManagementType.WorkPrio:
                     tab_work.Play();
                     break;
-                case Resource.ResourceManagementType.Stockpile:
+                case ResourceManagementType.Stockpile:
                     tab_stockpile.Play();
                     break;
-                case Resource.ResourceManagementType.Delivery:
+                case ResourceManagementType.Delivery:
                     tab_delivery.Play();
                     break;
 

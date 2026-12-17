@@ -24,6 +24,8 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2
 
             this.loading = loading;
 
+            
+
         }
 
         public StartDetailEditor()

@@ -7,7 +7,7 @@ namespace VikingEngine.LootFest.Data
 {
     static class Achievements
     {
-        public static void UnlockAchievement(AchievementIndex achievement, Players.Player player)
+        public static void UnlockAchievement(LfAchievementIndex achievement, Players.Player player)
         {
 #if PCGAME
             if (PlatformSettings.PC_platform && Ref.steam.isInitialized)
@@ -22,29 +22,29 @@ namespace VikingEngine.LootFest.Data
             }
         }
 
-        public static TwoStrings NameAndDesc(AchievementIndex achievement)
+        public static TwoStrings NameAndDesc(LfAchievementIndex achievement)
         {
             switch (achievement)
             {
-                case AchievementIndex.DefeatFinalBoss:
+                case LfAchievementIndex.DefeatFinalBoss:
                     return new TwoStrings("Final Boss", "Complete the game");
-                case AchievementIndex.CompletAllLevels:
+                case LfAchievementIndex.CompletAllLevels:
                     return new TwoStrings("All levels", "Complete all levels");
-                case AchievementIndex.CaptureAllCardTypes:
+                case LfAchievementIndex.CaptureAllCardTypes:
                     return new TwoStrings("All cards", "Capture all card types");
             }
             throw new NotImplementedException("Achievement name and desc: " + achievement.ToString());
         }
 
-        public static SpriteName icon(AchievementIndex achievement, bool unlocked)
+        public static SpriteName icon(LfAchievementIndex achievement, bool unlocked)
         {
             switch (achievement)
             {
-                case AchievementIndex.DefeatFinalBoss:
+                case LfAchievementIndex.DefeatFinalBoss:
                     return unlocked ? SpriteName.LfAchievementFinalBoss : SpriteName.LfAchievementFinalBoss_lock;
-                case AchievementIndex.CompletAllLevels:
+                case LfAchievementIndex.CompletAllLevels:
                     return unlocked ? SpriteName.LfAchievementAllLevels : SpriteName.LfAchievementAllLevels_lock;
-                case AchievementIndex.CaptureAllCardTypes:
+                case LfAchievementIndex.CaptureAllCardTypes:
                     return unlocked ? SpriteName.LfAchievementAllCards : SpriteName.LfAchievementAllCards_lock;
             }
             throw new NotImplementedException("Achievement icon: " + achievement.ToString());
@@ -52,7 +52,7 @@ namespace VikingEngine.LootFest.Data
 
     }
 
-    enum AchievementIndex
+    enum LfAchievementIndex
     {
         DefeatFinalBoss,
         CompletAllLevels,

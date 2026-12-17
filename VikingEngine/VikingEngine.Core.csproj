@@ -62,10 +62,13 @@
   <ItemGroup>
     <Compile Remove="Content\**" />
     <Compile Remove="LF2\**" />
+    <Compile Remove="ToGG\MoonFall\**" />
     <EmbeddedResource Remove="Content\**" />
     <EmbeddedResource Remove="LF2\**" />
+    <EmbeddedResource Remove="ToGG\MoonFall\**" />
     <None Remove="Content\**" />
     <None Remove="LF2\**" />
+    <None Remove="ToGG\MoonFall\**" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="DSSWars\Presentation\Swedish.cs" />

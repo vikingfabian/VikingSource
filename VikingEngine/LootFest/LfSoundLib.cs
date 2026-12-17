@@ -6,7 +6,7 @@ using System.Text;
 
 namespace VikingEngine.LootFest
 {
-    static class SoundLib
+    static class LfSoundLib
     {
         public static readonly string SoundDir = LfLib.ContentFolder + "Sound" + Path.DirectorySeparatorChar;
         public static readonly string NewSoundDir = SoundDir + "NEW" + Path.DirectorySeparatorChar;

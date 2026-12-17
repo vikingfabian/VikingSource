@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Linq;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
 using VikingEngine.Core.DSSWars.UserGeneratedContent.CustomFaction;
 using VikingEngine.DSSWars;
@@ -13,7 +14,7 @@ using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.HUD.RichMenu;
 using VikingEngine.Input;
 using VikingEngine.SteamWrapping;
-using VikingEngine.ToGG.MoonFall;
+
 
 namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CustomPlayerProfile
 {
@@ -56,6 +57,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CustomPlayerProfile
                             profiles.needsSave = true;
                             menu.menuStack.Add(EditProfileMenu);
                             SoundLib.add_item.Play();
+                            DssRef.stats.create_custom_faction.addOne();
                         })));
 
                     if (Ref.steam.isInitialized)

@@ -5,13 +5,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLayer;
 using VikingEngine.DSSWars.Map.Settings;
 using VikingEngine.Engine;
 using VikingEngine.Sound;
 
-namespace VikingEngine.DSSWars
+namespace VikingEngine.Core.DSSWars.Data.Sound
 {
     /// <summary>
     /// Manages all background ambient sounds

@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Battle;
@@ -15,7 +17,7 @@ using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Interface.CutScene;
 using VikingEngine.DSSWars.Interface.HudPinUi;
 using VikingEngine.DSSWars.Players;
-using VikingEngine.ToGG.MoonFall;
+
 
 namespace VikingEngine.DSSWars.Event
 {
@@ -1151,7 +1153,7 @@ namespace VikingEngine.DSSWars.Event
 
                 if (endReason == GameEndReason.Victory)
                 {
-                    new Data.VictoryLeaderBoard(endReason, vType);
+                    new VictoryLeaderBoard(endReason, vType);
                 }
 
                 if (endReason != GameEndReason.TimesUp &&

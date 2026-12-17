@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor;
 using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DSSWars.Interface;
@@ -63,6 +64,8 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             controller = new List<InputMap>{
                 Ref.gamesett.keyboardMap,
             };
+
+            DssRef.stats.start_icon_map.addOne();
         }
 
         public override void Time_Update(float time)
