@@ -16,9 +16,6 @@ using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
-using VikingEngine.PJ;
-using static System.Net.Mime.MediaTypeNames;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace VikingEngine.DSSWars.Conscript
 {
@@ -860,24 +857,6 @@ namespace VikingEngine.DSSWars.Conscript
                 content.Add(new RbText(splashCount < 6 ? DssRef.lang.Conscript_SplashDamage : DssRef.lang.Conscript_HighSplashDamage));
             }
 
-            //var spez = ConscriptProfile.LockedSpecialization(weapon);
-            //if (spez != SpecializationType.None)
-            //{
-            //    content.newLine();
-            //    HudLib.BulletPoint(content);
-            //    string text = null;
-            //    switch (spez)
-            //    {
-            //        case SpecializationType.AntiCavalry:
-            //            text = DssRef.lang.Conscript_Ability_AntiCavalry;
-            //            break;
-            //        case SpecializationType.Siege:
-            //            text = DssRef.lang.Conscript_Specialization_Siege;
-            //            break;
-            //    }
-            //    content.Add(new RbText(text));
-            //}
-            
             switch (weapon)
             {
                 case ItemResourceType.HandSpear:
@@ -1028,10 +1007,7 @@ namespace VikingEngine.DSSWars.Conscript
             content.newLine();
 
             HudLib.LabelAndText(content, SpriteName.warsArmyTag_Shield, DssRef.lang.Conscript_ArmorHealth, ConscriptProfile.ArmorHealth(armor).ToString());
-            //content.Add(new RbImage(SpriteName.warsArmyTag_Shield));
-            //content.Add(new RbSpace());
-            //content.Add(new RbText(string.Format(DssRef.lang.Conscript_ArmorHealth, ConscriptProfile.ArmorHealth(armor))));
-
+            
             if (armor != ItemResourceType.NONE)
             {
                 Resource.ResourceLib.SoldierAbilities(armor, content);
@@ -1039,12 +1015,7 @@ namespace VikingEngine.DSSWars.Conscript
                 content.newParagraph();
                 content.Add(new RbSeperationLine() { thick = true });
                 ResourceLib.FullResourceInfo(player.pfaction.GetFaction(), city, armor, content);
-                //content.newParagraph();
-                //content.h2(DssRef.lang.Hud_Available).overrideColor = HudLib.TitleColor_Label;
-
-                //bool reachedBuffer = false;
-                //city.GetGroupedResource(armor).toMenu(content, armor, ref reachedBuffer);
-
+                
             }
         }
 

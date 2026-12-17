@@ -24,7 +24,7 @@ namespace VikingEngine.DSSWars
         public WorkPriority[] cityWork;
         public StorageSize[] cityStorage;
 
-        public ushort[] barracksCategoryUsage;
+        public ushort[] city_barracksCategoryUsage;
 
         public TechTreeNodeProgress_City[] city_techNodes;
         public FieldResearch[] city_researchNode_inField;
@@ -249,7 +249,7 @@ namespace VikingEngine.DSSWars
             cityStorage = Array.Empty<StorageSize>();
             city_techNodes = Array.Empty<TechTreeNodeProgress_City>();//new TechTreeNodeProgress_City[TechTreeNodeProgress_City.NodeCount * cityCount];
             city_researchNode_inField = Array.Empty<FieldResearch>();
-            barracksCategoryUsage= Array.Empty<ushort>();
+            city_barracksCategoryUsage= Array.Empty<ushort>();
 
             ExpandCityComponents(cityCount);
            
@@ -266,7 +266,7 @@ namespace VikingEngine.DSSWars
             Array.Resize(ref cityStorage, StorageSize.COUNT * cityCount);
             Array.Resize(ref city_techNodes, TechTreeNodeProgress_City.NodeCount * cityCount);
             Array.Resize(ref city_researchNode_inField, (int)TechFieldType.NUM_NONE * cityCount);
-            Array.Resize(ref barracksCategoryUsage, ConscriptOrder.CategoryCOUNT * cityCount);
+            Array.Resize(ref city_barracksCategoryUsage, ConscriptOrder.CategoryCOUNT * cityCount);
 
             int startWood, startLinnen, startFood;
             if (DssRef.storage.ruleset.factionStartSize == FactionStartSize.Settler)

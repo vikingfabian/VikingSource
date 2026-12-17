@@ -6,6 +6,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using VikingEngine.Core.DSSWars.Conscript2;
 using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.Core.DSSWars.Transport;
@@ -114,6 +115,7 @@ namespace VikingEngine.DSSWars.Players
         public MovingGroupsCollection movingGroupsCollection = null;
 
         public TransportMenuSelection transportSel = new TransportMenuSelection();
+        public ConscriptMenu2Selection conscriptSel = new ConscriptMenu2Selection();
         public bool transportMenuRoutesTab = true;
         public ProgressSubTab progressSubTab = 0;
         public MarketTab marketSubTab = 0;
