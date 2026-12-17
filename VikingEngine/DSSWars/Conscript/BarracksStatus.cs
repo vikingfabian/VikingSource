@@ -53,9 +53,6 @@ namespace VikingEngine.DSSWars.Conscript
                 case BuildAndExpandType.WarmachineBarracks:
                     profile.weapon = ItemResourceType.Ballista;
                     break;
-                //case BuildAndExpandType.KnightsBarracks:
-                //    profile.weapon = ItemResourceType.Warhammer;
-                //    break;
                 case BuildAndExpandType.GunBarracks:
                     profile.weapon = ItemResourceType.HandCannon;
                     break;

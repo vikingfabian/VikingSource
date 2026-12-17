@@ -1,4 +1,6 @@
-﻿using VikingEngine.DSSWars.Build;
+﻿using VikingEngine.Core.DSSWars.Conscript2;
+using VikingEngine.DSSWars;
+using VikingEngine.DSSWars.Build;
 
 namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
 {    
@@ -520,6 +522,30 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
         public int AllBarracksCount()
         { 
             return SoldierBarracks_count + ArcherBarracks_count + WarmachineBarracks_count + GunBarracks_count + CannonBarracks_count;
+        }
+
+        public const int TransportCapacityPerBuilding = 2;
+
+        public int LocalTransportCapacity => LocalTransport_count * TransportCapacityPerBuilding;
+        public int MerchantTransportCapacity => MerchantTransport_count * TransportCapacityPerBuilding;
+        public int ArmedTransportCapacity => ArmedTransport_count * TransportCapacityPerBuilding;
+
+
+        public static int BarracksCapacityPerBuilding = DssConst.SoldierGroup_DefaultCount;
+        public static int AnimalTrainerCapacityPerBuilding = 10;
+        public int BarracksCapacity(BarracksCategory barracks)
+        {
+            switch (barracks)
+            {
+                default:
+                case BarracksCategory.Soldier: return SoldierBarracks_count * BarracksCapacityPerBuilding;
+                case BarracksCategory.Archer: return ArcherBarracks_count * BarracksCapacityPerBuilding;
+                case BarracksCategory.Warmashine: return WarmachineBarracks_count * BarracksCapacityPerBuilding;
+                case BarracksCategory.Gun: return GunBarracks_count * BarracksCapacityPerBuilding;
+                case BarracksCategory.Cannon: return CannonBarracks_count * BarracksCapacityPerBuilding;
+                case BarracksCategory.AnimalTrainer: return AnimalTrainer_count * AnimalTrainerCapacityPerBuilding;
+
+            }
         }
     }
 }

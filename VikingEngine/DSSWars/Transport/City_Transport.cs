@@ -12,12 +12,7 @@ namespace VikingEngine.DSSWars.GameObject
     //TRADE
     partial class City
     {
-        public const int TransportCapacityPerBuilding = 2;
-
-        public int LocalTransportCapacity => buildingStructure.LocalTransport_count * TransportCapacityPerBuilding;
-        public int MerchantTransportCapacity => buildingStructure.MerchantTransport_count * TransportCapacityPerBuilding;
-        int ArmedTransportCapacity => buildingStructure.ArmedTransport_count * TransportCapacityPerBuilding;
-
+       
         public SpottedStructList<TransportRoute> transportRoutes = new SpottedStructList<TransportRoute>();
         public StructList<TransportWorkerStatus> transportWorkers = new StructList<TransportWorkerStatus>();
         public StructList<TransportPath> transportPaths = new StructList<TransportPath>(4);
@@ -117,12 +112,12 @@ namespace VikingEngine.DSSWars.GameObject
                 }
             }
 
-            while (localTransportCount < LocalTransportCapacity)
+            while (localTransportCount < buildingStructure.LocalTransportCapacity)
             {
                 addWorker(DeliveryTier.LocalTransport);
                 localTransportCount++;
             }
-            while (merchantTransportCount < MerchantTransportCapacity)
+            while (merchantTransportCount < buildingStructure.MerchantTransportCapacity)
             {
                 addWorker(DeliveryTier.MerchantTransport);
                 merchantTransportCount++;
