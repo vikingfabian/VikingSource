@@ -6,6 +6,12 @@
     <Nullable>enable</Nullable>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DefineConstants>$(DefineConstants);VULKAN</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <DefineConstants>$(DefineConstants);VULKAN</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Assets\obj\**" />
     <EmbeddedResource Remove="Assets\obj\**" />

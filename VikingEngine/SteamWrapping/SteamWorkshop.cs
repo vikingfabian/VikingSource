@@ -20,6 +20,9 @@ namespace VikingEngine.SteamWrapping
         Failed
     }
 
+    /// <summary>
+    /// Represents a method that handles the result of loading subscribed workshop items.
+    /// </summary>Whether the subscribed workshop items loaded successfully.The subscribed workshop items loaded.The total number of pages available.
     public delegate void OnSubscribedItemsLoaded(bool success, List<SubscribedWorkshopItem> items, int totalPages);
     public delegate void OnUploadComplete(bool success, object tag);
     
@@ -334,7 +337,7 @@ namespace VikingEngine.SteamWrapping
             _queryCompletedResult.Set(apiCall);
         }
 
-        private void OnSubscribedQueryCompleted(SteamUGCQueryCompleted_t param, bool bIOFailure)
+        void OnSubscribedQueryCompleted(SteamUGCQueryCompleted_t param, bool bIOFailure)
         {
             if (bIOFailure || param.m_eResult != EResult.k_EResultOK)
             {
@@ -343,6 +346,13 @@ namespace VikingEngine.SteamWrapping
                 _onSubscribedItemsLoaded?.Invoke(false, null, 0);
                 return;
             }
+
+            new Timer.Action1ArgTrigger<SteamUGCQueryCompleted_t>(async_OnSubscribedQueryCompleted, param);
+        }
+
+        void async_OnSubscribedQueryCompleted(SteamUGCQueryCompleted_t param)
+        {
+                //Debug.CrashIfMainThread();
 
             List<SubscribedWorkshopItem> _subscribedBuffer = new List<SubscribedWorkshopItem>((int)param.m_unNumResultsReturned);
             for (uint i = 0; i < param.m_unNumResultsReturned; i++)
