@@ -392,7 +392,7 @@ namespace VikingEngine.DSSWars.Work
                 content.Add(new RbText(DssRef.lang.Work_NoMines, HudLib.NotAvailableColor));
             }
             else if (prop.techRequirement == Core.DSSWars.XP.TechTree.TechNodeType.NUM_NONE ||
-                city.GetProgress(prop.techRequirement).points_bUnlocked_non_bComplete.Flag3)
+                (city != null && city.GetProgress(prop.techRequirement).points_bUnlocked_non_bComplete.Flag3))
             {
                 priorityToHud(player, content, priorityType, faction, city, profilePropertyIndex);
             }

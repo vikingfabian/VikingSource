@@ -302,12 +302,12 @@ namespace VikingEngine.DSSWars.Resource
         Boar,
         SlaughterBoar,
 
-        TechScoll_Build,
-        TechScoll_Farm,
-        TechScoll_Casting,
-        TechScoll_MetalWork,
-        TechScoll_Wood,
-        TechScoll_Chemistry,
+        TechScroll_Build,
+        TechScroll_Farm,
+        TechScroll_Casting,
+        TechScroll_MetalWork,
+        TechScroll_Wood,
+        TechScroll_Chemistry,
 
         NUM,
         RESOURCES,

@@ -1,7 +1,7 @@
 
 Change log:
 
-* 
+* Testa tal till text kan ju alltså typ in English 
 
 x adjust "all facts"
 
@@ -25,7 +25,7 @@ Ground properties
 
 Dynamic world
 * Factions and cities are now dynamic and can be added/removed during runtime.
-* The unclamied city areas are replaced with a "place anywhere" city founding.
+* The unclaimed city areas are replaced with a "place anywhere" city founding.
 * Cities can grow and claim more land.
 
 Path 3.0
@@ -49,14 +49,14 @@ Steam workshop integration
 x Official workshop content is available for download
 
 Fog of war
-* The fog dont represent eye sight like most games, instead its the area you recieve information from
-* Idle armies will scout the sourronding area
+* The fog dont represent eye sight like most games, instead its the area you receive information from
+* Idle armies will scout the surrounding area
 x Share information with diplomatic relations
 
 City profiles (prototype)
 * Premade setups for cities, will replace the automatic city button
 * Also planned to replace the faction wide settings
-* Currently affects research, resource management and buildings
+* Can setup research, resource management and buildings
 
 Onboarding and Game modules
 * Optional challenge modules have been added
@@ -86,6 +86,11 @@ Delivery 2.0 (prototype)
 ! some tooltip are wrong
 ! the merchants dont work yet (will have max 5 nodes, and further distance)
 ! active transports wont save properly
+
+Centralized conscript
+* The individual barracks are replaced with one central menu, place orders and the barracks will process all soldiers in a queue.
+* Place barracks to add capacity to the soldier training.
+x Animal trainer is needed to recruit mounts.
 
 Land survey
 * Your workers much search the map for resource pools
@@ -135,12 +140,13 @@ Other
 * Truce timer is pinned to hud
 * Made the dark horde slow and idle
 * All animal pens have double upkeep, and predators have meat upkeep
-* Saves are now in two categories, quicksaves and named saves. Quick saves now share a list of 20 saves before being recylced. 
+* Saves are now in two categories, quicksaves and named saves. Quick saves now share a list of 20 saves before being recycled. 
 * Also made it possible to repair broken meta files
 x new stats and achievements
 
 Black Bolt Industries
 * Made an evil factory puzzle game in a one week game jam. Available as extra content.
+
 
 
 

@@ -897,7 +897,7 @@ namespace VikingEngine.DSSWars
                         if (citiesC.sel.IsNetHosted)
                         {
                             citiesC.sel.async_workUpdate((int)Ref.TargetGameTimeSpeed);                           
-                            citiesC.sel.async_conscriptUpdate(time);
+                            citiesC.sel.async_conscriptUpdate2(time);
                             //citiesC.sel.async_deliveryUpdate();
                             citiesC.sel.async_transportUpdate(time);
                         }

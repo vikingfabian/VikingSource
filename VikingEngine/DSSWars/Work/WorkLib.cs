@@ -45,18 +45,7 @@ namespace VikingEngine.DSSWars.Work
         WorkPriorityType.craftBeer,
         WorkPriorityType.craftCoolingFluid,
         WorkPriorityType.craftContainer,
-        WorkPriorityType.craftPalisade,
-        WorkPriorityType.craftToolkit,
-        WorkPriorityType.craftLockMechanic,
-        WorkPriorityType.craftAdvancedLockMechanic,
-        WorkPriorityType.craftWagon2Wheel,
-        WorkPriorityType.craftWagon4Wheel,
-        WorkPriorityType.craftWagonClosed,
-        WorkPriorityType.craftWagonIron,
-        WorkPriorityType.craftWagonSteel,
-        WorkPriorityType.craftBlackPowder,
-        WorkPriorityType.craftGunPowder,
-        WorkPriorityType.craftBullet,
+      WorkPriorityType.WriteTechScrolls,
         WorkPriorityType.autoBuild,
         WorkPriorityType.buildOrders
             };
@@ -87,6 +76,21 @@ namespace VikingEngine.DSSWars.Work
         WorkPriorityType.craftSteel,
         WorkPriorityType.craftMithril
             };
+            ViewOrder_Group_Work[(int)ResourceGroupType.Equipment] = new WorkPriorityType[]
+            {
+                 WorkPriorityType.craftPalisade,
+                WorkPriorityType.craftToolkit,
+                WorkPriorityType.craftLockMechanic,
+                WorkPriorityType.craftAdvancedLockMechanic,
+                WorkPriorityType.craftWagon2Wheel,
+                WorkPriorityType.craftWagon4Wheel,
+                WorkPriorityType.craftWagonClosed,
+                WorkPriorityType.craftWagonIron,
+                WorkPriorityType.craftWagonSteel,
+                WorkPriorityType.craftBlackPowder,
+                WorkPriorityType.craftGunPowder,
+                WorkPriorityType.craftBullet,
+            };
 
             ViewOrder_Group_Work[(int)ResourceGroupType.Weapons] = new WorkPriorityType[]
             {
@@ -96,6 +100,9 @@ namespace VikingEngine.DSSWars.Work
         WorkPriorityType.craftSword,
         WorkPriorityType.craftLongSword,
         WorkPriorityType.craftHandSpear,
+        WorkPriorityType.craftPike,
+        WorkPriorityType.craftHalberd,
+        WorkPriorityType.craftLance,
         WorkPriorityType.craftWarhammer,
         WorkPriorityType.craftTwoHandSword,
         WorkPriorityType.craftMithrilSword,

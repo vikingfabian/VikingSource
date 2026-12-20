@@ -109,6 +109,11 @@ namespace VikingEngine.DSSWars.Delivery
                             case ResourceGroupType.Metals:
                                 tabContent.Add(new RbImage(SpriteName.WarsResource_Iron));
                                 break;
+
+                            case ResourceGroupType.Equipment:
+                                tabContent.Add(new RbImage(SpriteName.WarsResource_Toolkit));
+                                break;
+
                             case ResourceGroupType.Weapons:
                                 tabContent.Add(new RbImage(SpriteName.WarsResource_Sword));
                                 break;

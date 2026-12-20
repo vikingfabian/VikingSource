@@ -3,16 +3,19 @@ using System.Collections.Generic;
 using System.Reflection.Metadata;
 using System.Text;
 using VikingEngine.Core.DSSWars.Work;
+using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Resource;
+using VikingEngine.DSSWars.Work;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.LootFest.GO.Gadgets;
+using VikingEngine.ToGG.HeroQuest.Data;
 
 
-namespace VikingEngine.DSSWars.Work
+namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
 {
     class WorkerLimitMenu
     {
@@ -37,12 +40,13 @@ namespace VikingEngine.DSSWars.Work
         }
         public void toHud(LocalPlayer player, ResourceGroupType tab)
         {
-            var resources = ResourceLib.ResourceGroupList(tab);
-
-            foreach (var item in resources)
+            var workList = WorkLib.ViewOrder_Group_Work[(int)tab];
+            //var resources = ResourceLib.ResourceGroupList(tab);
+            
+            foreach (var work in workList)
             {
 
-                IconName.Item(item, out SpriteName itemIcon, out string itemName);
+                //IconName.Item(item, out SpriteName itemIcon, out string itemName);
                 WorkPriority workPriority;
 
                 //if (item == ItemResourceType.Food_G)
@@ -50,21 +54,23 @@ namespace VikingEngine.DSSWars.Work
                 //    lib.DoNothing();
                 //}
                 //GroupedResource groupedResource;
-                var itemp = ItemPropertyColl.Get(item);
-                listWork(itemp.work1);
-                listWork(itemp.work2);
-
+                //var itemp = ItemPropertyColl.Get(item);
+                //listWork(itemp.work1);
+                //listWork(itemp.work2);
+listWork(work);
 
                 void listWork( WorkPriorityType workPriorityType)
                 {
                     if (workPriorityType != WorkPriorityType.NUM_NONE)
                     {
+                        var prop = WorkPropertyColl.Get(work);
+
                         content.newLine();
                         BoolGetSet_Tag useLimitProperty;
 
                         if (city != null)
                         {
-                            var prop = WorkPropertyColl.Get(workPriorityType);
+                            //var prop = WorkPropertyColl.Get(workPriorityType);
                             if (prop.techRequirement == Core.DSSWars.XP.TechTree.TechNodeType.NUM_NONE ||
                                 city.GetProgress(prop.techRequirement).points_bUnlocked_non_bComplete.Flag1)
                             {
@@ -106,18 +112,29 @@ namespace VikingEngine.DSSWars.Work
                             };
                         }
 
-                        content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
-                            new RbImage(itemIcon),
-                            new RbSpace(0.5f),
-                            new RbImage(SpriteName.WarsIcon_WorkQueueTotal) },
+                        var checkBoxContent = new List<AbsRichBoxMember>(5);
+                        checkBoxContent.Add(new RbImage(prop.icon1));
+                        checkBoxContent.Add(new RbSpace(0.5f));
+                        if (prop.icon2 != SpriteName.NO_IMAGE)
+                        {
+                            checkBoxContent.Add(new RbImage(prop.icon2));
+                            checkBoxContent.Add(new RbSpace(0.5f));
+                        }
+                        checkBoxContent.Add(new RbImage(SpriteName.WarsIcon_WorkQueueTotal));
+
+                        content.Add(new ArtCheckbox(
+                            checkBoxContent,
                             useLimitProperty, new RbTooltip((RichBoxContent content, object tag) =>
                             {
                                 content.h1(DssRef.todoLang.Work_WorkerCount, HudLib.TitleColor_Head);
                                 content.text(DssRef.todoLang.Work_WorkerCount_Description);
-
-                                content.newParagraph();
-                                content.Add(new RbSeperationLine());
-                                ResourceLib.FullResourceInfo(faction, city, item, content);
+                                
+                                if (prop.relatedResource1 != ItemResourceType.NONE)
+                                {
+                                    content.newParagraph();
+                                    content.Add(new RbSeperationLine());
+                                    ResourceLib.FullResourceInfo(faction, city, prop.relatedResource1, content);
+                                }
                             })));
 
                         if (workPriority.useWorkerCountLimit)

@@ -2794,7 +2794,7 @@ namespace VikingEngine.DSSWars.GameObject
                             }, AutomateCityProperty));
                         */
                         content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
-                            new RbImage(SpriteName.AutomationGearIcon),
+                            new RbImage(SpriteName.WarsHudIconCityProfile),
                                new RbSpace(0.5f),
                             new RbText("City profile")
                             }, new RbAction2Arg<string, StackOption>(menu.OpenMenu, CityProfileMenu.ProfilesMenu, StackOption.Stack),

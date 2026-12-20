@@ -1,7 +1,9 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using VikingEngine.Core.DSSWars.Conscript2;
 using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.Interface.MapObjMenu;
 using VikingEngine.Core.DSSWars.Resource;
 using VikingEngine.Core.DSSWars.Transport;
 using VikingEngine.Core.DSSWars.XP.TechTree;
@@ -1064,59 +1066,24 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     city.GetGroupedResource(CityResourceIndex.Container).toMenu(content, ItemResourceType.Container, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.Container_wood, CraftResourceLib.Container_clay);
 
-                    city.GetGroupedResource(CityResourceIndex.Palisade).toMenu(content, ItemResourceType.Palisade, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Palisade);
-
-                    city.GetGroupedResource(CityResourceIndex.Toolkit).toMenu(content, ItemResourceType.Toolkit, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Toolkit);
-
-                    city.GetGroupedResource(CityResourceIndex.LockMechanic).toMenu(content, ItemResourceType.LockMechanic, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.LockMechanic);
-
-                    city.GetGroupedResource(CityResourceIndex.AdvancedLockMechanic).toMenu(content, ItemResourceType.AdvancedLockMechanic, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.AdvancedLockMechanic);
-
-                    city.GetGroupedResource(CityResourceIndex.Wagon2Wheel).toMenu(content, ItemResourceType.Wagon2Wheel, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Wagon2Wheel);
-
-                    city.GetGroupedResource(CityResourceIndex.Wagon4Wheel).toMenu(content, ItemResourceType.Wagon4Wheel, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Wagon4Wheel);
-
-                    city.GetGroupedResource(CityResourceIndex.WagonClosed).toMenu(content, ItemResourceType.WagonClosed, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonClosed);
-
-                    city.GetGroupedResource(CityResourceIndex.WagonIron).toMenu(content, ItemResourceType.WagonIron, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonIron);
-
-                    city.GetGroupedResource(CityResourceIndex.WagonSteel).toMenu(content, ItemResourceType.WagonSteel, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonSteel);
-
-                    city.GetGroupedResource(CityResourceIndex.BlackPowder).toMenu(content, ItemResourceType.BlackPowder, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.BlackPowder);
-
-                    city.GetGroupedResource(CityResourceIndex.GunPowder).toMenu(content, ItemResourceType.GunPowder, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.GunPowder);
-
-                    city.GetGroupedResource(CityResourceIndex.LedBullet).toMenu(content, ItemResourceType.LedBullet, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.LedBullets);
-
+                    
                     content.newParagraph();
-                    city.GetGroupedResource(CityResourceIndex.TechScoll_Build).toMenu(content, ItemResourceType.TechScoll_Build, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Build).toMenu(content, ItemResourceType.TechScroll_Build, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
-                    city.GetGroupedResource(CityResourceIndex.TechScoll_Farm).toMenu(content, ItemResourceType.TechScoll_Farm, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Farm).toMenu(content, ItemResourceType.TechScroll_Farm, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
-                    city.GetGroupedResource(CityResourceIndex.TechScoll_Casting).toMenu(content, ItemResourceType.TechScoll_Casting, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Casting).toMenu(content, ItemResourceType.TechScroll_Casting, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
-                    city.GetGroupedResource(CityResourceIndex.TechScoll_MetalWork).toMenu(content, ItemResourceType.TechScoll_MetalWork, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_MetalWork).toMenu(content, ItemResourceType.TechScroll_MetalWork, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
-                    city.GetGroupedResource(CityResourceIndex.TechScoll_Wood).toMenu(content, ItemResourceType.TechScoll_Wood, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Wood).toMenu(content, ItemResourceType.TechScroll_Wood, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
-                    city.GetGroupedResource(CityResourceIndex.TechScoll_Chemistry).toMenu(content, ItemResourceType.TechScoll_Chemistry, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Chemistry).toMenu(content, ItemResourceType.TechScroll_Chemistry, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
                     godPowerSetAllResources(content, ResourceLib.MovableCityResource_Misc);
@@ -1192,6 +1159,47 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     godPowerSetAllResources(content, ResourceLib.MovableCityResource_Metals);
                     break;
 
+                case ResourceGroupType.Equipment:
+                    city.GetGroupedResource(CityResourceIndex.Palisade).toMenu(content, ItemResourceType.Palisade, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Palisade);
+
+                    city.GetGroupedResource(CityResourceIndex.Toolkit).toMenu(content, ItemResourceType.Toolkit, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Toolkit);
+
+                    city.GetGroupedResource(CityResourceIndex.LockMechanic).toMenu(content, ItemResourceType.LockMechanic, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.LockMechanic);
+
+                    city.GetGroupedResource(CityResourceIndex.AdvancedLockMechanic).toMenu(content, ItemResourceType.AdvancedLockMechanic, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.AdvancedLockMechanic);
+
+                    city.GetGroupedResource(CityResourceIndex.Wagon2Wheel).toMenu(content, ItemResourceType.Wagon2Wheel, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Wagon2Wheel);
+
+                    city.GetGroupedResource(CityResourceIndex.Wagon4Wheel).toMenu(content, ItemResourceType.Wagon4Wheel, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Wagon4Wheel);
+
+                    city.GetGroupedResource(CityResourceIndex.WagonClosed).toMenu(content, ItemResourceType.WagonClosed, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonClosed);
+
+                    city.GetGroupedResource(CityResourceIndex.WagonIron).toMenu(content, ItemResourceType.WagonIron, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonIron);
+
+                    city.GetGroupedResource(CityResourceIndex.WagonSteel).toMenu(content, ItemResourceType.WagonSteel, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonSteel);
+
+                    city.GetGroupedResource(CityResourceIndex.BlackPowder).toMenu(content, ItemResourceType.BlackPowder, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.BlackPowder);
+
+                    city.GetGroupedResource(CityResourceIndex.GunPowder).toMenu(content, ItemResourceType.GunPowder, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.GunPowder);
+
+                    city.GetGroupedResource(CityResourceIndex.LedBullet).toMenu(content, ItemResourceType.LedBullet, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.LedBullets);
+
+
+                    godPowerSetAllResources(content, ResourceLib.MovableCityResource_Equipment);
+                    break;
+
                 case ResourceGroupType.Weapons:
 
                     city.GetGroupedResource(CityResourceIndex.sharpstick).toMenu(content, ItemResourceType.SharpStick, ref reachedBuffer, player, city);
@@ -1202,6 +1210,15 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
                     city.GetGroupedResource(CityResourceIndex.HandSpear).toMenu(content, ItemResourceType.HandSpear, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.HandSpearIron, CraftResourceLib.HandSpearBronze);
+
+                    city.GetGroupedResource(CityResourceIndex.Pike).toMenu(content, ItemResourceType.Pike, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.PikeIron, CraftResourceLib.PikeBronze);
+
+                    city.GetGroupedResource(CityResourceIndex.Halberd).toMenu(content, ItemResourceType.Halberd, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Halberd);
+
+                    city.GetGroupedResource(CityResourceIndex.Lance).toMenu(content, ItemResourceType.Lance, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Lance);
 
                     city.GetGroupedResource(CityResourceIndex.shortsword).toMenu(content, ItemResourceType.ShortSword, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.ShortSword);
@@ -1489,7 +1506,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
         void conscriptTab(RichBoxContent content)
         {
-            new ConscriptMenu().ToHud(city, player, content);
+            new ConscriptMenu2().ToHud(city, player, content);
         }
 
         void defenceTab(RichBoxContent content)

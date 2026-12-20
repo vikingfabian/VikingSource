@@ -22,6 +22,8 @@ namespace VikingEngine.Core.DSSWars.Conscript2
     {
         public PCity pcity = PCity.Empty;
         public int selectedOrder = -1;
+
+        public BarracksCategory barracksFilter = BarracksCategory.All;
         public ConscriptMenu2Selection()
         { }
     }
@@ -33,13 +35,27 @@ namespace VikingEngine.Core.DSSWars.Conscript2
 
         public void ToHud(City city, LocalPlayer player, RichBoxContent content)
         {
+            this.player = player;
+            this.city = city;
+
             if (city.conscriptOrders.InBound_List(player.conscriptSel.selectedOrder))
             {
                 //SELECTED ORDER
-                orderToHud(content);
+                HudLib.buildingMenuTitle(content, SpriteName.WarsDelivery, "Conscript order", 0,
+                           player.conscriptSel.selectedOrder, city.transportRoutes.Count,
+                           () => { player.conscriptSel.selectedOrder = -1; },
+                           (int next) =>
+                           {
+                               player.conscriptSel.selectedOrder = Bound.SetRollover(player.conscriptSel.selectedOrder + next, 0, city.conscriptOrders.Count - 1);
+                           });
+
+                listAllBarracks(content, false);
+                orderToHud(content);                
             }
             else
             {
+                listAllBarracks(content, true);
+                content.newLine();
                 //LIST ALL
                 listAllOrders(content);
                 listProgress(content);
@@ -53,39 +69,39 @@ namespace VikingEngine.Core.DSSWars.Conscript2
             int menCostNext = currentStatus.profile.menCost();
             SpriteName icon = new SoldierConscriptProfile() { conscript = currentStatus.profile }.Icon();
 
-            string typeName = null;
-            ItemResourceType[] weapons = null;
-            bool hasGuardOption = true;
-            switch (currentStatus.type)
-            {
-                case BarracksCategory.Soldier:
-                    typeName = DssRef.lang.BuildingType_SoldierBarracks;
-                    weapons = ConscriptDataLib.SoldierWeapons;
-                    break;
-                case BarracksCategory.Archer:
-                    typeName = DssRef.lang.BuildingType_ArcherBarracks;
-                    weapons = ConscriptDataLib.ArcherWeapons;
-                    break;
-                case BarracksCategory.Warmashine:
-                    typeName = DssRef.lang.BuildingType_WarmachineBarracks;
-                    weapons = ConscriptDataLib.WarmachineWeapons;
-                    break;
-                case BarracksCategory.Gun:
-                    typeName = DssRef.lang.BuildingType_GunBarracks;
-                    weapons = ConscriptDataLib.GunWeapons;
-                    break;
-                case BarracksCategory.Cannon:
-                    typeName = DssRef.lang.BuildingType_CannonBarracks;
-                    weapons = ConscriptDataLib.CannonWeapons;
-                    break;
-            }
+            //string typeName = null;
+            //ItemResourceType[] weapons = null;
+            //bool hasGuardOption = true;
+            //switch (currentStatus.type)
+            //{
+            //    case BarracksCategory.Soldier:
+            //        typeName = DssRef.lang.BuildingType_SoldierBarracks;
+            //        weapons = ConscriptDataLib.SoldierWeapons;
+            //        break;
+            //    case BarracksCategory.Archer:
+            //        typeName = DssRef.lang.BuildingType_ArcherBarracks;
+            //        weapons = ConscriptDataLib.ArcherWeapons;
+            //        break;
+            //    case BarracksCategory.Warmashine:
+            //        typeName = DssRef.lang.BuildingType_WarmachineBarracks;
+            //        weapons = ConscriptDataLib.WarmachineWeapons;
+            //        break;
+            //    case BarracksCategory.Gun:
+            //        typeName = DssRef.lang.BuildingType_GunBarracks;
+            //        weapons = ConscriptDataLib.GunWeapons;
+            //        break;
+            //    case BarracksCategory.Cannon:
+            //        typeName = DssRef.lang.BuildingType_CannonBarracks;
+            //        weapons = ConscriptDataLib.CannonWeapons;
+            //        break;
+            //}
 
             //HudLib.buildingMenuTitle(content, icon, typeName, currentStatus.idAndPosition, city.selectedConscript,
             //    city.conscriptBuildings.Count, () => { city.selectedConscript = -1; },
             //    (int next) => {
             //        city.selectedConscript = Bound.SetRollover(city.selectedConscript + next, 0, city.conscriptBuildings.Count - 1);
             //    });
-
+            BarracksCategoryLib.Properties(currentStatus.type, out _, out string typeName, out ItemResourceType[] weapons, out bool hasGuardOption);
 
             content.newParagraph();
 
@@ -867,15 +883,81 @@ namespace VikingEngine.Core.DSSWars.Conscript2
             }
         }
 
+        void listAllBarracks(RichBoxContent content, bool asFilter)
+        {
+            BarracksCategory first = asFilter ? 0 : BarracksCategory.Soldier;
+            for (BarracksCategory type = first; type < BarracksCategory.AnimalTrainer; type++)
+            {
+                BarracksCategoryLib.Properties(type, out SpriteName icon, out string typeName, out _, out _);
+                RichBoxContent buttonContent = new RichBoxContent();
+                buttonContent.Add(new RbImage(icon));
+                if (type != BarracksCategory.All)
+                {
+                    int capacity = city.buildingStructure.BarracksCapacity(type);
+                    buttonContent.Add(new RbSpace(0.5f));
+                    buttonContent.Add(new RbText(TextLib.LargeNumber(capacity)));
+                }
+
+                if (asFilter)
+                {
+                    content.Add(new ArtButton(type == player.conscriptSel.barracksFilter ? RbButtonStyle.FilterSelected : RbButtonStyle.Filter,
+                        buttonContent, new RbAction1Arg<BarracksCategory>((BarracksCategory selected) => { player.conscriptSel.barracksFilter = selected; }, type),
+                        new RbTooltip_Text(typeName)));
+                }
+                else
+                {
+                    content.Add(new ArtButton(type == player.conscriptSel.barracksFilter ? RbButtonStyle.SubTabSelected : RbButtonStyle.SubTabNotSelected,
+                        buttonContent, new RbAction1Arg<BarracksCategory>((BarracksCategory selected) => {
+                            player.conscriptSel.barracksFilter = selected;
+                            city.conscriptOrders.array[player.conscriptSel.selectedOrder].applyBarracks(selected); }, type),
+                        new RbTooltip_Text(typeName)));
+                }
+            }
+        }
+
         void listAllOrders(RichBoxContent content)
         {
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText("Add order") },
+                new RbAction(() =>
+                {
+                    ConscriptOrder order = new ConscriptOrder(player.conscriptSel.barracksFilter);
+                    player.conscriptSel.selectedOrder = city.conscriptOrders.Count;
+                    city.conscriptOrders.Add(order);
+                })));
 
+            content.newParagraph();
+            content.h2("Orders", HudLib.TitleColor_Head2);
+            if (city.conscriptOrders.Count == 0)
+            {
+                content.text(DssRef.lang.Hud_EmptyList, HudLib.InfoYellow_Light);
+            }
+            else
+            {
+                for (int i = 0; i < city.conscriptOrders.Count; i++)
+                {
+                    content.newLine();
+                    RichBoxContent buttonContent = new RichBoxContent();
+                    city.conscriptOrders[i].toHud(buttonContent);
+                    content.Add(new ArtButton(RbButtonStyle.ListItem, buttonContent,
+                        new RbAction1Arg<int>((int selected) =>
+                        {
+                            player.conscriptSel.selectedOrder = selected;
+                        }, i)));
+
+                    content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbImage(SpriteName.EditorRemoveCross) },
+                        new RbAction1Arg<int>((int selected) =>
+                        {
+                            city.conscriptOrders.RemoveAt(selected);
+                        }, i), new RbTooltip_Text(DssRef.lang.Hud_Delete)));
+                }
+            }
         }
 
         void listProgress(RichBoxContent content)
         {
             content.Add(new RbSeperationLine());
             content.h2("In progress", HudLib.TitleColor_Head2);
+           
             if (city.conscriptProcesses.Count == 0)
             {
                 //EMPTY
@@ -890,6 +972,25 @@ namespace VikingEngine.Core.DSSWars.Conscript2
                     content.space();
                     content.Add(new RbText(DssRef.lang.BuildingType_Barracks));
                 }
+                
+            }
+            else
+            {
+                content.text(DssRef.lang.HUD_ClickToCancel, HudLib.TitleColor_Action);
+
+                var processC = city.conscriptProcesses.counter();
+                while (processC.Next())
+                {
+                    content.newLine();
+                    RichBoxContent buttonContent = new RichBoxContent();
+                    processC.sel.toHud(buttonContent);
+                    content.Add(new ArtButton(RbButtonStyle.Secondary, buttonContent,
+                        new RbAction1Arg<int>((int selected)=> {
+                            ConscriptOrder.returnItems(city, processC.sel.inProgress);
+                            city.conscriptProcesses.RemoveAt(selected, false); 
+                        }, processC.CurrentIndex), null));
+                }
+
             }
         }
 

@@ -220,7 +220,7 @@ namespace VikingEngine.SteamWrapping
                     SteamFriends.ActivateGameOverlayToWebPage(url);
                 }
             }
-            _onUploadComplete(true, _onUploadCompleteTag);
+            _onUploadComplete?.Invoke(true, _onUploadCompleteTag);
         }
 
         public bool InWorkshopUploadProgress()

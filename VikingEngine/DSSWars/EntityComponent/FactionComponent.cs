@@ -63,6 +63,7 @@ namespace VikingEngine.DSSWars
             
             runList(ResourceLib.MovableCityResource_Misc);
             runList(ResourceLib.MovableCityResource_Metals);
+            runList(ResourceLib.MovableCityResource_Equipment);
             runList(ResourceLib.MovableCityResource_WeaponMelee);
             runList(ResourceLib.MovableCityResource_WeaponRanged);
             runList(ResourceLib.MovableCityResource_Armor);

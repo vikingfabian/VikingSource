@@ -2138,6 +2138,7 @@ namespace VikingEngine
                     add(SpriteName.WarsBuild_Economics, 2, 2);
                     add(SpriteName.WarsBuild_TingsHouse, 2, 2);
                     add(SpriteName.WarsBuild_WhiteSmith, 2, 2);
+                    add(SpriteName.WarsBuild_WaterWell, 2, 2);
                 }
 
 
@@ -2244,8 +2245,7 @@ namespace VikingEngine
                 addWithSizeDef(SpriteName.WarsTechOptionNo, currentIndex, WarsCheckSize, WarsCheckSize);
                 add(SpriteName.WarsTechChildArrow);
                 add(SpriteName.WarsTechNextArrow);
-       
-               
+
                 add(SpriteName.DssMapTextureSand);
                 add(SpriteName.DssMapTextureHardPan);
                 add(SpriteName.DssMapTextureFertile);
@@ -3119,6 +3119,20 @@ namespace VikingEngine
                     add(SpriteName.WarsIconWeight);
                     add(SpriteName.WarsIconTransportArrow);
                     add(SpriteName.WarsHudIconSummary);
+                    add(SpriteName.TechField_Casting);
+                    add(SpriteName.TechField_Build);
+                    add(SpriteName.TechField_Wood);
+                    add(SpriteName.TechField_Farm);
+                    add(SpriteName.TechField_MetalWork);
+                    add(SpriteName.TechField_Chemistry);
+                    add(SpriteName.TechScroll_Casting);
+                    add(SpriteName.TechScroll_Build);
+                    add(SpriteName.TechScroll_Wood);
+                    add(SpriteName.TechScroll_Farm);
+                    add(SpriteName.TechScroll_MetalWork);
+                    add(SpriteName.TechScroll_Chemistry);
+                    add(SpriteName.WarsHudIconBrowse);
+                    add(SpriteName.WarsHudIconListAll);
                 }
                 currentIndex = numTilesWidth * 106;
                 {

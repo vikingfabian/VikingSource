@@ -370,6 +370,10 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     return result;
                 }
+                if (find(ResourceLib.MovableCityResource_Equipment))
+                {
+                    return result;
+                }
                 if (find(ResourceLib.MovableCityResource_Misc))
                 {
                     return result;

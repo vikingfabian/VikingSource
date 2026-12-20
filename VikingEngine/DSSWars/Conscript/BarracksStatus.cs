@@ -350,13 +350,6 @@ namespace VikingEngine.DSSWars.Conscript
                     }
                     break;
 
-                //case ConscriptActiveStatus.CollectingMen:
-                //    {
-                //        collected = menCollected >= menCount;
-                //        var progress = string.Format(DssRef.lang.Language_CollectProgress, menCollected, menCount);
-                //        result = string.Format(DssRef.lang.Conscription_Status_CollectingMen, progress);
-                //    }
-                //    break;
             }
 
             return result;

@@ -71,7 +71,6 @@ namespace VikingEngine.DSSWars.GameObject
                                 break;
 
                             case ConscriptActiveStatus.CollectingEquipment:
-
                                 if (status.que == 0)
                                 {
                                     resetActive(ref status);

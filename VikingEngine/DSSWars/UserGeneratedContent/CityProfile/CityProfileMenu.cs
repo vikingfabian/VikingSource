@@ -5,6 +5,7 @@ using System.ComponentModel.Design;
 using System.Linq;
 using System.Xml.Linq;
 using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.Interface.MapObjMenu;
 using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.Core.DSSWars.Work;
 using VikingEngine.Core.DSSWars.XP.TechTree;
@@ -48,7 +49,8 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
             {
                 default:
                     content.h1("City Profile", HudLib.TitleColor_Head);
-                    content.newParagraph();
+                    
+                    content.newLine();
                     if (profiles.profiles.Count == 0)
                     {
                         content.text("No city profiles available.");
@@ -615,7 +617,7 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
                     {
                         buttonCont.Add(new RbImage(SpriteName.SteamIcon));
                     }
-                    buttonCont.Add(new RbImage(SpriteName.WarsHudIconOpen));
+                    buttonCont.Add(new RbImage(SpriteName.WarsHudIconCityProfile));
                     buttonCont.hspace();
                     if (profile.tag.tagToHud(buttonCont))
                     {
@@ -779,7 +781,8 @@ namespace VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile
 
         public static void ProfileOverviewDisplay(RichBoxContent content, CityProfile profile)
         {
-            content.h1("City profile", HudLib.TitleColor_Head);
+            content.h2(string.Format(DssRef.lang.Language_CatergoryDashUndercategory, "City profile", profile.name), HudLib.TitleColor_Head2);
+
             if (profile.workProfiles.HasValue())
             {
                 content.h2(DssRef.lang.MenuTab_Work, HudLib.TitleColor_Label);

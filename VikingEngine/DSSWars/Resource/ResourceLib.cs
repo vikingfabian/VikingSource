@@ -59,22 +59,13 @@ namespace VikingEngine.DSSWars.Resource
             ItemResourceType.Beer,
             ItemResourceType.CoolingFluid,
             ItemResourceType.Container,
-            ItemResourceType.Palisade,
-            ItemResourceType.Toolkit,
-            ItemResourceType.Wagon2Wheel,
-            ItemResourceType.Wagon4Wheel,
-            ItemResourceType.WagonClosed,
-            ItemResourceType.WagonIron,
-            ItemResourceType.WagonSteel,
-            ItemResourceType.BlackPowder,
-            ItemResourceType.GunPowder,
-            ItemResourceType.LedBullet,
-            ItemResourceType.TechScoll_Build,
-             ItemResourceType.TechScoll_Farm,
-             ItemResourceType.TechScoll_Casting,
-             ItemResourceType.TechScoll_MetalWork,
-             ItemResourceType.TechScoll_Wood,
-             ItemResourceType.TechScoll_Chemistry,
+       
+            ItemResourceType.TechScroll_Build,
+             ItemResourceType.TechScroll_Farm,
+             ItemResourceType.TechScroll_Casting,
+             ItemResourceType.TechScroll_MetalWork,
+             ItemResourceType.TechScroll_Wood,
+             ItemResourceType.TechScroll_Chemistry,
         };
         public static readonly ItemResourceType[] MovableCityResource_Metals =
        {
@@ -99,11 +90,28 @@ namespace VikingEngine.DSSWars.Resource
             ItemResourceType.Steel,
             ItemResourceType.Mithril,
         };
+        public static readonly ItemResourceType[] MovableCityResource_Equipment =
+        {
+            
+            ItemResourceType.Palisade,
+            ItemResourceType.Toolkit,
+            ItemResourceType.Wagon2Wheel,
+            ItemResourceType.Wagon4Wheel,
+            ItemResourceType.WagonClosed,
+            ItemResourceType.WagonIron,
+            ItemResourceType.WagonSteel,
+            ItemResourceType.BlackPowder,
+            ItemResourceType.GunPowder,
+            ItemResourceType.LedBullet,
+        };
         public static readonly ItemResourceType[] MovableCityResource_WeaponMelee =
        {
             ItemResourceType.SharpStick,
             ItemResourceType.BronzeSword,
             ItemResourceType.HandSpear,
+            ItemResourceType.Pike,
+            ItemResourceType.Halberd,
+            ItemResourceType.Lance,
 
             ItemResourceType.ShortSword,
             ItemResourceType.Sword,
@@ -210,7 +218,8 @@ namespace VikingEngine.DSSWars.Resource
             switch (group)
             {
                 default: return MovableCityResource_Misc;
-                case ResourceGroupType.Metals: return MovableCityResource_Metals; 
+                case ResourceGroupType.Metals: return MovableCityResource_Metals;
+                case ResourceGroupType.Equipment: return MovableCityResource_Equipment;
                 case ResourceGroupType.Animals: return MovableCityResource_Animals; 
                 case ResourceGroupType.Weapons: return MovableCityResource_WeaponMelee;
                 case ResourceGroupType.Projectile: return MovableCityResource_WeaponRanged;
@@ -724,6 +733,7 @@ namespace VikingEngine.DSSWars.Resource
     {
         Resources,
         Metals,
+        Equipment,
         Weapons,
         Projectile,
         Armor,

@@ -519,7 +519,7 @@ namespace VikingEngine
                 RemoveAt(nextItemIndex, removeLinked);
             }
 
-            if (index < 0 || index >= Count) return;
+            if (index < 0 || index >= SpottedLength) return;
 
             array[index].DeleteStruct();
             mostLeftFreePosition = lib.SmallestValue(mostLeftFreePosition, index);

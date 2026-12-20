@@ -656,11 +656,13 @@ namespace VikingEngine.DSSWars
             content.h1(DssRef.lang.Lobby_Category_Editor, HudLib.TitleColor_Head);
 
             content.newLine();
-            content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(new List<AbsRichBoxMember>() {
-                            new RbImage(SpriteName.WarsMapIcon, 0.9f),
-                            new RbSpace(),
-                            new RbText(DssRef.lang.Lobby_Editor_MapEditor) }),
-                new RbAction(mapIconEditor), null, !PlatformSettings.STEAM_DEMO));
+            //content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(new List<AbsRichBoxMember>() {
+            //                new RbImage(SpriteName.WarsMapIcon, 0.9f),
+            //                new RbSpace(),
+            //                new RbText(DssRef.lang.Lobby_Editor_MapEditor) }),
+            //    new RbAction(mapIconEditor), null, !PlatformSettings.STEAM_DEMO));
+            content.Button("Map editor - icon", new RbAction(mapIconEditor), null, true);
+            content.Button("Map editor - detail", new RbAction(startMapEditorDetail), null, true);
 
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(new List<AbsRichBoxMember>() {
@@ -1086,6 +1088,7 @@ namespace VikingEngine.DSSWars
            
             
             RichBoxContent content = new RichBoxContent();
+            content.text("Prototype version - the Ai players don't work!", HudLib.NotAvailableColor);
 #if DEBUG
 
             if (StartupSettings.CheatActive)
@@ -1095,9 +1098,9 @@ namespace VikingEngine.DSSWars
             content.Button("start", new RbAction(startGame), null, true);
             //content.Button("map editor", new RbAction(op), null, true);
             content.Button("map editor icon", new RbAction(mapIconEditor), null, true);
-            content.Button("map editor detail", new RbAction(startBattleLab), null, true);
+            content.Button("map editor detail", new RbAction(startMapEditorDetail), null, true);
 
-            content.Button("battle lab", new RbAction(startBattleLab), null, true);
+            content.Button("battle lab", new RbAction(startMapEditorDetail), null, true);
             content.Button("trial", new RbAction(startTrial), null, true);
             content.Button("crash reports", new RbAction(Ref.steam.downloadCrashReports), null, true);
             if (Ref.steam.isInitialized)
@@ -1466,7 +1469,7 @@ namespace VikingEngine.DSSWars
         //    new MapEditor_GeneratorScene();
         //}
 
-        void startBattleLab()
+        void startMapEditorDetail()
         {
             //mapBackgroundLoading?.Abort();
             new StartDetailEditor(mapBackgroundLoading);
@@ -1476,7 +1479,11 @@ namespace VikingEngine.DSSWars
             mapBackgroundLoading?.Abort();
             new StartBattleLab();
         }
-        
+        void startBattleLab()
+        {
+            mapBackgroundLoading?.Abort();
+            new StartBattleLab();
+        }
 
         void loadMod()
         {

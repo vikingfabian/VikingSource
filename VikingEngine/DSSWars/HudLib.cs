@@ -338,8 +338,8 @@ namespace VikingEngine.DSSWars
             content.Add(new ArtButton(RbButtonStyle.Primary,
                 new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconNext) }, new RbAction1Arg<int>(nextAction, 1, RbSoundType.Tab),
                 new RbTooltip_Text(DssRef.lang.Hud_Next), buildingCount > 1));
-            content.newLine();
-            content.Add(new RbText(id.ToString(), SecondaryTextColor));
+            //content.newLine();
+            //content.Add(new RbText(id.ToString(), SecondaryTextColor));
         }
 
         public static void blueprintButton(City city, LocalPlayer player, RichBoxContent content, CraftBlueprint blueprint, CraftBlueprint optionalBp = null, bool roomForAnotherButton = false)

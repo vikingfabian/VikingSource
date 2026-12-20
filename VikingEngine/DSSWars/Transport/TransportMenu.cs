@@ -59,8 +59,8 @@ namespace VikingEngine.Core.DSSWars.Transport
                 player.transportSel = new TransportMenuSelection(city.Pointer());
             }
 
-            capacityDisplay(city.LocalTransportCapacity, SpriteName.WarsBuild_Postal);
-            capacityDisplay(city.MerchantTransportCapacity, SpriteName.WarsBuild_Recruitment);
+            capacityDisplay(city.buildingStructure.LocalTransportCapacity, SpriteName.WarsBuild_Postal);
+            capacityDisplay(city.buildingStructure.MerchantTransportCapacity, SpriteName.WarsBuild_Recruitment);
 
             void capacityDisplay(int capacity, SpriteName icon)
             {
@@ -324,6 +324,11 @@ namespace VikingEngine.Core.DSSWars.Transport
                     case ResourceGroupType.Metals:
                         tabContent.Add(new RbImage(SpriteName.WarsResource_Iron));
                         break;
+
+                    case ResourceGroupType.Equipment:
+                        tabContent.Add(new RbImage(SpriteName.WarsResource_Toolkit));
+                        break;
+
                     case ResourceGroupType.Weapons:
                         tabContent.Add(new RbImage(SpriteName.WarsResource_Sword));
                         break;

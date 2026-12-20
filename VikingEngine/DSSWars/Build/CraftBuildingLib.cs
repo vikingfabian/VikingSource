@@ -5,6 +5,7 @@ using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Data.GameSetup;
+using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Resource;
 
@@ -342,7 +343,7 @@ namespace VikingEngine.DSSWars.Build
            1,
            new UseResource[]
            {
-               new UseResource(ItemResourceType.ServiceMen, GameObject.City.TransportCapacityPerBuilding),
+               new UseResource(ItemResourceType.ServiceMen, BuildingStructure.TransportCapacityPerBuilding),
                 new UseResource(ItemResourceType.Wood_G, 60),
            },
             TechFieldType.Build, XP.ExperienceLevel.Beginner_1
@@ -378,7 +379,7 @@ namespace VikingEngine.DSSWars.Build
             1,
             new UseResource[]
             {
-               new UseResource(ItemResourceType.ServiceMen, GameObject.City.TransportCapacityPerBuilding),
+               new UseResource(ItemResourceType.ServiceMen, BuildingStructure.TransportCapacityPerBuilding),
         new UseResource(ItemResourceType.Wood_G, 50),
         new UseResource(ItemResourceType.Brick, 40),
             },
@@ -404,7 +405,7 @@ namespace VikingEngine.DSSWars.Build
            1,
            new UseResource[]
            {
-               new UseResource(ItemResourceType.ServiceMen, GameObject.City.TransportCapacityPerBuilding),
+               new UseResource(ItemResourceType.ServiceMen, BuildingStructure.TransportCapacityPerBuilding),
             new UseResource(ItemResourceType.Iron_G, 10),
             new UseResource(ItemResourceType.Wood_G, 20),
             new UseResource(ItemResourceType.Brick, 40),

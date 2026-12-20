@@ -2566,6 +2566,22 @@ namespace VikingEngine
         //addWithSizeDef(SpriteName.WarsHudOptionYes, currentIndex, WarsCheckSize, WarsCheckSize);
         //addWithSizeDef(SpriteName.WarsHudOptionNo, currentIndex, WarsCheckSize, WarsCheckSize);
 
+        TechField_Casting,
+        TechField_Build,
+        TechField_Wood,
+        TechField_Farm,        
+        TechField_MetalWork,        
+        TechField_Chemistry,
+
+
+        TechScroll_Casting,
+        TechScroll_Build,
+        TechScroll_Wood,
+        TechScroll_Farm,
+        TechScroll_MetalWork,
+        TechScroll_Chemistry,
+
+
         WarsHudCheckYes,
         WarsHudCheckNo,
         WarsHudOptionYes,
@@ -2588,6 +2604,8 @@ namespace VikingEngine
         WarsHudIconHost,
         WarsHudIconPlayerCount,
         WarsHudIconBlockedPlayer,
+        WarsHudIconBrowse,
+        WarsHudIconListAll,
 
         WarsHudHeadBarPlayIcon,
         WarsHudHeadBarPauseIcon,
@@ -3107,6 +3125,7 @@ WarsHudIconSummary,
         WarsBuild_Economics,
         WarsBuild_TingsHouse,
         WarsBuild_WhiteSmith,
+        WarsBuild_WaterWell,
         WarsFlagType_LongBanner,
         WarsFlagType_Banner,
         WarsFlagType_SlimBanner,

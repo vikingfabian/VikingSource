@@ -123,11 +123,18 @@ namespace VikingEngine.DSSWars.Players.Profile
 
         public void read(System.IO.BinaryReader r)
         {
-            DssRef.storage.profileStorage.profiles[index] = new PlayerProfile(index, r);
+            try
+            {
+                DssRef.storage.profileStorage.profiles[index] = new PlayerProfile(index, r);
 #if DEBUG
-            if (DssRef.storage.profileStorage.profiles[index].StorageIndex < 0)
-                throw new Exception();
+                if (DssRef.storage.profileStorage.profiles[index].StorageIndex < 0)
+                    throw new Exception();
 #endif
+            }
+            catch
+            {
+                return;
+            }
         }
     }
 

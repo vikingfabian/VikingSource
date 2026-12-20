@@ -892,27 +892,27 @@ namespace VikingEngine.DSSWars
                     itemName = DssRef.lang.Resource_TypeName_Coin;
                     break;
 
-                case ItemResourceType.TechScoll_Build:
+                case ItemResourceType.TechScroll_Build:
                     itemIcon = SpriteName.WarsTechnology_Unlocked;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Build);
                     break;
-                case ItemResourceType.TechScoll_Casting:
+                case ItemResourceType.TechScroll_Casting:
                     itemIcon = SpriteName.WarsTechnology_Unlocked;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Casting);
                     break;
-                case ItemResourceType.TechScoll_Chemistry:
+                case ItemResourceType.TechScroll_Chemistry:
                     itemIcon = SpriteName.WarsTechnology_Unlocked;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Chemistry);
                     break;
-                case ItemResourceType.TechScoll_Farm:
+                case ItemResourceType.TechScroll_Farm:
                     itemIcon = SpriteName.WarsTechnology_Unlocked;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Farm);
                     break;
-                case ItemResourceType.TechScoll_MetalWork:
+                case ItemResourceType.TechScroll_MetalWork:
                     itemIcon = SpriteName.WarsTechnology_Unlocked;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_MetalWork);
                     break;
-                case ItemResourceType.TechScoll_Wood:
+                case ItemResourceType.TechScroll_Wood:
                     itemIcon = SpriteName.WarsTechnology_Unlocked;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Wood);
                     break;
@@ -1207,10 +1207,15 @@ namespace VikingEngine.DSSWars
                     groupIcon = SpriteName.WarsResource_Wood;
                     groupName = DssRef.lang.WarsResourceGroup_Resources;
                     break;
-                                   
+
                 case ResourceGroupType.Metals:
                     groupIcon = SpriteName.WarsResource_Iron;
                     groupName = DssRef.lang.WarsResourceGroup_Metal;
+                    break;
+
+                case ResourceGroupType.Equipment:
+                    groupIcon = SpriteName.WarsResource_Toolkit;
+                    groupName = ".Equipment";
                     break;
 
                 case ResourceGroupType.Weapons:

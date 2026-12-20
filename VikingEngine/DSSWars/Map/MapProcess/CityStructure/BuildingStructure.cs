@@ -518,6 +518,24 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                 default: return 0; // Return 0 for NUM_NONE or any other undefined type
             }
         }
+        public int getBarracksCount(BarracksCategory type)
+        {
+            switch (type)
+            {
+                case BarracksCategory.All:
+                    return AllBarracksCount();
+                case BarracksCategory.Soldier: return SoldierBarracks_count;
+                case BarracksCategory.Archer: return ArcherBarracks_count;
+                case BarracksCategory.Warmashine: return WarmachineBarracks_count;
+                case BarracksCategory.Gun: return GunBarracks_count;
+                case BarracksCategory.Cannon: return CannonBarracks_count;
+
+                case BarracksCategory.AnimalTrainer: return AnimalTrainer_count;
+                //case BuildAndExpandType.KnightsBarracks: return KnightsBarracks_count;
+
+                default: return 0; // Return 0 for NUM_NONE or any other undefined type
+            }
+        }
 
         public int AllBarracksCount()
         { 

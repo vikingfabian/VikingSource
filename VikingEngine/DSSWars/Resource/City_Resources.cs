@@ -86,6 +86,7 @@ namespace VikingEngine.DSSWars.GameObject
             
             runList(ResourceLib.MovableCityResource_Misc);
             runList(ResourceLib.MovableCityResource_Metals);
+            runList(ResourceLib.MovableCityResource_Equipment);
             runList(ResourceLib.MovableCityResource_WeaponMelee);
             runList(ResourceLib.MovableCityResource_WeaponRanged);
             runList(ResourceLib.MovableCityResource_Armor);
@@ -423,22 +424,22 @@ namespace VikingEngine.DSSWars.GameObject
         {
             switch (item.type)
             {
-                case ItemResourceType.TechScoll_Build:
+                case ItemResourceType.TechScroll_Build:
                     scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Build, item.amount, deliveredFromCity);
                     break;
-                case ItemResourceType.TechScoll_Casting:
+                case ItemResourceType.TechScroll_Casting:
                     scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Casting, item.amount, deliveredFromCity);
                     break;
-                case ItemResourceType.TechScoll_Chemistry:
+                case ItemResourceType.TechScroll_Chemistry:
                     scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Chemistry, item.amount, deliveredFromCity);
                     break;
-                case ItemResourceType.TechScoll_Farm:
+                case ItemResourceType.TechScroll_Farm:
                     scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Farm, item.amount, deliveredFromCity);
                     break;
-                case ItemResourceType.TechScoll_MetalWork:
+                case ItemResourceType.TechScroll_MetalWork:
                     scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.MetalWork, item.amount, deliveredFromCity);
                     break;
-                case ItemResourceType.TechScoll_Wood:
+                case ItemResourceType.TechScroll_Wood:
                     scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Wood, item.amount, deliveredFromCity);
                     break;
 

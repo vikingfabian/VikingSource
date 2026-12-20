@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Resource;
@@ -148,7 +149,7 @@ namespace VikingEngine.DSSWars.Build
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Small);
 
             new BuildOption(BuildAndExpandType.LocalTransport, TerrainMainType.Building, (int)TerrainBuildingType.LocalTransport, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_Postal, DssRef.todoLang.Local_Transport, string.Format( DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Local_Transport, GameObject.City.TransportCapacityPerBuilding),
+                SpriteName.WarsBuild_Postal, DssRef.todoLang.Local_Transport, string.Format( DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Local_Transport, BuildingStructure.TransportCapacityPerBuilding),
                 CraftBuildingLib.LocalTransport, TechNodeType.Delivery, true,
                 BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.NUM_NONE,
                  MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
@@ -166,7 +167,7 @@ namespace VikingEngine.DSSWars.Build
             //    MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
             new BuildOption(BuildAndExpandType.MerchantTransport, TerrainMainType.Building, (int)TerrainBuildingType.MerchantTransport, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_Recruitment, DssRef.todoLang.Merchant_Transport, string.Format(DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Merchant_Transport, GameObject.City.TransportCapacityPerBuilding),
+                SpriteName.WarsBuild_Recruitment, DssRef.todoLang.Merchant_Transport, string.Format(DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Merchant_Transport, BuildingStructure.TransportCapacityPerBuilding),
                 CraftBuildingLib.MerchantTransport, TechNodeType.Delivery, true,
                 BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
@@ -184,7 +185,7 @@ namespace VikingEngine.DSSWars.Build
             //    MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
             new BuildOption(BuildAndExpandType.ArmedTransport, TerrainMainType.Building, (int)TerrainBuildingType.ArmedTransport, BuildingGroundRequirement.BuildLight,
-                SpriteName.WarsBuild_GoldDeliver, DssRef.todoLang.Armed_Transport, string.Format(DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Armed_Transport, GameObject.City.TransportCapacityPerBuilding),
+                SpriteName.WarsBuild_GoldDeliver, DssRef.todoLang.Armed_Transport, string.Format(DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Armed_Transport, BuildingStructure.TransportCapacityPerBuilding),
                 CraftBuildingLib.ArmedTransport, TechNodeType.Delivery, true,
                 BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.Military,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
@@ -501,7 +502,7 @@ namespace VikingEngine.DSSWars.Build
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
             new BuildOption(BuildAndExpandType.WaterWell, TerrainMainType.Mine, (int)TerrainMineType.WaterWell, BuildingGroundRequirement.BuildMedium,
-                SpriteName.MissingImage, DssRef.todoLang.BuildingType_WaterWell, null,
+                SpriteName.WarsBuild_WaterWell, DssRef.todoLang.BuildingType_WaterWell, null,
                 CraftBuildingLib.WaterWell, TechNodeType.NUM_NONE, true,
                 BuildCategoryTab.General, BuildFilterTag.Optimize, BuildFilterTag.Water, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.JustOne, DssConst.WorkTime_Building_Large);

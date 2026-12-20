@@ -76,16 +76,13 @@ namespace VikingEngine.DSSWars.Resource
                     content.newParagraph();
 
                     stockpile(player, ItemResourceType.Container);
-                    stockpile(player, ItemResourceType.Palisade);
-                    stockpile(player, ItemResourceType.Toolkit);
-                    stockpile(player, ItemResourceType.Wagon2Wheel);
-                    stockpile(player, ItemResourceType.Wagon4Wheel);
-                    stockpile(player, ItemResourceType.WagonClosed);
-                    stockpile(player, ItemResourceType.WagonIron);
-                    stockpile(player, ItemResourceType.WagonSteel);
-                    stockpile(player, ItemResourceType.BlackPowder);
-                    stockpile(player, ItemResourceType.GunPowder);
-                    stockpile(player, ItemResourceType.LedBullet);
+                    stockpile(player, ItemResourceType.TechScroll_Build);
+                    stockpile(player, ItemResourceType.TechScroll_Farm);
+                    stockpile(player, ItemResourceType.TechScroll_Casting);
+                    stockpile(player, ItemResourceType.TechScroll_MetalWork);
+                    stockpile(player, ItemResourceType.TechScroll_Wood);
+                    stockpile(player, ItemResourceType.TechScroll_Chemistry);
+
 
                     break;
 
@@ -116,6 +113,20 @@ namespace VikingEngine.DSSWars.Resource
                     stockpile(player, ItemResourceType.Mithril);
 
                     break;
+
+                case ResourceGroupType.Equipment:
+                    stockpile(player, ItemResourceType.Palisade);
+                    stockpile(player, ItemResourceType.Toolkit);
+                    stockpile(player, ItemResourceType.Wagon2Wheel);
+                    stockpile(player, ItemResourceType.Wagon4Wheel);
+                    stockpile(player, ItemResourceType.WagonClosed);
+                    stockpile(player, ItemResourceType.WagonIron);
+                    stockpile(player, ItemResourceType.WagonSteel);
+                    stockpile(player, ItemResourceType.BlackPowder);
+                    stockpile(player, ItemResourceType.GunPowder);
+                    stockpile(player, ItemResourceType.LedBullet);
+                    break;
+
                 case ResourceGroupType.Weapons:
                     //content.h2(DssRef.lang.Resource_Tab_Stockpile, HudLib.TitleColor_Head);
                     groupType = ResourceGroupType.Weapons;
