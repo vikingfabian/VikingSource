@@ -1,5 +1,7 @@
 
 Change log:
+* 
+
 
 * Testa tal till text kan ju alltså typ in English 
 

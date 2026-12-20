@@ -428,7 +428,7 @@ namespace VikingEngine.Engine
             }
 #endif
 
-            spriteBatch.Begin(SpriteSortMode.BackToFront, BlendState.AlphaBlend, null, null, null, null, renderList[layer].TransformMatrix);
+            spriteBatch.Begin(SpriteSortMode.BackToFront, BlendState.AlphaBlend, SamplerState.LinearClamp, null, null, null, renderList[layer].TransformMatrix);
 
             KeepDraw2D(layer);
 
@@ -437,7 +437,7 @@ namespace VikingEngine.Engine
 
         public void Draw2d(int layer, BlendState blendState)
         {
-            spriteBatch.Begin(SpriteSortMode.BackToFront, blendState, null, null, null, null, renderList[layer].TransformMatrix);
+            spriteBatch.Begin(SpriteSortMode.BackToFront, blendState, SamplerState.LinearClamp, null, null, null, renderList[layer].TransformMatrix);
 
             KeepDraw2D(layer);
 

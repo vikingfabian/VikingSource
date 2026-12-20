@@ -1575,7 +1575,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
                 case TerrainMineType.WaterWell:
                 case TerrainMineType.WaterNaturalSpring:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_water, 1, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_water, 1, wp, Map.MapData.MapTile1_1.ModelScale * 0.7f));
                     break;
                 case TerrainMineType.BogIron:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 3, wp, scale));

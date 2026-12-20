@@ -40,7 +40,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                 new RbText("Generalized research") }, city.GeneralizedResearchProperty, new RbTooltip_Text(".Will research the low level tech first")));
 
             content.newParagraph();
-            if (DssRef.state.GodPowers() || StartupSettings.EndlessResources)
+            //if (DssRef.state.GodPowers() || StartupSettings.EndlessResources)
             {
                 content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbText("+100 (Debug button)", HudLib.GodPower_Color) },
                     new RbAction3Arg<TechFieldType, int, TechnologyGainReason>(city.addTechPoints2, fieldTab, 100, TechnologyGainReason.WorkerLevel)));
