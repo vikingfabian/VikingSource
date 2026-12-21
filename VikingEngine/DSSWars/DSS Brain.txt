@@ -1,9 +1,6 @@
 
 Change log:
-* Shadow distance option
-
-
-* Testa tal till text kan ju alltså typ in English 
+* 
 
 x adjust "all facts"
 
@@ -125,6 +122,7 @@ Performance
 * Reduced the (RAM) memory size of resources
 * Map saves are done in a square pattern for higher compression
 * Shadow distance option
+* One core is dedicated to the detailed tiles generating
 
 (Vulkan)
 * DSS now runs on Vulkan, which is more performant and modern than OpenGL (Uygar "Agent" Yilmaz)

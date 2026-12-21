@@ -57,15 +57,14 @@ namespace VikingEngine.DSSWars.Map.MapLayer
             switch (Ref.gamesett.MapLoadingSpeed)
             {
                 case ThreeOptions.Low:
-                    MaxSychToRenderCount = 40;
+                    MaxSychToRenderCount = 200;
                     break;
                 default:
-                    MaxSychToRenderCount = 300;
+                    MaxSychToRenderCount = 500;
                     break;
                 case ThreeOptions.High:
-                    MaxSychToRenderCount = 800;
+                    MaxSychToRenderCount = 2000;
                     break;
-
             }
         }
 

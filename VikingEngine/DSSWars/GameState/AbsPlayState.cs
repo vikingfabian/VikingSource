@@ -120,6 +120,7 @@ namespace VikingEngine.DSSWars.GameState
         protected void startMapThreads()
         {
             new AsynchUpdateable_TryCatch(asynchMapGenerating, "DSS map gen", 57, System.Threading.ThreadPriority.Normal);
+            new AsynchUpdateable_TryCatch(asynchDetailLayerTiles, "DSS detail layer", 57, System.Threading.ThreadPriority.Normal);
             new AsynchUpdateable_TryCatch(asyncMapBorders, "DSS map borders update", 59, System.Threading.ThreadPriority.Lowest);
         }
 
@@ -295,12 +296,20 @@ namespace VikingEngine.DSSWars.GameState
 
                 culling.asynch_update(time);
                 async_transportCullingUpdate();
-                mapLayerNear.asynchUpdate();
+                //mapLayerNear.asynchUpdate();
                 mapLayerMid.unitsOnMap.asynchUpdate();
                 mapLayerFar.unitsOnMap.asynchUpdate();
 
                 DssRef.world.async_fog_update();
 
+            }
+            return exitThreads;
+        }
+        bool asynchDetailLayerTiles(int id, float time)
+        {
+            if (cutScene == null)
+            {   
+                mapLayerNear.asynchUpdate();
             }
             return exitThreads;
         }
