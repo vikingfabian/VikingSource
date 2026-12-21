@@ -93,7 +93,11 @@ sampler Sampler : register(s0) = sampler_state
 // along with some random values that affect its size and rotation.
 struct VertexShaderInput
 {
+#if SM6
+    int2 Corner : POSITION0;
+#else
     float2 Corner : POSITION0;
+#endif
     float3 Position : POSITION1;
     float3 Velocity : NORMAL0;
     float4 Random : COLOR0;
