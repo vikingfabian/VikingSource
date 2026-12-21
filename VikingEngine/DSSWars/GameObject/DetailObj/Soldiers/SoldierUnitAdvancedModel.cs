@@ -138,7 +138,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         protected void createShadow(AbsSoldierUnit soldier)
         {
-            if (!Ref.gamesett.modelShadow)
+            if (!Ref.gamesett.renderShadows)
             {
                 shadowPlane = new Graphics.Mesh(LoadedMesh.plane, soldier.position,
                      soldier.soldierData.ShadowModelScale(), Graphics.TextureEffectType.Flat,

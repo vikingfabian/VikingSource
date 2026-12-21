@@ -360,7 +360,7 @@ namespace VikingEngine.DSSWars
         public static int WorkXpToLevel_Squared = WorkXpToLevel * WorkXpToLevel;
         public static int WorkLevel_Expert = WorkXpToLevel * 2;
         public static int WorkLevel_Master = WorkXpToLevel * 3;
-        public static byte DefaultWorkXpGain = 3;
+        public static byte DefaultWorkXpGain = 2;
         public static float XpLevelWorkTimePercReduction = 0.1f;
 
         //public static int WorkQueue_Start = 3;
@@ -370,9 +370,9 @@ namespace VikingEngine.DSSWars
         public static int Logistics1FoodStorage = 300;
         public static int Logistics2_PopulationRequirement = 1200;
 
-        public static int TechnologyGain_GoodRelation_PerMin = 1;
-        public static int TechnologyGain_AllyRelation_PerMin = 2;
-        public static int TechnologyGain_CitySpread = 4;
+        //public static int TechnologyGain_GoodRelation_PerMin = 1;
+        //public static int TechnologyGain_AllyRelation_PerMin = 2;
+        //public static int TechnologyGain_CitySpread = 4;
         public static int TechnologyGain_AnyLevelUp = 2;
         public static int TechnologyGain_MasterLevelUp = 20;
         public static int TechnologyGain_ResearchCenter = 2;

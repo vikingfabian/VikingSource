@@ -228,7 +228,7 @@ namespace VikingEngine.DSSWars.Resource
 
         public static readonly CraftBlueprint TechScroll = new CraftBlueprint(
            CraftResultType.Resource,
-           (int)ItemResourceType.TechScroll_Build,
+           (int)ItemResourceType.TechScroll,
            1,
            new UseResource[]
            {
@@ -241,7 +241,7 @@ namespace VikingEngine.DSSWars.Resource
        );
         public static readonly CraftBlueprint BookPrint = new CraftBlueprint(
             CraftResultType.Resource,
-            (int)ItemResourceType.TechScroll_Build,
+            (int)ItemResourceType.TechScroll,
             10,
             new UseResource[]
             {

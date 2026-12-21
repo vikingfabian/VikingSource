@@ -945,14 +945,14 @@ namespace VikingEngine.DSSWars.Players
                 //    }
                 //    break;
 
-                case SelectTileResult.ResearchCenter:
-                case SelectTileResult.BookPress:
-                    {
-                        player.cityTab = MenuTab.Progress;
-                        player.progressSubTab = ProgressSubTab.Research;
-                        selectedSubTile.city.selectedResearchBuilding = selectedSubTile.city.ResearchIxFromSubTile(selectedSubTile.subTilePos);
-                    }
-                    break;
+                //case SelectTileResult.ResearchCenter:
+                //case SelectTileResult.BookPress:
+                //    {
+                //        player.cityTab = MenuTab.Progress;
+                //        player.progressSubTab = ProgressSubTab.Research;
+                //        selectedSubTile.city.selectedResearchBuilding = selectedSubTile.city.ResearchIxFromSubTile(selectedSubTile.subTilePos);
+                //    }
+                //    break;
 
                 case SelectTileResult.CessPit:
                     {

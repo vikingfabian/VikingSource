@@ -60,7 +60,9 @@ namespace VikingEngine
         public InputMap controllerMap;
         public InputMap keyboardMap;
         public bool ModelLightShaderEffect = true;
-        public bool modelShadow = true;
+
+        public float shadowDistancePerc = 0.3f;
+        public bool renderShadows = true;
 
         public ThreeOptions farViewDistance = ThreeOptions.High;
         public bool fadeMapLayers = true;
@@ -173,7 +175,7 @@ namespace VikingEngine
             w.Write(lowLatencyGarbageCollecting);
 
             w.Write((byte)shadowResolution);
-            w.Write(modelShadow);
+            w.Write(renderShadows);
             w.Write(waterFoam);
             w.Write(modelBrightness);
 
@@ -285,7 +287,7 @@ namespace VikingEngine
             if (version >= 25)
             {
                 shadowResolution = (ShadowResolution)r.ReadByte();
-                modelShadow = r.ReadBoolean();
+                renderShadows = r.ReadBoolean();
                 waterFoam = r.ReadBoolean();
                 modelBrightness = r.ReadSingle();
             }
@@ -528,11 +530,21 @@ namespace VikingEngine
         {
             if (set)
             {
-                modelShadow = val;
+                renderShadows = val;
                 settingsHasChanged = true;
             }
 
-            return modelShadow;
+            return renderShadows;
+        }
+
+        public int ShadowDistProperty(object tag, bool set, int value)
+        {
+            if (set)
+            {
+               shadowDistancePerc = conv.FromPercentage(value);
+                settingsHasChanged = true;
+            }
+            return conv.ToPercentage(shadowDistancePerc);
         }
 
         public bool waterFoamProperty(object tag, bool set, bool val)
@@ -1005,8 +1017,16 @@ namespace VikingEngine
             content.space();
             content.Add(new RbImage(SpriteName.MenuIconPerformanceHot));
 
-            if (modelShadow)
+            if (renderShadows)
             {
+                content.newLine();
+                HudLib.Label(content, ".Shadow distance"); content.space();
+                content.Add(new RbImage(SpriteName.MenuIconPerformanceCold));
+                content.hspace();
+                RbDragButton.RbDragButtonGroup(content, new List<float> { 10 }, new DragButtonSettings(0, 100, 1),
+                    Ref.gamesett.ShadowDistProperty, false);
+                content.Add(new RbImage(SpriteName.MenuIconPerformanceHot));
+
                 DropDownBuilder shadowMapSizeDropDown = new DropDownBuilder("shadow map sz");
                 {
                     for (ShadowResolution resolution = 0; resolution < ShadowResolution.NUM; resolution++)

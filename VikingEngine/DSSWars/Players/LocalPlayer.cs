@@ -127,7 +127,7 @@ namespace VikingEngine.DSSWars.Players
         public ItemResourceType mixTabItem = ItemResourceType.NONE;
         public BuildCategoryTab buildCategoryTab = 0;
         public BuildFilterTag buildFilterTag = 0;
-        public XP.TechnologyTreeType selectedTech = 0;
+        //public XP.TechnologyTreeType selectedTech = 0;
 
         public DeliveryStatus menDeliveryCopy, itemDeliveryCopy, goldDeliveryCopy;
         public BarracksStatus soldierConscriptCopy, archerConscriptCopy, warmachineConscriptCopy, knightConscriptCopy, gunConscriptCopy, cannonConscriptCopy;

@@ -139,15 +139,15 @@ namespace VikingEngine.DSSWars.Players
                                                 selectTileResult = SelectTileResult.Conscript;
                                                 break;
 
-                                            case TerrainBuildingType.School:
-                                                selectTileResult = SelectTileResult.School;
-                                                break;
-                                            case TerrainBuildingType.ResearchCenter:
-                                                selectTileResult = SelectTileResult.ResearchCenter;
-                                                break;
-                                            case TerrainBuildingType.BookPress:
-                                                selectTileResult = SelectTileResult.BookPress;
-                                                break;
+                                            //case TerrainBuildingType.School:
+                                            //    selectTileResult = SelectTileResult.School;
+                                            //    break;
+                                            //case TerrainBuildingType.ResearchCenter:
+                                            //    selectTileResult = SelectTileResult.ResearchCenter;
+                                            //    break;
+                                            //case TerrainBuildingType.BookPress:
+                                            //    selectTileResult = SelectTileResult.BookPress;
+                                            //    break;
 
                                             case TerrainBuildingType.Cesspit:
                                                 selectTileResult = SelectTileResult.CessPit;
@@ -425,9 +425,9 @@ namespace VikingEngine.DSSWars.Players
         Recruitment,
         GoldDeliver,
         Conscript,
-        School,
-        ResearchCenter,
-        BookPress,
+        //School,
+        //ResearchCenter,
+        //BookPress,
         Wall,
         CessPit,
         //Resources,

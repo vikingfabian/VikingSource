@@ -85,159 +85,35 @@ namespace VikingEngine.DSSWars.XP
 
         public void technologyHud(RichBoxContent content, Faction faction)
         {
-            /*
-            bool cityView;
-            TechnologyTemplate technology;
-            //int unlockValue; //cityView ? TechnologyTemplate.Unlocked : 1;
-            if (city != null)
-            {
-                technology = city.technology;
-                cityView = true;
-                //unlockValue = TechnologyTemplate.Unlocked;
-            }
-            else
-            {
-                if (faction == null)
-                {
-                    return;
-                }
-                technology = faction.technology;
-                cityView = false;
-                //unlockValue = 1;
-            }
-
-            var advBuildingFields = new List<WorkExperienceType>
-            {
-                WorkExperienceType.HouseBuilding,
-                WorkExperienceType.StoneCutter,
-            };
-            var advFarmingFields = new List<WorkExperienceType>
-            {
-                WorkExperienceType.Farm,
-                WorkExperienceType.AnimalCare,
-            };
-            var advCastingFields = new List<WorkExperienceType>
-            {
-                WorkExperienceType.Smelting,
-                WorkExperienceType.CastMetal,
-            };
-            var ironSteelFields = new List<WorkExperienceType>
-            {
-                WorkExperienceType.Mining,
-                WorkExperienceType.CraftMetal,
-            };
-            var catapultFields = new List<WorkExperienceType>
-            {
-                WorkExperienceType.WoodWork,
-                WorkExperienceType.Fletcher,
-            };
-
-            var gunPowderFields = new List<WorkExperienceType>
-            {
-                WorkExperienceType.CraftFuel,
-                WorkExperienceType.Chemistry,
-            };
-
-
-
-            Unlocks advBuildingUnlock = new Unlocks(); advBuildingUnlock.UnlockAdvancedBuilding();
-            tech( TechnologyTreeType.advancedBuilding,technology.advancedBuilding.points, XpLib.Unlock.AdvancedBuildingUnlock, SpriteName.WarsBuild_Nobelhouse, DssRef.lang.Technology_AdvancedBuildings, advBuildingUnlock, advBuildingFields);
-
-            content.newParagraph();
-            Unlocks advFarmUnlock = new Unlocks(); advFarmUnlock.UnlockAdvancedFarming();
-            tech( TechnologyTreeType.advancedFarming,technology.advancedFarming.points, XpLib.Unlock.AdvancedFarmingUnlock, SpriteName.WarsWorkFarm, DssRef.lang.Technology_AdvancedFarming, advFarmUnlock, advFarmingFields);
-
-            content.newParagraph();
-            Unlocks advCastingUnlock = new Unlocks(); advCastingUnlock.UnlockAdvancedCasting();
-            tech( TechnologyTreeType.advancedCasting,technology.advancedCasting.points, XpLib.Unlock.AdvancedCastingUnlock, SpriteName.WarsResource_IronManCannon, DssRef.lang.Technology_AdvancedCasting, advCastingUnlock, advCastingFields);
-
-            content.newParagraph();
-            Unlocks ironUnlock = new Unlocks(); ironUnlock.UnlockIron();
-            tech( TechnologyTreeType.iron ,technology.iron.points, XpLib.Unlock.IronUnlock, SpriteName.WarsResource_Iron, TextLib.LargeFirstLetter( DssRef.lang.Resource_TypeName_Iron), ironUnlock, ironSteelFields);
-
-            Unlocks steelUnlock = new Unlocks(); steelUnlock.UnlockSteel();
-            tech(TechnologyTreeType.steel, technology.steel.points, XpLib.Unlock.SteelUnlock, SpriteName.WarsResource_Steel, DssRef.lang.Resource_TypeName_Steel, steelUnlock, ironSteelFields);
-
-            content.newParagraph();
-            Unlocks catapultUnlock = new Unlocks(); catapultUnlock.UnlockCatapult();
-            tech(TechnologyTreeType.catapult, technology.catapult.points, XpLib.Unlock.CatapultUnlock, SpriteName.WarsResource_Catapult, DssRef.lang.Resource_TypeName_Catapult, catapultUnlock, catapultFields);
-
-            content.newParagraph();
-            Unlocks blackpowUnlock = new Unlocks(); blackpowUnlock.UnlockBlackPowder();
-            tech(TechnologyTreeType.blackPowder, technology.blackPowder.points, XpLib.Unlock.BlackPowderUnlock, SpriteName.WarsResource_BronzeRifle, DssRef.lang.Resource_TypeName_BlackPowder, blackpowUnlock, gunPowderFields);
-
-            Unlocks gunpowUnlock = new Unlocks(); gunpowUnlock.UnlockGunPowder();
-            tech(TechnologyTreeType.gunPowder, technology.gunPowder.points, XpLib.Unlock.GunPowderUnlock, SpriteName.WarsResource_IronRifle, DssRef.lang.Resource_TypeName_GunPowder, gunpowUnlock, gunPowderFields);
-            */
+          
 
             content.newParagraph();
             content.h2(DssRef.lang.Technology_GainTitle, HudLib.TitleColor_Label);
+           
             content.newLine();
             {
                 HudLib.BulletPoint(content);
-                content.Add(new RbImage(SpriteName.WarsRelationGood));
-                content.Add(new RbText($"{DssRef.lang.Diplomacy_RelationType_Good}: {string.Format(DssRef.lang.Hud_PointsPerMinute, TextLib.PlusMinus(DssConst.TechnologyGain_GoodRelation_PerMin))}"));
-                content.space();
+                
+                content.Add(new RbImage(SpriteName.TechScroll_Build));
+                content.hspace();
+                content.Add(new RbText($"Recieving a {DssRef.todoLang.Resource_TypeName_TechScroll} from a city with a more developed tech tree: {TextLib.PlusMinus(DssConst.ScrollTransferePoints)}"));
+                //content.space();
 
-                HudLib.InfoButton(content, new RbTooltip(tip)); //new RbAction(() =>
+                //HudLib.InfoButton(content, new RbTooltip(tip));
+
+                //void tip(RichBoxContent content, object tag)
                 //{
-                //    RichBoxContent content = new RichBoxContent();
-                //    var info = new RbText(string.Format(DssRef.lang.Technology_GainByNeigborRelation, DssRef.lang.Diplomacy_RelationType_Good,
-                //        string.Format(DssRef.lang.Hud_PointsPerMinute, TextLib.PlusMinus(DssConst.TechnologyGain_GoodRelation_PerMin))));
+                //    var info = new RbText(string.Format(DssRef.lang.Technology_ForEachLevelUp, TextLib.PlusMinus(DssConst.TechnologyGain_AnyLevelUp)));
                 //    info.overrideColor = HudLib.InfoYellow_Light;
                 //    content.Add(info);
-
-                //    player.hud.tooltip.create(player, content, true);
-                //}));
-
-                void tip(RichBoxContent content, object tag)
-                {
-                    var info = new RbText(string.Format(DssRef.lang.Technology_GainByNeigborRelation, DssRef.lang.Diplomacy_RelationType_Good,
-                       string.Format(DssRef.lang.Hud_PointsPerMinute, TextLib.PlusMinus(DssConst.TechnologyGain_GoodRelation_PerMin))));
-                    info.overrideColor = HudLib.InfoYellow_Light;
-                    content.Add(info);
-                }
-            }
-
-            content.newLine();
-            {
-                HudLib.BulletPoint(content);
-                content.Add(new RbImage(SpriteName.WarsRelationAlly));
-                content.Add(new RbText($"{DssRef.lang.Diplomacy_RelationType_Ally}: {string.Format(DssRef.lang.Hud_PointsPerMinute, TextLib.PlusMinus(DssConst.TechnologyGain_AllyRelation_PerMin))}"));
-                content.space();
-
-                HudLib.InfoButton(content, new RbTooltip(tip));
-
-                void tip(RichBoxContent content, object tag)
-                {
-                    var info = new RbText(string.Format(DssRef.lang.Technology_GainByNeigborRelation, DssRef.lang.Diplomacy_RelationType_Ally,
-                     string.Format(DssRef.lang.Hud_PointsPerMinute, TextLib.PlusMinus(DssConst.TechnologyGain_AllyRelation_PerMin))));
-                    info.overrideColor = HudLib.InfoYellow_Light;
-                    content.Add(info);
-                }
-            }
-            content.newLine();
-            {
-                HudLib.BulletPoint(content);
-                content.Add(new RbImage(SpriteName.WarsCityHall));
-                content.Add(new RbText($"{DssRef.lang.UnitType_City}: {string.Format(DssRef.lang.Hud_PointsPerMinute, TextLib.PlusMinus(DssConst.TechnologyGain_CitySpread))}"));
-                content.space();
-
-                HudLib.InfoButton(content, new RbTooltip(tip));
-
-                void tip(RichBoxContent content, object tag)
-                {
-                    var info = new RbText(string.Format(DssRef.lang.Technology_CitySpread,
-                    string.Format(DssRef.lang.Hud_PointsPerMinute, TextLib.PlusMinus(DssConst.TechnologyGain_CitySpread))));
-                    info.overrideColor = HudLib.InfoYellow_Light;
-                    content.Add(info);
-                }
+                //}
             }
 
             content.newLine();
             {
                 HudLib.BulletPoint(content);
                 content.Add(new RbImage(LangLib.ExperienceLevelIcon(ExperienceLevel.Practitioner_2)));
+                content.hspace();
                 content.Add(new RbText($"{DssRef.lang.Technology_LevelUp}: {TextLib.PlusMinus(DssConst.TechnologyGain_AnyLevelUp)}"));
                 content.space();
                 
@@ -255,7 +131,26 @@ namespace VikingEngine.DSSWars.XP
             {
                 HudLib.BulletPoint(content);
                 content.Add(new RbImage(LangLib.ExperienceLevelIcon(ExperienceLevel.Master_4)));
+                content.hspace();
                 content.Add(new RbText($"{DssRef.lang.ExperienceLevel_4}: {TextLib.PlusMinus(DssConst.TechnologyGain_MasterLevelUp)}"));
+                content.space();
+
+                HudLib.InfoButton(content, new RbTooltip(tip));
+
+                void tip(RichBoxContent content, object tag)
+                {
+                    var info = new RbText(string.Format(DssRef.lang.Technology_ForEachMaster, DssRef.lang.ResourceType_Workers, DssRef.lang.ExperienceLevel_4, TextLib.PlusMinus(DssConst.TechnologyGain_MasterLevelUp)));
+                    info.overrideColor = HudLib.InfoYellow_Light;
+                    content.Add(info);
+                }
+            }
+
+            content.newLine();
+            {
+                HudLib.BulletPoint(content);
+                content.Add(new RbImage(SpriteName.WarsBuild_ResearchCenter));
+                content.hspace();
+                content.Add(new RbText($"Level up in the focused tech, per {DssRef.lang.BuildingType_ReseachCenter}: {TextLib.PlusMinus(DssConst.TechnologyGain_ResearchCenter)}"));
                 content.space();
 
                 HudLib.InfoButton(content, new RbTooltip(tip));

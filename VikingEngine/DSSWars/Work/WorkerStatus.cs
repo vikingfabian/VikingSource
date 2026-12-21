@@ -30,10 +30,6 @@ namespace VikingEngine.DSSWars.Work
     {
         static readonly IntervalF EnergyBounds = new IntervalF(DssConst.Worker_Starvation, DssConst.Worker_MaxEnergy);
 
-        
-        //public TechFieldType xpType1, xpType2, xpType3;
-        ////5 levels, using 50xp each
-        //public byte xp1, xp2, xp3;
         public byte workBonus;
 
         public WorkType work;
@@ -242,11 +238,6 @@ namespace VikingEngine.DSSWars.Work
 
         int farmGrowthMultiplier(int terrainAmount, City city/*, bool upgraded*/)
         {
-            //terrainAmount *= 5;
-            //if (upgraded)
-            //{
-            //    terrainAmount *= 2;
-            //}
 
             if (city.cityCulture == CityCulture.FertileGround)
             {
@@ -259,103 +250,6 @@ namespace VikingEngine.DSSWars.Work
         //void addCraftResult(City city, CraftBlueprint blueprint, bool visualUnit, out bool alwaysNeedMore)
         //{
         //    alwaysNeedMore = false;
-
-        //    blueprint.craftItemResult(out int amount1, out ItemResourceType item1, out int amount2, out ItemResourceType item2);
-
-        //    void result(int add, ItemResourceType item)
-        //    {
-        //        if (add > 0)
-        //        {
-        //            switch (item)
-        //            {
-        //                case ItemResourceType.Food_G:
-        //                    city.foodProduction.add(add);
-        //                    break;
-
-        //                case ItemResourceType.Fuel_G:
-        //                case ItemResourceType.Coal:
-        //                    item = ItemResourceType.Fuel_G;
-        //                    if (city.Culture == CityCulture.PitMasters)
-        //                    {
-        //                        add *= 2;
-        //                    }
-        //                    break;
-
-
-        //                case ItemResourceType.Iron_G:
-        //                case ItemResourceType.Copper:
-        //                case ItemResourceType.Tin:
-        //                case ItemResourceType.Lead:
-        //                case ItemResourceType.Silver:
-        //                case ItemResourceType.RawMithril:
-        //                    if (city.Culture == CityCulture.Smelters)
-        //                    {
-        //                        add *= 2;
-        //                    }
-        //                    break;
-        //                case ItemResourceType.Beer:
-        //                    if (city.Culture == CityCulture.Brewmaster)
-        //                    {
-        //                        add += add / 2;
-        //                    }
-        //                    break;
-
-        //                case ItemResourceType.PaddedArmor:
-        //                case ItemResourceType.HeavyPaddedArmor:
-        //                    if (city.Culture == CityCulture.Weavers)
-        //                    {
-        //                        add += 1;
-        //                    }
-        //                    break;
-
-        //                case ItemResourceType.IronArmor:
-        //                case ItemResourceType.HeavyIronArmor:
-        //                case ItemResourceType.LightPlateArmor:
-        //                case ItemResourceType.FullPlateArmor:
-        //                    if (city.Culture == CityCulture.Armorsmith)
-        //                    {
-        //                        add += 1;
-        //                    }
-        //                    break;
-        //                case ItemResourceType.Bronze:
-        //                case ItemResourceType.BronzeSword:
-
-        //                    if (city.Culture == CityCulture.BronzeCasters)
-        //                    {
-        //                        add *= 2;
-        //                    }
-        //                    break;
-
-        //                case ItemResourceType.BronzeArmor:
-        //                    if (city.Culture == CityCulture.Armorsmith ||
-        //                        city.Culture == CityCulture.BronzeCasters)
-        //                    {
-        //                        add += 1;
-        //                    }
-        //                    break;
-
-        //                case ItemResourceType.Gold:
-        //                case ItemResourceType.CopperCoin:
-        //                case ItemResourceType.BronzeCoin:
-        //                case ItemResourceType.SilverCoin:
-        //                case ItemResourceType.ElfCoin:
-        //                    alwaysNeedMore = true;
-        //                    break;
-
-        //                case ItemResourceType.TwoHandSword:
-        //                    lib.DoNothing();
-        //                    break;
-        //            }
-
-        //            city.AddGroupedResource(item, add);
-        //            if (visualUnit)
-        //            {
-        //                new ResourceEffect(item, add, VectorExt.AddY(WP.SubtileToWorldPosXZgroundY_Centered(subTileEnd), 0.08f), ResourceEffectType.Add);
-        //            }
-        //        }
-        //    }                
-
-        //}
 
         void breedingRndResult(City city, out bool upgrade, out bool downgrade)
         {
@@ -444,13 +338,6 @@ namespace VikingEngine.DSSWars.Work
                         {
                             switch (workitem)
                             {
-                                //case ItemResourceType.CopperCoin:
-                                //case ItemResourceType.BronzeCoin:
-                                //case ItemResourceType.SilverCoin:
-                                //case ItemResourceType.ElfCoin:
-                                //    alwaysNeedMore = true;
-                                //    break;
-
                                 case ItemResourceType.SlaughterHen:
                                 case ItemResourceType.SlaughterPig:
                                 case ItemResourceType.SlaughterOxen:
@@ -546,12 +433,8 @@ namespace VikingEngine.DSSWars.Work
                             {
                                 switch (item)
                                 {
-                                    //case ItemResourceType.Food_G:
-                                    //    city.foodProduction.add(add);
-                                    //    break;
-
+                                    
                                     case ItemResourceType.Fuel_G:
-                                    //case ItemResourceType.Coal:
                                         item = ItemResourceType.Fuel_G;
                                         if (city.cityCulture == CityCulture.PitMasters)
                                         {
@@ -620,10 +503,6 @@ namespace VikingEngine.DSSWars.Work
                                         break;
 
                                     case ItemResourceType.Gold:
-                                    //case ItemResourceType.CopperCoin:
-                                    //case ItemResourceType.BronzeCoin:
-                                    //case ItemResourceType.SilverCoin:
-                                    //case ItemResourceType.ElfCoin:
                                         alwaysNeedMore = true;
                                         break;
 
@@ -643,6 +522,10 @@ namespace VikingEngine.DSSWars.Work
                                         {
                                             add += 1;
                                         }
+                                        break;
+
+                                    case ItemResourceType.TechScroll:
+                                        item = (ItemResourceType)((int)ItemResourceType.TechScroll_Build + city.techFocus);
                                         break;
 
                                     case ItemResourceType.Wagon2Wheel:
@@ -763,7 +646,7 @@ namespace VikingEngine.DSSWars.Work
                                     ItemResourceType.Wheat,
                                     //subTile.terrainQuality,
                                     //Convert.ToInt32(processTimeLengthSec),
-                                    farmGrowthMultiplier(DssConst.WheatFoodAmount, city/*, foilType == TerrainSubFarmType.WheatFarmUpgraded*/));
+                                    farmGrowthMultiplier(DssConst.WheatFoodAmount, city));
 
                             subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
 
@@ -775,9 +658,7 @@ namespace VikingEngine.DSSWars.Work
 
                             carry = new Resource.ItemResource(
                                     ItemResourceType.Linen,
-                                    //subTile.terrainQuality,
-                                    //Convert.ToInt32(processTimeLengthSec),
-                                    farmGrowthMultiplier(DssConst.LinenHarvestAmount, city/*, foilType == TerrainSubFarmType.LinenFarmUpgraded*/));
+                                    farmGrowthMultiplier(DssConst.LinenHarvestAmount, city));
 
                             subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
                             //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
@@ -791,7 +672,7 @@ namespace VikingEngine.DSSWars.Work
                                     ItemResourceType.Rapeseed,
                                     //subTile.terrainQuality,
                                     //Convert.ToInt32(processTimeLengthSec),
-                                    farmGrowthMultiplier(DssConst.RapeSeedFuelAmount, city/*, foilType == TerrainSubFarmType.RapeSeedFarmUpgraded*/));
+                                    farmGrowthMultiplier(DssConst.RapeSeedFuelAmount, city));
 
                             subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
                             //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
@@ -806,7 +687,7 @@ namespace VikingEngine.DSSWars.Work
                                     ItemResourceType.Hemp,
                                     //subTile.terrainQuality,
                                     //Convert.ToInt32(processTimeLengthSec),
-                                    farmGrowthMultiplier(DssConst.HempLinenAndFuelAmount, city/*, foilType == TerrainSubFarmType.HempFarmUpgraded*/));
+                                    farmGrowthMultiplier(DssConst.HempLinenAndFuelAmount, city));
 
                             subTile.terrainAmount = TerrainContent.FarmCulture_Empty;
                             //DssRef.world.subTileGrid.Set(subTileEnd, subTile);
@@ -1709,7 +1590,7 @@ namespace VikingEngine.DSSWars.Work
                 {
                     case ExperienceLevel.Beginner_1:
                         add = WorkLib.WorkToXPTable[(int)type];
-                        add += 5;
+                        add += 2;
                         break;
 
                     case ExperienceLevel.Practitioner_2:
@@ -1747,7 +1628,7 @@ namespace VikingEngine.DSSWars.Work
             if (nextlevel > level)
             {
                 //Level up
-                city.addTechPoints(type,
+                city.addTechPoints2(type,
                     level >= ExperienceLevel.Master_4 ? DssConst.TechnologyGain_MasterLevelUp : DssConst.TechnologyGain_AnyLevelUp,
                     TechnologyGainReason.WorkerLevel);
             }

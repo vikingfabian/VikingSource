@@ -302,23 +302,23 @@ namespace VikingEngine.DSSWars.Interface
                             }
                         }
                         break;
-                    case Players.SelectTileResult.School:
-                        {
-                            title = new RbText(DssRef.lang.BuildingType_School);
-                            content.Add(title);
-                            content.newLine();
-                        }
-                        break;
+                    //case Players.SelectTileResult.School:
+                    //    {
+                    //        title = new RbText(DssRef.lang.BuildingType_School);
+                    //        content.Add(title);
+                    //        content.newLine();
+                    //    }
+                    //    break;
 
-                    case SelectTileResult.ResearchCenter:
-                        title = new RbText(DssRef.lang.BuildingType_ReseachCenter);
-                        content.Add(title);
-                        break;
+                    //case SelectTileResult.ResearchCenter:
+                    //    title = new RbText(DssRef.lang.BuildingType_ReseachCenter);
+                    //    content.Add(title);
+                    //    break;
 
-                    case SelectTileResult.BookPress:
-                        title = new RbText(DssRef.lang.BuildingType_Bookpress);
-                        content.Add(title);
-                        break;
+                    //case SelectTileResult.BookPress:
+                    //    title = new RbText(DssRef.lang.BuildingType_Bookpress);
+                    //    content.Add(title);
+                    //    break;
 
                     case SelectTileResult.CessPit:
                         title = new RbText(DssRef.lang.BuildingType_Cesspit);

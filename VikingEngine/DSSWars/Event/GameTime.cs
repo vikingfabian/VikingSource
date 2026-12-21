@@ -66,7 +66,7 @@ namespace VikingEngine.DSSWars.Event
                         float diff = Math.Abs(secondsToMinute - 30) / 30f;
                         float light = 1f - diff;
 
-                        if (Ref.gamesett.modelShadow)
+                        if (Ref.gamesett.renderShadows)
                         {
                             shadow_LightDirection = new Vector3(-(0.2f + 0.15f * diff), -(1f - 0.15f * diff), -(0.2f + 0.15f * diff));
                             shadow_SunColor = new Vector3(0.4f + diff * 0.12f, 0.45f, 0.45f) * (0.5f + light);

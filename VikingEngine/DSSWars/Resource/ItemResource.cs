@@ -302,6 +302,10 @@ namespace VikingEngine.DSSWars.Resource
         Boar,
         SlaughterBoar,
 
+        /// <summary>
+        /// Generic scroll description
+        /// </summary>
+        TechScroll,
         TechScroll_Build,
         TechScroll_Farm,
         TechScroll_Casting,

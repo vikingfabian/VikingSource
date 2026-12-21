@@ -53,7 +53,7 @@ namespace VikingEngine.DSSWars.Work
             ViewOrder_Group_Work[(int)ResourceGroupType.Metals] = new WorkPriorityType[]
             {
                 WorkPriorityType.landSurveyingInsideBorders,
-                WorkPriorityType.landSurveyingOutsideBorders,
+                //WorkPriorityType.landSurveyingOutsideBorders,
         WorkPriorityType.bogiron,
         WorkPriorityType.miningIron,
         WorkPriorityType.miningTin,

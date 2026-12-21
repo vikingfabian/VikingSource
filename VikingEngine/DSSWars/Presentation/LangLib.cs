@@ -1100,50 +1100,50 @@ namespace VikingEngine.DSSWars.Presentation
                 XpLib.TechnologyName_BlackPowder());
         }
 
-        public static void Technology(TechnologyTreeType type, out SpriteName icon, out string name)
-        {
-            switch (type)
-            {
-                case TechnologyTreeType.advancedBuilding:
-                    icon = SpriteName.WarsBuild_Nobelhouse;
-                    name = DssRef.lang.Technology_AdvancedBuildings;
-                    break;
-                case TechnologyTreeType.advancedCasting:
-                    icon = SpriteName.WarsResource_IronManCannon;
-                    name = DssRef.lang.Technology_AdvancedCasting;
-                    break;
-                case TechnologyTreeType.advancedFarming:
-                    icon = SpriteName.WarsWorkFarm;
-                    name = DssRef.lang.Technology_AdvancedFarming;
-                    break;
-                case TechnologyTreeType.iron:
-                    icon = SpriteName.WarsResource_Iron;
-                    name = DssRef.lang.Resource_TypeName_Iron;
-                    break;
-                case TechnologyTreeType.steel:
-                    icon = SpriteName.WarsResource_Steel;
-                    name = DssRef.lang.Resource_TypeName_Steel;
-                    break;
-                case TechnologyTreeType.blackPowder:
-                    icon = SpriteName.WarsResource_BlackPowder;
-                    name = XpLib.TechnologyName_BlackPowder();
-                    break;
-                case TechnologyTreeType.gunPowder:
-                    icon = SpriteName.WarsResource_GunPowder;
-                    name = DssRef.lang.Resource_TypeName_GunPowder;
-                    break;
-                case TechnologyTreeType.catapult:
-                    icon = SpriteName.WarsResource_Catapult;
-                    name = DssRef.lang.Resource_TypeName_Catapult;
-                    break;
+        //public static void Technology(TechnologyTreeType type, out SpriteName icon, out string name)
+        //{
+        //    switch (type)
+        //    {
+        //        case TechnologyTreeType.advancedBuilding:
+        //            icon = SpriteName.WarsBuild_Nobelhouse;
+        //            name = DssRef.lang.Technology_AdvancedBuildings;
+        //            break;
+        //        case TechnologyTreeType.advancedCasting:
+        //            icon = SpriteName.WarsResource_IronManCannon;
+        //            name = DssRef.lang.Technology_AdvancedCasting;
+        //            break;
+        //        case TechnologyTreeType.advancedFarming:
+        //            icon = SpriteName.WarsWorkFarm;
+        //            name = DssRef.lang.Technology_AdvancedFarming;
+        //            break;
+        //        case TechnologyTreeType.iron:
+        //            icon = SpriteName.WarsResource_Iron;
+        //            name = DssRef.lang.Resource_TypeName_Iron;
+        //            break;
+        //        case TechnologyTreeType.steel:
+        //            icon = SpriteName.WarsResource_Steel;
+        //            name = DssRef.lang.Resource_TypeName_Steel;
+        //            break;
+        //        case TechnologyTreeType.blackPowder:
+        //            icon = SpriteName.WarsResource_BlackPowder;
+        //            name = XpLib.TechnologyName_BlackPowder();
+        //            break;
+        //        case TechnologyTreeType.gunPowder:
+        //            icon = SpriteName.WarsResource_GunPowder;
+        //            name = DssRef.lang.Resource_TypeName_GunPowder;
+        //            break;
+        //        case TechnologyTreeType.catapult:
+        //            icon = SpriteName.WarsResource_Catapult;
+        //            name = DssRef.lang.Resource_TypeName_Catapult;
+        //            break;
 
-                default:
-                    name = TextLib.Error;
-                    icon = SpriteName.MissingImage;
-                    break;
-            }
+        //        default:
+        //            name = TextLib.Error;
+        //            icon = SpriteName.MissingImage;
+        //            break;
+        //    }
 
-        }
+        //}
         
                 
         public static string UnitFilterName(UnitNameType filterType)

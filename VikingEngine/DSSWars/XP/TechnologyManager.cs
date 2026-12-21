@@ -51,50 +51,50 @@ namespace VikingEngine.DSSWars.XP
 
             if (runSpread)
             {
-                var citiesC = DssRef.world.cities.counter();
-                while (citiesC.Next()) //foreach (var city in DssRef.world.cities)
-                {
-                    if (citiesC.sel.IsNetHosted)
-                    {
-                        //if (citiesC.sel.debugTagged || citiesC.sel.myIndex == 192)
-                        //{
-                        //    lib.DoNothing();
-                        //}
-                        CityCollection ncoll = citiesC.sel.Neighbors();
-                        {
-                            //    EcsStaticArrayCounter neighbors = citiesC.sel.CityNeighbors();
-                            //while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (var ni in city.neighborCities)
-                            //{
-                            foreach (var pnCity in ncoll.list)
-                            {
-                                City nCity = pnCity.City();
-                                //var nCity = DssRef.world.cities[ni];
-                                if (citiesC.sel.pfaction == nCity.pfaction)
-                                {
-                                    TechnologyTemplate.GainTechSpread(citiesC.sel, nCity.technology, DssConst.TechnologyGain_CitySpread, TechnologyGainReason.CityToCitySpread);
-                                    //city.technology.gainTechSpread(nCity.technology, DssConst.TechnologyGain_CitySpread);
-                                }
-                                else
-                                {
-                                    switch (DssRef.world.diplomacy.GetRelation(citiesC.sel.pfaction, nCity.pfaction).Relation)
-                                    {
-                                        case RelationType.RelationType2_Good:
-                                            TechnologyTemplate.GainTechSpread(citiesC.sel, nCity.technology, DssConst.TechnologyGain_GoodRelation_PerMin, TechnologyGainReason.FactionToFactionSpread);
+                //var citiesC = DssRef.world.cities.counter();
+                //while (citiesC.Next()) //foreach (var city in DssRef.world.cities)
+                //{
+                    //if (citiesC.sel.IsNetHosted)
+                    //{
+                    //    //if (citiesC.sel.debugTagged || citiesC.sel.myIndex == 192)
+                    //    //{
+                    //    //    lib.DoNothing();
+                    //    //}
+                    //    CityCollection ncoll = citiesC.sel.Neighbors();
+                    //    {
+                    //        //    EcsStaticArrayCounter neighbors = citiesC.sel.CityNeighbors();
+                    //        //while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (var ni in city.neighborCities)
+                    //        //{
+                    //        foreach (var pnCity in ncoll.list)
+                    //        {
+                    //            City nCity = pnCity.City();
+                    //            //var nCity = DssRef.world.cities[ni];
+                    //            if (citiesC.sel.pfaction == nCity.pfaction)
+                    //            {
+                    //                TechnologyTemplate.GainTechSpread(citiesC.sel, nCity.technology, DssConst.TechnologyGain_CitySpread, TechnologyGainReason.CityToCitySpread);
+                    //                //city.technology.gainTechSpread(nCity.technology, DssConst.TechnologyGain_CitySpread);
+                    //            }
+                    //            else
+                    //            {
+                    //                switch (DssRef.world.diplomacy.GetRelation(citiesC.sel.pfaction, nCity.pfaction).Relation)
+                    //                {
+                    //                    case RelationType.RelationType2_Good:
+                    //                        TechnologyTemplate.GainTechSpread(citiesC.sel, nCity.technology, DssConst.TechnologyGain_GoodRelation_PerMin, TechnologyGainReason.FactionToFactionSpread);
 
-                                            //city.technology.gainTechSpread(nCity.technology, DssConst.TechnologyGain_GoodRelation_PerMin);
-                                            break;
-                                        case RelationType.RelationType3_Ally:
-                                            TechnologyTemplate.GainTechSpread(citiesC.sel, nCity.technology, DssConst.TechnologyGain_AllyRelation_PerMin, TechnologyGainReason.FactionToFactionSpread);
+                    //                        //city.technology.gainTechSpread(nCity.technology, DssConst.TechnologyGain_GoodRelation_PerMin);
+                    //                        break;
+                    //                    case RelationType.RelationType3_Ally:
+                    //                        TechnologyTemplate.GainTechSpread(citiesC.sel, nCity.technology, DssConst.TechnologyGain_AllyRelation_PerMin, TechnologyGainReason.FactionToFactionSpread);
 
-                                            //city.technology.gainTechSpread(nCity.technology, DssConst.TechnologyGain_AllyRelation_PerMin);
-                                            break;
-                                    }
-                                }
-                            }
-                        }
-                        City.ReturnToPool(ncoll);
-                    }
-                }
+                    //                        //city.technology.gainTechSpread(nCity.technology, DssConst.TechnologyGain_AllyRelation_PerMin);
+                    //                        break;
+                    //                }
+                    //            }
+                    //        }
+                    //    }
+                    //    City.ReturnToPool(ncoll);
+                    //}
+                //}
             }
 
             //Faction tech overview

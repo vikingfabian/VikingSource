@@ -519,38 +519,25 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     default:
                         TechFieldType fieldTab = (TechFieldType)workSubTab;
                         SpriteName fieldIcon = SpriteName.MissingImage;
-                        switch (fieldTab)
+                        IconName.TechField(fieldTab, out fieldIcon, out description);
+                        if (fieldTab == (TechFieldType)city.techFocus)
                         {
-                            case TechFieldType.Build:
-                                fieldIcon = SpriteName.WarsCityHall;
-                                break;
-                            case TechFieldType.Casting:
-                                fieldIcon = SpriteName.WarsWorkCasting;
-                                break;
-                            case TechFieldType.Chemistry:
-                                fieldIcon = SpriteName.WarsBuild_Chemist;
-                                break;
-                            case TechFieldType.Farm:
-                                fieldIcon = SpriteName.WarsBuild_WheatFarms;
-                                break;
-                            case TechFieldType.MetalWork:
-                                fieldIcon = SpriteName.WarsBuild_Smith;
-                                break;
-                            case TechFieldType.Wood:
-                                fieldIcon = SpriteName.WarsBuild_Carpenter;
-                                break;
+                            tabContent.Add(new RbOverlapImage(new RbImage(fieldIcon, 1.2f), SpriteName.WarsHudHeadBarPlayIcon, Vector2.Zero, 0.8f));
                         }
-                        tabContent.Add(new RbImage(fieldIcon));
+                        else
+                        {
+                            tabContent.Add(new RbImage(fieldIcon));
+                        }
                         break;
 
                     case ProgressSubTab.TechFieldNUM:
                         content.space();
                         continue;
 
-                    case ProgressSubTab.Technology:
-                        tabContent.Add(new RbImage(SpriteName.WarsTechnology_Unlocked));
+                    case ProgressSubTab.TechnologyInfo:
+                        tabContent.Add(new RbImage(SpriteName.WarsHudInfoIcon));
                         tabContent.space(0.6f);
-                        tabContent.Add(new RbText(DssRef.lang.Technology_Title));
+                        tabContent.Add(new RbText(DssRef.lang.Lobby_Tutorial));
                         description = DssRef.lang.Technology_Description;
                         break;
 
@@ -568,14 +555,15 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     //    description = DssRef.lang.BuildingType_School_Description + Environment.NewLine +
                     //         DssRef.lang.Building_ListDescription;
                     //    break;
-                    case ProgressSubTab.Research:
-                        tabContent.Add(new RbImage(SpriteName.WarsBuild_ResearchCenter));
-                        tabContent.space(0.6f);
-                        tabContent.Add(new RbText(DssRef.lang.Research_Tab));
-                        description = DssRef.lang.Building_ListDescription;
-                        break;
+                    //case ProgressSubTab.Research:
+                    //    tabContent.Add(new RbImage(SpriteName.WarsBuild_ResearchCenter));
+                    //    tabContent.space(0.6f);
+                    //    tabContent.Add(new RbText(DssRef.lang.Research_Tab));
+                    //    description = DssRef.lang.Building_ListDescription;
+                    //    break;
                 }
             
+
                 var subTab = new ArtButton(player.progressSubTab == workSubTab? RbButtonStyle.SubTabSelected : RbButtonStyle.SubTabNotSelected, tabContent,
                     new RbAction1Arg<ProgressSubTab>((resourcesSubTab) =>
                     {
@@ -593,8 +581,8 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     TechFieldType fieldTab = (TechFieldType)player.progressSubTab;
                     new TechtreeMenu().ToHud(city, player, content, player.hud.objMenu.menu, fieldTab);
                     break;
-                case ProgressSubTab.Technology:
-                    content.newParagraph();
+                case ProgressSubTab.TechnologyInfo:
+                    //content.newParagraph();
                     new TechnologyHud(player, city).technologyHud(content, city.pfaction.GetFaction());
                     break;
 
@@ -606,9 +594,9 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                 //    new SchoolMenu().ToHud(city, player, content);
                 //    break;
 
-                case ProgressSubTab.Research:
-                    new ResearchMenu().ToHud(city, player, content, player.hud.objMenu.menu);
-                    break;
+                //case ProgressSubTab.Research:
+                //    new ResearchMenu().ToHud(city, player, content, player.hud.objMenu.menu);
+                //    break;
             }
             
         }
@@ -616,22 +604,12 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
         void experienceTab(RichBoxContent content)
         {
             HudLib.Label(content, DssRef.lang.Experience_TopExperience);
-            experience(TechFieldType.Farm, SpriteName.WarsWorkFarm, DssRef.lang.ExperienceType_Farm, city.cityExperienceLevels.levels_Farm);
-            //experience(WorkExperienceType.AnimalCare, SpriteName.WarsBuild_HenPen, DssRef.lang.ExperienceType_AnimalCare, city.cityExperienceLevels.levels_AnimalCare);
-            experience(TechFieldType.Build, SpriteName.WarsHammer, DssRef.lang.ExperienceType_HouseBuilding, city.cityExperienceLevels.levels_HouseBuilding);
-            experience(TechFieldType.Wood, SpriteName.WarsResource_Wood, DssRef.lang.ExperienceType_WoodWork, city.cityExperienceLevels.levels_Wood);
-            //experience(TechFieldType.Build, SpriteName.WarsResource_Stone, DssRef.lang.ExperienceType_StoneCutter, city.cityExperienceLevels.levels_StoneCutter);
-            //experience(WorkExperienceType.Mining, SpriteName.WarsWorkMine, DssRef.lang.ExperienceType_Mining, city.cityExperienceLevels.levels_Mining);
-            //experience(WorkExperienceType.Transport, SpriteName.WarsWorkMove, DssRef.lang.ExperienceType_Transport, city.cityExperienceLevels.levels_Transport);
-            //experience(WorkExperienceType.Cook, SpriteName.WarsResource_Food, DssRef.lang.ExperienceType_Cook, city.cityExperienceLevels.levels_Cook);
-            //experience(WorkExperienceType.Fletcher, SpriteName.WarsFletcherArrowIcon, DssRef.lang.ExperienceType_Fletcher, city.cityExperienceLevels.levels_Fletcher);
-            //experience(WorkExperienceType.Smelting, SpriteName.WarsWorkSmelting, DssRef.lang.ExperienceType_Smelting, city.cityExperienceLevels.levels_Smelting);
-            experience(TechFieldType.Casting, SpriteName.WarsWorkCasting, DssRef.lang.ExperienceType_Casting, city.cityExperienceLevels.levels_Casting);
-            experience(TechFieldType.MetalWork, SpriteName.WarsResource_Iron, DssRef.lang.ExperienceType_CraftMetal, city.cityExperienceLevels.levels_CraftMetal);
-            //experience(WorkExperienceType.CraftArmor, SpriteName.WarsResource_IronArmor, DssRef.lang.ExperienceType_CraftArmor, city.cityExperienceLevels.levels_CraftArmor);
-            ////experience(SpriteName.WarsResource_Sword, DssRef.lang.ExperienceType_CraftWeapon, city.cityExperienceLevels.levels_CraftWeapon);
-            //experience(WorkExperienceType.CraftFuel, SpriteName.WarsResource_Fuel, DssRef.lang.ExperienceType_CraftFuel, city.cityExperienceLevels.levels_CraftFuel);
-            experience(TechFieldType.Chemistry, SpriteName.WarsBuild_Chemist, DssRef.lang.ExperienceType_Chemist, city.cityExperienceLevels.levels_Chemistry);
+            experience(TechFieldType.Build, city.cityExperienceLevels.levels_HouseBuilding);
+            experience(TechFieldType.Farm, city.cityExperienceLevels.levels_Farm);
+            experience(TechFieldType.Casting,  city.cityExperienceLevels.levels_Casting);
+            experience(TechFieldType.MetalWork, city.cityExperienceLevels.levels_CraftMetal);
+            experience(TechFieldType.Wood,  city.cityExperienceLevels.levels_Wood);
+            experience(TechFieldType.Chemistry,  city.cityExperienceLevels.levels_Chemistry);
 
             content.newParagraph();
             HudLib.Description(content, string.Format(DssRef.lang.Experience_TimeReductionDescription, MathExt.PercentageInteger(DssConst.XpLevelWorkTimePercReduction)));
@@ -668,17 +646,16 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     }, prio, RbSoundType.Option));
                 content.Add(option);
             }
-
-
             
-            void experience(TechFieldType experienceType, SpriteName typeIcon, string typeName, WorkExperienceLevels experienceLevels)
+            void experience(TechFieldType experienceType, WorkExperienceLevels experienceLevels)
             {
+                IconName.TechField(experienceType, out SpriteName fieldIcon, out string fieldName);
                 ExperienceLevel level = experienceLevels.Max();
 
                 content.newLine();
-                content.Add(new RbImage(typeIcon));
+                content.Add(new RbImage(fieldIcon));
                 content.space();
-                var typeNameText = new RbText(typeName + ":");
+                var typeNameText = new RbText(fieldName + ":");
                 typeNameText.overrideColor = HudLib.TitleColor_TypeName;
                 content.Add(typeNameText);
 
@@ -1588,10 +1565,12 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
     { 
         TechFieldStart,
         TechFieldNUM = TechFieldType.NUM_NONE,
-        Technology,
+        
         Experience,
+
+        TechnologyInfo,
         //Schools,
-        Research,
+        //Research,
         NUM
     }
 

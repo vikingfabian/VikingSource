@@ -357,44 +357,47 @@ namespace VikingEngine.DSSWars.Resource
             content.Add(new RbImage(itemIcon));
             content.space();
             content.Add(new RbText(TextLib.LargeFirstLetter(itemName) + ": ", HudLib.TitleColor_TypeName));
-            content.space();
-            content.Add(new RbText(TextLib.LargeNumber(resources.amount)));
-
-            //todo public ResourceOverview res_wood
-            content.newLine();
-            resources.changeRate.toMenu(content);
-            content.text(DssRef.lang.Hud_Time_ValuePerMinute, HudLib.InfoYellow_Light);
-
-            if (properties.storageType != StorageType.NUM_NONE)
+            if (properties.canBeProduced)
             {
-                SpriteName stockIcon;
-                if (resources.amount >= resources.MaxLimit())
-                {
-                    stockIcon = SpriteName.WarsStockpileStop;
-                }
-                else
-                {
-                    stockIcon = SpriteName.WarsStockpileAdd;
-                }
-
+                content.space();
+                content.Add(new RbText(TextLib.LargeNumber(resources.amount)));
 
                 content.newLine();
+                resources.changeRate.toMenu(content);
+                content.text(DssRef.lang.Hud_Time_ValuePerMinute, HudLib.InfoYellow_Light);
 
-                content.Add(new RbText(DssRef.lang.Resource_StockpileLimit + ": ", HudLib.TitleColor_Label));
-                content.space();
-                content.Add(new RbImage(stockIcon));
-                content.space();
-                content.Add(new RbText(TextLib.LargeNumber(resources.MaxLimit())));
+                if (properties.storageType != StorageType.NUM_NONE)
+                {
+                    SpriteName stockIcon;
+                    if (resources.amount >= resources.MaxLimit())
+                    {
+                        stockIcon = SpriteName.WarsStockpileStop;
+                    }
+                    else
+                    {
+                        stockIcon = SpriteName.WarsStockpileAdd;
+                    }
 
 
-                content.newLine();
-                IconName.Storage(properties.storageType, out var storeIcon, out var storeText);
-                content.Add(new RbImage(storeIcon));
-                content.space();
-                content.Add(new RbText(storeText, HudLib.SecondaryTextColor));
+                    content.newLine();
+
+                    content.Add(new RbText(DssRef.lang.Resource_StockpileLimit + ": ", HudLib.TitleColor_Label));
+                    content.space();
+                    content.Add(new RbImage(stockIcon));
+                    content.space();
+                    content.Add(new RbText(TextLib.LargeNumber(resources.MaxLimit())));
+
+
+                    content.newLine();
+                    IconName.Storage(properties.storageType, out var storeIcon, out var storeText);
+                    content.Add(new RbImage(storeIcon));
+                    content.space();
+                    content.Add(new RbText(storeText, HudLib.SecondaryTextColor));
+                }
+
+                HudLib.LabelAndText(content, SpriteName.WarsIconWeight, ".Weight", TextLib.TwoDecimal(properties.weight));
+
             }
-
-            HudLib.LabelAndText(content, SpriteName.WarsIconWeight, ".Weight", TextLib.TwoDecimal(properties.weight));
 
             bool hasPriority;
             Work.WorkPriority priority = city != null? city.workTemplate.GetWorkPriority(item, out hasPriority, out _) : faction.workTemplate.GetWorkPriority(item, out hasPriority, out _);

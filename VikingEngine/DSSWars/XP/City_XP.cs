@@ -30,8 +30,8 @@ namespace VikingEngine.DSSWars.GameObject
         public int selectedSchool = -1;
         public List<SchoolStatus> schoolBuildings = new List<SchoolStatus>();
 
-        public int selectedResearchBuilding = -1;
-        public List<ResearchBuilding> researchBuildings = null;
+        //public int selectedResearchBuilding = -1;
+        //public List<ResearchBuilding> researchBuildings = null;
 
         public void onSchoolComplete_async(IntVector2 subPos)
         {
@@ -131,33 +131,33 @@ namespace VikingEngine.DSSWars.GameObject
             }
         }
 
-        public void addResearchBuilding(IntVector2 subPos, bool isResearchCenter)
-        {
-            ResearchBuilding newBuilding = new ResearchBuilding()
-            {
-                assignedTech = TechnologyTreeType.NUM_NONE,
-                idAndPosition = conv.IntVector2ToInt(subPos),
-                isResearchCenter  = isResearchCenter
-            };
+        //public void addResearchBuilding(IntVector2 subPos, bool isResearchCenter)
+        //{
+        //    ResearchBuilding newBuilding = new ResearchBuilding()
+        //    {
+        //        assignedTech = TechnologyTreeType.NUM_NONE,
+        //        idAndPosition = conv.IntVector2ToInt(subPos),
+        //        isResearchCenter  = isResearchCenter
+        //    };
 
-            if (researchBuildings == null)
-            {
-                researchBuildings = new List<ResearchBuilding>(4);
-            }
+        //    if (researchBuildings == null)
+        //    {
+        //        researchBuildings = new List<ResearchBuilding>(4);
+        //    }
 
-            lock (researchBuildings)
-            {
-                researchBuildings.Add(newBuilding);
-            }
-        }
-        public void destroyResearchBuilding(IntVector2 subPos)
-        {
-            lock (researchBuildings)
-            {
-                int index = ResearchIxFromSubTile(subPos);
-                researchBuildings.RemoveAt(index);
-            }
-        }
+        //    lock (researchBuildings)
+        //    {
+        //        researchBuildings.Add(newBuilding);
+        //    }
+        //}
+        //public void destroyResearchBuilding(IntVector2 subPos)
+        //{
+        //    lock (researchBuildings)
+        //    {
+        //        int index = ResearchIxFromSubTile(subPos);
+        //        researchBuildings.RemoveAt(index);
+        //    }
+        //}
 
         public int SchoolIxFromSubTile(IntVector2 subTilePos)
         {
@@ -172,128 +172,136 @@ namespace VikingEngine.DSSWars.GameObject
 
             return -1;
         }
-        public int ResearchIxFromSubTile(IntVector2 subTilePos)
-        {
-            int id = conv.IntVector2ToInt(subTilePos);
-            for (int i = 0; i < researchBuildings.Count; ++i)
-            {
-                if (researchBuildings[i].idAndPosition == id)
-                {
-                    return i;
-                }
-            }
+        //public int ResearchIxFromSubTile(IntVector2 subTilePos)
+        //{
+        //    int id = conv.IntVector2ToInt(subTilePos);
+        //    for (int i = 0; i < researchBuildings.Count; ++i)
+        //    {
+        //        if (researchBuildings[i].idAndPosition == id)
+        //        {
+        //            return i;
+        //        }
+        //    }
 
-            return -1;
-        }
+        //    return -1;
+        //}
       
 
-        public void addTechPoints(TechFieldType field, int gain, TechnologyGainReason reason)
-        {
-            ////old
-            //TechnologyTreeType techType = technology.ExperienceToTechField(experienceType);
-            //if (techType != TechnologyTreeType.NUM_NONE)
-            //{
-            //    addTechPoints(techType, gain, reason);
-            //}
+        //public void addTechPoints(TechFieldType field, int gain, TechnologyGainReason reason)
+        //{
+        //    ////old
+        //    //TechnologyTreeType techType = technology.ExperienceToTechField(experienceType);
+        //    //if (techType != TechnologyTreeType.NUM_NONE)
+        //    //{
+        //    //    addTechPoints(techType, gain, reason);
+        //    //}
 
-            //new
-            //var field = TechTreeStructure.ExperienceToTechField(experienceType);
-            if (field != TechFieldType.NUM_NONE)
-            {
-                addTechPoints2(field, gain, reason);
-            }
-        }
+        //    //new
+        //    //var field = TechTreeStructure.ExperienceToTechField(experienceType);
+        //    if (field != TechFieldType.NUM_NONE)
+        //    {
+        //        addTechPoints2(field, gain, reason);
+        //    }
+        //}
 
         public void addTechPoints2(TechFieldType field, int gain, TechnologyGainReason reason)
         {
-            var research = GetFieldResearch(field);
-            if (research.parent != TechNodeType.NUM_NONE)
+            if (field != TechFieldType.NUM_NONE)
             {
-                ref var progress = ref GetRefProgress(research.parent);
-                int points = progress.points_bUnlocked_non_bComplete.Value12Bit + gain;
-                if (points >= research.pointsNeeded)
+                if ((int)field == techFocus)
                 {
-                    progress.points_bUnlocked_non_bComplete.Value12Bit = research.pointsNeeded;
-                    progress.points_bUnlocked_non_bComplete.Flag3 = true;
-
-                    //unlock
-                    unlockChildNodes(field, research.parent);
-                    refreshProgressNode(field);
+                    gain += buildingStructure.ResearchCenter_count * DssConst.TechnologyGain_ResearchCenter;
                 }
-                else
+
+                var research = GetFieldResearch(field);
+                if (research.parent != TechNodeType.NUM_NONE)
                 {
-                    progress.points_bUnlocked_non_bComplete.Value12Bit_int = points;
+                    ref var progress = ref GetRefProgress(research.parent);
+                    int points = progress.points_bUnlocked_non_bComplete.Value12Bit + gain;
+                    if (points >= research.pointsNeeded)
+                    {
+                        progress.points_bUnlocked_non_bComplete.Value12Bit = research.pointsNeeded;
+                        progress.points_bUnlocked_non_bComplete.Flag3 = true;
+
+                        //unlock
+                        unlockChildNodes(field, research.parent);
+                        refreshProgressNode(field);
+                    }
+                    else
+                    {
+                        progress.points_bUnlocked_non_bComplete.Value12Bit_int = points;
+                    }
                 }
             }
         }
 
 
-        public void addTechPoints(TechnologyTreeType techType, int gain, TechnologyGainReason reason)
-        {
-            ref var progress = ref TechnologyTemplate.GetResearchProgressRef(ref technology, techType);
+        //public void addTechPoints(TechnologyTreeType techType, int gain, TechnologyGainReason reason)
+        //{
+        //    ref var progress = ref TechnologyTemplate.GetResearchProgressRef(ref technology, techType);
 
-            if (reason == TechnologyGainReason.WorkerLevel)
-            {
-                int buildingCount = researchBuildingCount(true, techType);
-                progress.workerLevelUp(buildingCount, ref gain);
-            }
-            else
-            {
-                progress.points += gain;
-            }
+        //    if (reason == TechnologyGainReason.WorkerLevel)
+        //    {
+        //        int buildingCount = researchBuildingCount(true, techType);
+        //        progress.workerLevelUp(buildingCount, ref gain);
+        //    }
+        //    else
+        //    {
+        //        progress.points += gain;
+        //    }
             
-            onTechnologyGain(techType, gain, reason, progress);
-        }
+        //    onTechnologyGain(techType, gain, reason, progress);
+        //}
 
-        int researchBuildingCount(bool isResearchCenter, TechnologyTreeType techType)
-        {
-            int buildingCount = 0;
-            if (researchBuildings != null)
-            {
-                lock (researchBuildings)
-                {
-                    foreach (var m in researchBuildings)
-                    {
-                        if (m.isResearchCenter == isResearchCenter && m.assignedTech == techType)
-                        {
-                            buildingCount++;
-                        }
-                    }
-                }
-            }
+        //int researchBuildingCount(bool isResearchCenter, TechnologyTreeType techType)
+        //{
+        //    int buildingCount = 0;
+        //    if (researchBuildings != null)
+        //    {
+        //        lock (researchBuildings)
+        //        {
+        //            foreach (var m in researchBuildings)
+        //            {
+        //                if (m.isResearchCenter == isResearchCenter && m.assignedTech == techType)
+        //                {
+        //                    buildingCount++;
+        //                }
+        //            }
+        //        }
+        //    }
 
-            return buildingCount;
-        }
+        //    return buildingCount;
+        //}
 
-        public void onTechnologyGain(TechnologyTreeType techType, int gain, TechnologyGainReason reason)
-        {
-            ResearchProgress progress = TechnologyTemplate.GetResearchProgressRef(ref technology, techType);
+        //public void onTechnologyGain(TechnologyTreeType techType, int gain, TechnologyGainReason reason)
+        //{
+        //    ResearchProgress progress = TechnologyTemplate.GetResearchProgressRef(ref technology, techType);
 
-            onTechnologyGain(techType, gain, reason, progress);
-        }
+        //    onTechnologyGain(techType, gain, reason, progress);
+        //}
 
-        void onTechnologyGain(TechnologyTreeType techType, int gain, TechnologyGainReason reason, ResearchProgress progress)
-        {
-            if (reason != TechnologyGainReason.BookPress)
-            {
-                int buildingCount = researchBuildingCount(false, techType);
-                if (buildingCount > 0)
-                {
-                    //Spread 
-                    //var citiesC = GetFaction().cities.counter();
-                    //while (citiesC.Next())
-                    //{
-                    SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
-                    while (citiesC.Next(ref pfaction.GetFaction().cities, DssRef.world.cities, out City citySel))
-                    {
-                        if (citySel != this && citySel.researchBuildingCount(true, techType) > 0)
-                        {
-                            citySel.addTechPoints(techType, gain, TechnologyGainReason.BookPress);
-                        }
-                    }
-                }
-            }
-        }
+        //void onTechnologyGain(TechnologyTreeType techType, int gain, TechnologyGainReason reason, ResearchProgress progress)
+        //{
+        //    if (reason != TechnologyGainReason.BookPress)
+        //    {
+        //        int buildingCount = researchBuildingCount(false, techType);
+        //        if (buildingCount > 0)
+        //        {
+        //            //Spread 
+        //            //var citiesC = GetFaction().cities.counter();
+        //            //while (citiesC.Next())
+        //            //{
+        //            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+        //            while (citiesC.Next(ref pfaction.GetFaction().cities, DssRef.world.cities, out City citySel))
+        //            {
+        //                if (citySel != this && citySel.researchBuildingCount(true, techType) > 0)
+        //                {
+        //                    citySel.addTechPoints(techType, gain, TechnologyGainReason.BookPress);
+        //                }
+        //            }
+        //        }
+        //    }
+        //}
 
         public bool toggleSchoolStop(int index)
         {
@@ -315,48 +323,48 @@ namespace VikingEngine.DSSWars.GameObject
             return false;
         }
 
-        public void _commitResearchAll(LocalPlayer player, bool researchCenter)
-        {
-            lock (researchBuildings)
-            {
-                for (int i = 0; i < researchBuildings.Count; i++)
-                {
-                    var building = researchBuildings[i];
-                    if (building.isResearchCenter == researchCenter &&
-                        building.assignedTech == TechnologyTreeType.NUM_NONE)
-                    {
-                        building.assignedTech = player.selectedTech;
-                        researchBuildings[i] = building;
-                    }
-                }
-            }
-        }
+        //public void _commitResearchAll(LocalPlayer player, bool researchCenter)
+        //{
+        //    lock (researchBuildings)
+        //    {
+        //        for (int i = 0; i < researchBuildings.Count; i++)
+        //        {
+        //            var building = researchBuildings[i];
+        //            if (building.isResearchCenter == researchCenter &&
+        //                building.assignedTech == TechnologyTreeType.NUM_NONE)
+        //            {
+        //                building.assignedTech = player.selectedTech;
+        //                researchBuildings[i] = building;
+        //            }
+        //        }
+        //    }
+        //}
 
-        public void _commitResearch(LocalPlayer player)
-        {
-            commitResearch(player);
-        }
+        //public void _commitResearch(LocalPlayer player)
+        //{
+        //    commitResearch(player);
+        //}
 
-        public bool commitResearch(LocalPlayer player)
-        {
-            if ( researchBuildings != null)
-            {
-                lock (researchBuildings)
-                {
-                    if (arraylib.InBound(researchBuildings, selectedResearchBuilding))
-                    {
-                        var building = researchBuildings[selectedResearchBuilding];
-                        if (building.assignedTech == TechnologyTreeType.NUM_NONE)
-                        {
-                            building.assignedTech = player.selectedTech;
-                            researchBuildings[selectedResearchBuilding] = building;
-                            return true;
-                        }
-                    }
-                }
-            }
+        //public bool commitResearch(LocalPlayer player)
+        //{
+        //    if ( researchBuildings != null)
+        //    {
+        //        lock (researchBuildings)
+        //        {
+        //            if (arraylib.InBound(researchBuildings, selectedResearchBuilding))
+        //            {
+        //                var building = researchBuildings[selectedResearchBuilding];
+        //                if (building.assignedTech == TechnologyTreeType.NUM_NONE)
+        //                {
+        //                    building.assignedTech = player.selectedTech;
+        //                    researchBuildings[selectedResearchBuilding] = building;
+        //                    return true;
+        //                }
+        //            }
+        //        }
+        //    }
             
-            return false;
-        }
+        //    return false;
+        //}
     }
 }

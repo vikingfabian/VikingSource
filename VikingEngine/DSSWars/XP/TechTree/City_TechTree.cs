@@ -15,7 +15,7 @@ namespace VikingEngine.DSSWars.GameObject
     partial class City
     {
         bool generalizedResearch;
-        public TechFieldType techFocus = TechFieldType.Build;
+        public int techFocus = 0;
 
         void scrollDeliver(TechFieldType techField, int scrollCount, PCity deliveredFromCity)
         {

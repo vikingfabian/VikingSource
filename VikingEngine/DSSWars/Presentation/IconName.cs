@@ -1,9 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Metadata;
-using System.Text;
-using System.Threading.Tasks;
+
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.GameObject;
@@ -12,15 +9,6 @@ using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Players.PlayerControls.Casual;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Work;
-using VikingEngine.DSSWars.XP;
-using VikingEngine.Graphics;
-using VikingEngine.HUD.RichBox;
-using VikingEngine.HUD.RichBox.Artistic;
-using VikingEngine.LootFest.GO.Gadgets;
-using VikingEngine.PJ;
-using VikingEngine.PJ.GameState;
-using VikingEngine.ToGG;
-using VikingEngine.ToGG.HeroQuest.GO;
 
 namespace VikingEngine.DSSWars
 {
@@ -30,6 +18,40 @@ namespace VikingEngine.DSSWars
         //{ 
 
         //}
+
+        public static void TechField(TechFieldType field, out SpriteName fieldIcon, out string fieldName)
+        {
+            fieldName = TextLib.Error;
+            switch (field)
+            {
+                default:
+                case TechFieldType.Build:
+                    fieldName = DssRef.lang.ExperienceType_HouseBuilding;
+                    fieldIcon = SpriteName.TechField_Build;
+                    break;
+                case TechFieldType.Casting:
+                    fieldName = DssRef.lang.ExperienceType_Casting;
+                    fieldIcon = SpriteName.TechField_Casting;
+                    break;
+                case TechFieldType.Chemistry:
+                    fieldName = DssRef.lang.ExperienceType_Chemist;
+                    fieldIcon = SpriteName.TechField_Chemistry;
+                    break;
+                case TechFieldType.Farm:
+                    fieldName = DssRef.lang.ExperienceType_Farm;
+                    fieldIcon = SpriteName.TechField_Farm;
+                    break;
+                case TechFieldType.MetalWork:
+                    fieldName = DssRef.lang.ExperienceType_CraftMetal;
+                    fieldIcon = SpriteName.TechField_MetalWork;
+                    break;
+                case TechFieldType.Wood:
+                    fieldName = DssRef.lang.ExperienceType_WoodWork;
+                    fieldIcon = SpriteName.TechField_Wood;
+                    break;
+            }
+        }
+
         public static void GroundType(GroundType groundType, out SpriteName icon, out string name)
         {
             switch (groundType)
@@ -892,35 +914,40 @@ namespace VikingEngine.DSSWars
                     itemName = DssRef.lang.Resource_TypeName_Coin;
                     break;
 
-                case ItemResourceType.TechScroll_Build:
+
+                case ItemResourceType.TechScroll:
                     itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemName = DssRef.todoLang.Resource_TypeName_TechScroll;
+                    break;
+                case ItemResourceType.TechScroll_Build:
+                    itemIcon = SpriteName.TechScroll_Build;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Build);
                     break;
                 case ItemResourceType.TechScroll_Casting:
-                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemIcon = SpriteName.TechScroll_Casting;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Casting);
                     break;
                 case ItemResourceType.TechScroll_Chemistry:
-                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemIcon = SpriteName.TechScroll_Chemistry;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Chemistry);
                     break;
                 case ItemResourceType.TechScroll_Farm:
-                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemIcon = SpriteName.TechScroll_Farm;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Farm);
                     break;
                 case ItemResourceType.TechScroll_MetalWork:
-                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemIcon = SpriteName.TechScroll_MetalWork;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_MetalWork);
                     break;
                 case ItemResourceType.TechScroll_Wood:
-                    itemIcon = SpriteName.WarsTechnology_Unlocked;
+                    itemIcon = SpriteName.TechScroll_Wood;
                     itemName = string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Resource_TypeName_TechScroll, DssRef.todoLang.TechField_Wood);
                     break;
 
                 // --- Misc ---
                 case ItemResourceType.AutomatedItem:
                     itemIcon = SpriteName.AutomationGearIcon;
-                    itemName = TextLib.Error; // No name provided in original
+                    itemName = DssRef.lang.Automation_Title; // No name provided in original
                     break;
 
                 case ItemResourceType.NONE:

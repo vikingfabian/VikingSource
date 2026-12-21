@@ -67,18 +67,18 @@ namespace VikingEngine.DSSWars.XP
     
 
     
-    enum TechnologyTreeType
-    {
-        advancedBuilding,
-        advancedFarming,
-        advancedCasting,
-        iron,
-        steel,
-        catapult,
-        blackPowder,
-        gunPowder,
-        NUM_NONE
-    }
+    //enum TechnologyTreeType
+    //{
+    //    advancedBuilding,
+    //    advancedFarming,
+    //    advancedCasting,
+    //    iron,
+    //    steel,
+    //    catapult,
+    //    blackPowder,
+    //    gunPowder,
+    //    NUM_NONE
+    //}
     enum ExperienceLevel
     {
         Beginner_1,

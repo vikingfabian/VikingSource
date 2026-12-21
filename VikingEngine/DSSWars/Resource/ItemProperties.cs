@@ -47,6 +47,11 @@ namespace VikingEngine.DSSWars.Resource
         public CityBiome restrictedToBiom = CityBiome.NUM_NONE;
 
         public int UnitSortValue;
+
+        /// <summary>
+        /// Opposite to a display only resource
+        /// </summary>
+        public bool canBeProduced = true;
         
         public ItemProperties(ItemResourceType type, int cityResourceIndex, float weight, WorkPriorityType work, 
             CraftBlueprint bp1, CraftBlueprint bp2, StorageType storageType)

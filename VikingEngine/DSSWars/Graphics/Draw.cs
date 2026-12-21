@@ -89,6 +89,15 @@ namespace VikingEngine.DSSWars
             base.DeleteMe();
             Graphics.GpuResourceSync.Release(overviewMapTarget);
         }
+
+        bool renderShadows(float perc) 
+        {
+            if (Ref.gamesett.renderShadows)
+            {
+                return perc <= Ref.gamesett.shadowDistancePerc;
+            }
+            return false;
+        }
        
         protected override void drawEvent()
         {
@@ -181,16 +190,16 @@ namespace VikingEngine.DSSWars
 
         void updateLights()
         {
-            if (Ref.gamesett.modelShadow)
+            if (Ref.gamesett.renderShadows)
             {
                 shadowProcessor.light.SunColor = DssRef.time.shadow_SunColor;
                 shadowProcessor.light.lightDirection = DssRef.time.shadow_LightDirection;
             }
-            else
-            {
+            //else
+            //{
                 EffectBasicVertexColor.Singleton.basicEffect.AmbientLightColor = DssRef.time.ShaderDayLight_Objects;
                 MapLayer1_Near.ModelEffect.SetColor(DssRef.time.ShaderDayLight_Map);
-            }
+            //}
         }
 
         void drawDetailLayer(int cameraIndex, MapLayer lay, RenderTarget2D previousTarget)
@@ -198,11 +207,8 @@ namespace VikingEngine.DSSWars
             var localPlayer = DssRef.state.localPlayers[cameraIndex];
             Engine.PlayerData p = ActivePlayerScreens[cameraIndex];
 
-            //if (lay.type == Map.MapDetailLayerType.UnitDetail1)
-            //{
-            //    //DrawShadowMap(cameraIndex, previousTarget);
-            //}
             Camera = p.view.Camera;
+            
             graphicsDeviceManager.GraphicsDevice.Viewport = p.view.Viewport;
 
             switch (lay.type)
@@ -210,7 +216,7 @@ namespace VikingEngine.DSSWars
                 case MapDetailLayerType.Layer1_Near:
 
                     //SHADOW
-                    if (Ref.gamesett.modelShadow)
+                    if (renderShadows(lay.zoom.GetValuePercentPos(Camera.CurrentZoom)))
                     {
                         var area = DssRef.state.culling.players[p.localPlayerIndex].GetState().enterArea;
                         shadowProcessor.light.updateScene(Camera, area.Width * MapTile1_1.ModelScale, area.Height * MapTile1_1.ModelScale);

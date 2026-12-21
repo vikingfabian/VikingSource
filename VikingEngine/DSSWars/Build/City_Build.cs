@@ -269,26 +269,26 @@ namespace VikingEngine.DSSWars.GameObject
                                 }
                                 break;
 
-                            case TerrainBuildingType.ResearchCenter:
-                                if (build)
-                                {
-                                    addResearchBuilding(subPos, true);
-                                }
-                                else
-                                {
-                                    destroyResearchBuilding(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.BookPress:
-                                if (build)
-                                {
-                                    addResearchBuilding(subPos, false);
-                                }
-                                else
-                                {
-                                    destroyResearchBuilding(subPos);
-                                }
-                                break;
+                            //case TerrainBuildingType.ResearchCenter:
+                            //    if (build)
+                            //    {
+                            //        addResearchBuilding(subPos, true);
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyResearchBuilding(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.BookPress:
+                            //    if (build)
+                            //    {
+                            //        addResearchBuilding(subPos, false);
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyResearchBuilding(subPos);
+                            //    }
+                            //    break;
 
                             
 

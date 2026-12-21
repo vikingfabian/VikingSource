@@ -794,21 +794,21 @@ namespace VikingEngine.DSSWars.GameObject
                 }
 
 
-                if (arraylib.HasMembers(researchBuildings))
-                {
-                    lock (researchBuildings)
-                    {
-                        w.Write((ushort)researchBuildings.Count);
-                        foreach (var research in researchBuildings)
-                        {
-                            research.writeGameState(w);
-                        }
-                    }
-                }
-                else
-                {
-                    w.Write(ushort.MinValue);
-                }
+                //if (arraylib.HasMembers(researchBuildings))
+                //{
+                //    lock (researchBuildings)
+                //    {
+                //        w.Write((ushort)researchBuildings.Count);
+                //        foreach (var research in researchBuildings)
+                //        {
+                //            research.writeGameState(w);
+                //        }
+                //    }
+                //}
+                //else
+                //{
+                //    w.Write(ushort.MinValue);
+                //}
 
                 w.Write((byte)experenceOrDistance);
 
@@ -935,24 +935,24 @@ namespace VikingEngine.DSSWars.GameObject
                 status.readGameState(r, subversion);
                 schoolBuildings.Add(status);
             }
-            if (subversion >= 65)
-            {
-                researchBuildings = null;
-                int researchBuildingsCount = r.ReadUInt16();
-                if (researchBuildingsCount > 0)
-                {
-                    researchBuildings = new List<XP.ResearchBuilding>(8);
-                    for (int i = 0; i < researchBuildingsCount; i++)
-                    {
-                        var building = new XP.ResearchBuilding();
-                        building.readGameState(r, subversion);
-                        researchBuildings.Add(building);
-                    }
-                }
-            }
+            //if (subversion >= 65)
+            //{
+            //    researchBuildings = null;
+            //    int researchBuildingsCount = r.ReadUInt16();
+            //    if (researchBuildingsCount > 0)
+            //    {
+            //        researchBuildings = new List<XP.ResearchBuilding>(8);
+            //        for (int i = 0; i < researchBuildingsCount; i++)
+            //        {
+            //            var building = new XP.ResearchBuilding();
+            //            building.readGameState(r, subversion);
+            //            researchBuildings.Add(building);
+            //        }
+            //    }
+            //}
 
            
-                experenceOrDistance = (XP.ExperienceOrDistancePrio)r.ReadByte();
+            experenceOrDistance = (XP.ExperienceOrDistancePrio)r.ReadByte();
             
 
             readSoldierGroups(r, subversion, pointers);

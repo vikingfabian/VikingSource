@@ -27,11 +27,12 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
 
             content.h2("Tech tree - " + fieldTab.ToString(), HudLib.TitleColor_Head2);
             content.space();
-            content.Add(new ArtToggle(city.techFocus == fieldTab, new List<AbsRichBoxMember> { 
-                new RbImage(city.techFocus == fieldTab? HudLib.RbSettings.optionOn:HudLib.RbSettings.optionOff, 0.6f),
+            bool inFocus = city.techFocus == (int)fieldTab;
+            content.Add(new ArtToggle(inFocus, new List<AbsRichBoxMember> { 
+                new RbImage(inFocus? HudLib.RbSettings.optionOn:HudLib.RbSettings.optionOff, 0.6f),
                 new RbSpace(0.1f),
                 new RbText("In focus", HudLib.TitleColor_HeadDark) },
-                new RbAction(() => { city.techFocus = fieldTab; }), new RbTooltip_Text("Research production will happen in this field")));
+                new RbAction(() => { city.techFocus = (int)fieldTab; }), new RbTooltip_Text("Research production will happen in this field")));
 
             field(fieldTab);
 
