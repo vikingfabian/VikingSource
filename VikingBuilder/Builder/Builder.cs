@@ -50,9 +50,9 @@ public class Builder : ContentBuilder
     public override IContentCollection GetContentCollection()
     {
         var contentCollection = new ContentCollection();
-        var effectDefines = Parameters.Platform == TargetPlatform.DesktopVK
-            ? "VULKAN=1"
-            : string.Empty;
+        //var effectDefines = Parameters.Platform == TargetPlatform.DesktopVK
+        //    ? "VULKAN=1"
+        //    : string.Empty;
         // By default, no content will be imported from the Assets folder using the default importer for their file type.
         // Please define your content collection rules here.
 
@@ -127,14 +127,14 @@ public class Builder : ContentBuilder
         contentCollection.Exclude<WildcardRule>("Shaders/EffectOld.fx");
         contentCollection.Exclude<WildcardRule>("Shaders/*.fxh");
 
-        contentCollection.Include(
-            "Shaders/*.fx", // adjust to match your .fx folder
-            new EffectImporter(),
-            new EffectProcessor
-            {
-                Defines = effectDefines,
-                DebugMode = EffectProcessorDebugMode.Optimize
-            });
+        //contentCollection.Include(
+        //    "Shaders/*.fx", // adjust to match your .fx folder
+        //    new EffectImporter(),
+        //    new EffectProcessor
+        //    {
+        //        Defines = effectDefines,
+        //        DebugMode = EffectProcessorDebugMode.Optimize
+        //    });
 
         contentCollection.IncludeCopy<WildcardRule>("*.vox", null);
         contentCollection.IncludeCopy<WildcardRule>("*.sav", null);
