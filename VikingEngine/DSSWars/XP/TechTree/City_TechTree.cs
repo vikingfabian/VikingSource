@@ -106,9 +106,9 @@ namespace VikingEngine.DSSWars.GameObject
         {
             DssRef.world.city_techNodes[myIndex * TechTreeNodeProgress_City.NodeCount + (int)nodeType] = progress;
         }
-        public void UnlockNode(TechNodeType nodeType)
+        public void CompleteTechNode(TechNodeType nodeType)
         {
-            SetProgress(nodeType, TechTreeNodeProgress_City.Unlocked);
+            SetProgress(nodeType, TechTreeNodeProgress_City.Completed);
         }
         public FieldResearch GetFieldResearch(TechFieldType fieldType)
         {
@@ -286,7 +286,7 @@ namespace VikingEngine.DSSWars.GameObject
 
     struct TechTreeNodeProgress_City
     {
-        public static readonly TechTreeNodeProgress_City Unlocked = new TechTreeNodeProgress_City() { points_bUnlocked_non_bComplete = UInt12_flag4.MaxValue };
+        public static readonly TechTreeNodeProgress_City Completed = new TechTreeNodeProgress_City() { points_bUnlocked_non_bComplete = UInt12_flag4.MaxValue };
 
         public static readonly int NodeCount = (int)TechNodeType.NUM_NONE;
 

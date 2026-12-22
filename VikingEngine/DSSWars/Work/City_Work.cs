@@ -64,7 +64,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void async_workUpdate(int updateSpeed)
         {
-            if (pfaction.IsEmpty() /*|| cityType == CityType.UnClaimed*/)
+            if (pfaction.IsEmpty())
             {
                 CityStructureProcess.WorkInstance.update(DssRef.world, this, 0);
                 return; 
@@ -138,7 +138,7 @@ namespace VikingEngine.DSSWars.GameObject
                     exitCount -= spendImmigrantTeams;
                 }
 
-                if (myIndex == 383)
+                if (myIndex == 150)
                 {
                     lib.DoNothing();
                 }

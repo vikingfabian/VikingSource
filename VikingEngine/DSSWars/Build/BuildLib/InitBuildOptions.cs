@@ -108,7 +108,7 @@ namespace VikingEngine.DSSWars.Build
                 BuildCategoryTab.General, BuildFilterTag.Workers, BuildFilterTag.NUM_NONE, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Large);
 
-            new BuildOption(BuildAndExpandType.ServiceHouse_Small, TerrainMainType.Building, (int)TerrainBuildingType.ServiceMenHouse_Small, BuildingGroundRequirement.BuildLight,
+            new BuildOption(BuildAndExpandType.ServiceHouse_Small, TerrainMainType.Building, (int)TerrainBuildingType.ServiceMenHouse_Small, BuildingGroundRequirement.BuildMedium,
                 SpriteName.WarsBuild_SmallServiceHouse, DssRef.lang.BuildingType_ServiceHouse, string.Format(DssRef.lang.BuildingType_ServiceHouse_DescriptionAddX, DssConst.HousingCount_ServiceHouse_Small),
                 CraftBuildingLib.ServiceHouse_Small, TechNodeType.NUM_NONE, true,
                 BuildCategoryTab.General, BuildFilterTag.Workers, BuildFilterTag.NUM_NONE, BuildFilterTag.NUM_NONE,
@@ -168,7 +168,7 @@ namespace VikingEngine.DSSWars.Build
 
             new BuildOption(BuildAndExpandType.MerchantTransport, TerrainMainType.Building, (int)TerrainBuildingType.MerchantTransport, BuildingGroundRequirement.BuildLight,
                 SpriteName.WarsBuild_Recruitment, DssRef.todoLang.Merchant_Transport, string.Format(DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Merchant_Transport, BuildingStructure.TransportCapacityPerBuilding),
-                CraftBuildingLib.MerchantTransport, TechNodeType.Delivery, true,
+                CraftBuildingLib.MerchantTransport, TechNodeType.DeliveryUpgraded, true,
                 BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.NUM_NONE,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
 
@@ -186,7 +186,7 @@ namespace VikingEngine.DSSWars.Build
 
             new BuildOption(BuildAndExpandType.ArmedTransport, TerrainMainType.Building, (int)TerrainBuildingType.ArmedTransport, BuildingGroundRequirement.BuildLight,
                 SpriteName.WarsBuild_GoldDeliver, DssRef.todoLang.Armed_Transport, string.Format(DssRef.todoLang.IncreaseXCapacityWithY, DssRef.todoLang.Armed_Transport, BuildingStructure.TransportCapacityPerBuilding),
-                CraftBuildingLib.ArmedTransport, TechNodeType.Delivery, true,
+                CraftBuildingLib.ArmedTransport, TechNodeType.DeliveryUpgraded, true,
                 BuildCategoryTab.Advanced, BuildFilterTag.Transport, BuildFilterTag.Resources, BuildFilterTag.Military,
                 MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
 

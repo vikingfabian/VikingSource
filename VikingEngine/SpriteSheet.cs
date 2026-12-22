@@ -2133,8 +2133,9 @@ namespace VikingEngine
                     add(SpriteName.WarsBuild_ExpansionHall1, 2, 2);
                     add(SpriteName.WarsBuild_ExpansionHall2, 2, 2);
                     add(SpriteName.WarsBuild_ExpansionHall3, 2, 2);
-                    add(SpriteName.WarsBuild_SoldierQuarters, 2, 2);
                     add(SpriteName.WarsBuild_SoldierQuartersLarge, 2, 2);
+                    add(SpriteName.WarsBuild_SoldierQuarters, 2, 2);
+                    
                     add(SpriteName.WarsBuild_Economics, 2, 2);
                     add(SpriteName.WarsBuild_TingsHouse, 2, 2);
                     add(SpriteName.WarsBuild_WhiteSmith, 2, 2);

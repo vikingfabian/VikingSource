@@ -1925,6 +1925,7 @@ namespace VikingEngine.DSSWars.Players
                     while (citiesC.Next(ref faction.cities, DssRef.world.cities, out City citySel))
                     {
                         citySel.checkPlayerFuelAccess_OnGamestart_async();
+                        citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.ironProduction);                        
                     }
                 }
             }

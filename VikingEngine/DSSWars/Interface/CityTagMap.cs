@@ -29,7 +29,8 @@ namespace VikingEngine.DSSWars.Interface
             if (player.cityHudSettings.ViewAnyOnMap())
             {
                 SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
-                while (citiesC.Next(ref player.pfaction.GetFaction().cities, DssRef.world.cities, out City citySel))
+                var f = player.pfaction.GetFaction();
+                while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
                 {
                     if (citySel.Tag.backType != Data.CityTagBack.NONE &&
                         citySel.inRender_overviewLayer)

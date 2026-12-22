@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Xml.Linq;
 using VikingEngine.Core.DSSWars.Data.GameSetup;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Build;
@@ -1016,7 +1017,9 @@ namespace VikingEngine.DSSWars.Players
 
             void techSetup()
             {
+
                 // Initialize techs with appropriate unlocks
+                /*
                 faction.technology.advancedBuilding.points = TechnologyTemplate.SetRandom(
                     faction.technology.advancedBuilding.points, XpLib.Unlock.AdvancedBuildingUnlock);
                 faction.technology.advancedFarming.points = TechnologyTemplate.SetRandom(
@@ -1111,7 +1114,8 @@ namespace VikingEngine.DSSWars.Players
                     faction.technology.advancedFarming.points = 0;
                 }
             }
-
+*/
+            }
         }
 
         public override void createStartUnits(double unitCountMulti, bool settlerGuard)
@@ -1366,18 +1370,137 @@ namespace VikingEngine.DSSWars.Players
         public override void onGameStart(bool newGame)
         {
             base.onGameStart(newGame);
-            
-            switch (profile.flag.factionFlavorType)
+
+            if (newGame)
             {
-                case FactionFlavorType.Mountain:
-                    var faction = pfaction.GetFaction();
-                    if (faction.mainCity != null)
-                    {
-                        faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.iron, 100, false);
-                        faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.shortsword, 60, false);
-                        faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.heavyMailArmor, 60, false);
-                    }
-                    break;
+                if (profile.flag.factionFlavorType != FactionFlavorType.People)
+                {
+                    completeTech(Core.DSSWars.XP.TechTree.TechNodeType.ironProduction);
+                }
+                switch (profile.flag.factionFlavorType)
+                {
+                    case FactionFlavorType.City:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.Logistics);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.CityHall_village);
+                            }
+                        }
+                        break;
+
+                    case FactionFlavorType.Desert:
+                        completeTech(Core.DSSWars.XP.TechTree.TechNodeType.CastCopper);
+                        break;
+
+                    case FactionFlavorType.Forest:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.woodBase);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.javelin);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.shortBow);
+                            }
+                        }
+                        break;
+
+                    case FactionFlavorType.Horse:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.Trapper);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.PenTier1);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.AnimalTrainer);
+                            }
+                        }
+                        break;
+                       
+                    case FactionFlavorType.Mountain:
+                        var faction = pfaction.GetFaction();
+                        if (faction.mainCity != null)
+                        {
+                            faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.iron, 100, false);
+                            faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.shortsword, 60, false);
+                            faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.heavyMailArmor, 60, false);
+                        }
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.ironCraft_base);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.shortsword);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.lightIronArmor);
+                            }
+                        }
+                        break;
+                    case FactionFlavorType.Mystical:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.CastSilverGold);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.ImmigrantTent);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.coalPit);
+                            }
+                        }
+                        break;
+                    case FactionFlavorType.Noble:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.Logistics);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.NobelHouse);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.Stakes);
+                            }
+                        }
+                        break;
+                    case FactionFlavorType.People:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.coalPit);
+                                if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                                {
+                                    citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.beer);
+                                    citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.foodConservation);
+                                }
+                            }
+                        }
+                        break;
+                    case FactionFlavorType.Sea:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.ImmigrantTent);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.Delivery);
+                            }
+                        }
+                        break;
+                }
+            }
+
+            void completeTech(Core.DSSWars.XP.TechTree.TechNodeType node)
+            {
+                SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                var f = pfaction.GetFaction();
+                while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                {
+                    citySel.CompleteTechNode(node);
+                }
             }
         }
 

@@ -46,18 +46,8 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
             foreach (var work in workList)
             {
 
-                //IconName.Item(item, out SpriteName itemIcon, out string itemName);
                 WorkPriority workPriority;
-
-                //if (item == ItemResourceType.Food_G)
-                //{
-                //    lib.DoNothing();
-                //}
-                //GroupedResource groupedResource;
-                //var itemp = ItemPropertyColl.Get(item);
-                //listWork(itemp.work1);
-                //listWork(itemp.work2);
-listWork(work);
+                listWork(work);
 
                 void listWork( WorkPriorityType workPriorityType)
                 {
@@ -70,7 +60,6 @@ listWork(work);
 
                         if (city != null)
                         {
-                            //var prop = WorkPropertyColl.Get(workPriorityType);
                             if (prop.techRequirement == Core.DSSWars.XP.TechTree.TechNodeType.NUM_NONE ||
                                 city.GetProgress(prop.techRequirement).points_bUnlocked_non_bComplete.Flag1)
                             {
@@ -126,7 +115,7 @@ listWork(work);
                             checkBoxContent,
                             useLimitProperty, new RbTooltip((RichBoxContent content, object tag) =>
                             {
-                                content.h1(DssRef.todoLang.Work_WorkerCount, HudLib.TitleColor_Head);
+                                content.h1(string.Format( DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.Work_WorkerCount, WorkPropertyColl.Get(work).name), HudLib.TitleColor_Head);
                                 content.text(DssRef.todoLang.Work_WorkerCount_Description);
                                 
                                 if (prop.relatedResource1 != ItemResourceType.NONE)

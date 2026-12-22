@@ -999,6 +999,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     content.newLine();
                     
                     city.GetGroupedResource(CityResourceIndex.water).toMenu(content, ItemResourceType.Water_G, ref reachedBuffer, player, city);
+                    content.hspace();
                     city.waterToHud(content, true);
                     city.GetGroupedResource(CityResourceIndex.wood).toMenu(content, ItemResourceType.Wood_G, ref reachedBuffer, player, city);
                     city.GetGroupedResource(CityResourceIndex.FineWood).toMenu(content, ItemResourceType.FineWood_G, ref reachedBuffer, player, city);

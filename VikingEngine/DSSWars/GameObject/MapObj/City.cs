@@ -2055,6 +2055,8 @@ namespace VikingEngine.DSSWars.GameObject
 
                 PenUpkeep_IsPayed = PenFoodUpkeep_minute.rawFood <= 0 || payResource(CityResourceIndex.rawFood, PenFoodUpkeep_minute.rawFood, false);
                 PenUpkeep_IsPayed &= PenFoodUpkeep_minute.meat <= 0 || payResource(CityResourceIndex.Meat, PenFoodUpkeep_minute.meat, false);
+
+                waterDepthLevel.reduceTowardsZero(groundWaterRefillPerMinute);
             }
         }
 
@@ -2639,6 +2641,7 @@ namespace VikingEngine.DSSWars.GameObject
 
             if (canInteract)
             {
+                content.hspace();
                 HudLib.InfoButton(content,
                    new RbTooltip((RichBoxContent content, object tag) =>
                    {

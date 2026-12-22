@@ -122,7 +122,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             //WOOD
             NodeProperties[(int)TechNodeType.woodBase] = new TechNodeProperty("Wood Base", SpriteName.WarsBuild_Carpenter);
             NodeProperties[(int)TechNodeType.javelin] = new TechNodeProperty("Javelin", SpriteName.WarsResource_ThrowSpear);
-            NodeProperties[(int)TechNodeType.shortBow] = new TechNodeProperty("Short Bow", SpriteName.WarsResource_ShortSword);
+            NodeProperties[(int)TechNodeType.shortBow] = new TechNodeProperty("Short Bow", SpriteName.WarsResource_Bow);
             NodeProperties[(int)TechNodeType.LongBow] = new TechNodeProperty("Long Bow", SpriteName.WarsResource_Longbow);
             NodeProperties[(int)TechNodeType.CrossBow] = new TechNodeProperty("Crossbow", SpriteName.WarsResource_Crossbow);
             NodeProperties[(int)TechNodeType.ballista] = new TechNodeProperty("Ballista", SpriteName.WarsResource_Ballista);

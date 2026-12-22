@@ -161,7 +161,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
-                            new TechTreeNode(TechNodeType.CityHall_village, 1 * midGamePoints),
+                            new TechTreeNode(TechNodeType.CityHall_village, 1.5 * earlyGamePoints),
                             new TechTreeNode(TechNodeType.CityHall_town, 1.2 * midGamePoints),
                             new TechTreeNode(TechNodeType.CityHall_capital, 1.4 * midGamePoints)
                             ),
@@ -209,8 +209,8 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
-                            new TechTreeNode(TechNodeType.GravelRoad, 1 * midGamePoints),
-                            new TechTreeNode(TechNodeType.CobblestoneRoad, 1.2 * midGamePoints),
+                            new TechTreeNode(TechNodeType.GravelRoad, 1 * earlyGamePoints),
+                            new TechTreeNode(TechNodeType.CobblestoneRoad, 1 * midGamePoints),
                             new TechTreeNode(TechNodeType.PavedRoad, 1.4 * midGamePoints),
                             new TechTreeNode(TechNodeType.DecorRoad, 1.8 * midGamePoints),
                             new TechTreeNode(TechNodeType.Statues, 1 * lateGamePoints)
@@ -350,7 +350,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
-                            new TechTreeNode(TechNodeType.ironProduction, 4 * midGamePoints)
+                            new TechTreeNode(TechNodeType.ironProduction, 1 * midGamePoints)
                         )
                     };
 
@@ -416,7 +416,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                         childNodeLevel = 0,
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
-                            new TechTreeNode(TechNodeType.ironCraft_base, 2 * midGamePoints))
+                            new TechTreeNode(TechNodeType.ironCraft_base, 2 * earlyGamePoints))
                     };
 
                     field.branshes.Add(ref bransches_all, branch);
@@ -560,7 +560,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                         isOption = true,
                         nodes = new PartialList2<TechTreeNode>(ref nodes_all,
                             new TechTreeNode(TechNodeType.javelin, 1 * earlyGamePoints),
-                            new TechTreeNode(TechNodeType.shortBow, 1.2 * midGamePoints)
+                            new TechTreeNode(TechNodeType.shortBow, 2 * earlyGamePoints)
                             ),
                     };
 
@@ -616,6 +616,8 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
 
                     field.branshes.Add(ref bransches_all, branch);
                 }
+
+                if (DssRef.storage.ruleset_instance.module_foodAndWater)
                 {
                     var branch = new TechFieldBransch()
                     {
@@ -637,11 +639,14 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
                         locked = true,
                         childNodeLevel = 1,
                         isOption = true,
-                        nodes = new PartialList2<TechTreeNode>(ref nodes_all,
-                            new TechTreeNode(TechNodeType.beer, 1 * midGamePoints),
-                            new TechTreeNode(TechNodeType.coolingFluid, 1.4 * midGamePoints)
-                            ),
+                        nodes = new PartialList2<TechTreeNode>(nodes_all)                           
                     };
+
+                    if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                    {
+                        branch.nodes.Add(ref nodes_all, new TechTreeNode(TechNodeType.beer, 0.6f * midGamePoints));
+                    }
+                    branch.nodes.Add(ref nodes_all, new TechTreeNode(TechNodeType.coolingFluid, 1.4 * midGamePoints));
 
                     field.branshes.Add(ref bransches_all, branch);
                 }

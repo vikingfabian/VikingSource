@@ -298,7 +298,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
 
             WildAnimals.Clear();
             TrapperHuts.Clear();
-
+            LandSurvey.Clear();
 
             int serviceMenHousing = 0;
             int housingCount_Workers = 0;

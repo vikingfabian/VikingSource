@@ -1665,15 +1665,15 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     break;
 
                 case TerrainResourcesType.TreasureRuins:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workerhut, 1, wp, scale * 0.25f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.interest_treasure, 3, wp, scale * 0.6f));
                     break;
 
                 case TerrainResourcesType.TreasureChest:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 1, wp, scale * 0.25f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.interest_treasure, 2, wp, scale * 0.6f));
                     break;
 
                 case TerrainResourcesType.TreasureScrolls:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_research, 1, wp, scale * 0.25f));
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.interest_treasure, 1, wp, scale * 0.8f));
                     break;
 
                 default:

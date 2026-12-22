@@ -188,8 +188,8 @@ namespace VikingEngine.DSSWars
         public static int WaterResovoirWaterAdd = 20;
 
 
-        public static IntervalF GroundWaterRefillPerMinute = new IntervalF(4, 6);
-        public const double GroundWaterDepthAddPerCollect = 0.1;
+        public static IntervalF GroundWaterRefillPerMinute = new IntervalF(2f, 3f);
+        public const double GroundWaterDepthAddPerCollect = 0.5;
         public const int MinGroundWater = 1;
         public const int GroundWaterCollectTimePerDepthSec = 5;
         public const int CollectGroundWaterAmount = 8;

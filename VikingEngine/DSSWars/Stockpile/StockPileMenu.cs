@@ -65,7 +65,7 @@ namespace VikingEngine.DSSWars.Resource
                     stockpile(player, ItemResourceType.RawFood_G);
                     stockpile(player, ItemResourceType.Salt);
                     
-                    content.newParagraph();
+                    //content.newParagraph();
                     if (DssRef.storage.ruleset_instance.module_foodAndWater)
                     {
                         stockpile(player, ItemResourceType.Food_G);
@@ -73,9 +73,8 @@ namespace VikingEngine.DSSWars.Resource
                         stockpile(player, ItemResourceType.Beer);
                         stockpile(player, ItemResourceType.CoolingFluid);
                     }
-                    content.newParagraph();
-
                     stockpile(player, ItemResourceType.Container);
+                    content.newParagraph();
                     stockpile(player, ItemResourceType.TechScroll_Build);
                     stockpile(player, ItemResourceType.TechScroll_Farm);
                     stockpile(player, ItemResourceType.TechScroll_Casting);
@@ -422,7 +421,7 @@ namespace VikingEngine.DSSWars.Resource
                         content.text(DssRef.lang.Resource_StockPile_Info);
                         content.text(DssRef.lang.StockPile_ItemsAreNotLost, HudLib.InfoYellow_Light);
 
-                        content.newParagraph();
+                        content.newLine();
                         content.Add(new RbSeperationLine());
                         ResourceLib.FullResourceInfo(faction, city, item, content);
                     })));

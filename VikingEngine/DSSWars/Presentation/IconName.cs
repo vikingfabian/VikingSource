@@ -1446,347 +1446,40 @@ namespace VikingEngine.DSSWars
 
             switch (mainType)
             {
-                //case TerrainMainType.Building:
-                //    switch ((TerrainBuildingType)subType)
-                //    {
-                //        case TerrainBuildingType.ExpansionHall_Lvl1:
-                //        case TerrainBuildingType.ExpansionHall_Lvl2:
-                //        case TerrainBuildingType.ExpansionHall_Lvl3:
-                //            icon = SpriteName.MissingImage;
-                //            name = DssRef.todoLang.BuildingType_ExpansionHall;
-                //            break;
 
-                //        case TerrainBuildingType.SoldiersQuarter_Small:
-                //            icon = SpriteName.MissingImage;
-                //            name = DssRef.todoLang.BuildingType_SoldiersQuarter;
-                //            break;
-                //        case TerrainBuildingType.SoldiersQuarter_Large:
-                //            icon = SpriteName.MissingImage;
-                //            name = DssRef.todoLang.BuildingType_SoldiersQuarter;
-                //            break;
 
-                //        case TerrainBuildingType.Logistics:
-                //            icon = SpriteName.WarsBuild_Logistics;
-                //            name = DssRef.lang.BuildingType_Logistics;
-                //            break;
-                //        case TerrainBuildingType.Economics:
-                //            icon = SpriteName.MissingImage;
-                //            name = DssRef.todoLang.BuildingType_Economics;
-                //            break;
-                //        case TerrainBuildingType.TingsHouse:
-                //            icon = SpriteName.MissingImage;
-                //            name = DssRef.todoLang.BuildingType_TingsHouse;
-                //            break;
-                //        case TerrainBuildingType.ManorLord:
-                //            icon = SpriteName.WarsBuild_ManorLord;
-                //            name = DssRef.lang.BuildingType_ManorLord;
-                //            break;
-                //        case TerrainBuildingType.GreatHall:
-                //            icon = SpriteName.WarsBuild_GreatHall;
-                //            name = DssRef.lang.BuildingType_GreatHall;
-                //            break;
-                //        case TerrainBuildingType.SoldierBarracks:
-                //            icon = SpriteName.WarsBuild_SoldierBarracks;
-                //            name = DssRef.lang.BuildingType_SoldierBarracks;
-                //            break;
-                //        case TerrainBuildingType.Bank:
-                //            icon = SpriteName.WarsBuild_Bank;
-                //            name = DssRef.lang.BuildingType_Bank;
-                //            break;
-                //        case TerrainBuildingType.CoinMinter:
-                //            icon = SpriteName.WarsBuild_Coinminter;
-                //            name = DssRef.lang.BuildingType_CoinMaker;
-                //            break;
-                //        case TerrainBuildingType.Brewery:
-                //            icon = SpriteName.WarsBuild_Brewery;
-                //            name = DssRef.lang.BuildingType_Brewery;
-                //            break;
-                //        case TerrainBuildingType.Carpenter:
-                //            icon = SpriteName.WarsBuild_Carpenter;
-                //            name = DssRef.lang.BuildingType_Carpenter;
-                //            break;
-                //        case TerrainBuildingType.Work_CoalPit:
-                //            icon = SpriteName.WarsBuild_CoalPit;
-                //            name = DssRef.lang.BuildingType_CoalPit;
-                //            break;
-                //        case TerrainBuildingType.Work_Cook:
-                //            icon = SpriteName.WarsBuild_Cook;
-                //            name = DssRef.lang.BuildingType_Cook;
-                //            break;
-                        
-                //        case TerrainBuildingType.Nobelhouse:
-                //            icon = SpriteName.WarsBuild_Nobelhouse;
-                //            name = DssRef.lang.Building_NobleHouse;
-                //            break;
-                //        case TerrainBuildingType.ImmigrationTent:
-                //            icon = SpriteName.WarsBuild_Tent;
-                //            name = DssRef.lang.BuildingType_ImmigrationTent;
-                //            break;
-                      
+                case TerrainMainType.Foil:
+                    switch ((TerrainSubFoilType)subType)
+                    {
+                        default:
+                            name = DssRef.lang.LandType_Flatland;
+                            break;
 
-                //        case TerrainBuildingType.Postal:
-                //            icon = SpriteName.WarsBuild_Postal;
-                //            name = DssRef.lang.BuildingType_Postal;
-                //            break;
-                //        case TerrainBuildingType.PostalLevel2:
-                //            icon = SpriteName.WarsBuild_PostalLevel2;
-                //            name = string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Postal);
-                //            break;
-                //        case TerrainBuildingType.PostalLevel3:
-                //            icon = SpriteName.WarsBuild_PostalLevel3;
-                //            name = string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Postal);
-                //            break;
+                        case TerrainSubFoilType.TreeHard:
+                        case TerrainSubFoilType.TreeSoft:
+                        case TerrainSubFoilType.DryWood:
+                            icon = SpriteName.WarsBuild_TreeSoft;
+                            name = DssRef.lang.Resource_TypeName_Wood;
+                            break;
 
-                //        case TerrainBuildingType.GoldDeliveryLevel1:
-                //            icon = SpriteName.WarsBuild_GoldDeliver;
-                //            name = DssRef.lang.BuildingType_GoldDelivery;
-                //            break;
-                //        case TerrainBuildingType.GoldDeliveryLevel2:
-                //            icon = SpriteName.WarsBuild_GoldDeliverLevel2;
-                //            name = string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_GoldDelivery);
-                //            break;
-                //        case TerrainBuildingType.GoldDeliveryLevel3:
-                //            icon = SpriteName.WarsBuild_GoldDeliverLevel3;
-                //            name = string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_GoldDelivery);
-                //            break;
+                        case TerrainSubFoilType.TreeSoftSprout:
+                            name = DssRef.lang.Building_TreeSprout_Soft;
+                            break;
+                        case TerrainSubFoilType.TreeHardSprout:
+                            name = DssRef.lang.Building_TreeSprout_Hard;
+                            break;
 
-                //        case TerrainBuildingType.Recruitment:
-                //            icon = SpriteName.WarsBuild_Recruitment;
-                //            name = DssRef.lang.BuildingType_Recruitment;
-                //            break;
-                //        case TerrainBuildingType.RecruitmentLevel2:
-                //            icon = SpriteName.WarsBuild_RecruitmentLevel2;
-                //            name = string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Recruitment);
-                //            break;
-                //        case TerrainBuildingType.RecruitmentLevel3:
-                //            icon = SpriteName.WarsBuild_RecruitmentLevel3;
-                //            name = string.Format(DssRef.lang.BuildingType_IsUpgraded, DssRef.lang.BuildingType_Recruitment);
-                //            break;
+                        case TerrainSubFoilType.LargeStones:
+                        case TerrainSubFoilType.SmallStones:
+                            icon = SpriteName.WarsResource_Stone;
+                            name = DssRef.lang.Resource_TypeName_Stone;
+                            break;
 
-                //        case TerrainBuildingType.Work_Smith:
-                //            icon = SpriteName.WarsBuild_Smith;
-                //            name = DssRef.lang.BuildingType_Smith;
-                //            break;
-                //        case TerrainBuildingType.Storehouse:
-                //            icon = SpriteName.WarsBuild_Storehouse;
-                //            name = DssRef.lang.BuildingType_Storehouse;
-                //            break;
-                //        case TerrainBuildingType.Tavern:
-                //            icon = SpriteName.WarsBuild_Tavern;
-                //            name = DssRef.lang.BuildingType_Tavern;
-                //            break;
-                //        case TerrainBuildingType.Work_Bench:
-                //            icon = SpriteName.WarsBuild_WorkBench;
-                //            name = DssRef.lang.BuildingType_WorkBench;
-                //            break;
 
-                //        case TerrainBuildingType.WorkerTent:
-                //            icon = SpriteName.WarsBuild_TentHut;
-                //            name = DssRef.lang.BuildingType_WorkerHut;
-                //            break;
-                //        case TerrainBuildingType.WorkerHut:
-                //            icon = SpriteName.WarsBuild_WorkerHuts;
-                //            name = DssRef.lang.BuildingType_WorkerHut;
-                //            break;
-                //        case TerrainBuildingType.WorkerHutLarge:
-                //            icon = SpriteName.WarsBuild_WorkerHutLarge;
-                //            name = DssRef.lang.BuildingType_WorkerHut;
-                //            break;
 
-                //        case TerrainBuildingType.Smelter:
-                //            icon = SpriteName.WarsBuild_Smelter;
-                //            name = DssRef.lang.BuildingType_SmeltingFurnace;
-                //            break;
-                //        case TerrainBuildingType.WoodCutter:
-                //            icon = SpriteName.WarsBuild_WoodCutter;
-                //            name = DssRef.lang.BuildingType_WoodCutter;
-                //            break;
-                //        case TerrainBuildingType.StoneCutter:
-                //            icon = SpriteName.WarsBuild_StoneCutter;
-                //            name = DssRef.lang.BuildingType_StoneCutter;
-                //            break;
-                //        case TerrainBuildingType.Embassy:
-                //            icon = SpriteName.WarsBuild_Embassy;
-                //            name = DssRef.lang.BuildingType_Embassy;
-                //            break;
-                //        case TerrainBuildingType.WaterResovoir:
-                //            icon = SpriteName.WarsBuild_WaterReservoir;
-                //            name = DssRef.lang.BuildingType_WaterResovoir;
-                //            break;
-                //        case TerrainBuildingType.WaterWell:
-                //            icon = SpriteName.MissingImage;
-                //            name = DssRef.todoLang.BuildingType_WaterWell;
-                //            break;
-                //        case TerrainBuildingType.GuardHouse_Small:
-                //            icon = SpriteName.WarsBuild_GuardOffice;
-                //            name = DssRef.lang.BuildingType_GuardOffice;
-                //            break;
-                //        case TerrainBuildingType.GuardHouse_Large:
-                //            icon = SpriteName.WarsBuild_GuardOfficeLarge;
-                //            name = DssRef.lang.BuildingType_GuardOffice;
-                //            break;
 
-                //        case TerrainBuildingType.ArcherBarracks:
-                //            icon = SpriteName.WarsBuild_ArcherBarracks;
-                //            name = DssRef.lang.BuildingType_ArcherBarracks;
-                //            break;
-                //        case TerrainBuildingType.WarmachineBarracks:
-                //            icon = SpriteName.WarsBuild_WarmachineBarracks;
-                //            name = DssRef.lang.BuildingType_WarmachineBarracks;
-                //            break;
-                //        case TerrainBuildingType.GunBarracks:
-                //            icon = SpriteName.WarsBuild_GunBarracks;
-                //            name = DssRef.lang.BuildingType_GunBarracks;
-                //            break;
-                //        case TerrainBuildingType.CannonBarracks:
-                //            icon = SpriteName.WarsBuild_CannonBarracks;
-                //            name = DssRef.lang.BuildingType_CannonBarracks;
-                //            break;
-
-                //        case TerrainBuildingType.AnimalTrainer:
-                //            icon = SpriteName.MissingImage;
-                //            name = DssRef.todoLang.BuildingType_AnimalTrainer;
-                //            break;
-                //        //case TerrainBuildingType.KnightsBarracks:
-                //        //    name = DssRef.lang.BuildingType_KnightsBarracks;
-                //        //    break;
-
-                //        case TerrainBuildingType.Foundry:
-                //            icon = SpriteName.WarsBuild_Foundry;
-                //            name = DssRef.lang.BuildingType_Foundry;
-                //            break;
-                //        case TerrainBuildingType.Armory:
-                //            icon = SpriteName.WarsBuild_Armory;
-                //            name = DssRef.lang.BuildingType_Armory;
-                //            break;
-                //        case TerrainBuildingType.Chemist:
-                //            icon = SpriteName.WarsBuild_Chemist;
-                //            name = DssRef.lang.BuildingType_Chemist;
-                //            break;
-                //        case TerrainBuildingType.Gunmaker:
-                //            icon = SpriteName.WarsBuild_Gunmaker;
-                //            name = DssRef.lang.BuildingType_Gunmaker;
-                //            break;
-                //        case TerrainBuildingType.School:
-                //            icon = SpriteName.WarsBuild_School;
-                //            name = DssRef.lang.BuildingType_School;
-                //            break;
-                //        case TerrainBuildingType.ResearchCenter:
-                //            icon = SpriteName.WarsBuild_ResearchCenter;
-                //            name = DssRef.lang.BuildingType_ReseachCenter;
-                //            break;
-                //        case TerrainBuildingType.BookPress:
-                //            icon = SpriteName.WarsBuild_Bookpress;
-                //            name = DssRef.lang.BuildingType_Bookpress;
-                //            break;
-
-                //        case TerrainBuildingType.ServiceMenHouse_Small:
-                //            icon = SpriteName.WarsBuild_SmallServiceHouse;
-                //            name = DssRef.lang.BuildingType_ServiceHouse;
-                //            break;
-                //        case TerrainBuildingType.ServiceMenHouse_Large:
-                //            icon = SpriteName.WarsBuild_BigServiceHouse;
-                //            name = DssRef.lang.BuildingType_ServiceHouse;
-                //            break;
-
-                //        // --- Everything below this line was already set up with icons in your provided block ---
-                //        case TerrainBuildingType.Pottery:
-                //            icon = SpriteName.WarsBuild_Pottery;
-                //            name = DssRef.lang.BuildingType_Pottery;
-                //            break;
-                //        case TerrainBuildingType.DryingPan:
-                //            icon = SpriteName.WarsBuild_DryingPan;
-                //            name = DssRef.lang.BuildingType_DryingPan;
-                //            break;
-                //        case TerrainBuildingType.Butcher:
-                //            icon = SpriteName.WarsBuild_Butcher;
-                //            name = DssRef.lang.BuildingType_Butcher;
-                //            break;
-                //        case TerrainBuildingType.Smoker:
-                //            icon = SpriteName.WarsBuild_Smoker;
-                //            name = DssRef.lang.BuildingType_Smoker;
-                //            break;
-                //        case TerrainBuildingType.Dryer:
-                //            icon = SpriteName.WarsBuild_Dryer;
-                //            name = DssRef.lang.BuildingType_Dryer;
-                //            break;
-
-                //        case TerrainBuildingType.MaterialStorage:
-                //            icon = SpriteName.WarsBuild_MaterialStorage;
-                //            name = DssRef.lang.BuildingType_MaterialStorage;
-                //            break;
-                //        case TerrainBuildingType.FoodStorage:
-                //            icon = SpriteName.WarsBuild_FoodStorage;
-                //            name = DssRef.lang.BuildingType_FoodStorage;
-                //            break;
-                //        case TerrainBuildingType.WeaponStorage:
-                //            icon = SpriteName.WarsBuild_WeaponStorage;
-                //            name = DssRef.lang.BuildingType_WeaponStorage;
-                //            break;
-                //        case TerrainBuildingType.ArmorStorage:
-                //            icon = SpriteName.WarsBuild_ArmorStorage;
-                //            name = DssRef.lang.BuildingType_ArmorStorage;
-                //            break;
-                //        case TerrainBuildingType.AnimalStorage:
-                //            icon = SpriteName.WarsBuild_AnimalStorage;
-                //            name = DssRef.lang.BuildingType_AnimalStorage;
-                //            break;
-
-                //        case TerrainBuildingType.Cesspit:
-                //            icon = SpriteName.WarsBuild_Cesspit;
-                //            name = DssRef.lang.BuildingType_Cesspit;
-                //            break;
-
-                //        case TerrainBuildingType.ShieldMaker:
-                //            icon = SpriteName.WarsBuild_Shieldmaker;
-                //            name = DssRef.lang.BuildingType_Shieldmaker;
-                //            break;
-
-                //        case TerrainBuildingType.TrappersHut:
-                //            icon = SpriteName.WarsBuild_Trapper;
-                //            name = DssRef.lang.BuildingType_TrapperHut;
-                //            break;
-
-                       
-
-                //        default:
-                //            name = DssRef.lang.BuildingType_DefaultName;
-                //            break;
-                //    }
-                //    break;
-
-                //case TerrainMainType.Foil:
-                //    switch ((TerrainSubFoilType)subType)
-                //    {
-                //        default:
-                //            name = DssRef.lang.LandType_Flatland;
-                //            break;
-
-                //        case TerrainSubFoilType.TreeHard:
-                //        case TerrainSubFoilType.TreeSoft:
-                //        case TerrainSubFoilType.DryWood:
-                //            icon = SpriteName.WarsBuild_TreeSoft;
-                //            name = DssRef.lang.Resource_TypeName_Wood;
-                //            break;
-
-                //        case TerrainSubFoilType.TreeSoftSprout:
-                //            name = DssRef.lang.Building_TreeSprout_Soft;
-                //            break;
-                //        case TerrainSubFoilType.TreeHardSprout:
-                //            name = DssRef.lang.Building_TreeSprout_Hard;
-                //            break;
-
-                //        case TerrainSubFoilType.LargeStones:
-                //        case TerrainSubFoilType.SmallStones:
-                //            icon = SpriteName.WarsResource_Stone;
-                //            name = DssRef.lang.Resource_TypeName_Stone;
-                //            break;
-
-                       
-
-                       
-                //    }
-                //    break;
+                    }
+                    break;
                 //case TerrainMainType.Farm:
                 //    switch ((TerrainSubFarmType)subType)
                 //    {

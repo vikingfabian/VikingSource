@@ -1,6 +1,7 @@
 
 Change log:
-* 
+* Fixed the stuck workers
+* Some polish
 
 x adjust "all facts"
 
