@@ -69,7 +69,7 @@ namespace VikingEngine.Core.DSSWars.Data.GameSetup
         {
             switch (cityType)
             {
-                case CityType.SiegeCamp:
+                case CityType.MilitaryCamp:
                 case CityType.Campsite:
                     maxSoldierQuarters = CampHall_SoldierQuarters;
                     maxWorkForce = CampHall_MaxWorkForce;

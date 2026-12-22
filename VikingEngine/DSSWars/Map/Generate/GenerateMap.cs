@@ -2125,7 +2125,13 @@ namespace VikingEngine.DSSWars.Map.Generate
                 CityCulture.Coopers, //High storage box production
                 CityCulture.Salters, //High conserved food production
 
-            };
+                CityCulture.Research_Build,
+                CityCulture.Research_Farm,
+                CityCulture.Research_Casting,
+                CityCulture.Research_MetalWork,
+                CityCulture.Research_Wood,
+                CityCulture.Research_Chemistry,
+        };
     }
     
 }

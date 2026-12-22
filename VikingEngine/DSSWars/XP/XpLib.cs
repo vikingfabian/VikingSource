@@ -64,9 +64,9 @@ namespace VikingEngine.DSSWars.XP
 
     }
 
-    
 
-    
+
+
     //enum TechnologyTreeType
     //{
     //    advancedBuilding,
@@ -79,6 +79,16 @@ namespace VikingEngine.DSSWars.XP
     //    gunPowder,
     //    NUM_NONE
     //}
+    enum TechFieldType
+    {
+        Build,
+        Farm,
+        Casting,
+        MetalWork,
+        Wood,
+        Chemistry,
+        NUM_NONE
+    }
     enum ExperienceLevel
     {
         Beginner_1,

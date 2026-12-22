@@ -8,6 +8,7 @@ using VikingEngine.Core.DSSWars.Data.GameSetup;
 using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Resource;
+using VikingEngine.DSSWars.XP;
 
 namespace VikingEngine.DSSWars.Build
 {

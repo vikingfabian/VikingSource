@@ -63,7 +63,7 @@ namespace VikingEngine.DSSWars.Map.MapLayer
                     MaxSychToRenderCount = 500;
                     break;
                 case ThreeOptions.High:
-                    MaxSychToRenderCount = 2000;
+                    MaxSychToRenderCount = 20000;
                     break;
             }
         }
@@ -187,7 +187,7 @@ namespace VikingEngine.DSSWars.Map.MapLayer
 
                         loopArea.SetBounds(world_sp.chunkBounds);
 
-                        if (loopArea.Width > 0 && loopArea.Height > 0)
+                        if (loopArea.Area > 0)
                         {
                             ForXYLoop loop = new ForXYLoop(loopArea);
 

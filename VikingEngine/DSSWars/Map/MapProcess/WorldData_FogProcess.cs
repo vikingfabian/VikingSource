@@ -24,12 +24,14 @@ namespace VikingEngine.DSSWars
         {
             if (DssRef.storage.ruleset_instance.module_fogOfWar)
             {
+                bool fullRefresh = false;
                 if (lastFogCountDown.IsEmpty())
                 {
                     lastFogCountDown = GameTimeStamp.Now();
                 }
                 else if (lastFogCountDown.hasSecPassed(FogOfWarTimePerLevelSec))
                 {
+                    fullRefresh = true;
                     lastFogCountDown = GameTimeStamp.Now();
                     var loop = sumtileGrid.LoopInstance();
                     while (loop.Next())
@@ -46,15 +48,20 @@ namespace VikingEngine.DSSWars
                 //bool hasCrossMap = false;
                 foreach (var p in DssRef.state.localPlayers)
                 {
+                    
                     var armiesC = p.pfaction.GetFaction().armies.counter();
                     while (armiesC.Next())
                     {
-                        async_fog_addViewPoint(WP.ToSumTilePos(armiesC.sel.position), armiesC.sel.fogViewRadius(), FogOfWarView_Full, 0.75f, 0.9f);
+                        async_fog_addViewPoint(WP.ToSumTilePos(armiesC.sel.position), armiesC.sel.fogViewRadius(), FogOfWarView_Full, 0.75f, 0.9f, !fullRefresh && p.cullingTileArea.IntersectPoint(armiesC.sel.maptilePos));
                     }
 
                     // = p.mapLayer() != Map.MapLayer.MapDetailLayerType.Layer1_Near;
                 }
-                fogTexture.refreshWorld();
+
+                if (fullRefresh)
+                {
+                    fogTexture.refreshWorld();
+                }
                 fogTexture.Update_async();
                 DssRef.world.CrossMapTextureNeedsUpdate = true;
             }
@@ -84,7 +91,7 @@ namespace VikingEngine.DSSWars
             if (DssRef.storage.ruleset_instance.module_fogOfWar)
             {
                 city.fogExplored = true;
-                async_fog_addViewPoint(WP.MaptileToSumTile(city.maptilePos), city.HallSetup().claimRadius_sum * 5, FogOfWarView_LockedFull, 0.6f, fullReveal? 0.8f : 0f);
+                async_fog_addViewPoint(WP.MaptileToSumTile(city.maptilePos), city.HallSetup().claimRadius_sum * 5, FogOfWarView_LockedFull, 0.6f, fullReveal? 0.8f : 0f, true);
             }
         }
 
@@ -94,11 +101,11 @@ namespace VikingEngine.DSSWars
             {
                 city.fogExplored = true;
                 city.pfaction.GetFaction().fogExplored = true;
-                async_fog_addViewPoint(WP.MaptileToSumTile(city.maptilePos), 3, FogOfWarView_TerrainOnly, 1f, 0f);
+                async_fog_addViewPoint(WP.MaptileToSumTile(city.maptilePos), 3, FogOfWarView_TerrainOnly, 1f, 0f, true);
             }
         }
 
-        void async_fog_addViewPoint(IntVector2 sumTilePos, int viewRadius, byte viewLevel, float unhinderedViewPercent, float fullViewPercent)
+        void async_fog_addViewPoint(IntVector2 sumTilePos, int viewRadius, byte viewLevel, float unhinderedViewPercent, float fullViewPercent, bool inPlayerView)
         {
             PCity prevCity = PCity.Empty;
             int centerHeight = DssRef.world.sumtileGrid.Get(sumTilePos).biomColorHeight +1;
@@ -131,8 +138,11 @@ namespace VikingEngine.DSSWars
                     }
                 }
             }
-            
-            //fogTexture.refreshArea(area);
+
+            if (inPlayerView)
+            {
+                fogTexture.refreshArea(area);
+            }
         }
     }
 }

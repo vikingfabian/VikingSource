@@ -883,8 +883,10 @@ namespace VikingEngine.DSSWars.GameObject
                                     craftBench(pos, distanceValue, CraftList.BenchCraftTypes, -5);
                                     break;
                                 case TerrainBuildingType.Work_Smith:
-
                                     craftBench(pos, distanceValue, CraftList.SmithCraftTypes);
+                                    break;
+                                case TerrainBuildingType.Work_Whitesmith:
+                                    craftBench(pos, distanceValue, CraftList.WhitesmithCraftTypes);
                                     break;
 
                                 case TerrainBuildingType.Work_CoalPit:

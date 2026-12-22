@@ -11,6 +11,7 @@ namespace VikingEngine.DSSWars.Data
     static class Culture
     {
         public const float WheelWhrightBonus = 0.2f;
+        public const float ResearchBonus = 0.2f;
 
         public static void CultureToolTip(RichBoxContent content, CityCulture culture)
         {
@@ -56,6 +57,8 @@ namespace VikingEngine.DSSWars.Data
                     return 120;
                 case CityCulture.Warriors:
                     return 120;
+                case CityCulture.SiegeEngineer:
+                    return 120;
                 //case CityCulture.AnimalBreeder:
                 //    return 200;
                 case CityCulture.Miners:
@@ -79,8 +82,7 @@ namespace VikingEngine.DSSWars.Data
                     return 150;
                 case CityCulture.Weavers:
                     return 200;
-                case CityCulture.SiegeEngineer:
-                    return 120;
+                
                 case CityCulture.Armorsmith:
                     return 200;
                 case CityCulture.Noblemen:
@@ -90,6 +92,8 @@ namespace VikingEngine.DSSWars.Data
                 case CityCulture.Backtrader:
                     return 50;
                 case CityCulture.Lawbiding:
+                    return 200;
+                case CityCulture.Notarius:
                     return 200;
 
                 case CityCulture.Smelters:
@@ -113,6 +117,8 @@ namespace VikingEngine.DSSWars.Data
                     return 125;
                 case CityCulture.Wheelwright:
                     return conv.ToPercentage(WheelWhrightBonus);
+                case CityCulture.Mechanics:
+                    return 125;
                 case CityCulture.ShieldMaker:
                     return 125;
                 case CityCulture.Potters:
@@ -122,6 +128,13 @@ namespace VikingEngine.DSSWars.Data
                 case CityCulture.Salters:
                     return 125;
 
+                case CityCulture.Research_Build:
+                case CityCulture.Research_Farm:
+                case CityCulture.Research_Casting:
+                case CityCulture.Research_MetalWork:
+                case CityCulture.Research_Wood:
+                case CityCulture.Research_Chemistry:
+                    return conv.ToPercentage(ResearchBonus);
 
                 default:
                     return -1;
@@ -183,8 +196,10 @@ namespace VikingEngine.DSSWars.Data
     {
         LargeFamilies,//
         FertileGround,//
-        Archers,//
-        Warriors,//
+        
+        Archers,
+        Warriors,
+        SiegeEngineer,
 
         Miners,//
         Woodcutters,//
@@ -197,7 +212,7 @@ namespace VikingEngine.DSSWars.Data
         Stonemason,//.
         Brewmaster,//.
         Weavers,//.
-        SiegeEngineer,//.
+        
         Armorsmith,//.
 
         Seafaring,//.
@@ -223,6 +238,15 @@ namespace VikingEngine.DSSWars.Data
         Coopers, //High wood storage box production -implemented
         Salters, //High conserved food production  -implemented
 
+        Mechanics, //High white smith production
+        Notarius,//High scroll production
+
+        Research_Build,
+        Research_Farm,
+        Research_Casting,
+        Research_MetalWork,
+        Research_Wood,
+        Research_Chemistry,
 
         NUM_NONE
     }

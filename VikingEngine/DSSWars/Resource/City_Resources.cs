@@ -13,6 +13,7 @@ using VikingEngine.DSSWars.Map;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Resource;
+using VikingEngine.DSSWars.XP;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.LootFest.GO.Characters.Monsters;
@@ -34,10 +35,10 @@ namespace VikingEngine.DSSWars.GameObject
         /// </summary>
         public FloatingInt waterDepthLevel = new FloatingInt();
         public float groundWaterRefillPerMinute = (float)Math.Round(DssConst.GroundWaterRefillPerMinute.GetRandom(), 1);
-        public int maxWaterBase = DssConst.Maxwater;
-        public int maxWaterTotal = DssConst.Maxwater;
+        //public int maxWaterBase = DssConst.Maxwater;
+        //public int maxWaterTotal = DssConst.Maxwater;
         FloatingInt nextWater = new FloatingInt();
-        public float waterAddPerSec;
+        //public float waterAddPerSec;
         static GroupedResource Res_Nothing = new GroupedResource() { amount = 100000 };
 
         
@@ -425,22 +426,22 @@ namespace VikingEngine.DSSWars.GameObject
             switch (item.type)
             {
                 case ItemResourceType.TechScroll_Build:
-                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Build, item.amount, deliveredFromCity);
+                    scrollDeliver(TechFieldType.Build, item.amount, deliveredFromCity);
                     break;
                 case ItemResourceType.TechScroll_Casting:
-                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Casting, item.amount, deliveredFromCity);
+                    scrollDeliver(TechFieldType.Casting, item.amount, deliveredFromCity);
                     break;
                 case ItemResourceType.TechScroll_Chemistry:
-                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Chemistry, item.amount, deliveredFromCity);
+                    scrollDeliver(TechFieldType.Chemistry, item.amount, deliveredFromCity);
                     break;
                 case ItemResourceType.TechScroll_Farm:
-                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Farm, item.amount, deliveredFromCity);
+                    scrollDeliver(TechFieldType.Farm, item.amount, deliveredFromCity);
                     break;
                 case ItemResourceType.TechScroll_MetalWork:
-                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.MetalWork, item.amount, deliveredFromCity);
+                    scrollDeliver(TechFieldType.MetalWork, item.amount, deliveredFromCity);
                     break;
                 case ItemResourceType.TechScroll_Wood:
-                    scrollDeliver(Core.DSSWars.XP.TechTree.TechFieldType.Wood, item.amount, deliveredFromCity);
+                    scrollDeliver(TechFieldType.Wood, item.amount, deliveredFromCity);
                     break;
 
                 default:

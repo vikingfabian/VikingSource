@@ -51,10 +51,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapModels
             while (loop.Next())
             {
                 var tile = DssRef.world.sumtileGrid.Get(loop.Position);
-                //if (tile.fogExploreLevel != VikingEngine.DSSWars.Map.MapData.FogOfWar_ExlporeLevel.None)
-                //{
-                //    lib.DoNothing();
-                //}
+                
                 if (tile.fogExploreLevel > WorldData.FogOfWarView_None)
                 {
                     if (tile.fogExploreLevel > WorldData.FogOfWarView_TerrainOnly)
@@ -66,13 +63,6 @@ namespace VikingEngine.Core.DSSWars.Map.MapModels
                         texture.SetPixel(loop.Position, TerrainOnlyCol);
                     }
                 }
-                
-                //switch (DssRef.world.tileGrid.Get(loop.Position).fogExploreLevel)
-                //{
-                //    case VikingEngine.DSSWars.Map.MapData.FogOfWar_ExlporeLevel.Full:
-                //        texture.SetPixel(loop.Position, ColorExt.
-                //        break;
-                //}
             }
 
             textureNeedsRefresh = true;

@@ -29,7 +29,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
         public void asynch_Begin()
         {
-            texture.ClearPixelArray(ColorExt.Empty);
+            texture.ClearPixelArray();
         }
 
         public void complete()

@@ -536,24 +536,24 @@ namespace VikingEngine.DSSWars.Map.MapModels
                         }
                     }
                     break;
-                case SurfaceTextureType.Sand:
-                    {
-                        int count = rnd.Int(24, 30);
-                        for (int i = 0; i < count; ++i)
-                        {
-                            Vector2 pos = Vector2.Zero;
-                            pos.X = center.X + GrassCenterRange.GetRandom(rnd);
-                            pos.Y = center.Z + GrassCenterRange.GetRandom(rnd);
+                //case SurfaceTextureType.Sand:
+                //    {
+                //        int count = rnd.Int(24, 30);
+                //        for (int i = 0; i < count; ++i)
+                //        {
+                //            Vector2 pos = Vector2.Zero;
+                //            pos.X = center.X + GrassCenterRange.GetRandom(rnd);
+                //            pos.Y = center.Z + GrassCenterRange.GetRandom(rnd);
                                 
-                            Color color = ColorExt.ChangeBrighness(tileColor, rnd.Int(-6, 20));
+                //            Color color = ColorExt.ChangeBrighness(tileColor, rnd.Int(-6, 20));
 
-                            DssRef.state.mapLayerNear.terrainPolygons.Add(
-                                PolygonColor.QuadXZ(pos, SandSize, true,
-                                center.Y + 0.001f, SpriteName.WhiteArea_LFtiles, Dir4.N,
-                                color));
-                        }
-                    }
-                    break;
+                //            DssRef.state.mapLayerNear.terrainPolygons.Add(
+                //                PolygonColor.QuadXZ(pos, SandSize, true,
+                //                center.Y + 0.001f, SpriteName.WhiteArea_LFtiles, Dir4.N,
+                //                color));
+                //        }
+                //    }
+                //    break;
             }
             
         }

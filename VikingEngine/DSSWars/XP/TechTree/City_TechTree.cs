@@ -148,6 +148,20 @@ namespace VikingEngine.DSSWars.GameObject
             }
         }
 
+        void autoProgressInField(TechFieldType fieldtype, float percProgress)
+        {
+            var field = XpLib.TechTree.fields.array[(int)fieldtype];
+            for (int branschIx = field.branshes.StartIndex; branschIx < field.branshes.ExEndIndex; branschIx++)
+            {
+                var bransh = XpLib.TechTree.bransches_all.array[branschIx];
+                for (int nodeIx = bransh.nodes.StartIndex; nodeIx < bransh.nodes.ExEndIndex; nodeIx++)
+                {
+                    var node = XpLib.TechTree.nodes_all.array[nodeIx];
+
+                    GetRefProgress(node.type).points_bUnlocked_non_bComplete.SafeAdd(MathExt.MultiplyInt(node.pointsCost, percProgress));
+                }
+            }
+        }
         void refreshProgressNode(TechFieldType fieldtype)
         {
             var research = GetFieldResearch(fieldtype);

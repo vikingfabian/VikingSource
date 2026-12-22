@@ -232,10 +232,15 @@ namespace VikingEngine.DSSWars.Interface
             if (zoom != 0)
             {
                 scale = Bound.Set(scale - zoom * speed * Ref.gamesett.scrollWheelSensitivity_game * scale, 0.5f, 5f);
-                refreshScale();
-                refreshPosition(player);
-                updateCamera(player);
+                ZoomRefesh(player);
             }
+        }
+
+        public void ZoomRefesh(LocalPlayer player)
+        {
+            refreshScale();
+            refreshPosition(player);
+            updateCamera(player);
         }
 
         Vector2 screenPosToWorldXZ(Vector2 screenPos)
@@ -338,6 +343,7 @@ namespace VikingEngine.DSSWars.Interface
                     break;
                 case MinimapButtonAction.MapLayer3:
                     player.gameControls.map.SetTargetZoom(Map.MapLayer.MapDetailLayerType.Layer1_Near);
+                    
                     break;
                 default:
                     toggle = !toggle;

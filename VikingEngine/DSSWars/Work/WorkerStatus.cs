@@ -526,6 +526,10 @@ namespace VikingEngine.DSSWars.Work
 
                                     case ItemResourceType.TechScroll:
                                         item = (ItemResourceType)((int)ItemResourceType.TechScroll_Build + city.techFocus);
+                                        if (city.cityCulture == CityCulture.Notarius)
+                                        {
+                                            add *= 2;
+                                        }
                                         break;
 
                                     case ItemResourceType.Wagon2Wheel:
@@ -539,6 +543,17 @@ namespace VikingEngine.DSSWars.Work
                                             add += 1;
                                         }
                                         break;
+
+                                    case ItemResourceType.Toolkit:
+                                    case ItemResourceType.LockMechanic:
+                                    case ItemResourceType.AdvancedLockMechanic:
+                                        if (city.cityCulture == CityCulture.Mechanics &&
+                                            Ref.peRnd.ChanceF(0.25f))
+                                        {
+                                            add += 1;
+                                        }
+                                        break;
+                                    
                                 }
 
                                 city.AddGroupedResource(item, add);

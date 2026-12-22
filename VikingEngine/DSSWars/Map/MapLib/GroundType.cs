@@ -6,6 +6,7 @@ using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DataLib;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Resource;
+using VikingEngine.DSSWars.XP;
 using VikingEngine.LootFest;
 
 namespace VikingEngine.DSSWars.Map.MapLib

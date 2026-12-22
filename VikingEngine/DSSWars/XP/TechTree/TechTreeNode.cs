@@ -1,6 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using VikingEngine.DSSWars.XP;
 using VikingEngine.Engine;
 
 namespace VikingEngine.Core.DSSWars.XP.TechTree
@@ -56,16 +55,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
         public ushort cityUnlocks;
     }
 
-    enum TechFieldType
-    {
-        Build,
-        Farm,
-        Casting,
-        MetalWork,
-        Wood,
-        Chemistry,
-        NUM_NONE
-    }
+    
 
 
     struct FieldResearch

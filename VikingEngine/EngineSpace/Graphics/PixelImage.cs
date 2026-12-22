@@ -151,10 +151,11 @@ namespace VikingEngine.Graphics
 
         public void ClearPixelArray(Color color)
         {
-            for (int i = 0; i < pixels.Length; i++)
-            {
-                pixels[i] = color;
-            }
+            Array.Fill(pixels, color);
+        }
+        public void ClearPixelArray()
+        {
+            Array.Clear(pixels);
         }
 
         public void SaveAsPNG(string path)

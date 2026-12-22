@@ -997,12 +997,11 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
             {
                 case ResourceGroupType.Resources:
                     content.newLine();
+                    
+                    city.GetGroupedResource(CityResourceIndex.water).toMenu(content, ItemResourceType.Water_G, ref reachedBuffer, player, city);
                     city.waterToHud(content, true);
-
-                    //bool foodSafeGuard = city.foodSafeGuardIsActive(out bool fuelSafeGuard, out bool rawFoodSafeGuard, out bool woodSafeGuard);
-
-                    city.GetGroupedResource(CityResourceIndex.wood).toMenu(content, ItemResourceType.Wood_G, ref reachedBuffer, player, city);//New solution
-                    city.GetGroupedResource(CityResourceIndex.FineWood).toMenu(content, ItemResourceType.FineWood_G, ref reachedBuffer, player, city);//New solution
+                    city.GetGroupedResource(CityResourceIndex.wood).toMenu(content, ItemResourceType.Wood_G, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.FineWood).toMenu(content, ItemResourceType.FineWood_G, ref reachedBuffer, player, city);
 
                     city.GetGroupedResource(CityResourceIndex.fuel).toMenu(content, ItemResourceType.Fuel_G, ref reachedBuffer, player, city);
                     int totalmines = 0;
@@ -1011,9 +1010,9 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     content.space();
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.Charcoal);
 
-                    city.GetGroupedResource(CityResourceIndex.stone).toMenu(content, ItemResourceType.Stone_G, ref reachedBuffer, player, city);// Replace "res_stone", and continue with the rest
-                    city.GetGroupedResource(CityResourceIndex.Clay).toMenu(content, ItemResourceType.Clay, ref reachedBuffer, player, city);// Replace "res_stone", and continue with the rest
-                    city.GetGroupedResource(CityResourceIndex.Brick).toMenu(content, ItemResourceType.Brick, ref reachedBuffer, player, city);// Replace "res_stone", and continue with the rest
+                    city.GetGroupedResource(CityResourceIndex.stone).toMenu(content, ItemResourceType.Stone_G, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.Clay).toMenu(content, ItemResourceType.Clay, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.Brick).toMenu(content, ItemResourceType.Brick, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.ClayBrick);
 
                     city.GetGroupedResource(CityResourceIndex.skinLinnen).toMenu(content, ItemResourceType.SkinLinen_G, ref reachedBuffer, player, city);

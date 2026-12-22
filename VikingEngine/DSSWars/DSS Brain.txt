@@ -122,9 +122,10 @@ Performance
 * Reduced the (RAM) memory size of resources
 * Map saves are done in a square pattern for higher compression
 * Shadow distance option
-* One core is dedicated to the detailed tiles generating
+* One core is dedicated to the detailed tiles generating, and polygon generating is optimized
+* Optimized pixel textures (like the minimap)
 
-(Vulkan)
+Vulkan
 * DSS now runs on Vulkan, which is more performant and modern than OpenGL (Uygar "Agent" Yilmaz)
 * Map terrain loading is now done on multiple CPU cores and runs smoother
 
@@ -142,8 +143,10 @@ Other
 * Made the dark horde slow and idle
 * All animal pens have double upkeep, and predators have meat upkeep
 * Saves are now in two categories, quicksaves and named saves. Quick saves now share a list of 20 saves before being recycled. 
-* Also made it possible to repair broken meta files
+* Made it possible to repair broken meta files
 x new stats and achievements
+* City culture is hidden until the city upgrade to village
+* 8 new city cultures
 
 Black Bolt Industries
 * Made an evil factory puzzle game in a one week game jam. Available as extra content.

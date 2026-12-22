@@ -9,6 +9,7 @@ using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Players.PlayerControls.Casual;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Work;
+using VikingEngine.DSSWars.XP;
 
 namespace VikingEngine.DSSWars
 {
@@ -1125,6 +1126,36 @@ namespace VikingEngine.DSSWars
                 case Data.CityCulture.Nomads:
                     title = DssRef.lang.CityCulture_Nomad;
                     description = string.Format(DssRef.lang.Hud_Purchase_LowXCost, DssRef.lang.UnitType_Settler);
+                    break;
+
+                case Data.CityCulture.Research_Build:
+                    title = string.Format(DssRef.todoLang.CityCulture_Research, DssRef.lang.ExperienceType_HouseBuilding);
+                    description = DssRef.todoLang.CityCulture_Research_Desc;
+                    break;
+                case Data.CityCulture.Research_Casting:
+                    title = string.Format(DssRef.todoLang.CityCulture_Research, DssRef.lang.ExperienceType_Casting);
+                    description = DssRef.todoLang.CityCulture_Research_Desc;
+                    break;
+                case Data.CityCulture.Research_Chemistry:
+                    title = string.Format(DssRef.todoLang.CityCulture_Research, DssRef.lang.ExperienceType_Chemist);
+                    description = DssRef.todoLang.CityCulture_Research_Desc;
+                    break;
+                case Data.CityCulture.Research_Farm:
+                    title = string.Format(DssRef.todoLang.CityCulture_Research, DssRef.lang.ExperienceType_Farm);
+                    description = DssRef.todoLang.CityCulture_Research_Desc;
+                    break;
+                case Data.CityCulture.Research_MetalWork:
+                    title = string.Format(DssRef.todoLang.CityCulture_Research, DssRef.lang.ExperienceType_CraftMetal);
+                    description = DssRef.todoLang.CityCulture_Research_Desc;
+                    break;
+                case Data.CityCulture.Research_Wood:
+                    title = string.Format(DssRef.todoLang.CityCulture_Research, DssRef.lang.ExperienceType_WoodWork);
+                    description = DssRef.todoLang.CityCulture_Research_Desc;
+                    break;
+
+                case Data.CityCulture.Notarius:
+                    title = ".Notarius";
+                    description = "Fast scroll production";
                     break;
 
                 default:

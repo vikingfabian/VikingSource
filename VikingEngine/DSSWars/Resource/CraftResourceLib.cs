@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Interface;
+using VikingEngine.DSSWars.XP;
 
 namespace VikingEngine.DSSWars.Resource
 {

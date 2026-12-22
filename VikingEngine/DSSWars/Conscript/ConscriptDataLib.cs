@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Resource;
+using VikingEngine.DSSWars.XP;
 
 namespace VikingEngine.DSSWars.Conscript
 {

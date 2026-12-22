@@ -1207,11 +1207,11 @@ namespace VikingEngine.DSSWars.Build
                     content.Add(new RbImage(SpriteName.WarsResource_Water));
                     content.Add(new RbText(string.Format(DssRef.lang.Resource_CurrentAmount, city.resourceAmount(CityResourceIndex.water))));
                     content.newLine();
-                    content.Add(new RbImage(SpriteName.WarsResource_Water));
-                    content.Add(new RbText(string.Format(DssRef.lang.Resource_MaxAmount, city.maxWaterTotal)));
-                    content.newLine();
-                    content.Add(new RbImage(SpriteName.WarsResource_WaterAdd));
-                    content.Add(new RbText(string.Format(DssRef.lang.Resource_AddPerSec, TextLib.OneDecimal(city.waterAddPerSec))));
+                    //content.Add(new RbImage(SpriteName.WarsResource_Water));
+                    //content.Add(new RbText(string.Format(DssRef.lang.Resource_MaxAmount, city.maxWaterTotal)));
+                    //content.newLine();
+                    //content.Add(new RbImage(SpriteName.WarsResource_WaterAdd));
+                    //content.Add(new RbText(string.Format(DssRef.lang.Resource_AddPerSec, TextLib.OneDecimal(city.waterAddPerSec))));
                     break;
 
                 case BuildAndExpandType.WoodCutter:

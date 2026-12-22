@@ -26,6 +26,7 @@ namespace VikingEngine.DSSWars.Presentation
         public string Hud_SaveAs_Description => "Name a protected save file";
 
         public string Hud_TotalIncomePerMinute => "Total income/minute";
+        public string Info_SecondsDisplay => "Displayed in seconds.";
         public string Tab_Market => "Market";
 
         public string Info_ResourcePerMinute => "Displayed in Resource Per Minute.";
@@ -85,6 +86,11 @@ namespace VikingEngine.DSSWars.Presentation
         public string TechField_MetalWork => "Smith";
         public string TechField_Wood => "Wood";
         public string TechField_Chemistry => "Chemistry";
+
+        public string CityCulture_Research => "Research: {0}";
+        public string CityCulture_Research_Desc => "Faster tech research";
+
+
         public string ArmySupplyCount => "Army supply count";
         public string ArmySupplyCount_ExpandByX => "Will expand army supply count by {0}";
 
@@ -126,7 +132,7 @@ namespace VikingEngine.DSSWars.Presentation
         public string Work_CollectWater => "Collect water";
         public string Work_WorkerCount => "Max worker count";
         public string Work_WorkerCount_Description => "Limit how many workers who will do the same task.";
-
+        public string Work_DiminishingReturns => "Diminishing returns. The more you collect, the slower the work will become.";
         public string Editor_StampEmpty => "Stamp empty blocks";
 
         public string Transport_Title => "Transport";
