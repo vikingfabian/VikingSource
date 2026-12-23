@@ -74,6 +74,21 @@ namespace VikingEngine.DSSWars.Resource
                 resourceRegister.array[collIndex] = chunk;
             }
         }
+        public void addItem(ResourceChunk chunk, ref int collIndex)
+        {
+            if (collIndex <= 0)
+            {
+                collIndex = registerCounter.Add(chunk);
+            }
+            else
+            {
+                resourceRegister.adjustMinimumLength(collIndex + 1);
+
+                //var chunk = resourceRegister.array[collIndex];
+                //chunk.Add(resource);
+                resourceRegister.array[collIndex] = chunk;
+            }
+        }
 
         public ResourceChunk get(int index)
         {

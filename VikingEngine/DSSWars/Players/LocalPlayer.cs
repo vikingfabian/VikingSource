@@ -852,6 +852,8 @@ namespace VikingEngine.DSSWars.Players
             { 
                 city.automateCity = true;
             }
+
+            DssRef.world.async_fog_addCityView(city, true);
         }
 
         public override void onNewRelation(bool isActuator, PFaction otherPFaction, DiplomaticRelation rel, RelationType previousRelation, bool fromAllianceTrade, bool localAction)

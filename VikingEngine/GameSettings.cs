@@ -28,7 +28,7 @@ namespace VikingEngine
     {
         public static FileCheck FileCheck;
 
-        const int Version = 40;
+        const int Version = 41;
         const string FileName = "technicalsettings";
         const string FileEnd = ".set";
 
@@ -49,6 +49,9 @@ namespace VikingEngine
         public float MinimapScale = 1f;
         public float IngameMenuWidth = 1f;
         public bool displayInputHelp = true;
+        public bool displayMiniMap_default = true;
+        public bool displayMainHud_default = true;
+
         public bool customCursor = false;
         public float reversedStereoValue = 1f;
         public bool dyslexiaFont = false;
@@ -190,6 +193,12 @@ namespace VikingEngine
             w.Write((byte)edgePush);
             w.Write(MinimapScale);
 
+
+            w.Write(displayInputHelp);
+            w.Write(displayMainHud_default);
+            w.Write(displayMiniMap_default);
+
+
             Debug.WriteCheck(w);
         }
 
@@ -329,7 +338,12 @@ namespace VikingEngine
             {
                 MinimapScale = r.ReadSingle();
             }
-
+            if (version >= 41)
+            {
+                displayInputHelp = r.ReadBoolean();
+                displayMainHud_default = r.ReadBoolean();
+                displayMiniMap_default = r.ReadBoolean();
+            }
             Debug.ReadCheck(r);
 
             Engine.Update.SetFrameRate(FrameRate);

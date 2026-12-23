@@ -336,38 +336,38 @@ namespace VikingEngine.DSSWars.Players
                 var mainArmy = faction.NewArmy(onTile);
                 mainArmy.Tag = new MapObjectTag(CityTagBack.Blue, MapObjectTag.Tag_SpecializeTradition);
 
-                for (int i = 0; i < MathExt.MultiplyInt(5, unitCountMulti); ++i)
-                {
+                //for (int i = 0; i < MathExt.MultiplyInt(5, unitCountMulti); ++i)
+                //{
                     new SoldierGroup(mainArmy, DssLib.SoldierProfile_Swordsman, mainArmy.position);
-                }
+                //}
 
                 if (honorguards > 0)
                 {
-                    int guardCount = MathExt.MultiplyInt(honorguards, unitCountMulti) - startStrength;
+                    //int guardCount = 1;//MathExt.MultiplyInt(honorguards, unitCountMulti) - startStrength;
 
-                    SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
-                    while (citiesC.Next(ref faction.cities, DssRef.world.cities, out City citySel))
-                    {
-                        if (citySel != faction.mainCity)
-                        {
-                            onTile = citySel.ArmySpawnTilePos();
-                            var army = faction.NewArmy(onTile);
-                            var cityGuardCount = MathExt.MultiplyInt(4, unitCountMulti);
-                            for (int i = 0; i < cityGuardCount; ++i)
-                            {
-                                new SoldierGroup(army, DssLib.SoldierProfile_HonorGuard, army.position);
-                                --guardCount;
-                            }
+                    //SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                    //while (citiesC.Next(ref faction.cities, DssRef.world.cities, out City citySel))
+                    //{
+                    //    if (citySel != faction.mainCity)
+                    //    {
+                    //        onTile = citySel.ArmySpawnTilePos();
+                    //        var army = faction.NewArmy(onTile);
+                    //        var cityGuardCount = MathExt.MultiplyInt(4, unitCountMulti);
+                    //        for (int i = 0; i < cityGuardCount; ++i)
+                    //        {
+                    //            new SoldierGroup(army, DssLib.SoldierProfile_HonorGuard, army.position);
+                    //            --guardCount;
+                    //        }
 
-                            army.setAsStartArmy();
-                            if (guardCount <= 3)
-                            {
-                                break;
-                            }
-                        }
-                    }
+                    //        army.setAsStartArmy();
+                    //        if (guardCount <= 3)
+                    //        {
+                    //            break;
+                    //        }
+                    //    }
+                    //}
 
-                    for (int i = 0; i < guardCount; ++i)
+                    for (int i = 0; i < honorguards; ++i)
                     {
                         new SoldierGroup(mainArmy, DssLib.SoldierProfile_HonorGuard, mainArmy.position);
                     }

@@ -41,7 +41,18 @@ namespace VikingEngine.DSSWars.Map.Path3
         { 
             return isShip? water : land;
         }
-
+        public float GetMoveCost(bool isShip, bool isMount)
+        {
+            if (isShip)
+            {
+                return water;
+            }
+            else if (isMount)
+            { 
+                return land * 0.4f;
+            }
+            return land;
+        }
         public static MoveCost Sum(MoveCost cost1, MoveCost cost2)
         {
             cost1.land += cost2.land;

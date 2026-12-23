@@ -113,6 +113,7 @@ namespace VikingEngine.DSSWars.Resource
 
             float scrollWeight = 0.1f;
             new ItemProperties(ItemResourceType.TechScroll, 0, -1, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage) { canBeProduced = false, }.AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
+            new ItemProperties(ItemResourceType.DiscoveredTechScroll, 0, scrollWeight, WorkPriorityType.NUM_NONE, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage) { canBeProduced = false, };
 
             new ItemProperties(ItemResourceType.TechScroll_Build, CityResourceIndex.TechScoll_Build, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));
             new ItemProperties(ItemResourceType.TechScroll_Farm, CityResourceIndex.TechScoll_Farm, scrollWeight, WorkPriorityType.WriteTechScrolls, CraftResourceLib.TechScroll, CraftResourceLib.BookPrint, StorageType.MaterialStorage).AddItemSource(new ItemSource(Build.BuildAndExpandType.ScriberDesk), new ItemSource(Build.BuildAndExpandType.BookPress));

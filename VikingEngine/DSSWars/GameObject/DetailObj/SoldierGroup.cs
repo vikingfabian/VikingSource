@@ -1015,19 +1015,8 @@ namespace VikingEngine.DSSWars.GameObject
 
         public static void NetReadEnterBattle(System.IO.BinaryReader r)
         {
-            //var group = ObjectId.ReadSoldierGroup(r, true, out _);
             PSoldierGroup pSoldierGroup = new PSoldierGroup(r);
             var target = new PGameObject(r);
-            //GameTimeStamp time = GameTimeStamp.None;
-            //time.read_byte(r);
-
-            //if (target.objectType == GameObjectType.SoldierGroup)
-            //{
-            //    SoldierGroup targetObject = ObjectId.GetSoldierGroup(
-            //        target.GetSoldierGroupPointer(),
-            //        true, out var tarmy);
-            //    targetObject?.readNet(tarmy, r, false);
-            //}
 
             var group = ObjectId.GetSoldierGroup(pSoldierGroup, false, out var absArmy);
 
@@ -1176,10 +1165,6 @@ namespace VikingEngine.DSSWars.GameObject
                 }
                 return;
             }
-
-
-            //AbsGroup attack_sp = null;
-            //attackTarget_soldierGroupOrCity?.TryGetTarget(out attack_sp);
 
             var command_sp = command;
             float groupWalkSpeedTime = soldierData.walkingSpeed * time;
@@ -1529,14 +1514,6 @@ namespace VikingEngine.DSSWars.GameObject
             args.content.hspace();
             args.content.Add(new RbText(AllUnits.GroupSupply(soldierCount, ref soldierData).ToString()));
 
-
-            //buttonContent.Add(new RbImage(SpriteName.WarsIconArmySupply));
-            //buttonContent.space(0.5f);
-            //buttonContent.Add(new RbText($"{faction.UsedArmySupply}/{faction.ArmySupply}", faction.UsedArmySupply >= faction.ArmySupply ? HudLib.NotAvailableColor : null));
-            //content.Add(new ArtButton(RbButtonStyle.HoverArea, buttonContent, null,
-            //    new RbTooltip_Text(DssRef.todoLang.ArmySupplyCount)));
-
-
         }
 
         public override void toTooltip(ObjectHudArgs args)
@@ -1659,17 +1636,7 @@ namespace VikingEngine.DSSWars.GameObject
             args.content.newLine();
             args.content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.MenuTab_Reassign) },
                  new RbAction(() => { args.player.hud.StartQuickReassign(new List<SoldierGroup> { this }); })));
-            //    new RbAction(() =>
-            //{
-            //    if (army.TryGetTarget(out var tArmy))
-            //    {
-            //        args.player.armyTab = MenuTab.Reassign;
-            //        args.player.gameControls.mapSelect(tArmy);
-            //        args.player.movingGroupsCollection = new MovingGroupsCollection(tArmy);
-            //        args.player.movingGroupsCollection.mainArmy.AddGroup(new SoldierGroupAndCount(-1, this, true), args.player.movingGroupsCollection.otherArmies.Selected(), true, false);
-            //    }
-            //})));
-
+           
             args.content.newLine();
 
             if (soldierConscript.conscript.weapon == ItemResourceType.Settler)
@@ -1689,124 +1656,6 @@ namespace VikingEngine.DSSWars.GameObject
             }
         }
 
-        //public bool soldiersShouldFollowWalkingOrder()
-        //{
-        //    return groupObjective == GroupObjective_FollowArmyObjective;//hasWalkingOrder && attacking.Count == 0;
-        //}
-
-        //public void EnterPeaceEvent()
-        //{
-        //    if (pfaction.TryGetLocalPlayer(out _))
-        //    {
-        //        lib.DoNothing();
-        //    }
-        //    attackTarget_soldierGroupOrCity =  PGameObject.Empty;
-        //    //groupObjective = GroupObjective_IsSplit;
-        //}
-
-        //void refreshGroupPositions()
-        //{
-        //    attacking_soldierGroupOrCity = null;
-
-        //    //Refresh placements
-        //    {
-        //        //IntVector2 bannerPos = bannerManPos();
-        //        //AbsSoldierUnit bannerMan = null;
-        //        //var typeData = DssRef.unitsdata.Get(type);
-
-        //        IntVector2 nextPos = IntVector2.Zero;
-        //        //int bannerLead = -1;
-        //        int xStart = -typeCurrentData.rowWidth / 2;
-
-        //        var soldiersC = soldiers.counter();
-        //        AbsSoldierUnit[] leadRow = new AbsSoldierUnit[typeCurrentData.rowWidth];
-
-        //        while (soldiersC.Next())
-        //        {
-        //            soldiersC.sel.clearAttack();
-        //            //if (soldiersC.sel.DetailUnitType() == UnitType.BannerMan)
-        //            //{
-        //            //    bannerMan = soldiersC.sel;
-        //            //}
-        //            //else
-        //            //{
-        //                soldiersC.sel.gridPlacement.X = nextPos.X + xStart;
-        //                soldiersC.sel.gridPlacement.Y = nextPos.Y;
-        //                soldiersC.sel.refreshGroupOffset();
-
-        //                //if (nextPos.Y > 0)
-        //                //{
-        //                //    soldiersC.sel.following = leadRow[nextPos.X].parentArrayIndex;
-        //                //}
-        //                leadRow[nextPos.X] = soldiersC.sel;
-
-        //                //if (nextPos.X == bannerPos.X)
-        //                //{
-        //                //    bannerLead = soldiersC.sel.parentArrayIndex;
-        //                //}
-
-        //            //    do
-        //            //    {
-        //            //        if (++nextPos.X >= typeCurrentData.rowWidth)
-        //            //        {
-        //            //            nextPos.X = 0;
-        //            //            nextPos.Y++;
-        //            //        }
-        //            //    }
-        //            //    while (nextPos == bannerPos);
-        //            //}
-        //        }
-
-        //        //if (bannerMan != null)
-        //        //{
-        //        //    //bannerMan.following = bannerLead;
-        //        //    if (bannerLead == -1)
-        //        //    {
-        //        //        bannerMan.gridPlacement.Y = 0;
-        //        //    }
-        //        //    else
-        //        //    {
-        //        //        bannerMan.gridPlacement = soldiers.Array[bannerLead].gridPlacement;
-        //        //        bannerMan.gridPlacement.Y++;
-        //        //    }
-
-        //        //    bannerMan.refreshGroupOffset();
-        //        //}
-        //    }
-
-        //    //if (fullUpdate)
-        //    //{
-        //    //    //if (!hasWalkingOrder)
-        //    //    //{
-        //    //    //    armyPathGoal = armyPlacement(WP.ToWorldPos(army.tilePos));
-
-        //    //    //    position = armyPathGoal;
-        //    //    //    rotation = army.rotation;
-        //    //    //    hasWalkingOrder = true;
-        //    //    //    walkingOrderTo = army.tilePos;
-        //    //    //}
-
-
-        //    //}
-        //    //else
-        //    //{
-        //    //    setGroupLock();
-        //    //}
-        //}
-
-        //void setGroupLock()
-        //{
-        //    //isSplit = false;
-        //    setObjective(GroupObjective.FindArmyPlacement);
-
-        //    var soldiersC = soldiers.counter();
-        //    while (soldiersC.Next())
-        //    {
-        //        soldiersC.sel.clearAttack();
-        //        soldiersC.sel.aiState = SoldierAiState.GroupLock;
-        //    }
-        //}
-
         static readonly float GoalCompleteDistance = Map.MapData.MapTile1_1.ModelScale * 0.2f;
         bool updateWalking(Vector3 walkTowards, bool walk, bool rotate, bool induvidualSpeed, Rotation1D finalRotation, float time, out float speed)
         {
@@ -1815,15 +1664,21 @@ namespace VikingEngine.DSSWars.GameObject
                 walkTowards.Z - position.Z);
 
             //float speed;
+            if (Ref.peRnd.ChanceF(0.2f) && 
+                DssRef.world.subTileGrid.TryGet(maptilePos, out var tile))
+            {
+                terrainSpeedMultiplier = 1f / tile.GetMoveCost().GetMoveCost(isShip, soldierConscript.conscript.animal != ItemResourceType.NONE);
+            }
 
             if (induvidualSpeed)
             {
-                speed = soldierData.walkingSpeed * terrainSpeedMultiplier * time;
+                speed = soldierData.walkingSpeed * terrainSpeedMultiplier * time;                
             }
             else
             {
                 speed = walkSpeed_peace * terrainSpeedMultiplier * time;
             }
+
             float l = diff.Length();
             if (l > Math.Max(speed, GoalCompleteDistance))
             {
@@ -1893,106 +1748,6 @@ namespace VikingEngine.DSSWars.GameObject
             }
         }
 
-        //void updateArmyWalkingGoal(out Vector3 walkTowards)
-        //{
-        //    walkTowards = armyPathGoal;
-
-        //}
-
-        //bool updateAttackGoal(out Vector3 walkTowards)
-        //{
-        //    var closest_sp = closestOpponent; //Safe pointer
-        //    if (closest_sp != null)
-        //    {
-        //        walkTowards = closestOpponent.position;
-        //        return true;
-        //    }
-
-        //    walkTowards = Vector3.Zero;
-        //    return false;
-        //}
-
-        //bool updateWalkingGoal(out Vector3 walkTowards)
-        //{
-        //    //const float WarDeclareDistance = 0.2f;
-
-        //    //bool warDeclared = attacking!= null;
-
-        //    //var closest_sp = attacking;//closestOpponent; //Safe pointer
-        //    //if (closest_sp != null)
-        //    //{
-        //    //    float dist = groupCollisionDistance(closest_sp);
-
-        //    //    float warDist = 0.2f;
-        //    //    if (army.ai.objective == ArmyObjective.Attack &&
-        //    //        army.ai.attackTarget.faction == closest_sp.Faction())
-        //    //    {
-        //    //        warDist = 1.5f;
-        //    //    }
-        //    //    //freeAttackAggression = true;
-        //    //    //}
-
-        //    //    warDeclared = dist <= warDist;
-        //    //}
-
-        //    var attack_sp = attacking_soldierGroupOrCity;
-
-        //    bool attackAggression= attack_sp != null;
-
-        //    //if (army.ai.objective == ArmyObjective.None)
-        //    //{
-        //    //    attackAggression = warDeclared || attacking.Count > 0 || closestFriendInBattle != null;
-        //    //}
-        //    //else
-        //    //{
-        //    //    //bool reachedGoal = army.ai.walkGoal.SideLength(tilePos)
-        //    //    attackAggression = attacking.Count > 0;                
-        //    //}
-
-        //    if (aggression == AggressionCommand.Hold)
-        //    {
-        //        attackAggression = false;
-        //    }
-
-        //    if (attackAggression)
-        //    {
-        //        //var closest_sp = closestOpponent; //Safe pointer
-        //        //if (closest_sp != null)
-        //        //{
-        //            walkTowards = attack_sp.position;
-        //            return true;
-        //        //}
-
-        //        //var friendly_sp = closestFriendInBattle;
-        //        //if (friendly_sp != null)
-        //        //{
-        //        //    walkTowards = friendly_sp.position;
-        //        //    return true;
-        //        //}
-
-        //    }
-        //    walkTowards = goalWp;
-        //    return true;//hasWalkingOrder;
-        //}
-
-
-
-        //float groupCollisionCheck(AbsGroup group)
-        //{
-        //    float distance = Physics.PhysicsLib2D.CirkleDistance(
-        //        position, spotEnemyRadius,
-        //        group.position, group.groupRadius);
-        //    //if (Physics.PhysicsLib2D.CirkleCollision(
-        //    //        position, attackRadius,
-        //    //        group.position, group.groupRadius))
-        //    if (distance <= 0)
-        //    {
-        //        addAttackTarget(group);
-        //    }
-
-        //    return distance;
-        //}
-
         float groupCollisionDistance(AbsGroup group)
         {
             float distance = Physics.PhysicsLib2D.CirkleDistance(
@@ -2007,47 +1762,9 @@ namespace VikingEngine.DSSWars.GameObject
             return VectorExt.Length(group.position.X - position.X, group.position.Z - position.Z);
         }
 
-        //public void addAttackTarget(AbsGroup newTarget)
-        //{
-        //    refreshAttackTarget();
 
-        //    if (!newTarget.defeatedBy(army.faction) && newTarget != attackTarget_soldierGroupOrCity)
-        //    {
-        //        if (attackTarget_soldierGroupOrCity != null)
-        //        {
-        //            //Compare distance
-        //            if (distanceValueTo(attackTarget_soldierGroupOrCity, float.MaxValue) <= distanceValueTo(newTarget, float.MaxValue))
-        //            {
-        //                return;
-        //            }
-        //        }
-        //        attackTarget_soldierGroupOrCity = newTarget;
-        //    }
-        //}
-
-        void recyclePath(bool large, bool detail/*, Path3Thread thread*/)
+        void recyclePath(bool large, bool detail)
         {
-            //if (large && path_old != null)
-            //{
-            //    //lock (DssRef.state.pathFindingPool)
-            //    //{
-            //    DssRef.world.ReturnToPool(path);
-            //        DssRef.world.pathFindingPool.Return(path_old);
-            //        path_old = null;
-            //    //}
-            //}
-
-            //if (detail && detailPath != null)
-            //{
-            //    //lock (DssRef.state.detailPathFindingPool)
-            //    //{
-            //    DssRef.world.detailPathFindingPool.Return(detailPath);
-            //    detailPath = null;
-
-
-            //    //}
-            //}
-
             if (large)
             {
                 DssRef.world.ReturnToPool(path);
@@ -2071,11 +1788,6 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 attackTargetTimeLock = GameTimeStamp.None;
                 attackTarget_soldierGroupOrCity = PGameObject.Empty;
-
-                //if (pfaction.TryGetPlayer(out var player) && player.IsRemotePlayer())
-                //{
-                //    lib.DoNothing();
-                //}
             }
         }
 

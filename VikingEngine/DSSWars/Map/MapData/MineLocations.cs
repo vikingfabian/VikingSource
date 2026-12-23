@@ -162,29 +162,38 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
                     break;
 
                 case MineLocationType.TreasureRuins:
-                    result.mainTerrain = TerrainMainType.Resourses;
-                    result.subTerrain = (int)TerrainResourcesType.TreasureRuins;
-                    result.terrainAmount = (byte)Ref.rnd.Int(3, 7);
+                    {
+                        result.mainTerrain = TerrainMainType.Resourses;
+                        result.subTerrain = (int)TerrainResourcesType.TreasureRuins;
+                        result.terrainAmount = (byte)Ref.rnd.Int(3, 7);
 
-                    editCollection = true;
-                    DssRef.state.resources.addItem(
-                       new ItemResource(
-                           ItemResourceType.Iron_G,
-                           1000),
-                       ref result.collectionPointer);
+                        editCollection = true;
+                        ResourceChunk resourceChunk = new ResourceChunk();
+                        resourceChunk.Add(new ItemResource(ItemResourceType.Brick, Ref.peRnd.Int(60, 200)));
+                        resourceChunk.Add(new ItemResource(ItemResourceType.Iron_G, Ref.peRnd.Int(10, 30)));
+                        resourceChunk.Add(new ItemResource(ItemResourceType.FineWood_G, Ref.peRnd.Int(30, 60)));
+
+                        DssRef.state.resources.addItem(
+                           resourceChunk,
+                           ref result.collectionPointer);
+                    }
                     break;
 
                 case MineLocationType.TreasureChest:
-                    result.mainTerrain = TerrainMainType.Resourses;
-                    result.subTerrain = (int)TerrainResourcesType.TreasureChest;
-                    result.terrainAmount = (byte)Ref.rnd.Int(2, 4);
+                    {
+                        result.mainTerrain = TerrainMainType.Resourses;
+                        result.subTerrain = (int)TerrainResourcesType.TreasureChest;
+                        result.terrainAmount = (byte)Ref.rnd.Int(2, 4);
 
-                    editCollection = true;
-                    DssRef.state.resources.addItem(
-                       new ItemResource(
-                           ItemResourceType.Gold,
-                           1000),
-                       ref result.collectionPointer);
+                        editCollection = true;
+                        ResourceChunk resourceChunk = new ResourceChunk();
+                        resourceChunk.Add(new ItemResource(ItemResourceType.Gold, Ref.peRnd.Int(300, 600)));
+                        resourceChunk.Add(new ItemResource(ItemResourceType.Silver, Ref.peRnd.Int(20, 40)));
+                        resourceChunk.Add(new ItemResource(ItemResourceType.Bronze, Ref.peRnd.Int(50, 80)));
+                        DssRef.state.resources.addItem(
+                           resourceChunk,
+                           ref result.collectionPointer);
+                    }
                     break;
 
                 case MineLocationType.TreasureScrolls:
@@ -195,8 +204,8 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
                     editCollection = true;
                     DssRef.state.resources.addItem(
                        new ItemResource(
-                           ItemResourceType.TechScroll,
-                           5),
+                           ItemResourceType.DiscoveredTechScroll,
+                           Ref.peRnd.Int(4, 9)),
                        ref result.collectionPointer);
                     break;
 

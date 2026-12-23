@@ -915,7 +915,7 @@ namespace VikingEngine.DSSWars
                     itemName = DssRef.lang.Resource_TypeName_Coin;
                     break;
 
-
+                case ItemResourceType.DiscoveredTechScroll:
                 case ItemResourceType.TechScroll:
                     itemIcon = SpriteName.WarsTechnology_Unlocked;
                     itemName = DssRef.todoLang.Resource_TypeName_TechScroll;

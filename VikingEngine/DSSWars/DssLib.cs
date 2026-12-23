@@ -179,10 +179,10 @@ namespace VikingEngine.DSSWars
         {
             conscript = new ConscriptProfile()
             {
-                weapon = Resource.ItemResourceType.Sword,
-                shield = ItemResourceType.TowerShield,
-                armorLevel = Resource.ItemResourceType.FullPlateArmor,
-                training = TrainingLevel.Professional,
+                weapon = Resource.ItemResourceType.ShortSword,
+                shield = ItemResourceType.RoundShield,
+                armorLevel = Resource.ItemResourceType.HeavyPaddedArmor,
+                training = TrainingLevel.Basic,
                 specialization = SpecializationType.HonorGuard,
             }
         };

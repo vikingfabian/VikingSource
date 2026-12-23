@@ -55,7 +55,7 @@ namespace VikingEngine.Core.DSSWars.Data.Sound
 
         public static MessageTimer eventRelationTotalWar, eventRelationWar, eventRelationEnemy, eventRelationGood, eventRelationAlly,
             eventBattle, eventSiege, eventLost, recievedGift,
-            eventResourceLow, eventDeserters;
+           eventResourceFound, eventResourceLow, eventDeserters;
 
         public static SoundContainerBase[] WalkSounds;
         public static SoundContainerBase[] AnimalNoises;
@@ -297,6 +297,7 @@ namespace VikingEngine.Core.DSSWars.Data.Sound
                         eventLost = new MessageTimer(new SoundContainerSingle(StingerDir + "Lost battlev1", 1.3f));
 
                         eventResourceLow = new MessageTimer(new SoundContainerSingle(StingerDir + "Out of Resource Eventv4", 0.4f));
+                        eventResourceFound = new MessageTimer(new SoundContainerSingle(StingerDir + "new discoveryv1", 0.4f));
                         eventDeserters = new MessageTimer(new SoundContainerSingle(StingerDir + "UnitsDesertedModified", 0.4f));
 
                         forYourInformation = new SoundContainerSingle(StingerDir + "For Your Information", 0.4f);
@@ -321,6 +322,7 @@ namespace VikingEngine.Core.DSSWars.Data.Sound
                         eventLost = new MessageTimer(new SoundContainerSingle(StingerDir + "lost battle", soundVolume));
 
                         eventResourceLow = new MessageTimer(new SoundContainerSingle(StingerDir + "out of resources", soundVolume));
+                        eventResourceFound = new MessageTimer(new SoundContainerSingle(StingerDir + "new resource pool", soundVolume));
                         eventDeserters = new MessageTimer(new SoundContainerSingle(StingerDir + "units deserted", soundVolume));
 
                         forYourInformation = new SoundContainerSingle(StingerDir + "information message", soundVolume);
@@ -345,6 +347,7 @@ namespace VikingEngine.Core.DSSWars.Data.Sound
                         eventLost = new MessageTimer(new SoundContainerSingle(StingerDir + "lost battle", soundVolume));
 
                         eventResourceLow = new MessageTimer(new SoundContainerSingle(StingerDir + "out of resources", soundVolume));
+                        eventResourceFound = new MessageTimer(new SoundContainerSingle(StingerDir + "new resource", soundVolume));
                         eventDeserters = new MessageTimer(new SoundContainerSingle(StingerDir + "units deserted", soundVolume));
 
                         forYourInformation = new SoundContainerSingle(StingerDir + "information message", soundVolume);

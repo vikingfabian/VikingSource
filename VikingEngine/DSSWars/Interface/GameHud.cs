@@ -76,7 +76,9 @@ namespace VikingEngine.DSSWars.Interface
             objMenu = new PlayerHud_Object(player);
             factionMenu = new PlayerHud_Faction();
 
-            if (numPlayers <= 1 && DssRef.difficulty.setting_gameMode != Data.GameModeMainType.Spectator)
+            if (numPlayers <= 1 && 
+                DssRef.difficulty.setting_gameMode != Data.GameModeMainType.Spectator &&
+                Ref.gamesett.displayMiniMap_default)
             {
                 miniMap = new MiniMap(player, false);
             }
@@ -176,6 +178,12 @@ namespace VikingEngine.DSSWars.Interface
             {
                 maximizedHud = value;
                 updateMenuDisplays(true);
+
+                if (player.playerData.localPlayerIndex == 0)
+                {
+                    Ref.gamesett.displayMainHud_default = value;
+                    Ref.gamesett.settingsHasChanged = true;
+                }
             }
             return maximizedHud;
         }
@@ -226,6 +234,12 @@ namespace VikingEngine.DSSWars.Interface
                 }
                 inputHelp.deleteMenu();
                 inputHelp.refreshUpdate(player);
+
+                if (player.playerData.localPlayerIndex == 0)
+                {
+                    Ref.gamesett.displayMiniMap_default = value;
+                    Ref.gamesett.settingsHasChanged = true;
+                }
             }
             return miniMap != null;
         }

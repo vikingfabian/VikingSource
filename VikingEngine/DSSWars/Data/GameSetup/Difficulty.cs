@@ -454,11 +454,13 @@ namespace VikingEngine.DSSWars.Data
                 switch (DssRef.storage.ruleset.factionStartSize)
                 {
                     case FactionStartSize.Full:
-                        return 12;
-                    case FactionStartSize.OneCity:
-                        return 4;
-                    case FactionStartSize.Settler:
                         return 2;
+                    //case FactionStartSize.OneCity:
+                    //    return 4;
+                    //case FactionStartSize.Settler:
+                    //    return 2;
+                    default:
+                        return 1;
                 }
 
             }

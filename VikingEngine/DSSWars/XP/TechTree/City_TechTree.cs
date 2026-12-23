@@ -102,6 +102,30 @@ namespace VikingEngine.DSSWars.GameObject
         {
             return ref DssRef.world.city_techNodes[myIndex * TechTreeNodeProgress_City.NodeCount + (int)nodeType];
         }
+
+        public TechNodeType IncreaseProgressInRandomNode(int points, int trials)
+        {
+            int nodeType = Ref.rnd.Int(1, (int)TechNodeType.NUM_NONE);
+            for (int i = 0; i < trials; ++i)
+            {
+                int cost = XpLib.TechTree.nodes_all.array[nodeType].pointsCost;
+                if (DssRef.world.city_techNodes[myIndex * TechTreeNodeProgress_City.NodeCount + nodeType].points_bUnlocked_non_bComplete.TryAdd(points, cost, out bool reachedMaxEvent))
+                {
+                    if (reachedMaxEvent)
+                    {
+                        DssRef.world.city_techNodes[myIndex * TechTreeNodeProgress_City.NodeCount + nodeType].points_bUnlocked_non_bComplete.Flag3 = true;
+                    }
+                    return (TechNodeType)nodeType;
+                }
+                nodeType++;
+                if (nodeType >= (int)TechNodeType.NUM_NONE)
+                {
+                    nodeType = 1;
+                }
+            }
+            return TechNodeType.NUM_NONE;
+        }
+
         public void SetProgress(TechNodeType nodeType, TechTreeNodeProgress_City progress)
         {
             DssRef.world.city_techNodes[myIndex * TechTreeNodeProgress_City.NodeCount + (int)nodeType] = progress;

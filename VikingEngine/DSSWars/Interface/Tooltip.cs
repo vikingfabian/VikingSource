@@ -230,6 +230,12 @@ namespace VikingEngine.DSSWars.Interface
                         bp.listResources(content, subTile.city);
 
                         break;
+                    case Players.SelectTileResult.Terraform:
+                        title = new RbText(DssRef.todoLang.Ground_Terraform);
+                        content.Add(title);
+
+                        cancelInput();
+                        break;
                     case Players.SelectTileResult.Demolish:
                         title = new RbText(DssRef.lang.Build_DestroyBuilding);
                         content.Add(title);

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.Core.DSSWars.Resource;
 using VikingEngine.Core.DSSWars.XP.TechTree;
@@ -531,6 +532,7 @@ namespace VikingEngine.DSSWars.Work
                                             add *= 2;
                                         }
                                         break;
+                                    
 
                                     case ItemResourceType.Wagon2Wheel:
                                     case ItemResourceType.Wagon4Wheel:
@@ -1234,6 +1236,16 @@ namespace VikingEngine.DSSWars.Work
                         else if (DssRef.world.mineLocations.LandSurveyResult(subTile.terrainAmount, out var terrainFound, out bool editCollection))
                         {
                             edit = new EditSubTile(city.pfaction, true, subTileEnd, terrainFound, true, false, true, editCollection, false);
+                            if (city.pfaction.TryGetLocalPlayer(out var player))
+                            {
+                                Ref.update.AddSyncAction(() =>
+                                {
+                                    IconName.Terrain(edit.value.mainTerrain, edit.value.subTerrain, out var icon, out var name);
+                                    RichBoxContent content = new RichBoxContent();
+                                    content.icontext(icon, string.Format(DssRef.lang.Language_LabelAndText_Colon, "Land discovery", name));
+                                    player.hud.messages.Add(content, SoundLib.eventResourceFound.Play());
+                                });
+                            }
                         }
                         else
                         {

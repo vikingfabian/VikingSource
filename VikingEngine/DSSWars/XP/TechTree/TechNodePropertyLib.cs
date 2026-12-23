@@ -42,10 +42,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
             NodeProperties[(int)TechNodeType.ImmigrantTent] = new TechNodeProperty("Immigrant Tent", SpriteName.WarsBuild_Tent);
             NodeProperties[(int)TechNodeType.Delivery] = new TechNodeProperty("Delivery", SpriteName.WarsBuild_Postal);
             NodeProperties[(int)TechNodeType.DeliveryUpgraded] = new TechNodeProperty("Delivery Upgraded", SpriteName.WarsBuild_PostalLevel3);
-            NodeProperties[(int)TechNodeType.CommonHall] = new TechNodeProperty("Common Hall", SpriteName.WarsBuild_Tavern);
-            //NodeProperties[(int)TechNodeType.LordSeat1] = new TechNodeProperty("Lord Seat 1", SpriteName.WarsCityHall);
-            //NodeProperties[(int)TechNodeType.LordSeat2] = new TechNodeProperty("Lord Seat 2", SpriteName.WarsCityHall);
-            //NodeProperties[(int)TechNodeType.LordSeat3] = new TechNodeProperty("Lord Seat 3", SpriteName.WarsCityHall);
+            NodeProperties[(int)TechNodeType.CommonHall] = new TechNodeProperty("Common Hall", SpriteName.WarsBuild_Tavern);            
             NodeProperties[(int)TechNodeType.Stakes] = new TechNodeProperty("Stakes", SpriteName.MissingImage);
             NodeProperties[(int)TechNodeType.WoodWall] = new TechNodeProperty("Wood Wall", SpriteName.WarsBuild_WoodWall);
             NodeProperties[(int)TechNodeType.StoneWall] = new TechNodeProperty("Stone Wall", SpriteName.WarsBuild_StoneWall);

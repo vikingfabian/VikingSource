@@ -1545,25 +1545,37 @@ namespace VikingEngine.DSSWars.GameObject
             //position = new Vector3(tilePos.X, Tile().ModelGroundY(), tilePos.Y);
             refreshPos();
             refreshCitySize();
-                        
+
+            //if (pfaction.TryGetLocalPlayer(out _))
+            //{
+            //    lib.DoNothing();
+            //}
+
             //if (newGame && cityType > CityType.UnClaimed)
             {
                
                 int maxGuards = Bound.Max(HousingCount_Guard, 6);
-                
-                for (int i = 0;i <defenceBuildings.Count;i++) 
+
+                assign(false);
+                if (maxGuards > 0)
                 {
-                    var post = defenceBuildings[i];
-                    if (post.autoAssign)
+                    assign(true);
+                }
+                void assign(bool ignoreWallAssign)
+                {
+                    for (int i = 0; i < defenceBuildings.Count; i++)
                     {
-                        newGamePlaceGuard(post.idAndPosition, i);
-                        if (soldiersCount >= maxGuards)
+                        var post = defenceBuildings[i];
+                        if (ignoreWallAssign || post.autoAssign)
                         {
-                            break;
+                            newGamePlaceGuard(post.idAndPosition, i);
+                            if (--maxGuards <= 0)
+                            {
+                                break;
+                            }
                         }
                     }
                 }
-
                 setAllDefenceAutoAssign(true, false, false);
             }
             

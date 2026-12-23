@@ -95,7 +95,7 @@ Land survey
 * Your workers much search the map for resource pools
 * Mines require buildings to extract the resource
 * Mines have different levels of production, and it will go down with time
-X exploration points could also be found as old treasure or ruins
+* exploration points can also be found as old treasure piles
 
 New work management tools (prototype)
 * Worker count limit, made to better control the flow of work (! Prototype: ui will be improved if it works
@@ -107,6 +107,7 @@ Soldier abilities
 * Added and reworked abilities: AntiSpear, AntiCavalry, AntiPlateArmor, ArrowWeakness and DefenceBreak
 * Removed the locked specialization on long hand weapons and warmachines
 * Warhammer is now only strong against plate armor 
+* Soldiers speed are directly affected by terrain 
 
 Performance
 * Work has been put into keeping down the creeping memory (RAM) usage (contribution made by Uygar "Agent" Yilmaz)
@@ -147,6 +148,7 @@ Other
 x new stats and achievements
 * City culture is hidden until the city upgrade to village
 * 8 new city cultures
+* Intial armies are weaker and defences are stronger
 
 Black Bolt Industries
 * Made an evil factory puzzle game in a one week game jam. Available as extra content.

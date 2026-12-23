@@ -306,6 +306,7 @@ namespace VikingEngine.DSSWars.Resource
         /// Generic scroll description
         /// </summary>
         TechScroll,
+        DiscoveredTechScroll,
         TechScroll_Build,
         TechScroll_Farm,
         TechScroll_Casting,

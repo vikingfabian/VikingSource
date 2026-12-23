@@ -74,6 +74,19 @@ namespace VikingEngine.Engine
             Value12Bit = (ushort)newValue;
         }
 
+        public bool TryAdd(int amount, int maxValue, out bool reachedMaxEvent)
+        {
+            if (Value12Bit < maxValue)
+            {
+                int newValue = Value12Bit + amount;
+                Value12Bit = (ushort)newValue;
+                reachedMaxEvent = newValue >= maxValue;
+                return true;
+            }
+            reachedMaxEvent = false;
+            return false;
+        }
+
         /// <summary>
         /// Writes the exact 2 bytes to a stream.
         /// </summary>

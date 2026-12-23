@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
@@ -107,12 +109,6 @@ namespace VikingEngine.DSSWars.GameObject
         }
         public void AddGroupedResource(ItemResourceType type, int add)
         {
-//#if DEBUG
-//            if (type == ItemResourceType.ShortSword)
-//            {
-//                lib.DoNothing();
-//            }
-//#endif
 
             int itemIndex = ItemPropertyColl.CityIndex(type);
 
@@ -165,9 +161,16 @@ namespace VikingEngine.DSSWars.GameObject
                         freeNobelMen.amount += add;
                         return;
 
-                    //case ItemResourceType.Water_G:
-                    //    res_water.amount += add;
-                    //    return;
+                    case ItemResourceType.DiscoveredTechScroll:
+                        TechNodeType node = IncreaseProgressInRandomNode(DssConst.ScrollTransferePoints, 50);
+                        if (node != TechNodeType.NUM_NONE && pfaction.TryGetLocalPlayer(out var player))
+                        {
+                            var prop = TechNodePropertyLib.Get(node);
+                            RichBoxContent content = new RichBoxContent();
+                            content.iconicontext(SpriteName.WarsTechnology_Unlocked, prop.icon, string.Format(DssRef.lang.Language_LabelAndText_Colon, "Knowledge discovered", prop.name));
+                            player.hud.messages.Add(content, SoundLib.recievedGift.Play());
+                        }
+                        return;
 
                     case ItemResourceType.NONE:
                         return;
