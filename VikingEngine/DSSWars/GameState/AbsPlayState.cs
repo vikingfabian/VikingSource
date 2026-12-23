@@ -39,6 +39,7 @@ namespace VikingEngine.DSSWars.GameState
         public MapLayer2_Mid mapLayerMid;
         public MapLayer1_Near mapLayerNear;
         public Culling culling;
+        public AsynchUpdateable detailLayerThread;
 
         //public PathUpdateThread[] pathUpdates;
         protected ConcurrentStack<Graphics.VoxelModelInstance> voxelModelInstancesPool_detail = new ConcurrentStack<VoxelModelInstance>();
@@ -120,7 +121,7 @@ namespace VikingEngine.DSSWars.GameState
         protected void startMapThreads()
         {
             new AsynchUpdateable_TryCatch(asynchMapGenerating, "DSS map gen", 57, System.Threading.ThreadPriority.Normal);
-            new AsynchUpdateable_TryCatch(asynchDetailLayerTiles, "DSS detail layer", 57, System.Threading.ThreadPriority.Normal);
+            detailLayerThread = new AsynchUpdateable_TryCatch(asynchDetailLayerTiles, "DSS detail layer", 57, System.Threading.ThreadPriority.Normal);
             new AsynchUpdateable_TryCatch(asyncMapBorders, "DSS map borders update", 59, System.Threading.ThreadPriority.Lowest);
         }
 

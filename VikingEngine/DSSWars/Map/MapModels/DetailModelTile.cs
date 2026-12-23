@@ -78,9 +78,10 @@ namespace VikingEngine.DSSWars.Map.MapModels
         public Graphics.VoxelModel waterEdgeModel = new Graphics.VoxelModel(false) { colorAndAlpha = new Vector4(1, 1, 1, WaterEdgeBuilder.Opacity) };
         StructList<FoliageModel> foliageModels = new StructList<FoliageModel>(32);
         List<AnimalData> animalData;
+        List<Graphics.PolygonColor> terrainPolygons = new List<Graphics.PolygonColor>(1024);
         bool hasPolygons;
 
-        static PcgRandom rnd = new PcgRandom();
+        PcgRandom rnd = new PcgRandom();
 
         public DetailMapTileState renderState = DetailMapTileState.None;
         public DetailMapTileExitState exitRender =  DetailMapTileExitState.None;
@@ -114,7 +115,9 @@ namespace VikingEngine.DSSWars.Map.MapModels
                 waterEdgeModel.DebugName = "Detail map - water edge" + chunkGrindex.ToString();
 #endif
 
-                DssRef.state.mapLayerNear.terrainPolygons.Clear();
+                terrainPolygons.Clear();
+                foliageModels.Clear();
+                animalData?.Clear();
 
                 Vector2 topLeft = new Vector2(-MapTile1_1.ModelScaleHalf);// VectorExt.V2NegHalf * MapChunkData8_8.ModelScale;
                 
@@ -274,7 +277,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
 
                 verticeData = PolygonLib.BuildVDFromPolygons(
-                    new Graphics.PolygonsAndTrianglesColor(DssRef.state.mapLayerNear.terrainPolygons, null));
+                    new Graphics.PolygonsAndTrianglesColor(terrainPolygons, null));
 
                 //if (tile.IsLand())
                 //{
@@ -368,10 +371,10 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     front.V3ne.Color = bottomCol;
 
 
-                    DssRef.state.mapLayerNear.terrainPolygons.Add(topQuad);
-                    DssRef.state.mapLayerNear.terrainPolygons.Add(front);
-                    DssRef.state.mapLayerNear.terrainPolygons.Add(left);
-                    DssRef.state.mapLayerNear.terrainPolygons.Add(right);
+                    terrainPolygons.Add(topQuad);
+                    terrainPolygons.Add(front);
+                    terrainPolygons.Add(left);
+                    terrainPolygons.Add(right);
 
                     /*
                     topQuad.Move(VectorExt.V3FromY(-TopQuadOffset.Y));
@@ -533,7 +536,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
                             straw.setSprite(SpriteName.WhiteArea_LFtiles, Dir4.N);
 
-                            DssRef.state.mapLayerNear.terrainPolygons.Add(straw);
+                            terrainPolygons.Add(straw);
                         }
                     }
                     break;
@@ -1685,7 +1688,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
         }
 
-        public void synchToRender()
+        public void uploadGpuBuffers()
         {
             model.Visible = false;
             if (verticeData != null)
@@ -1712,7 +1715,10 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
                 model.Visible = true;
             }
+        }
 
+        public void finishAddToRender()
+        {
             for (int i = 0; i < foliageModels.Count; ++i)
             {
                 ref var m = ref foliageModels.array[i];
@@ -1750,8 +1756,12 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     }
                 });
             }
+        }
 
-            //return add;
+        public void synchToRender()
+        {
+            uploadGpuBuffers();
+            finishAddToRender();
         }
         public void recycle()
         {

@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using VikingEngine.Engine;
 using VikingEngine.EngineSpace.Graphics.DrawProcess;
 using VikingEngine.Graphics;
@@ -45,6 +46,7 @@ namespace VikingEngine.Graphics
         }
 
         private float opacity = 1;
+        private int buffersReleased;
 
         static int NextBufferId = 0;
         public int bufferId = ++NextBufferId;
@@ -95,10 +97,23 @@ namespace VikingEngine.Graphics
             }
         }
 
+        public void ReleaseBuffers()
+        {
+            if (Interlocked.Exchange(ref buffersReleased, 1) == 0)
+            {
+                GC.SuppressFinalize(this);
+                GpuResourceSync.Release(vertexBuffer_GPU);
+                GpuResourceSync.Release(indexBuffer);
+            }
+        }
+
         ~AbsVertexAndIndexBuffer()
         {
-            GpuResourceSync.Release(vertexBuffer_GPU);
-            GpuResourceSync.Release(indexBuffer);
+            if (Interlocked.Exchange(ref buffersReleased, 1) == 0)
+            {
+                GpuResourceSync.Release(vertexBuffer_GPU);
+                GpuResourceSync.Release(indexBuffer);
+            }
         }
 
         /* Family methods */

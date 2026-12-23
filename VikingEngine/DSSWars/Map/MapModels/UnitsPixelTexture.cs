@@ -15,6 +15,11 @@ namespace VikingEngine.DSSWars.Map.MapModels
     class UnitsPixelTexture: AbsMapPixelTexture
     {
         Color colorProfile1, colorProfile2;
+        private bool firstClear = true;
+        private int prevMinY = int.MaxValue;
+        private int prevMaxY = -1;
+        private int currMinY = int.MaxValue;
+        private int currMaxY = -1;
 
         //Faction playerFaction;
 
@@ -29,12 +34,36 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
         public void asynch_Begin()
         {
-            texture.ClearPixelArray();
+            if (firstClear)
+            {
+                texture.ClearPixelArray();
+                firstClear = false;
+                prevMinY = 0;
+                prevMaxY = texture.Height - 1;
+            }
+            else if (prevMaxY >= prevMinY)
+            {
+                texture.ClearPixelRows(prevMinY, prevMaxY - prevMinY + 1);
+            }
+            currMinY = int.MaxValue;
+            currMaxY = -1;
         }
 
         public void complete()
         {
-            texture.ApplyPixelsToTexture();
+            int uploadMinY = Math.Min(prevMinY, currMinY);
+            int uploadMaxY = Math.Max(prevMaxY, currMaxY);
+            prevMinY = currMinY;
+            prevMaxY = currMaxY;
+
+            if (uploadMaxY >= uploadMinY)
+            {
+                texture.ApplyPixelsToTextureRows(uploadMinY, uploadMaxY - uploadMinY + 1);
+            }
+            else
+            {
+                texture.FlushPendingUpload();
+            }
         }
 
         //public override void Draw(int cameraIndex)
@@ -102,6 +131,16 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
                     if (texture.InBound_TwoPixels(topleft))
                     {
+                        int y0 = topleft.Y;
+                        if (y0 < currMinY)
+                        {
+                            currMinY = y0;
+                        }
+                        if (y0 + 1 > currMaxY)
+                        {
+                            currMaxY = y0 + 1;
+                        }
+
                         if (lib.IsEven(topleft.X + topleft.Y))
                         {
                             texture.SetTwoPixels(topleft, colorProfile1, colorProfile2);
