@@ -3,6 +3,8 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using VikingEngine.Core.BlackBolts.Map;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.GameObject.Animal;
 using VikingEngine.DSSWars.Map.MapData;
@@ -34,7 +36,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
             IntervalF.FromCenter(0.5f * Map.MapData.MapTile1_1.ModelScale, 0.45f * Map.MapData.MapTile1_1.ModelScale);
         static readonly IntervalF GrassTuftCenterRange =
                     IntervalF.FromCenter(0.4f * Map.MapData.MapTile1_1.ModelScale, 0.35f * Map.MapData.MapTile1_1.ModelScale);
-
+        const float WallSize = 1.6f;
         public static List<LootFest.VoxelModelName> LoadModel()
         {
             return new List<LootFest.VoxelModelName>
@@ -83,7 +85,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
         public DetailMapTileExitState exitRender =  DetailMapTileExitState.None;
         public DetailModelTile()
         {            
-            model.Effect = MapLayer_Detail.ModelEffect;
+            model.Effect = MapLayer1_Near.ModelEffect;
             model.Visible = false;
 
             waterEdgeModel.Effect = WaveXzEffect.GetWaveSingletonSafe();
@@ -111,7 +113,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                 waterEdgeModel.DebugName = "Detail map - water edge" + chunkGrindex.ToString();
 #endif
 
-                DssRef.state.detailMap.terrainPolygons.Clear();
+                DssRef.state.mapLayerNear.terrainPolygons.Clear();
 
                 Vector2 topLeft = new Vector2(-MapTile1_1.ModelScaleHalf);// VectorExt.V2NegHalf * MapChunkData8_8.ModelScale;
                 
@@ -126,13 +128,19 @@ namespace VikingEngine.DSSWars.Map.MapModels
                         }
                         CombinedTile comTile = new CombinedTile()
                         {
-                            sumTile = DssRef.world.tileGrid.Get(
+                            sumTile = DssRef.world.sumtileGrid.Get(
                                 chunkGrindex.X * ChunkSumTilesW + sumx,
                                 chunkGrindex.Y * ChunkSumTilesW + sumy),
                         };
 
                         Biom biom = DssRef.map.bioms.bioms[(int)comTile.sumTile.biom1];
                         var col = biom.colors_height[comTile.sumTile.biomColorHeight];
+
+                        if (DssRef.storage.ruleset_instance.module_fogOfWar && 
+                            comTile.sumTile.fogExploreLevel == WorldData.FogOfWarView_None)
+                        {
+                            continue;
+                        }
 
                         for (int y = 0; y < Map.MapData.SumTile4_4.TileWidth; ++y)
                         {
@@ -168,6 +176,11 @@ namespace VikingEngine.DSSWars.Map.MapModels
                                 }
 
                                 Color surfaceColor = TileColor.TerrainColor(comTile, leanY);//comTile.mapTile.color;
+                                if (DssRef.storage.ruleset_instance.module_fogOfWar && 
+                                    comTile.sumTile.fogExploreLevel == WorldData.FogOfWarView_TerrainOnly)
+                                {
+                                    surfaceColor = ColorExt.ChangeBrighness(surfaceColor, -70);
+                                }
 
                                 switch (comTile.mapTile.mainTerrain)
                                 {
@@ -177,13 +190,23 @@ namespace VikingEngine.DSSWars.Map.MapModels
                                         break;
 
                                     case TerrainMainType.Foil:
-                                        bSurfacePolygonTexture = false;
-
-                                        createFoliage((TerrainSubFoilType)comTile.mapTile.subTerrain, comTile.mapTile.terrainAmount,
-                                            topCenter(ref comTile.mapTile, ref subTopLeft), ref surfaceSprite, biom, out bool manMade);
-                                        if (manMade)
                                         {
-                                            surfaceColor = ColorExt.Mix(biom.mudColor, surfaceColor, 0.2f);
+                                            bSurfacePolygonTexture = false;
+
+                                            createFoliage((TerrainSubFoilType)comTile.mapTile.subTerrain, comTile.mapTile.terrainAmount,
+                                                topCenter(ref comTile.mapTile, ref subTopLeft), ref surfaceSprite, biom, out bool manMade);
+                                            if (manMade)
+                                            {
+                                                surfaceColor = ColorExt.Mix(biom.mudColor, surfaceColor, 0.2f);
+                                            }
+                                        }
+                                        break;
+                                    case TerrainMainType.Farm:
+                                        {
+                                            bSurfacePolygonTexture = false;
+
+                                            createFarm((TerrainSubFarmType)comTile.mapTile.subTerrain, comTile.mapTile.terrainAmount,
+                                                topCenter(ref comTile.mapTile, ref subTopLeft), ref surfaceSprite, biom, out bool manMade);
                                         }
                                         break;
                                     case TerrainMainType.Resourses:
@@ -195,6 +218,12 @@ namespace VikingEngine.DSSWars.Map.MapModels
                                         surfaceColor = ColorExt.Mix(biom.mudColor, surfaceColor, 0.3f);
                                         bSurfacePolygonTexture = false;
                                         createBuilding(chunk, comTile.sumTile, ref comTile.mapTile, (TerrainBuildingType)comTile.mapTile.subTerrain,
+                                            topCenter(ref comTile.mapTile, ref subTopLeft), ref surfaceSprite, ref surfaceColor);
+                                        break;
+                                    case TerrainMainType.AnimalPen:
+                                        surfaceColor = ColorExt.Mix(biom.mudColor, surfaceColor, 0.3f);
+                                        bSurfacePolygonTexture = false;
+                                        createAnimalPen(chunk, ref comTile.mapTile, (TerrainSubAnimalPenType)comTile.mapTile.subTerrain,
                                             topCenter(ref comTile.mapTile, ref subTopLeft), ref surfaceColor);
                                         break;
                                     case TerrainMainType.Wall:
@@ -205,13 +234,14 @@ namespace VikingEngine.DSSWars.Map.MapModels
                                         break;
                                     case TerrainMainType.Mine:
                                         bSurfacePolygonTexture = false;
-                                        createMine((TerrainMineType)comTile.mapTile.subTerrain,
+                                        createMine((TerrainMineType)comTile.mapTile.subTerrain, comTile.mapTile.orient_variantOrLvl.Value2,
                                             topCenter(ref comTile.mapTile, ref subTopLeft));
                                         break;
                                     case TerrainMainType.Road:
                                         bSurfacePolygonTexture = false;
                                         surfaceColor = ColorExt.Mix(biom.mudColor, surfaceColor, 0.3f);
-                                        createRoad((TerrainRoadType)comTile.mapTile.subTerrain, ref surfaceSprite, ref surfaceColor);
+                                        createRoad((TerrainRoadType)comTile.mapTile.subTerrain, 
+                                            topCenter(ref comTile.mapTile, ref subTopLeft), ref surfaceSprite, ref surfaceColor);
                                         break;
                                     case TerrainMainType.Decor:
                                         surfaceColor = ColorExt.Mix(biom.mudColor, surfaceColor, 0.2f);
@@ -243,7 +273,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
 
                 verticeData = PolygonLib.BuildVDFromPolygons(
-                    new Graphics.PolygonsAndTrianglesColor(DssRef.state.detailMap.terrainPolygons, null));
+                    new Graphics.PolygonsAndTrianglesColor(DssRef.state.mapLayerNear.terrainPolygons, null));
 
                 //if (tile.IsLand())
                 //{
@@ -337,10 +367,10 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     front.V3ne.Color = bottomCol;
 
 
-                    DssRef.state.detailMap.terrainPolygons.Add(topQuad);
-                    DssRef.state.detailMap.terrainPolygons.Add(front);
-                    DssRef.state.detailMap.terrainPolygons.Add(left);
-                    DssRef.state.detailMap.terrainPolygons.Add(right);
+                    DssRef.state.mapLayerNear.terrainPolygons.Add(topQuad);
+                    DssRef.state.mapLayerNear.terrainPolygons.Add(front);
+                    DssRef.state.mapLayerNear.terrainPolygons.Add(left);
+                    DssRef.state.mapLayerNear.terrainPolygons.Add(right);
 
                     /*
                     topQuad.Move(VectorExt.V3FromY(-TopQuadOffset.Y));
@@ -502,28 +532,28 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
                             straw.setSprite(SpriteName.WhiteArea_LFtiles, Dir4.N);
 
-                            DssRef.state.detailMap.terrainPolygons.Add(straw);
+                            DssRef.state.mapLayerNear.terrainPolygons.Add(straw);
                         }
                     }
                     break;
-                case SurfaceTextureType.Sand:
-                    {
-                        int count = rnd.Int(24, 30);
-                        for (int i = 0; i < count; ++i)
-                        {
-                            Vector2 pos = Vector2.Zero;
-                            pos.X = center.X + GrassCenterRange.GetRandom(rnd);
-                            pos.Y = center.Z + GrassCenterRange.GetRandom(rnd);
+                //case SurfaceTextureType.Sand:
+                //    {
+                //        int count = rnd.Int(24, 30);
+                //        for (int i = 0; i < count; ++i)
+                //        {
+                //            Vector2 pos = Vector2.Zero;
+                //            pos.X = center.X + GrassCenterRange.GetRandom(rnd);
+                //            pos.Y = center.Z + GrassCenterRange.GetRandom(rnd);
                                 
-                            Color color = ColorExt.ChangeBrighness(tileColor, rnd.Int(-6, 20));
+                //            Color color = ColorExt.ChangeBrighness(tileColor, rnd.Int(-6, 20));
 
-                            DssRef.state.detailMap.terrainPolygons.Add(
-                                PolygonColor.QuadXZ(pos, SandSize, true,
-                                center.Y + 0.001f, SpriteName.WhiteArea_LFtiles, Dir4.N,
-                                color));
-                        }
-                    }
-                    break;
+                //            DssRef.state.mapLayerNear.terrainPolygons.Add(
+                //                PolygonColor.QuadXZ(pos, SandSize, true,
+                //                center.Y + 0.001f, SpriteName.WhiteArea_LFtiles, Dir4.N,
+                //                color));
+                //        }
+                //    }
+                //    break;
             }
             
         }
@@ -540,11 +570,59 @@ namespace VikingEngine.DSSWars.Map.MapModels
         //    return result;
         //}
 
-        void createRoad(TerrainRoadType type, ref SpriteName surfaceSprite, ref Color surfaceColor)
+        void createRoad(TerrainRoadType type, Vector3 wp, ref SpriteName surfaceSprite, ref Color surfaceColor)
         {
             //surfaceColor.Deconstruct(out byte r, out byte g, out byte b);
             //surfaceColor = new Color(r + 30, g + 30, b + 20);
-            surfaceSprite = SpriteName.warsFoliageDirtRoad;
+
+            wp.X += MapTile1_1.SubTileHalfWidth;
+            wp.Z += MapTile1_1.SubTileHalfWidth;
+
+            
+            switch (type)
+            {
+                case TerrainRoadType.DirtRoad:
+                    surfaceSprite = SpriteName.warsFoliageDirtRoad;
+                    break;
+                case TerrainRoadType.GravelRoad:
+                    surfaceColor = ColorExt.ChangeBrighness(surfaceColor, 20);
+                    surfaceSprite = SpriteName.DssMapTextureGravelRoad1;
+                    break;
+                case TerrainRoadType.CobblestoneRoad:
+                    surfaceColor = ColorExt.ChangeBrighness(surfaceColor, 20);
+                    surfaceSprite = SpriteName.DssMapTextureCobbleRoad1;
+                    break;
+                case TerrainRoadType.PavedRoad:
+                    surfaceColor = ColorExt.ChangeBrighness(surfaceColor, 20);
+                    surfaceSprite = SpriteName.DssMapTexturePavedRoad1;
+                    break;
+
+                case TerrainRoadType.Square:
+                    surfaceColor = SquareGroundCol;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_square, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
+                    break;
+                case TerrainRoadType.PavementStreet:
+                    surfaceColor = PavementGroundCol;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pavement, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.3f));
+                    break;
+                case TerrainRoadType.PavementFlower:
+                    surfaceColor = PavementGroundCol;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pavement, 4, wp, Map.MapData.MapTile1_1.ModelScale * 1.3f));
+                    break;
+                case TerrainRoadType.PavementRectFlower:
+                    surfaceColor = PavementGroundCol;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pavement, 3, wp, Map.MapData.MapTile1_1.ModelScale * 1.3f));
+                    break;
+                case TerrainRoadType.PavementLamp:
+                    surfaceColor = PavementGroundCol;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pavement, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.3f));
+                    break;
+                case TerrainRoadType.PavemenFountain:
+                    surfaceColor = PavementGroundCol;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pavement, 2, wp, Map.MapData.MapTile1_1.ModelScale * 1.3f));
+                    break;
+
+            }
         }
 
         void createFoliage(TerrainSubFoilType type, int sizeValue, Vector3 wp, ref SpriteName surfaceSprite, Biom biom, out bool manMade)
@@ -558,7 +636,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     manMade = false;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.fol_tallgrass, rnd, wp, 0.12f));
                     break;
-                case TerrainSubFoilType.StoneBlock:
+                case TerrainSubFoilType.LargeStones:
                     manMade = false;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.fol_stoneblock, rnd, wp, 0.12f));
                     break;
@@ -570,33 +648,24 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     manMade = false;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.fol_herbs, rnd, wp, 0.12f));
                     break;
-                case TerrainSubFoilType.Stones:
+                case TerrainSubFoilType.SmallStones:
                     manMade = false;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.fo_stone1, rnd, wp, 0.12f));
                     break;
                 case TerrainSubFoilType.TreeHard:
                     manMade = false;
-                    surfaceSprite = SpriteName.warsFoliageRoundShadow;
+                    //surfaceSprite = SpriteName.warsFoliageRoundShadow;
                     foliageModels.Add(new FoliageModel(biom.treeHard, rnd, wp, 0.03f + 0.0012f * sizeValue));
                     break;
                 case TerrainSubFoilType.TreeSoft:
                     manMade = false;
-                    surfaceSprite = SpriteName.warsFoliageRoundShadow;
+                    //surfaceSprite = SpriteName.warsFoliageRoundShadow;
                     foliageModels.Add(new FoliageModel(biom.treeHard, rnd, wp, 0.03f + 0.0012f * sizeValue));
-                    break;
-
-                case TerrainSubFoilType.TreeApple:
-                    manMade = true;
-                    orchid(LootFest.VoxelModelName.tree_apple);
-                    break;
-                case TerrainSubFoilType.TreeBanana:
-                    manMade = false;
-                    orchid(LootFest.VoxelModelName.tree_banana);
                     break;
 
                 case TerrainSubFoilType.DryWood:
                     manMade = false;
-                    surfaceSprite = SpriteName.warsFoliageRoundShadow;
+                    //surfaceSprite = SpriteName.warsFoliageRoundShadow;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.fol_tree_dry, rnd, wp, 0.12f));
                     break;
 
@@ -606,51 +675,62 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.fol_sprout, rnd, wp, 0.05f + 0.01f * sizeValue));
                     break;
 
-                case TerrainSubFoilType.WheatFarm:
+                default:
+                    throw new NotImplementedException();
+            }
+
+        }
+
+        void createFarm(TerrainSubFarmType type, int sizeValue, Vector3 wp, ref SpriteName surfaceSprite, Biom biom, out bool manMade)
+        {
+            wp.X += FoliageCenterRange.GetRandom(rnd);
+            wp.Z += FoliageCenterRange.GetRandom(rnd);
+
+            switch (type)
+            {
+
+                case TerrainSubFarmType.TreeApple:
                     manMade = true;
-                    farm(3, false);                    
+                    orchid(LootFest.VoxelModelName.tree_apple);
                     break;
-                case TerrainSubFoilType.LinenFarm:
+                case TerrainSubFarmType.TreeBanana:
+                    manMade = false;
+                    orchid(LootFest.VoxelModelName.tree_banana);
+                    break;
+
+
+                case TerrainSubFarmType.WheatFarm:
                     manMade = true;
-                    farm(4, false);                    
+                    farm(3, false);
                     break;
-                case TerrainSubFoilType.HempFarm:
+                case TerrainSubFarmType.LinenFarm:
+                    manMade = true;
+                    farm(4, false);
+                    break;
+                case TerrainSubFarmType.HempFarm:
                     manMade = true;
                     farm(6, false);
                     break;
-                case TerrainSubFoilType.RapeSeedFarm:
+                case TerrainSubFarmType.RapeSeedFarm:
                     manMade = true;
                     farm(5, false);
                     break;
 
-                case TerrainSubFoilType.WheatFarmUpgraded:
+                case TerrainSubFarmType.WheatFarmUpgraded:
                     manMade = true;
                     farm(3, true);
                     break;
-                case TerrainSubFoilType.LinenFarmUpgraded:
+                case TerrainSubFarmType.LinenFarmUpgraded:
                     manMade = true;
                     farm(4, true);
                     break;
-                case TerrainSubFoilType.HempFarmUpgraded:
+                case TerrainSubFarmType.HempFarmUpgraded:
                     manMade = true;
                     farm(6, true);
                     break;
-                case TerrainSubFoilType.RapeSeedFarmUpgraded:
+                case TerrainSubFarmType.RapeSeedFarmUpgraded:
                     manMade = true;
                     farm(5, true);
-                    break;
-
-                case TerrainSubFoilType.BogIron:
-                    manMade = false;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 3, wp, 0.14f));
-                    break;
-                case TerrainSubFoilType.ClayPit:
-                    manMade = false;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 10, wp, 0.14f));
-                    break;
-                case TerrainSubFoilType.SaltPit:
-                    manMade = true;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 12, wp, 0.14f));
                     break;
                 default:
                     throw new NotImplementedException();
@@ -696,7 +776,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                 }
                 foliageModels.Add(new FoliageModel(upgraded ? LootFest.VoxelModelName.fol_farmculture2 : LootFest.VoxelModelName.fol_farmculture, frame, wp, 0.1f));
             }
-            
+
         }
 
         void createWall(ref MapTile1_1 subTile, TerrainWallType buildingType, Vector3 wp, ref Color surfaceColor)
@@ -704,11 +784,12 @@ namespace VikingEngine.DSSWars.Map.MapModels
             wp.X += MapTile1_1.SubTileHalfWidth;
             wp.Z += MapTile1_1.SubTileHalfWidth;
 
-            const float WallSize = 1.6f;
+            
             surfaceColor = ColorExt.ChangeBrighness(surfaceColor, -30);
 
             switch (buildingType)
             {
+                
                 case TerrainWallType.Palisade:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_palisade, 0, wp, Map.MapData.MapTile1_1.ModelScale * WallSize));
                     break;
@@ -742,9 +823,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                 case TerrainWallType.StoneGate:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_stonewall, 5, VectorExt.AddY(wp, -0.03f), Map.MapData.MapTile1_1.ModelScale * 1.5f));
                     break;
-                case TerrainWallType.StoneHouse:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_stonewall, 6, VectorExt.AddY(wp, -0.03f), Map.MapData.MapTile1_1.ModelScale * WallSize));
-                    break;
+                
 
                 default:
                     throw new NotImplementedException();
@@ -753,155 +832,170 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
         }
 
-        static readonly Color SquareGroundCol = new Color(102,102,115);
-        void createBuilding(MapChunkData8_8 tile, SumTile4_4 sumTile, ref MapTile1_1 subTile, TerrainBuildingType buildingType, Vector3 wp, ref Color surfaceColor)
+        void createAnimalPen(MapChunkData8_8 tile, ref MapTile1_1 subTile, TerrainSubAnimalPenType buildingType, Vector3 wp, ref Color surfaceColor)
         {
             wp.X += MapTile1_1.SubTileHalfWidth;
             wp.Z += MapTile1_1.SubTileHalfWidth;
 
             switch (buildingType)
             {
-                case TerrainBuildingType.BoarHabitat:
+                case TerrainSubAnimalPenType.BoarHabitat:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Boar, TerrainContent.BoarGrowth);
                     break;
 
-                case TerrainBuildingType.BoarPen:
+                case TerrainSubAnimalPenType.BoarPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Boar, TerrainContent.BoarGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
-                case TerrainBuildingType.PigPen:
+                case TerrainSubAnimalPenType.PigPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Pig, TerrainContent.PigGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
-                case TerrainBuildingType.FowlHabitat:
+                case TerrainSubAnimalPenType.FowlHabitat:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Fowl, TerrainContent.FowlGrowth);
                     break;
-                case TerrainBuildingType.FowlPen:
+                case TerrainSubAnimalPenType.FowlPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Fowl, TerrainContent.FowlGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
-                case TerrainBuildingType.HenPen:
+                case TerrainSubAnimalPenType.HenPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Hen, TerrainContent.HenGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
-                case TerrainBuildingType.OxHabitat:
+                case TerrainSubAnimalPenType.OxHabitat:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Oxen, TerrainContent.OxenGrowth);
                     break;
-                case TerrainBuildingType.OxenPen:
+                case TerrainSubAnimalPenType.OxenPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Oxen, TerrainContent.OxenGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.KineOxenPen:
+                case TerrainSubAnimalPenType.KineOxenPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.KineOxen, TerrainContent.KineOxenGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
-                case TerrainBuildingType.DogHabitat:
+                case TerrainSubAnimalPenType.DogHabitat:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Dog, TerrainContent.DogGrowth);
                     break;
-                case TerrainBuildingType.DogCage:
+                case TerrainSubAnimalPenType.DogCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Dog, TerrainContent.DogGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.HoundCage:
+                case TerrainSubAnimalPenType.HoundCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Hound, TerrainContent.HoundGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
-                case TerrainBuildingType.PonyHabitat:
+                case TerrainSubAnimalPenType.PonyHabitat:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Pony, TerrainContent.PonyGrowth);
                     break;
-                case TerrainBuildingType.PonyPen:
+                case TerrainSubAnimalPenType.PonyPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Pony, TerrainContent.PonyGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.HorsePen:
+                case TerrainSubAnimalPenType.HorsePen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Horse, TerrainContent.HorseGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.WarHorsePen:
+                case TerrainSubAnimalPenType.WarHorsePen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.WarHorse, TerrainContent.WarHorseGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.DraftHorsePen:
+                case TerrainSubAnimalPenType.DraftHorsePen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.DraftHorse, TerrainContent.DraftHorseGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
-               
-                case TerrainBuildingType.WildPigPen:
+
+                case TerrainSubAnimalPenType.WildPigPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.WildPig, TerrainContent.WildPigGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.WildHogPen:
+                case TerrainSubAnimalPenType.WildHogPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.WildHog, TerrainContent.WildHogGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.WarHogPen:
+                case TerrainSubAnimalPenType.WarHogPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.WarHog, TerrainContent.WarHogGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.StagHogPen:
+                case TerrainSubAnimalPenType.StagHogPen:
                     animals(tile, ref subTile, ref wp, ItemResourceType.StagHog, TerrainContent.StagHogGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
-                case TerrainBuildingType.WolfHabitat:
+                case TerrainSubAnimalPenType.WolfHabitat:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Wolf, TerrainContent.WolfGrowth);
                     break;
-                case TerrainBuildingType.WolfCage:
+                case TerrainSubAnimalPenType.WolfCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Wolf, TerrainContent.WolfGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.WargCage:
+                case TerrainSubAnimalPenType.WargCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Warg, TerrainContent.WargGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.AlphaWargCage:
+                case TerrainSubAnimalPenType.AlphaWargCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.AlphaWarg, TerrainContent.AlphaWargGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
-                case TerrainBuildingType.CatHabitat:
+                case TerrainSubAnimalPenType.CatHabitat:
                     animals(tile, ref subTile, ref wp, ItemResourceType.WildCat, TerrainContent.WildCatGrowth);
                     break;
-                case TerrainBuildingType.WildCatCage:
+                case TerrainSubAnimalPenType.WildCatCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.WildCat, TerrainContent.WildCatGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.LionCage:
+                case TerrainSubAnimalPenType.LionCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Lion, TerrainContent.LionGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.WarLionCage:
+                case TerrainSubAnimalPenType.WarLionCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.WarLion, TerrainContent.WarLionGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
-                case TerrainBuildingType.ElephantHabitat:
+                case TerrainSubAnimalPenType.ElephantHabitat:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Elephant, TerrainContent.ElephantGrowth);
                     break;
-                case TerrainBuildingType.ElephantCage:
+                case TerrainSubAnimalPenType.ElephantCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Elephant, TerrainContent.ElephantGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.WarElephantCage:
+                case TerrainSubAnimalPenType.WarElephantCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.WarElephant, TerrainContent.WarElephantGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
-                case TerrainBuildingType.OliphantCage:
+                case TerrainSubAnimalPenType.OliphantCage:
                     animals(tile, ref subTile, ref wp, ItemResourceType.Oliphant, TerrainContent.OliphantGrowth);
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pen, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
+
+                default:
+                    throw new NotImplementedException(buildingType.ToString());
+            }
+        }
+        
+        static readonly Color SquareGroundCol = new Color(102,102,115);
+        void createBuilding(MapChunkData8_8 tile, SumTile4_4 sumTile, ref MapTile1_1 subTile, TerrainBuildingType buildingType, Vector3 wp, ref SpriteName surfaceSprite, ref Color surfaceColor)
+        {
+            wp.X += MapTile1_1.SubTileHalfWidth;
+            wp.Z += MapTile1_1.SubTileHalfWidth;
+
+            switch (buildingType)
+            {
+                
 
                 case TerrainBuildingType.WorkerTent:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_tenthut, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
                     break;
                 case TerrainBuildingType.WorkerHut:
+                    surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workerhut, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.0f));
                     break;
                 case TerrainBuildingType.WorkerHutLarge:
@@ -910,6 +1004,8 @@ namespace VikingEngine.DSSWars.Map.MapModels
                
                 case TerrainBuildingType.GuardHouse_Small:
                     {
+
+                        surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
                         foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_guard_house, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.0f));
 
                         var faction = sumTile.pcity.Faction();
@@ -933,30 +1029,54 @@ namespace VikingEngine.DSSWars.Map.MapModels
                         }
                     }
                     break;
+
+                case TerrainBuildingType.SoldiersQuarter_Small:
+                    surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_quarters, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
+                    break;
+
+                case TerrainBuildingType.SoldiersQuarter_Large:
+                    surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_quarters, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
+                    break;
+
+                case TerrainBuildingType.Stakes:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_palisade, 0, VectorExt.AddY(wp, -0.01f), Map.MapData.MapTile1_1.ModelScale * 0.8f));
+                    break;
+
                 case TerrainBuildingType.Tavern:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_tavern, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
                     break;
                 case TerrainBuildingType.Storehouse:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_storehouse, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
-                case TerrainBuildingType.Postal:
+                case TerrainBuildingType.LocalTransport:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 0, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
                     break;
-                case TerrainBuildingType.PostalLevel2:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 1, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
-                case TerrainBuildingType.PostalLevel3:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 2, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
-                case TerrainBuildingType.Recruitment:
+                //case TerrainBuildingType.PostalLevel2:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 1, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
+                //case TerrainBuildingType.PostalLevel3:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 2, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
+                case TerrainBuildingType.MerchantTransport:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 3, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
                     break;
-                case TerrainBuildingType.RecruitmentLevel2:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 4, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //case TerrainBuildingType.RecruitmentLevel2:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 4, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
+                //case TerrainBuildingType.RecruitmentLevel3:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 5, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
+                case TerrainBuildingType.ArmedTransport:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 6, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
                     break;
-                case TerrainBuildingType.RecruitmentLevel3:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 5, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
+                //case TerrainBuildingType.GoldDeliveryLevel2:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 7, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
+                //case TerrainBuildingType.GoldDeliveryLevel3:
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 8, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
+                //    break;
                 case TerrainBuildingType.SoldierBarracks:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_barracks, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
@@ -975,6 +1095,9 @@ namespace VikingEngine.DSSWars.Map.MapModels
                 case TerrainBuildingType.CannonBarracks:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_barracks, 6, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
+                case TerrainBuildingType.AnimalTrainer:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_barracks, 6, wp, Map.MapData.MapTile1_1.ModelScale * 0.4f));
+                    break;
 
                 case TerrainBuildingType.CityHall_Unclaimed:
                     {
@@ -992,6 +1115,21 @@ namespace VikingEngine.DSSWars.Map.MapModels
                             faction, 8, wp + new Vector3(0.013f, -0.008f, 0.07f), Map.MapData.MapTile1_1.ModelScale * 1.1f);
                             foliageModels.Add(flag);
                         }
+                    }
+                    break;
+                case TerrainBuildingType.ExpansionHall_Lvl1:
+                    {
+                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_expansionhall, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
+                    }
+                    break;
+                case TerrainBuildingType.ExpansionHall_Lvl2:
+                    {
+                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_expansionhall, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
+                    }
+                    break;
+                case TerrainBuildingType.ExpansionHall_Lvl3:
+                    {
+                        foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_expansionhall, 2, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     }
                     break;
                 case TerrainBuildingType.CityHall_Village:
@@ -1033,7 +1171,8 @@ namespace VikingEngine.DSSWars.Map.MapModels
                         }
                     }
                     break;
-                case TerrainBuildingType.ServiceMenHouse_small:
+                case TerrainBuildingType.ServiceMenHouse_Small:
+                    surfaceSprite = SpriteName.DssMapTextureStructureGroundCirkular;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_smallhouse, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
                 case TerrainBuildingType.ServiceMenHouse_Large:
@@ -1044,6 +1183,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
                 case TerrainBuildingType.Work_Bench:
+                    surfaceSprite = SpriteName.DssMapTextureGeneralWithStones1;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 3, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
                     break;
 
@@ -1053,6 +1193,9 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
                 case TerrainBuildingType.Work_Smith:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
+                    break;
+                case TerrainBuildingType.Work_Whitesmith:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 10, wp, Map.MapData.MapTile1_1.ModelScale * 1.2f));
                     break;
                 case TerrainBuildingType.Smelter:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 5, wp, Map.MapData.MapTile1_1.ModelScale * 1.0f));
@@ -1073,6 +1216,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                 case TerrainBuildingType.Brewery:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workstation, 2, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
+               
                 case TerrainBuildingType.WaterResovoir:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_water, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
@@ -1099,6 +1243,12 @@ namespace VikingEngine.DSSWars.Map.MapModels
                 case TerrainBuildingType.Logistics:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, subTile.terrainAmount - 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.0f));
                     break;
+                case TerrainBuildingType.Economics:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 5, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
+                    break;
+                case TerrainBuildingType.TingsHouse:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 6, wp, Map.MapData.MapTile1_1.ModelScale * 1.1f));
+                    break;
                 case TerrainBuildingType.ManorLord:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 3, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
@@ -1115,15 +1265,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_logistic, 2, wp, Map.MapData.MapTile1_1.ModelScale * 1.0f));
                     break;
 
-                case TerrainBuildingType.GoldDeliveryLevel1:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 6, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
-                case TerrainBuildingType.GoldDeliveryLevel2:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 7, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
-                case TerrainBuildingType.GoldDeliveryLevel3:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_postal, 8, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
-                    break;
+               
 
                 case TerrainBuildingType.ImmigrationTent:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_tent, 0, wp, Map.MapData.MapTile1_1.ModelScale * 0.9f));
@@ -1186,47 +1328,13 @@ namespace VikingEngine.DSSWars.Map.MapModels
             wp.X += MapTile1_1.SubTileHalfWidth;
             wp.Z += MapTile1_1.SubTileHalfWidth;
 
-            switch (decorType) {
-                case TerrainDecorType.CobbleStones:
-                    surfaceColor = ColorExt.ChangeBrighness(surfaceColor, -8);
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_cobblestone, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
-                    break;
-                case TerrainDecorType.Square:
-                    surfaceColor = SquareGroundCol;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_square, rnd, wp, Map.MapData.MapTile1_1.ModelScale * 1.4f));
-                    break;
-
-
-                case TerrainDecorType.Pavement:
-                    surfaceColor = PavementGroundCol;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pavement, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1.3f));
-                    break;
-                case TerrainDecorType.PavementFlower:
-                    surfaceColor = PavementGroundCol;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pavement, 4, wp, Map.MapData.MapTile1_1.ModelScale * 1.3f));
-                    break;
-                case TerrainDecorType.PavementRectFlower:
-                    surfaceColor = PavementGroundCol;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pavement, 3, wp, Map.MapData.MapTile1_1.ModelScale * 1.3f));
-                    break;
-                case TerrainDecorType.PavementLamp:
-                    surfaceColor = PavementGroundCol;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pavement, 1, wp, Map.MapData.MapTile1_1.ModelScale * 1.3f));
-                    break;
-                case TerrainDecorType.PavemenFountain:
-                    surfaceColor = PavementGroundCol;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_pavement, 2, wp, Map.MapData.MapTile1_1.ModelScale * 1.3f));
-                    break;
-                
-
-
+            switch (decorType) 
+            {
                 case TerrainDecorType.Statue_ThePlayer:
                     surfaceColor = PavementGroundCol;
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.decor_statue, 0, wp, Map.MapData.MapTile1_1.ModelScale * 1f));
                     break;
 
-
-                
                 case TerrainDecorType.GardenFourBushes:
                     bSurfacePolygonTexture = true;
                     surfaceColor = GardenGrassColShadow;
@@ -1412,7 +1520,10 @@ namespace VikingEngine.DSSWars.Map.MapModels
                         }
                     }
                     break;
-
+                     
+                case TerrainDecorType.StoneHouse:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_stonewall, 6, VectorExt.AddY(wp, -0.03f), Map.MapData.MapTile1_1.ModelScale * WallSize));
+                    break;
 
                 default:
                     throw new NotImplementedException();
@@ -1428,7 +1539,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     animalData = new List<AnimalData>(8);
                 }
 
-                int count = penGrowth.visualCount(subTile.terrainAmount);//(subTile.terrainAmount + penGrowth.maxSize - 1) / penGrowth.maxSize;
+                int count = penGrowth.visualCount(subTile.terrainAmount);
                 var animal = new AnimalData(wp, animalType);
                 for (int i = 0; i < count; i++)
                 {
@@ -1437,7 +1548,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
             }
         }
 
-        void createMine(TerrainMineType mineType, Vector3 wp)
+        void createMine(TerrainMineType mineType, int level, Vector3 wp)
         {
             wp.X += MapTile1_1.SubTileHalfWidth;
             wp.Z += MapTile1_1.SubTileHalfWidth;
@@ -1446,50 +1557,99 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
             switch (mineType)
             {
+                case TerrainMineType.PointOfInterest:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.interest_treasure, 0, wp, scale * 0.8f));
+                    break;
+                case TerrainMineType.Explored1:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 10, wp, scale * 0.3f));
+
+                    break;
+                case TerrainMineType.Explored2:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 3, wp, scale * 0.5f));
+
+                    break;
+                case TerrainMineType.ExploredFully:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 3, wp, scale * 0.5f));
+
+                    break;
+
+                case TerrainMineType.WaterWell:
+                case TerrainMineType.WaterNaturalSpring:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_water, 1, wp, Map.MapData.MapTile1_1.ModelScale * 0.7f));
+                    break;
+                case TerrainMineType.BogIron:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 3, wp, scale));
+                    digSite();
+                    break;
+                case TerrainMineType.ClayPit:
+                    //manMade = false;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 10, wp, scale));
+                    digSite();
+                    break;
+                
                 case TerrainMineType.IronOre:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 0, wp, scale) );
+                    digSite();
                     break;
                 case TerrainMineType.Coal:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 2, wp, scale));
+                    digSite();
                     break;
                 case TerrainMineType.TinOre:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 6, wp, scale));
+                    digSite();
                     break;                
                 case TerrainMineType.CopperOre:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 9, wp, scale));
+                    digSite();
                     break;                
                 case TerrainMineType.LeadOre:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 7, wp, scale));
+                    digSite();
                     break;
                 case TerrainMineType.SilverOre:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 4, wp, scale));
+                    digSite();
                     break;
                 case TerrainMineType.GoldOre:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 1, wp, scale));
+                    digSite();
                     break;
                 case TerrainMineType.Mithril:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 8, wp, scale));
+                    digSite();
                     break;
                 case TerrainMineType.Salt:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 11, wp, scale));
+                    digSite();
                     break;
                 case TerrainMineType.StoneBlock:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 13, wp, scale));
+                    digSite();
                     break;
                 case TerrainMineType.Sulfur:
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 5, wp, scale));
+                    digSite();
                     break;
 
                 default:
                     throw new NotImplementedException();
-            }    
+            }  
+            
+            void digSite()
+            {
+                if (level > 0)
+                {
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workerhut, 0, VectorExt.AddY( wp, 0.03f), Map.MapData.MapTile1_1.ModelScale * 0.6f));
+                }
+            }
         }
 
         void createResoursePile(TerrainResourcesType resourceType, Vector3 wp)
         {
             wp.X += MapTile1_1.SubTileHalfWidth;
             wp.Z += MapTile1_1.SubTileHalfWidth;
-            LootFest.VoxelModelName modelName;
+            //LootFest.VoxelModelName modelName;
             float scale = Map.MapData.MapTile1_1.ModelScale * 1.4f;
 
             switch (resourceType)
@@ -1497,18 +1657,30 @@ namespace VikingEngine.DSSWars.Map.MapModels
                
                 case TerrainResourcesType.Wood:
                     scale = 0.1f;
-                    modelName = LootFest.VoxelModelName.resource_tree;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.resource_tree, rnd, wp, scale));
                     break;
                 case TerrainResourcesType.Rubble:
                     scale = 0.1f;
-                    modelName = LootFest.VoxelModelName.resource_rubble;
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.resource_rubble, rnd, wp, scale));
+                    break;
+
+                case TerrainResourcesType.TreasureRuins:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.interest_treasure, 3, wp, scale * 0.6f));
+                    break;
+
+                case TerrainResourcesType.TreasureChest:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.interest_treasure, 2, wp, scale * 0.6f));
+                    break;
+
+                case TerrainResourcesType.TreasureScrolls:
+                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.interest_treasure, 1, wp, scale * 0.8f));
                     break;
 
                 default:
                     throw new NotImplementedException();
             }
 
-            foliageModels.Add(new FoliageModel(modelName, rnd, wp, scale));
+            
 
         }
 
@@ -1542,7 +1714,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
             for (int i = 0; i < foliageModels.Count; ++i)
             {
-                ref var m = ref foliageModels.Array[i];
+                ref var m = ref foliageModels.array[i];
                 m.addToRender();
             }
            

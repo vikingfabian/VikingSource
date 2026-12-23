@@ -90,7 +90,7 @@ namespace VikingEngine.DSSWars.Players
             remoteTileGrid = new Grid2D<RemoteTile>(DssRef.world.Size);
             fullMapSendPosition = new ForXYLoop(DssRef.world.Size);
             citiesRecieved = new bool[DssRef.world.cities.Count];
-            factionsRecieved = new bool[DssRef.world.factions.Array.Length];
+            factionsRecieved = new bool[DssRef.world.factions.array.Length];
         }
 
         public PlayerMapHistory GetMapHistory()
@@ -211,7 +211,7 @@ namespace VikingEngine.DSSWars.Players
                             }
                             if (!isSubTile)
                             {
-                                var tile = DssRef.world.tileGrid.Get(loop.Position);
+                                var tile = DssRef.world.sumtileGrid.Get(loop.Position);
                                 if (tile.pcity.HasValue() && !citiesRecieved[tile.pcity.cityIndex])
                                 {
                                     CitiesInView.Add(tile.pcity.cityIndex);
@@ -348,7 +348,7 @@ namespace VikingEngine.DSSWars.Players
             while (loop.Next())
             {  
                 
-                var tile = DssRef.world.tileGrid.Get(loop.Position);
+                var tile = DssRef.world.sumtileGrid.Get(loop.Position);
                 
                 CitiesInView.Add(tile.pcity.cityIndex);
                 

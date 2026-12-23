@@ -6,6 +6,12 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using VikingEngine.Core.DSSWars.Conscript2;
+using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.Transport;
+using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Communication;
@@ -18,12 +24,15 @@ using VikingEngine.DSSWars.GameObject.ObjectPointer;
 
 using VikingEngine.DSSWars.GameState;
 using VikingEngine.DSSWars.GameState.BattleLab;
+using VikingEngine.DSSWars.GameState.MapEditor2.DetailEditor;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Interface.MapObjMenu;
 using VikingEngine.DSSWars.Map.MapLayer;
 using VikingEngine.DSSWars.Map.MapModels;
+using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.DSSWars.Players.Orders;
 using VikingEngine.DSSWars.Players.PlayerControls;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Stockpile;
 using VikingEngine.DSSWars.Work;
@@ -35,6 +44,7 @@ using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichMenu;
 using VikingEngine.Network;
 using VikingEngine.Sound;
+
 
 namespace VikingEngine.DSSWars.Players
 {
@@ -59,8 +69,8 @@ namespace VikingEngine.DSSWars.Players
         public int warCount = 0;
         public int diplomaticPoints_softMax;
 
-       
-           
+        protected InfoDisplay infoDisplay;
+
 
         public Data.Statistics statistics = new Data.Statistics();
 
@@ -88,11 +98,13 @@ namespace VikingEngine.DSSWars.Players
 
         public Automation automation;
 
-        const int MercenaryMarketSoftLock1 = DssLib.MercenaryPurchaseCount * 5;
-        const double MercenaryMarketAddPerSec_Speed1 = 0.5;
-        const double MercenaryMarketAddPerSec_Speed2 = 0.3;
-        public FloatingInt mercenaryMarket = new FloatingInt() { value = DssLib.MercenaryPurchaseCount * 2 };
+        //const int MercenaryMarketSoftLock1 = DssLib.MercenaryPurchaseCount * 5;
+        //const double MercenaryMarketAddPerSec_Speed1 = 0.5;
+        //const double MercenaryMarketAddPerSec_Speed2 = 0.3;
+        //public FloatingInt mercenaryMarket = new FloatingInt() { value = DssLib.MercenaryPurchaseCount * 2 };
 
+        public CityProfileMenuTab cityProfileTab = 0;
+        public TechFieldType techFieldTab = TechFieldType.Build;
         public MenuTab factionTab = MenuTab.NUM_NONE;
         public MenuTab cityTab;
         public MenuTab armyTab = MapObjMenu.ArmyTabs[0];
@@ -102,7 +114,11 @@ namespace VikingEngine.DSSWars.Players
         public UnitFilter armyFilterClasses = new UnitFilter();
         public MovingGroupsCollection movingGroupsCollection = null;
 
+        public TransportMenuSelection transportSel = new TransportMenuSelection();
+        public ConscriptMenu2Selection conscriptSel = new ConscriptMenu2Selection();
+        public bool transportMenuRoutesTab = true;
         public ProgressSubTab progressSubTab = 0;
+        public MarketTab marketSubTab = 0;
         public TagSubTab tagSubTab = 0;
         public BuildAndExpandType conscriptSubTab = BuildAndExpandType.ALL;
         public ItemResourceType deliverySupTab = ItemResourceType.NUM;
@@ -111,7 +127,7 @@ namespace VikingEngine.DSSWars.Players
         public ItemResourceType mixTabItem = ItemResourceType.NONE;
         public BuildCategoryTab buildCategoryTab = 0;
         public BuildFilterTag buildFilterTag = 0;
-        public XP.TechnologyTreeType selectedTech = 0;
+        //public XP.TechnologyTreeType selectedTech = 0;
 
         public DeliveryStatus menDeliveryCopy, itemDeliveryCopy, goldDeliveryCopy;
         public BarracksStatus soldierConscriptCopy, archerConscriptCopy, warmachineConscriptCopy, knightConscriptCopy, gunConscriptCopy, cannonConscriptCopy;
@@ -124,7 +140,6 @@ namespace VikingEngine.DSSWars.Players
 
         public FactionPixelTexture factionPixelTexture;
         public FactionPixelTexture minimapPixelTexture;
-
         public UnitsPixelTexture unitsPixelTexture;
         public int BlackMarketCount = 500;
         public int PrevCityCount = 1;
@@ -237,6 +252,8 @@ namespace VikingEngine.DSSWars.Players
 
             faction.technology = new XP.TechnologyTemplate();
             faction.technology.iron.points = XP.TechnologyTemplate.FactionUnlock;
+
+           
         }
         public override void AssignFaction(Faction faction)
         {
@@ -254,7 +271,7 @@ namespace VikingEngine.DSSWars.Players
         {
             for (int i = battleMessages.Count - 1; i >= 0; --i)
             {
-                if (battleMessages[i].time.secPassed(20))
+                if (battleMessages[i].time.hasSecPassed(20))
                 {
                     battleMessages.RemoveAt(i);
                 }
@@ -292,7 +309,7 @@ namespace VikingEngine.DSSWars.Players
                 profile.casualControls &= Ref.netsett.remoteHostSettings.hostSettings.allowCasualControls;
             }
             
-            pfaction.GetFaction().diplomaticSide = DiplomaticSide.Light;
+            profile.flag.moralSide = MoralSide.Light;
 
             InputMap input = new InputMap(playerindex);
             input.setInputSource(pStorage.inputSource);
@@ -305,10 +322,6 @@ namespace VikingEngine.DSSWars.Players
             {
                 input.copyDataFrom(Ref.gamesett.keyboardMap);
             }
-
-            //inputConnected = input.Connected;
-
-            //faction.displayInFullOverview = true;
 
             playerData = Engine.XGuide.GetPlayer(playerindex);
             playerData.Tag = this;
@@ -335,11 +348,7 @@ namespace VikingEngine.DSSWars.Players
             InitTutorial(newGame);
 
             refreshNeihgborAggression();
-            //if (numPlayers > 1)
-            //{
-            //    toPlayerDiplomacies = new PlayerToPlayerDiplomacy[numPlayers];
-            //}
-
+            
             menDeliveryCopy = new DeliveryStatus();
             menDeliveryCopy.defaultSetup(DeliveryStatus.DeliveryType_Men);
 
@@ -355,12 +364,15 @@ namespace VikingEngine.DSSWars.Players
 
             warmachineConscriptCopy = new BarracksStatus(BuildAndExpandType.WarmachineBarracks);
 
-            //knightConscriptCopy = new BarracksStatus(BuildAndExpandType.KnightsBarracks);
-
             gunConscriptCopy = new BarracksStatus(BuildAndExpandType.GunBarracks);
 
             cannonConscriptCopy = new BarracksStatus(BuildAndExpandType.CannonBarracks);
 
+
+            if (StartupSettings.ViewCoords && infoDisplay == null)
+            {
+                infoDisplay = new InfoDisplay(new Vector2(Engine.Screen.SafeArea.X + HudLib.HeadDisplayWidth, hud.head.Bottom));
+            }
         }
 
         public void NetUpdate(bool bSlowUpdate)
@@ -668,6 +680,8 @@ namespace VikingEngine.DSSWars.Players
 
         public void InitTutorial(bool newGame)
         {
+            return;
+
             if ((newGame || PlatformSettings.STEAM_DEMO) &&
                 DssRef.storage.runTutorial &&
                 DssRef.state.PlayType() == PlayStateType.Play &&
@@ -793,11 +807,18 @@ namespace VikingEngine.DSSWars.Players
                 SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
                 while (citiesC.Next(ref pfaction.GetFaction().cities, DssRef.world.cities, out City citySel))
                 {
-                    EcsStaticArrayCounter neighbors = citySel.CityNeighbors();
-                    while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (var n in citySel.neighborCities)
+                    CityCollection ncoll = citySel.Neighbors();
                     {
-                        nCity.pfaction.GetPlayer()?.onPlayerNeighborCapture(this);
+                        //EcsStaticArrayCounter neighbors = citySel.CityNeighbors();
+                        //while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (var n in citySel.neighborCities)
+                        //{
+                        foreach (var pnCity in ncoll.list)
+                        {
+                            City nCity = pnCity.City();
+                            nCity.pfaction.GetPlayer()?.onPlayerNeighborCapture(this);
+                        }
                     }
+                    City.ReturnToPool(ncoll);
                 }
             }
         }
@@ -806,11 +827,18 @@ namespace VikingEngine.DSSWars.Players
         {
             if (DssRef.difficulty.aiAggressivity >= AiAggressivity.Medium)
             {
-                EcsStaticArrayCounter neighbors = city.CityNeighbors();
-                while (neighbors.Next(DssRef.world.cities, out City nCity))
+                CityCollection ncoll = city.Neighbors();
                 {
-                    nCity.pfaction.GetPlayer()?.onPlayerNeighborCapture(this);
+                    //    EcsStaticArrayCounter neighbors = city.CityNeighbors();
+                    //while (neighbors.Next(DssRef.world.cities, out City nCity))
+                    //{
+                    foreach (var pnCity in ncoll.list)
+                    {
+                        City nCity = pnCity.City();
+                        nCity.pfaction.GetPlayer()?.onPlayerNeighborCapture(this);
+                    }
                 }
+                City.ReturnToPool(ncoll);
             }
 
             var f = pfaction.GetFaction();
@@ -830,23 +858,20 @@ namespace VikingEngine.DSSWars.Players
         {
             base.onNewRelation(isActuator, otherPFaction, rel, previousRelation, fromAllianceTrade, localAction);
        
-            //Faction otherFaction = otherPFaction.GetFaction();
-
             if (otherPFaction.TryGetFaction(out var otherFaction))
             {
-                if (otherFaction.factiontype != FactionType.SouthHara)
-                //(rel.Relation <= RelationType.RelationTypeN3_Mobilization &&
-                //otherFaction.factiontype != FactionType.SouthHara)
-                //||
-                //(otherFaction.player != null && otherFaction.player.IsHumanPlayer()))
+                otherFaction.fogExplored = true;
+                if (otherFaction.factiontype != FactionType.SouthHara)               
                 {
 
                     switch (rel.Relation)
                     {
                         case RelationType.RelationType3_Ally:
+                            factionFogReveal(otherFaction, true);
                             message(DssRef.lang.Diplomacy_RelationType, SoundLib.eventRelationAlly.Play());
                             break;
                         case RelationType.RelationType2_Good:
+                            factionFogReveal(otherFaction, false);
                             message(DssRef.lang.Diplomacy_RelationType, SoundLib.eventRelationGood.Play());
                             break;
                         case RelationType.RelationType1_Peace:
@@ -888,23 +913,6 @@ namespace VikingEngine.DSSWars.Players
 
                     }
 
-                    //if (rel.Relation >= RelationType.RelationType0_Neutral)
-                    //{
-                    //    message(DssRef.lang.Diplomacy_RelationType);
-                    //}
-                    //else if (rel.Relation <= RelationType.RelationTypeN3_Mobilization)
-                    //{
-                    //    if (previousRelation == RelationType.RelationTypeN2_Truce)
-                    //    {
-                    //        message(DssRef.lang.Diplomacy_TruceEndTitle);
-                    //    }
-                    //    else
-                    //    {
-                    //        message(DssRef.lang.Diplomacy_WarDeclarationTitle);
-                    //        Ref.music.OnGameEvent();
-                    //    }
-                    //}
-
                     void message(string title, SoundContainerBase sound)
                     {
                         if (Ref.steam.isInitialized)
@@ -918,7 +926,7 @@ namespace VikingEngine.DSSWars.Players
                                         ETimelineEventClipPriority.k_ETimelineEventClipPriority_Standard // Clip suggestion priority
                                     );
                         }
-                        //SoundContainerBase sound = 
+
                         RichBoxContent content = new RichBoxContent();
                         MessageGroup_Ingame.Title(content, title);
                         DiplomacyDisplay.FactionRelationDisplay(otherFaction, rel.Relation, content, true);
@@ -927,7 +935,11 @@ namespace VikingEngine.DSSWars.Players
 
                 }
             }
+
+            
         }
+
+        
 
         virtual public void userUpdate(bool cityUpdate)
         {
@@ -945,6 +957,8 @@ namespace VikingEngine.DSSWars.Players
             }
 
             updatePlayer();
+
+            infoDisplay?.update();
         }
 
         public void uiUpdateOnly()
@@ -1197,11 +1211,21 @@ namespace VikingEngine.DSSWars.Players
                     var buildOrder = orders.orders[i].GetBuild();
                     if (buildOrder != null)
                     {
-                        if (!Build.BuildLib.BuildOptions[(int)buildOrder.buildingType].blueprint.hasResources_buildAndUpgrade(buildOrder.pcity.GetCity()))
+                        if (buildOrder.buildingType == BuildAndExpandType.TERRAFORM)
                         {
-                            buildOrder.pcity.GetCity().WorkerStats_StuckBuildings_Process++;
+                            if (!buildOrder.pcity.GetCity().terraformBlueprintAvailable(buildOrder.terraform))
+                            {
+                                buildOrder.pcity.GetCity().WorkerStats_StuckBuildings_Process++;
+                            }
                         }
-
+                        else
+                        {
+                            if (!Build.BuildLib.BuildOptions[(int)buildOrder.buildingType].blueprint.hasResources_buildAndUpgrade(buildOrder.pcity.GetCity()) ||
+                                !buildOrder.pcity.GetCity().terraformBlueprintAvailable(buildOrder.terraform))
+                            {
+                                buildOrder.pcity.GetCity().WorkerStats_StuckBuildings_Process++;
+                            }
+                        }
                         differentPrio |= buildOrder.priority != prio;
                     }
                 }
@@ -1237,7 +1261,7 @@ namespace VikingEngine.DSSWars.Players
 
         void updateMapOverlays()
         {
-            if (mapLayersManager.current.DrawFar)
+            if (mapLayersManager.current.DrawFarLayer)
             {
                 gameControls.map.hover.subTile.clear();
                 //gameControls.map.selection.subTile.clear();
@@ -1257,7 +1281,7 @@ namespace VikingEngine.DSSWars.Players
                 }
             }
 
-            if (mapLayersManager.current.DrawMid)
+            if (mapLayersManager.current.DrawMidLayer)
             {
                 gameControls.map.hover.subTile.clear();
                 //gameControls.map.selection.subTile.clear();
@@ -1853,9 +1877,9 @@ namespace VikingEngine.DSSWars.Players
 
 
 
-        public void asyncPlayerPathUpdate(float time)
+        public void asyncPlayerPathUpdate(float time, Path3Thread thread)
         {
-            gameControls.army?.asynchPathUpdate();
+            gameControls.army?.asynchPathUpdate(thread);
 
             //return false;
         }
@@ -1873,7 +1897,8 @@ namespace VikingEngine.DSSWars.Players
                 (DssRef.settings.playType == GameState.PlayStateType.Play || DssRef.settings.playType == GameState.PlayStateType.MapEditor) ?
                 FactionMapFilter.FactionCols : FactionMapFilter.Terrain)
             { overview = true };
-            minimapPixelTexture = new FactionPixelTexture(playerData.localPlayerIndex, true, FactionMapFilter.Minimap);
+            minimapPixelTexture = new FactionPixelTexture(playerData.localPlayerIndex, true, FactionMapFilter.Minimap_blackwhite);
+            //minimapPixelTexture.refreshMiniMapFilter();
             unitsPixelTexture = new UnitsPixelTexture(playerData.localPlayerIndex);
         }
 
@@ -1886,6 +1911,8 @@ namespace VikingEngine.DSSWars.Players
             hud.messages.onGameStart();
             oneSecUpdate();
 
+            var faction = pfaction.GetFaction();
+
             if (newGame)
             {
                 commandPoints.value = commandPoints.max * 0.5;
@@ -1895,74 +1922,90 @@ namespace VikingEngine.DSSWars.Players
                 if (DssRef.difficulty.resourcesStartHelp)
                 {
                     SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
-                    while (citiesC.Next(ref pfaction.GetFaction().cities, DssRef.world.cities, out City citySel))
+                    while (citiesC.Next(ref faction.cities, DssRef.world.cities, out City citySel))
                     {
                         citySel.checkPlayerFuelAccess_OnGamestart_async();
+                        citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.ironProduction);                        
                     }
                 }
             }
 
-            pfaction.GetFaction().refreshMainCity();
-            if (pfaction.GetFaction().mainCity != null)
+            faction.refreshMainCity();
+            if (faction.mainCity != null)
             {
                 if (newGame)
                 {
-                    pfaction.GetFaction().mainCity.Tag = new MapObjectTag(CityTagBack.Carton, MapObjectTag.Tag_Faction);
+                    faction.mainCity.Tag = new MapObjectTag(CityTagBack.Carton, MapObjectTag.Tag_Faction);
 
                     if (profile.casualControls)
                     {
-                        pfaction.GetFaction().mainCity.FinishCasualBuild(PlayerControls.Casual.CasualBuildType.StartUpBarracks);
+                        faction.mainCity.FinishCasualBuild(PlayerControls.Casual.CasualBuildType.StartUpBarracks);
                     }
 
                     if (DssRef.storage.ruleset.factionStartSize == FactionStartSize.Settler)
                     {   
                         for (int i = 0; i < CityResourceIndex.COUNT; i++)
                         {
-                            ref GroupedResource resources = ref pfaction.GetFaction().mainCity.GetRefGroupedResource(i);
+                            ref GroupedResource resources = ref faction.mainCity.GetRefGroupedResource(i);
                             resources.hardSetLimit(100);
                         }
                     }
                 }
 
-                gameControls.map.setCameraPos(pfaction.GetFaction().mainCity.maptilePos);
+                gameControls.map.setCameraPos(faction.mainCity.maptilePos);
             }
             else
             {
                 gameControls.map.setCameraPos(DssRef.world.Size / 2);
             }
 
-            nextDominationSize = pfaction.GetFaction().cities.Count + DssConst.DominationSizeIncrease.GetRandom();
+            nextDominationSize = faction.cities.Count + DssConst.DominationSizeIncrease.GetRandom_Inc();
 
             if (DssRef.state.host)
             {
                 timePlayed = DssRef.time.TotalIngameTime();
             }
+
+            if (newGame)
+            {
+                factionFogReveal(faction, true);
+            }
         }
 
-        public double diplomacyAddPerSec()
+        void factionFogReveal(Faction faction, bool fullReveal)
         {
-            return DssRef.world.diplomacy.DefaultDiplomacyPerSecond + DssRef.world.diplomacy.EmbassyAddDiplomacy * pfaction.GetFaction().embassyCount;
+            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+            while (citiesC.Next(ref faction.cities, DssRef.world.cities, out City citySel))
+            {
+                DssRef.world.async_fog_addCityView(citySel, fullReveal);
+            }
+        }
+
+        public double diplomacyAddPerMin()
+        {
+            return DssRef.world.diplomacy.DefaultDiplomacyPerMinute + DssRef.world.diplomacy.EmbassyAddDiplomacy * pfaction.GetFaction().embassyCount;
         }
 
         public MapDetailLayerType mapLayer()
         {
             if (MapLayerManager.CameraIndexToView == null ||
+                playerData.view.ScreenIndex < 0 ||
                 MapLayerManager.CameraIndexToView[playerData.view.ScreenIndex] == null)
             {
-                return MapDetailLayerType.TerrainOverview2;
+                return MapDetailLayerType.Layer2_Mid;
             }
 
             return MapLayerManager.CameraIndexToView[playerData.view.ScreenIndex].current.type;
         }
-        public double diplomacyAddPerSec_CapIncluded()
+        public double diplomacyAddPerMin_CapIncluded()
         {
             if (diplomaticPoints.value < diplomaticPoints_softMax)
             {
-                return diplomacyAddPerSec();
+                return diplomacyAddPerMin();
             }
             else
             {
-                return DssRef.world.diplomacy.AddDiplomacy_AfterSoftlock_PerSecond;
+                return DssRef.world.diplomacy.AddDiplomacy_AfterSoftlock_PerMinute;
             }
         }
 
@@ -1970,23 +2013,38 @@ namespace VikingEngine.DSSWars.Players
         {
             base.oneSecUpdate();
 
-            if (DssRef.time.oneMinute)
-            {
-                pfaction.GetFaction().resourceOverviewOneMinuteUpdate();
-            }
             double max = DssRef.world.diplomacy.DefaultMaxDiplomacy + DssRef.world.diplomacy.EmbassyAddMaxDiplomacy * pfaction.GetFaction().embassyCount;
             diplomaticPoints_softMax = (int)Math.Floor(max);
             diplomaticPoints.setMax(max + DssRef.world.diplomacy.Diplomacy_HardMax_Add);
 
-            if (diplomaticPoints.value < diplomaticPoints_softMax)
+            if (DssRef.time.oneMinute)
             {
-                diplomaticPoints.add(diplomacyAddPerSec(), diplomaticPoints_softMax);
-            }
-            else
-            {
-                diplomaticPoints.add(DssRef.world.diplomacy.AddDiplomacy_AfterSoftlock_PerSecond);
+                pfaction.GetFaction().resourceOverviewOneMinuteUpdate();
+
+                if (diplomaticPoints.value < diplomaticPoints_softMax)
+                {
+                    diplomaticPoints.add(diplomacyAddPerMin(), diplomaticPoints_softMax);
+                }
+                else
+                {
+                    diplomaticPoints.add(DssRef.world.diplomacy.AddDiplomacy_AfterSoftlock_PerMinute);
+                }
+
+                if (StartupSettings.EndlessResources)
+                {
+                    pfaction.GetFaction().addGold_factionWide(10000);
+                }
+
+                if (StartupSettings.EndlessDiplomacy)
+                {
+                    diplomaticPoints.max = 10;
+                    diplomaticPoints.value = 10;
+                }
             }
 
+            automation.oneSecondUpdate();
+
+            /*
             if (mercenaryMarket.value < MercenaryMarketSoftLock1)
             {
                 mercenaryMarket.value += MercenaryMarketAddPerSec_Speed1;
@@ -1995,19 +2053,8 @@ namespace VikingEngine.DSSWars.Players
             {
                 mercenaryMarket.value += MercenaryMarketAddPerSec_Speed2;
             }
+            */
 
-            if (StartupSettings.EndlessResources)
-            {
-                pfaction.GetFaction().addGold_factionWide(1000);
-            }
-
-            if (StartupSettings.EndlessDiplomacy)
-            {
-                diplomaticPoints.max = 10;
-                diplomaticPoints.value = 10;
-            }
-
-            automation.oneSecondUpdate();
             //hud.oneSecondUpdate(this);
         }
 

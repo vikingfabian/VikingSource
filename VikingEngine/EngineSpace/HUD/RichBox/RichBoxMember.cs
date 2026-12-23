@@ -209,6 +209,7 @@ namespace VikingEngine.HUD.RichBox
     //}
     public abstract class AbsRichBoxImage : AbsRichBoxMember
     {
+        protected bool largeImage = false;        
         protected float scale;
         protected float addLeftSpace, addRightSpace;
 
@@ -223,35 +224,68 @@ namespace VikingEngine.HUD.RichBox
         {
             var rect = SourceRect();
 
-            
-            Vector2 boxsize = new Vector2(group.imageHeight / rect.Height * rect.Width, group.imageHeight);
-
-            float spaceScaleFrom = group.imageHeight * scale;
-            float addL = spaceScaleFrom * addLeftSpace;
-            float addR = spaceScaleFrom * addRightSpace;
-
-            Vector2 sz = boxsize * scale * group.groupScale;
-            float totalW = addL + sz.X + addR;
-
-            if (group.RightEdgeSpace() < totalW)
+            Vector2 center;
+            Vector2 sz;
+            float totalW;
+            if (largeImage)
             {
-                group.newLine();
-            }
+                float perc = group.boxWidth / rect.Width;
+                perc *= scale;
+                sz = new Vector2(perc * rect.Width, perc * rect.Height);
+                sz.Round();
+                totalW = sz.X;
 
-            Vector2 center = VectorExt.AddX(group.carriage.position, totalW * 0.5f);
+                if (group.RightEdgeSpace() < totalW)
+                {
+                    group.newLine();
+                }
+
+                center =  group.carriage.position + 
+                    new Vector2(
+                        totalW * 0.5f,
+                        (sz.Y - group.imageHeight) * 0.5f);
+                
+            }
+            else
+            {
+                Vector2 boxsize = new Vector2(group.imageHeight / rect.Height * rect.Width, group.imageHeight);
+
+                float spaceScaleFrom = group.imageHeight * scale;
+                float addL = spaceScaleFrom * addLeftSpace;
+                float addR = spaceScaleFrom * addRightSpace;
+
+                sz = boxsize * scale * group.groupScale;
+                totalW = addL + sz.X + addR;
+
+                if (group.RightEdgeSpace() < totalW)
+                {
+                    group.newLine();
+                }
+                center = VectorExt.AddX(group.carriage.position, totalW * 0.5f);
+            }
+            
+            
             var img = createImg(group, center, sz);
 
             group.Add(img);
 
             group.carriage.position.X += totalW;
+            if (largeImage)
+            {
+                group.newLine_AddHeight(sz.Y - group.imageHeight);
+            }
         }
 
         abstract protected Image createImg(RichBoxGroup group, Vector2 center, Vector2 sz);
 
         abstract protected Rectangle SourceRect();
         abstract public float Layer { get; }
-        
 
+        public void LargeSizeSetup(float percWidth)
+        {
+            largeImage = true;
+            scale = percWidth;
+        }
        
     }
 
@@ -264,12 +298,20 @@ namespace VikingEngine.HUD.RichBox
         public RbImage(SpriteName sprite, float scale = 1f, Color? color = null, float addLeftSpace = 0, float addRightSpace = 0)
             : base(scale, addLeftSpace, addRightSpace)
         {
+            //if (sprite == SpriteName.EditorToolOptionAdd)
+            //{
+            //    lib.DoNothing();
+            //}
             this.sprite = sprite;
             this.color = color;
         }
 
         override protected Image createImg(RichBoxGroup group, Vector2 center, Vector2 sz)
         {
+            //if (sprite == SpriteName.EditorToolOptionAdd)
+            //{
+            //    lib.DoNothing();
+            //}
             pointer = new Image(sprite, center, sz, group.layer, true, group.addToRender);
             if (color.HasValue)
             {
@@ -281,7 +323,7 @@ namespace VikingEngine.HUD.RichBox
         protected override Rectangle SourceRect()
         {
             var result = DataLib.SpriteCollection.Get(sprite).Source;
-            if (result.X == 0)
+            if (result.Width == 0)
             {
                 sprite = SpriteName.MissingImage;
                 result = DataLib.SpriteCollection.Get(sprite).Source;
@@ -442,6 +484,42 @@ namespace VikingEngine.HUD.RichBox
         }
 
         public override float Layer =>  pointer.PaintLayer;
+        public override Vector2 Center => pointer.position;
+        public override Vector2 Size => pointer.size;
+    }
+
+    class RbSprite : AbsRichBoxImage
+    {
+        protected Sprite sprite;
+        public ImageAdvanced pointer;
+
+        public RbSprite(Sprite sprite, float scale = 1f, float addLeftSpace = 0, float addRightSpace = 0)
+            : base(scale, addLeftSpace, addRightSpace)
+        {
+            this.sprite = sprite;
+        }
+
+        public override void Create(RichBoxGroup group)
+        {
+            if (!sprite.IsEmpty())
+            {
+                base.Create(group);
+            }
+        }
+
+        override protected Image createImg(RichBoxGroup group, Vector2 center, Vector2 sz)
+        {
+            pointer = new ImageAdvanced(SpriteName.NO_IMAGE, center, sz, group.layer, true, group.addToRender);
+            pointer.SetSprite(sprite);
+            return pointer;
+        }
+
+        protected override Rectangle SourceRect()
+        {
+            return new Rectangle(0, 0, sprite.Source.Width, sprite.Source.Height);
+        }
+
+        public override float Layer => pointer.PaintLayer;
         public override Vector2 Center => pointer.position;
         public override Vector2 Size => pointer.size;
     }

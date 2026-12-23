@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 
 namespace VikingEngine.HUD.RichBox.Artistic
 {
@@ -25,7 +26,7 @@ namespace VikingEngine.HUD.RichBox.Artistic
             property.Invoke(propertyTag, true, value);
 
 #if DSS
-            (value? DSSWars.SoundLib.option_select : DSSWars.SoundLib.option_deselect).Play();
+            (value? SoundLib.option_select : SoundLib.option_deselect).Play();
 #else
             (value ? PJ.SoundManager.option_select : PJ.SoundManager.option_deselect).Play();
 #endif

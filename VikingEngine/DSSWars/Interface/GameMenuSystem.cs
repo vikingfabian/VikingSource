@@ -3,10 +3,12 @@ using Microsoft.Xna.Framework.Input;
 using Steamworks;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.Design;
 using System.Linq;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.DataStream;
 using VikingEngine.DSSWars.Interface.CutScene;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Resource;
@@ -38,7 +40,7 @@ namespace VikingEngine.DSSWars.Interface
         public const string UnderMenu_Options_Keyboard_Key = "options_keyboard_key";
         public const string UnderMenu_ControllerDisconnected = "controller disconnected";
 
-
+        public const string UnderMenu_SaveAs = "save as";
         public const string Manual_Main = "manual";
         public const string Manual_Work = "manual_work";
         public const string Manual_Food = "manual_food";
@@ -53,9 +55,10 @@ namespace VikingEngine.DSSWars.Interface
         bool storeStack = false;
         List<string> menuStack = null;
 
+        string saveFileName = null;
+
         static readonly int[] AutoSaveIntervalOptions = [15, 30, 45, 60, 90, 120];
         public GameMenuSystem()
-            //: base(new InputMap(Engine.XGuide.LocalHostIndex), MenuType.InGame)
         {
             input = new InputMap(true);            
         }
@@ -64,6 +67,8 @@ namespace VikingEngine.DSSWars.Interface
         {
             if (menu == null)
             {
+                saveFileName = DssRef.lang.Hud_Save + " " + Guid_8char.NewId();//DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss");
+
                 if (Ref.steam.isInitialized)
                 {
                     SteamTimeline.SetTimelineGameMode(ETimelineGameMode.k_ETimelineGameMode_Menus);
@@ -131,13 +136,38 @@ namespace VikingEngine.DSSWars.Interface
             return false;
         }
 
-        public static bool refreshPage(RichMenu menu, bool lobby, out bool storeStack)
+        public bool refreshPage(RichMenu menu, bool lobby, out bool storeStack)
         {
             storeStack = false;
             switch (menu.menuStack.LastOrDefault())
             {
                 default:
                     return false;
+
+                    case UnderMenu_SaveAs:
+                    {
+                        RichBoxContent content = new RichBoxContent();
+                        HudLib.returnButton(content, menu, true, lobby ? null : DssRef.state.menuSystem.CloseMenu);
+                        //DssRef.storage.saveAsToMenu(content, menu);
+                        content.h1( SpriteName.LFNewSaveFileIcon, DssRef.todoLang.Hud_SaveAs, HudLib.TitleColor_Head);
+                        content.newLine();
+                        var editButton = new ArtButton(RbButtonStyle.Outline, new List<AbsRichBoxMember> { new RbImage(SpriteName.InterfaceTextInput) },
+                            new RbAction(beginEditName), null);
+                        content.Add(editButton);
+                        content.Add(new RbText(saveFileName, Color.LightYellow));
+                        content.newParagraph();
+                        content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
+                            new RbImage(SpriteName.WarsHudIconSave),
+                            new RbSpace(),
+                            new RbText( DssRef.lang.Hud_Save) },
+                            new RbAction1Arg<bool>(saveGameState, true),
+                            new RbTooltip_Text(DssRef.lang.Hud_Save))
+                            {
+                                fillWidth = false
+                            });
+                        menu.Refresh(content);
+                    }
+                    break;
 
                 case UnderMenu_Options:
                     {
@@ -332,17 +362,16 @@ namespace VikingEngine.DSSWars.Interface
             if (menu != null)
             {
                 Ref.SetPause(gameWasPaused);
-
             }
         }
 
-            void watchEpilogue()
+        void watchEpilogue()
         {
             CloseMenu();
             new CutScene.NightmarePrologue();
         }
 
-        void saveGameState()
+        void saveGameState(bool namedSave)
         {
             CloseMenu();
 
@@ -357,7 +386,7 @@ namespace VikingEngine.DSSWars.Interface
                 }
                 else
                 {
-                    new SaveScene(false);
+                    new SaveScene(false, namedSave? saveFileName : null);
                 }
             }
         }
@@ -377,7 +406,7 @@ namespace VikingEngine.DSSWars.Interface
                 }
                 else
                 {
-                    new SaveScene(true).ExitGame = true;
+                    new SaveScene(true, null).ExitGame = true;
                 }
                 //new SaveScene(true).ExitGame = true;
             }
@@ -428,7 +457,10 @@ namespace VikingEngine.DSSWars.Interface
             openMenu();
             RichBoxContent content = new RichBoxContent();
            
-            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.GameMenu_Resume) }, new RbAction(CloseMenu))
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.WarsHudIconReturn),
+                        new RbSpace(),
+                new RbText(DssRef.lang.GameMenu_Resume) }, new RbAction(CloseMenu))
                 {
                     fillWidth = true
                 });
@@ -453,10 +485,24 @@ namespace VikingEngine.DSSWars.Interface
                 {
                     content.newLine();
                     content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
-                    new RbText(DssRef.lang.Hud_Save) }, new RbAction(saveGameState),
-                        new RbTooltip_Text(DssRef.lang.GameMenu_SaveStateWarnings))
+                        new RbImage(SpriteName.WarsHudIconSave),
+                        new RbSpace(),
+                        new RbText( DssRef.todoLang.Hud_QuickSave) }, 
+                        new RbAction1Arg<bool>(saveGameState, false),
+                        new RbTooltip_Text(DssRef.todoLang.Hud_QuickSave_Description))
                     {
-                        fillWidth = true
+                        fillWidth = false
+                    });
+                    content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
+                        new RbImage(SpriteName.WarsHudIconSave),
+                        new RbSpace(0.5f),
+                        new RbImage(SpriteName.InterfaceTextInput),
+                        new RbSpace(),
+                        new RbText(DssRef.todoLang.Hud_SaveAs) },
+                        new RbAction2Arg<string, StackOption>(menu.OpenMenu, UnderMenu_SaveAs, StackOption.Stack),
+                        new RbTooltip_Text(DssRef.todoLang.Hud_SaveAs_Description))
+                    {
+                        fillWidth = false
                     });
                 }
                 content.newLine();
@@ -557,7 +603,11 @@ namespace VikingEngine.DSSWars.Interface
             content.Add(new RbSeperationLine());
 
             content.newLine();
-            content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.GameMenu_ExitGame) }, new RbAction(exit, RbSoundType.Back))
+            content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { 
+                new RbImage(SpriteName.EditorRemoveCross),
+                new RbSpace(),
+                new RbText(DssRef.lang.GameMenu_ExitGame) }, 
+                new RbAction(exit, RbSoundType.Back))
             {
                 fillWidth = true
             });
@@ -567,7 +617,13 @@ namespace VikingEngine.DSSWars.Interface
                 DssRef.state.host)
             {
                 content.newLine();
-                content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.Hud_SaveAndExit) }, new RbAction(saveAndExit, RbSoundType.Back))
+                content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                    
+                    new RbImage(SpriteName.WarsHudIconSave),
+                        new RbSpace(0.5f),
+                    new RbImage(SpriteName.EditorRemoveCross),
+                        new RbSpace(),
+                    new RbText(DssRef.lang.Hud_SaveAndExit) }, new RbAction(saveAndExit, RbSoundType.Back))
                 {
                     fillWidth = true
                 });
@@ -1036,6 +1092,19 @@ namespace VikingEngine.DSSWars.Interface
                 DssRef.state.LocalHost().gameControls.map.setCameraPos(city.maptilePos);
             }
             
+        }
+        public void beginEditName()
+        {
+            var reciever = new TextInputState(saveFileName, NameEditEvent, null);
+            SteamInputManager.tryOpenSteamKeyboard(reciever);
+        }
+        void NameEditEvent(string result, object tag)
+        {
+            if (!string.IsNullOrEmpty(result))
+            {
+                saveFileName = FilePath.SanitizeFileName(result);
+            }
+            menu.needRefresh = true;
         }
 
         public void controllerLost()

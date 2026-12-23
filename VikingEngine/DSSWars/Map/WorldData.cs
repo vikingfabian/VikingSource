@@ -1,11 +1,15 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.Xna.Framework;
+using Sentry;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using VikingEngine.Core.DSSWars.Data.GameSetup;
+using VikingEngine.Core.DSSWars.Map.Generate;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.Map.MapModels;
 using VikingEngine.Core.DSSWars.Map.MapProcess;
 using VikingEngine.DataStream;
 using VikingEngine.DebugExtensions;
@@ -20,9 +24,11 @@ using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Map.MapModels;
 using VikingEngine.DSSWars.Map.MapProcess;
 using VikingEngine.DSSWars.Map.Path;
+using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Players.Orders;
 using VikingEngine.DSSWars.Work;
+using VikingEngine.Graphics;
 using VikingEngine.LootFest.Data;
 using VikingEngine.LootFest.GO.Characters.Monsters;
 using VikingEngine.LootFest.Map;
@@ -36,11 +42,6 @@ namespace VikingEngine.DSSWars
     partial class WorldData
     {  
         public static WorldData LoadingWorld = null;
-
-        
-
-       
-
 
         //public const int TileSubDivitions = 8;
         //public const int HalfTileSubDivitions = TileSubDivitions / 2;
@@ -74,16 +75,14 @@ namespace VikingEngine.DSSWars
         public IntVector2 HalfSize;
         
         public UnitCollAreaGrid unitCollAreaGrid;
-
+        public CityHallSetup[] CitySizeSetup = new CityHallSetup[(int)CityType.NUM];
         public int claimedCityCount = int.MaxValue;
         public SpottedArray<City> cities = new SpottedArray<City>(256); 
         public SpottedArray<Faction> factions;
 
-        public bool BordersUpdated = true;
-        
+        public bool CrossMapTextureNeedsUpdate = true;
        
         public PcgRandom rnd;
-        
        
         public int areaTileCount;
         public bool abortLoad = false;
@@ -94,42 +93,32 @@ namespace VikingEngine.DSSWars
 
         public List<PFaction> quickMatchFactions = null;
 
-
-        public PathFindingPool pathFindingPool = new PathFindingPool();
-        public DetailPathFindingPool detailPathFindingPool = new DetailPathFindingPool();
-
         public Grid2D_L<MapChunkData8_8> chunkGrid;
-        public Grid2D_L<SumTile4_4> tileGrid;
+        public Grid2D_L<SumTile4_4> sumtileGrid;
         public Grid2D_L<MapTile1_1> subTileGrid;
 
-        public void ClearPools()
-        {
-            pathFindingPool.Clear();
-            detailPathFindingPool.Clear();
-        }
+         public float storyPlacementScale = 1f;
 
-        public void PreallocatePools(int pfCount = 1, int detailPfCount = 1)
-        {
-            pathFindingPool.Preallocate(pfCount);
-            detailPathFindingPool.Preallocate(detailPfCount);
-        }
+        public FogPixelTexture fogTexture;
 
+        public MineLocations mineLocations;
 
         public WorldData()
         {
             factions = new SpottedArray<Faction>();
+            initFlagTexture();
         }
 
         public void DestroyCity(IntVector2 mapPos, bool buildings)
         {
-            if (DssRef.world.tileGrid.TryGet(WP.MaptileToSumTile(mapPos), out var tile) && tile.pcity.HasValue())
+            if (DssRef.world.sumtileGrid.TryGet(WP.MaptileToSumTile(mapPos), out var tile) && tile.pcity.HasValue())
             {
                 City city = tile.pcity.City();
 
                 ForXYLoop loop = new ForXYLoop(city.citySumTileArea);
                 while (loop.Next())
                 {
-                    if (DssRef.world.tileGrid.TryGet(loop.Position, out var citytile))
+                    if (DssRef.world.sumtileGrid.TryGet(loop.Position, out var citytile))
                     {
                         if (buildings)
                         {
@@ -152,7 +141,7 @@ namespace VikingEngine.DSSWars
                         
                         citytile.pcity = PCity.Empty;
                         citytile.IsBorderTile = false;
-                        DssRef.world.tileGrid.Set(loop.Position, citytile);
+                        DssRef.world.sumtileGrid.Set(loop.Position, citytile);
                     }
                 }
 
@@ -177,7 +166,7 @@ namespace VikingEngine.DSSWars
                     case TerrainMainType.Wall:
                         subTile.mainTerrain = TerrainMainType.DefaultLand;
                         subTile.subTerrain = 0;
-                        EditSubTile edit = new EditSubTile(true, true, tilePos, subTile, true, true, true);
+                        EditSubTile edit = new EditSubTile(true, true, tilePos, subTile, true, false, true, true, false);
                         edit.Submit();
                         new GodBuild(tilePos);
                         break;
@@ -185,17 +174,18 @@ namespace VikingEngine.DSSWars
             }
         }
 
-        public void AddCity(IntVector2 mapPos, CityType cityType, bool runTime, bool buildings)
+        public void AddCity(IntVector2 mapPos, CityType cityType, bool runTime, bool buildings, PFaction pfaction)
         {
             City city = new City(cities.Count, mapPos, cityType, this);
             cities.Add(city);
 
-            if (CurrentCityComponentCount() <= cities.Count)
-            {
-                ExpandCityComponents(cities.Count * 2);
-            }
+            city.NewCitySetup(this, null);
+            //if (CurrentCityComponentCount() <= cities.Count)
+            //{
+            //    ExpandCityComponents(cities.Count * 2);
+            //}
 
-            unitCollAreaGrid.add(city);
+            //unitCollAreaGrid.add(city);
 
             if (runTime)
             {
@@ -206,31 +196,50 @@ namespace VikingEngine.DSSWars
 
                     Rectangle2 refreshArea = Rectangle2.FromCenterTileAndRadius(WP.MaptileToChunk(mapPos), 1);
                     ForXYLoop loop = new ForXYLoop(refreshArea);
-                    while(loop.Next())
-                    { 
+                    while (loop.Next())
+                    {
                         DssRef.world.chunkGrid.GetRef(loop.Position).subtileVisualEdits++;
-                    }                    
+                    }
                 }
                 else
                 {
                     city.createHallSubtiles(this);
                 }
 
-                var faction = new Faction(this, FactionType.DefaultAi);
-                faction.AddCity(city, true);
-                new Players.AiPlayer(faction, true);
-                Task.Factory.StartNew(() =>
+
+                Faction faction;
+                if (pfaction.HasValue())
                 {
-                    try
-                    {
-                        CityMapClaim2.CityClaim(city);
-                    }
-                    catch (Exception ex)
-                    {
-                        BlueScreen.ThreadException = ex;
-                    }
-                });
-                city.onEditorStart();
+                    pfaction.GetFaction().AddCity(city, false);
+                }
+                else
+                {
+                    faction = new Faction(this, FactionType.DefaultAi);
+                    faction.AddCity(city, true);
+                    new Players.AiPlayer(faction, true);
+                    //Task.Factory.StartNew(() =>
+                    //{
+                    //    try
+                    //    {
+                    //        //city.NewCitySetup(this, null);
+                    //        //CityMapClaim2.CityClaim(city);
+                    //    }
+                    //    catch (Exception ex)
+                    //    {
+                    //        BlueScreen.ThreadException = ex;
+                    //    }
+                    //});
+                }
+
+                if (DssRef.state.PlayType() == GameState.PlayStateType.MapEditor)
+                {
+                    city.onEditorStart();
+                }
+                else
+                {
+                    city.onGameStart(true);
+                    city.onFoundCity();
+                }
             }
         }
 
@@ -240,13 +249,13 @@ namespace VikingEngine.DSSWars
 
             IntVector2 sumTilePos = WP.MaptileToSumTile(mapPos);
 
-            if (DssRef.world.tileGrid.TryGet(sumTilePos, out var tile))
+            if (DssRef.world.sumtileGrid.TryGet(sumTilePos, out var tile))
             {
                 if (tile.pcity.IsEmpty())
                 {
                     foreach (var dir in IntVector2.Dir8Array)
                     {
-                        if (!DssRef.world.tileGrid.TryGet(sumTilePos+dir, out var edgetile) ||
+                        if (!DssRef.world.sumtileGrid.TryGet(sumTilePos+dir, out var edgetile) ||
                             edgetile.pcity.HasValue())
                         {
                             return false;
@@ -263,7 +272,7 @@ namespace VikingEngine.DSSWars
             return new CombinedTile()
             {
                 mapTile = subTileGrid.Get(mapTilePos),
-                sumTile = tileGrid.Get(WP.MaptileToSumTile(mapTilePos))
+                sumTile = sumtileGrid.Get(WP.MaptileToSumTile(mapTilePos))
             };
         }
         public CombinedTile GetCombinedTileAndLean(IntVector2 mapTilePos, out int leanY)
@@ -271,7 +280,7 @@ namespace VikingEngine.DSSWars
             var result = new CombinedTile()
             {
                 mapTile = subTileGrid.Get(mapTilePos),
-                sumTile = tileGrid.Get(WP.MaptileToSumTile(mapTilePos))
+                sumTile = sumtileGrid.Get(WP.MaptileToSumTile(mapTilePos))
             };
 
             mapTilePos.Y++;
@@ -293,7 +302,7 @@ namespace VikingEngine.DSSWars
             if (DssRef.world.maptileBounds.IntersectTilePoint(mapTilePos))
             {
                 mapTile = subTileGrid.Get(mapTilePos);
-                sumTile = tileGrid.Get(WP.MaptileToSumTile(mapTilePos));
+                sumTile = sumtileGrid.Get(WP.MaptileToSumTile(mapTilePos));
                 return true;
             }
             mapTile = MapTile1_1.Empty;
@@ -301,7 +310,7 @@ namespace VikingEngine.DSSWars
             return false;
         }
 
-        public WorldData(WorldMetaData metaData, Map.Map2.Map2GenerateSettings generateSettings/*, bool customEditorMap*/)//ushort seed, MapSize size)
+        public WorldData(WorldMetaData metaData, Map2GenerateSettings generateSettings/*, bool customEditorMap*/)//ushort seed, MapSize size)
             : this()
         {
             this.metaData = metaData;
@@ -317,7 +326,7 @@ namespace VikingEngine.DSSWars
 
             rnd = new PcgRandom(metaData.worldId.seed);
 
-            refreshSize(generateSettings.mapScale.Size(false));
+            refreshSize(metaData.mapScale.Size(false));
             //if (generateSettings.bCustomSize)
             //{
             //    metaData.mapSize = CustomMapSizeToSize(generateSettings.customMapSize);
@@ -344,14 +353,14 @@ namespace VikingEngine.DSSWars
             int firstEmpty = -1;
 
 
-            if (setIndex >= 0 && factions.Array[setIndex] != null && factions.Array[setIndex].factiontype != factionType)
+            if (setIndex >= 0 && factions.array[setIndex] != null && factions.array[setIndex].factiontype != factionType)
             {
                 setIndex = -1;
             }
 
             if (setIndex >= 0)
             {
-                faction = factions.Array[setIndex];
+                faction = factions.array[setIndex];
                 if (faction != null)
                 {
                     faction.isAlive = true;
@@ -364,9 +373,9 @@ namespace VikingEngine.DSSWars
             }
             else
             {
-                for (int i = 0; i < factions.Array.Length; ++i)
+                for (int i = 0; i < factions.array.Length; ++i)
                 {
-                    faction = factions.Array[i];
+                    faction = factions.array[i];
                     if (faction != null)
                     {
                         if (faction.factiontype == factionType)
@@ -410,13 +419,26 @@ namespace VikingEngine.DSSWars
 
             //create grid
             subTileGrid = new Grid2D_L<MapTile1_1>(Size);
-            tileGrid = new Grid2D_L<SumTile4_4>(Size / SumTile4_4.TileWidth);
+            sumtileGrid = new Grid2D_L<SumTile4_4>(Size / SumTile4_4.TileWidth);
             chunkGrid = new Grid2D_L<MapChunkData8_8>(Size / MapChunkData8_8.TileWidth);
 
             unitCollAreaGrid = new UnitCollAreaGrid(Size);
 
             chunkBounds = chunkGrid.TileBound();
 
+            //path3Thread_test = new Path3Thread();
+
+            if (Size.Area() > MapScale.SizeDimentions(MapSizeCategory.Medium).Area())
+            {
+                storyPlacementScale = (float)MapScale.SizeDimentions(MapSizeCategory.Medium).Area() / Size.Area();
+            }
+            fogTexture = new FogPixelTexture();
+
+            for (CityType ctz = 0; ctz < CityType.NUM; ctz++)
+            {
+                CitySizeSetup[(int)ctz] = new CityHallSetup(ctz, DssRef.storage.ruleset_instance.module_foodAndWater);
+            }
+            InitMoveCostLayers();
         }
 
         bool subTileHasRepeatValue(ref MapTile1_1 subtile)
@@ -426,18 +448,41 @@ namespace VikingEngine.DSSWars
 
         public void writeGameState(System.IO.BinaryWriter w)
         {
-            subTileGrid.LoopBegin();
-            MapTile1_1 previuos = new MapTile1_1();
+            //subTileGrid.LoopBegin();
+            /*
+            SumTile4_4 prevSumTile = new SumTile4_4();
+            MapTile1_1 prevMapTile = new MapTile1_1();
 
-            while (subTileGrid.LoopNext())
+            for (int sumY = 0; sumY < sumtileGrid.Size.Y; sumY++)
             {
-                var subtile = subTileGrid.LoopValueGet();
-                subtile.write(w, ref previuos);
+                for (int sumX = 0; sumX < sumtileGrid.Size.X; sumX++)
+                {
+                    var sumtile = sumtileGrid.Get(sumX, sumY);
+                    sumtile.writeMapFile(w, ref prevSumTile);
+                    prevSumTile = sumtile;
 
-                previuos = subtile;
-
+                    for (int localY = 0; localY < SumTile4_4.TileWidth; ++localY)
+                    {
+                        for (int localX = 0; localX < SumTile4_4.TileWidth; ++localX)
+                        {
+                            var maptile = subTileGrid.Get(sumX * SumTile4_4.TileWidth + localX, sumY * SumTile4_4.TileWidth + localY);
+                            maptile.write(w, ref prevMapTile);
+                            prevMapTile = maptile;
+                        }
+                    }
+                }
             }
+            */
+            //while (subTileGrid.LoopNext())
+            //{
+            //    var subtile = subTileGrid.LoopValueGet();
+            //    subtile.write(w, ref prevMapTile);
 
+            //    prevMapTile = subtile;
+
+            //}
+
+            mineLocations.write(w);
             Debug.WriteCheck(w);
 
             var citiesC = cities.counter();
@@ -446,14 +491,14 @@ namespace VikingEngine.DSSWars
                 citiesC.sel.writeGameState(w);
             }
 
+            //Debug.WriteCheck(w);
+
+            //writeComponents(w);
+
             Debug.WriteCheck(w);
 
-            writeComponents(w);
-
-            Debug.WriteCheck(w);
-
-            w.Write((ushort)factions.Array.Length);
-            foreach (var faction in factions.Array)
+            w.Write((ushort)factions.array.Length);
+            foreach (var faction in factions.array)
             {
                 if (faction != null && (faction.isAlive || faction.quickMatchFaction))
                 {
@@ -489,19 +534,46 @@ namespace VikingEngine.DSSWars
         public void readGameState(System.IO.BinaryReader r, int subversion, ObjectPointerCollection pointers)
         {
             availableGenericAiTypes.Clear();
-            subTileGrid.LoopBegin();
-            MapTile1_1 previuos = new MapTile1_1();
+            //subTileGrid.LoopBegin();
+            //MapTile1_1 previuos = new MapTile1_1();
 
 
-            while (subTileGrid.LoopNext())
+            //while (subTileGrid.LoopNext())
+            //{
+            //    MapTile1_1 subtile = subTileGrid.LoopValueGet();
+            //    subtile.read(r, ref previuos, subversion);
+            //    subTileGrid.LoopValueSet(subtile);
+
+            //    previuos = subtile;
+            //}
+
+            /*
+            SumTile4_4 prevSumTile = new SumTile4_4();
+            MapTile1_1 prevMapTile = new MapTile1_1();
+
+            for (int sumY = 0; sumY < sumtileGrid.Size.Y; sumY++)
             {
-                MapTile1_1 subtile = subTileGrid.LoopValueGet();
-                subtile.read(r, ref previuos, subversion);
-                subTileGrid.LoopValueSet(subtile);
+                for (int sumX = 0; sumX < sumtileGrid.Size.X; sumX++)
+                {
+                    ref var sumtile = ref sumtileGrid.GetRef(sumX, sumY);
+                    sumtile.readMapFile(r, ref prevSumTile, subversion);
+                    //sumtileGrid.Set(sumX, sumY, sumtile);
+                    prevSumTile = sumtile;
 
-                previuos = subtile;
+                    for (int localY = 0; localY < SumTile4_4.TileWidth; ++localY)
+                    {
+                        for (int localX = 0; localX < SumTile4_4.TileWidth; ++localX)
+                        {
+                            ref var maptile = ref subTileGrid.GetRef(sumX * SumTile4_4.TileWidth + localX, sumY * SumTile4_4.TileWidth + localY);
+                            maptile.read(r, ref prevMapTile, subversion);
+                            prevMapTile = maptile;
+                        }
+                    }
+                }
             }
-            
+            */
+            mineLocations = new MineLocations();
+            mineLocations.read(r, subversion);
             Debug.ReadCheck(r);
 
             var citiesC = cities.counter();
@@ -510,20 +582,20 @@ namespace VikingEngine.DSSWars
                 citiesC.sel.readGameState(r, subversion, pointers);
             }
 
+            //Debug.ReadCheck(r);
+
+            //readComponents(r, subversion);
+
             Debug.ReadCheck(r);
 
-            readComponents(r, subversion);
-
-            Debug.ReadCheck(r);
-
-            int factionLegth = factions.Array.Length;
+            int factionLegth = factions.array.Length;
             factionLegth = r.ReadUInt16();
             
             int darkLordCount = 0;
 
             for (int i = 0; i < factionLegth; i++)
             {
-                var f = factions.Array[i];
+                var f = factions.array[i];
 
                 if (r.ReadBoolean())
                 {
@@ -567,10 +639,8 @@ namespace VikingEngine.DSSWars
 
             Debug.ReadCheck(r);
 
-            if (subversion >= 109)
-            {
-                DssRef.world.diplomacy.readRelations(r, subversion);
-            }
+            DssRef.world.diplomacy.readRelations(r, subversion);
+            
         }
 
         public void writeNet(System.IO.BinaryWriter w)
@@ -578,7 +648,7 @@ namespace VikingEngine.DSSWars
             Size.write(w);
 
             w.Write(cities.Count);
-            w.Write(factions.Array.Length);
+            w.Write(factions.array.Length);
         }
         public void readNet(System.IO.BinaryReader r)
         {
@@ -615,7 +685,7 @@ namespace VikingEngine.DSSWars
             tilePos.writeUshort(w);
 
             var area = new Rectangle2(tilePos, new IntVector2(RemotePlayer.OverviewSendChunkSize));
-            area.SetTileBounds(DssRef.world.maptileBounds);
+            area.SetBounds(DssRef.world.maptileBounds);
             ForXYLoop loop = new ForXYLoop(area);
 
             SumTile4_4 previous = new SumTile4_4();
@@ -632,8 +702,8 @@ namespace VikingEngine.DSSWars
                     }
                 }
 
-                var tile = DssRef.world.tileGrid.Get(loop.Position);
-                tile.writeMapFile(w, previous);
+                var tile = DssRef.world.sumtileGrid.Get(loop.Position);
+                tile.writeMapFile(w, ref previous);
 
                 previous = tile;
 
@@ -645,14 +715,14 @@ namespace VikingEngine.DSSWars
             IntVector2 tilePos = IntVector2.FromReadUshort(r);
 
             var area = new Rectangle2(tilePos, new IntVector2(RemotePlayer.OverviewSendChunkSize));
-            area.SetTileBounds(DssRef.world.maptileBounds);
+            area.SetBounds(DssRef.world.maptileBounds);
             ForXYLoop loop = new ForXYLoop(area);
             SumTile4_4 previous = new SumTile4_4();
             while (loop.Next())
             {
-                var tile = DssRef.world.tileGrid.Get(loop.Position);
-                tile.readMapFile(r, previous, int.MaxValue);
-                DssRef.world.tileGrid.Set(loop.Position, tile); 
+                var tile = DssRef.world.sumtileGrid.Get(loop.Position);
+                tile.readMapFile(r, ref previous, int.MaxValue);
+                DssRef.world.sumtileGrid.Set(loop.Position, tile); 
 
                 previous = tile;
             }
@@ -720,7 +790,7 @@ namespace VikingEngine.DSSWars
             //int faction = factions.First();
             //w.Write((ushort)faction);
             faction.write(w);
-            this.factions.Array[faction.factionIndex].writeNet(w);
+            this.factions.array[faction.factionIndex].writeNet(w);
             Debug.WriteCheck(w);
             
             SteamP2PManager.CrashOnTooLargePacket(w);
@@ -736,7 +806,7 @@ namespace VikingEngine.DSSWars
         {
              
             int faction = r.ReadUInt16();
-            this.factions.Array[faction].readNet(r);
+            this.factions.array[faction].readNet(r);
             Debug.ReadCheck(r);
         }
 
@@ -786,7 +856,7 @@ namespace VikingEngine.DSSWars
                 Debug.ReadCheck(r);
             }
 
-            DssRef.world.BordersUpdated = true;
+            DssRef.world.CrossMapTextureNeedsUpdate = true;
         }
 
         public void writeMapFile(System.IO.BinaryWriter w)
@@ -802,18 +872,40 @@ namespace VikingEngine.DSSWars
             Size.write(w);
 
             if (abortLoad) return;
-            
-            //tilesSz.begin(w);
-            ForXYLoop loop = new ForXYLoop(Size);
-            SumTile4_4 previous = new SumTile4_4();
-            while (loop.Next())
-            {
-                var tile = tileGrid.Get(loop.Position);
-                tile.writeMapFile(w, previous);
 
-                previous = tile;
+            //tilesSz.begin(w);
+            //ForXYLoop loop = new ForXYLoop(Size);
+            //SumTile4_4 previous = new SumTile4_4();
+            //while (loop.Next())
+            //{
+            //    var tile = sumtileGrid.Get(loop.Position);
+            //    tile.writeMapFile(w, ref previous);
+
+            //    previous = tile;
+            //}
+            SumTile4_4 prevSumTile = new SumTile4_4();
+            MapTile1_1 prevMapTile = new MapTile1_1();
+
+            for (int sumY = 0; sumY < sumtileGrid.Size.Y; sumY++)
+            {
+                for (int sumX = 0; sumX < sumtileGrid.Size.X; sumX++)
+                {
+                    var sumtile = sumtileGrid.Get(sumX, sumY);
+                    sumtile.writeMapFile(w, ref prevSumTile);
+                    prevSumTile = sumtile;
+
+                    for (int localY = 0; localY < SumTile4_4.TileWidth; ++localY)
+                    {
+                        for (int localX = 0; localX < SumTile4_4.TileWidth; ++localX)
+                        {
+                            var maptile = subTileGrid.Get(sumX * SumTile4_4.TileWidth + localX, sumY * SumTile4_4.TileWidth + localY);
+                            maptile.write(w, ref prevMapTile);
+                            prevMapTile = maptile;
+                        }
+                    }
+                }
             }
-            
+
             if (abortLoad) return;
 
             Debug.WriteCheck(w);
@@ -835,16 +927,16 @@ namespace VikingEngine.DSSWars
 
                 Debug.WriteCheck(w);
                 //var factionsCount = factions.counter();
-                w.Write(factions.Array.Length);
+                w.Write(factions.array.Length);
                 //SaveGamestate.LoopProgress = 0;
 
-                for (int i = 0; i < factions.Array.Length; ++i)
+                for (int i = 0; i < factions.array.Length; ++i)
                 {
-                    if (factions.Array[i] != null)
+                    if (factions.array[i] != null)
                     {
                         w.Write(true);
-                        w.Write((byte)factions.Array[i].StoredFactionType());
-                        factions.Array[i].writeMapFile(w);
+                        w.Write((byte)factions.array[i].StoredFactionType());
+                        factions.array[i].writeMapFile(w);
                     }
                     else
                     {
@@ -859,8 +951,6 @@ namespace VikingEngine.DSSWars
             {
                 w.Write(0);
             }
-
-                //lib.DoNothing();
         }
 
         public void readMapFile(System.IO.BinaryReader r)
@@ -871,13 +961,36 @@ namespace VikingEngine.DSSWars
 
             Size.read(r);
             refreshSize(Size);
-            ForXYLoop loop = new ForXYLoop(Size);
-            SumTile4_4 previous = new SumTile4_4();
-            while (loop.Next())
+            //ForXYLoop loop = new ForXYLoop(Size);
+            //SumTile4_4 previous = new SumTile4_4();
+            //while (loop.Next())
+            //{
+            //    var sumtile = new SumTile4_4(r, ref previous, version);
+            //    sumtileGrid.Set(loop.Position, sumtile);
+            //    previous = sumtile;
+            //}
+            SumTile4_4 prevSumTile = new SumTile4_4();
+            MapTile1_1 prevMapTile = new MapTile1_1();
+
+            for (int sumY = 0; sumY < sumtileGrid.Size.Y; sumY++)
             {
-                var tile = new SumTile4_4(r, previous, version);
-                tileGrid.Set(loop.Position, tile);
-                previous = tile;
+                for (int sumX = 0; sumX < sumtileGrid.Size.X; sumX++)
+                {
+                    ref var sumtile = ref sumtileGrid.GetRef(sumX, sumY);
+                    sumtile.readMapFile(r, ref prevSumTile, version);
+                    //sumtileGrid.Set(sumX, sumY, sumtile);
+                    prevSumTile = sumtile;
+
+                    for (int localY = 0; localY < SumTile4_4.TileWidth; ++localY)
+                    {
+                        for (int localX = 0; localX < SumTile4_4.TileWidth; ++localX)
+                        {
+                            ref var maptile = ref subTileGrid.GetRef(sumX * SumTile4_4.TileWidth + localX, sumY * SumTile4_4.TileWidth + localY);
+                            maptile.read(r, ref prevMapTile, version);
+                            prevMapTile = maptile;
+                        }
+                    }
+                }
             }
 
             Debug.ReadCheck(r);
@@ -897,40 +1010,21 @@ namespace VikingEngine.DSSWars
 
                 Debug.ReadCheck(r);
 
-                if (version < 8)
-                { //OLD
-                    int factionCount = r.ReadInt32();
-                    for (int factionIx = 0; factionIx < factionCount; ++factionIx)
+                int factionLength = r.ReadInt32();
+                factions = new SpottedArray<Faction>(factionLength);
+                init_FactionComponents(factionLength);
+
+                for (int i = 0; i < factionLength; ++i)
+                {
+                    if (r.ReadBoolean())
                     {
                         FactionType factionType = (FactionType)r.ReadByte();
-                        var faction = new Faction(this, factionType);
+                        var faction = new Faction(this, factionType, i);
                         faction.readMapFile(r, version, this);
                     }
                     Debug.ReadCheck(r);
                 }
-                else
-                {
-                    int factionLength = r.ReadInt32();
-                    factions = new SpottedArray<Faction>(factionLength);
-                    init_FactionComponents(factionLength);
 
-                    for (int i = 0; i < factionLength; ++i)
-                    {
-#if DEBUG
-                        if (i == 100)
-                        {
-                            lib.DoNothing();
-                        }
-#endif
-                        if (r.ReadBoolean())
-                        {
-                            FactionType factionType = (FactionType)r.ReadByte();
-                            var faction = new Faction(this, factionType, i);
-                            faction.readMapFile(r, version, this);
-                        }
-                        Debug.ReadCheck(r);
-                    }
-                }
             }
         }
 
@@ -1095,7 +1189,7 @@ namespace VikingEngine.DSSWars
             }
 
             //Calculate scores
-            foreach (var f in factions.Array)
+            foreach (var f in factions.array)
             {
                 if (f != null && f.player.IsBot() && f.cities.Count > 0)
                 { 
@@ -1222,7 +1316,7 @@ namespace VikingEngine.DSSWars
 
         public SumTile4_4 GetTile(Vector3 pos)
         {
-            return tileGrid.Get(WP.ToSumTilePos(pos));
+            return sumtileGrid.Get(WP.ToSumTilePos(pos));
         }
 
 

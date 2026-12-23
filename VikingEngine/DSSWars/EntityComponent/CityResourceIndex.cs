@@ -168,7 +168,23 @@ namespace VikingEngine.DSSWars.EntityComponent
         public const int Fowl = 114;
         public const int Boar = 115;
 
-        // Reserve some indices (Increased from 80 to 120)
-        public const int COUNT = 120;
+        public const int FineWood = 116;
+        public const int LockMechanic = 117;
+        public const int AdvancedLockMechanic = 118;
+        public const int FineLockMechanic = 119;
+
+        public const int Pike = 120;
+        public const int Lance = 121;
+        public const int Halberd = 122;
+
+        public const int TechScoll_Build = 123;
+        public const int TechScoll_Farm = 124;
+        public const int TechScoll_Casting = 125;
+        public const int TechScoll_MetalWork = 126;
+        public const int TechScoll_Wood = 127;
+        public const int TechScoll_Chemistry = 128;
+
+        // Reserve some indices
+        public const int COUNT = 134;
     }
 }

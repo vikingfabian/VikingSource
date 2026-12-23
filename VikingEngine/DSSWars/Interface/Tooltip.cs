@@ -4,12 +4,14 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Metrics;
+using System.Reflection.Metadata;
 using System.Text;
-
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Conscript;
+using VikingEngine.DSSWars.Defence;
 using VikingEngine.DSSWars.Delivery;
 using VikingEngine.DSSWars.GameObject;
+using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Players.Orders;
 using VikingEngine.DSSWars.Presentation;
@@ -19,21 +21,23 @@ using VikingEngine.HUD;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.LootFest.GO.NPC;
 using VikingEngine.PJ.CarBall;
-using VikingEngine.DSSWars.Defence;
-using VikingEngine.DSSWars.Map.MapLib;
+using VikingEngine.HUD.RichMenu;
+using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.Resource;
 
 namespace VikingEngine.DSSWars.Interface
 {
-    class Tooltip
+    
+    
+    class Tooltip : RichGuiTooltip
     {
         public const int Food_BlueprintId = 1;
 
-        Graphics.ImageGroup images = new Graphics.ImageGroup(128);
-        bool current_menuToolTip;
-        public bool refresh = false;
-        Vector2 size;
-        public static int tooltip_id = int.MinValue;
-        public static float tooltip_id_timestampsec;
+
+        //public Tooltip()
+        //    : base()
+        //{ }
+        
         public void updateMapTip(Players.LocalPlayer player, bool refreshTime, bool aboveMouse)
         {
             if (player.gameControls.input.mousePan.IsDown)
@@ -119,65 +123,10 @@ namespace VikingEngine.DSSWars.Interface
                     images.DeleteAll();
                 }
             }
-            baseUpdate(player, false, aboveMouse);
+            baseUpdate(player.gameControls.input.mouse.Position, false, aboveMouse);
         }
 
-        void baseUpdate(Players.LocalPlayer player, bool menuToolTip, bool aboveMouse)
-        {
-            if (images.HasMembers)
-            {
-                //if (player.gameControls.input.inputSource.IsXnaController)
-                //{
-                //    if (!images.HasOffset())
-                //    {
-                //        if (menuToolTip)
-                //        {
-                //            //images.SetOffset(new Vector2(
-                //            //    player.hud.displays.headDisplay.area.Right + 10,
-                //            //    player.hud.displays.controllerSelectionPos().Y)
-                //            //    );
-                //        }
-                //        else
-                //        {
-                //            images.SetOffset(player.playerData.view.DrawAreaF.Center + Engine.Screen.SmallIconSizeV2);
-                //        }
-                //    }
-                //}
-                //else
-                {
-                    Vector2 offset = player.gameControls.input.mouse.Position;// + Engine.Screen.SmallIconSizeV2;
-                    offset.X += Engine.Screen.IconSize;
-                    if (aboveMouse)
-                    {
-                        offset.Y -= 5 + size.Y;
-                    }
-                    else
-                    {
-                        offset.Y += Engine.Screen.SmallIconSize;
-                    }
-                    
-
-                    Vector2 maxPos = offset + size;
-
-                    if (maxPos.X > Engine.Screen.SafeArea.Right)
-                    { 
-                        offset.X = player.gameControls.input.mouse.Position.X - (Engine.Screen.IconSize + size.X);
-                    }
-
-                    if (offset.Y < Engine.Screen.SafeArea.Y)
-                    {
-                        offset.Y = Engine.Screen.SafeArea.Y;
-                    }
-                    else if (maxPos.Y > Engine.Screen.SafeArea.Bottom)
-                    {
-                        offset.Y = Engine.Screen.SafeArea.Bottom - size.Y;
-                    }
-                    
-
-                    images.SetOffset(offset);
-                }                
-            }
-        }
+        
 
         public void updateDiplayTip(Players.LocalPlayer player, bool hoversButton)
         {
@@ -187,7 +136,7 @@ namespace VikingEngine.DSSWars.Interface
             }
             else
             {
-                baseUpdate(player, hoversButton, false);
+                baseUpdate(player.gameControls.input.mouse.Position, hoversButton, false);
             }
         }
 
@@ -223,32 +172,57 @@ namespace VikingEngine.DSSWars.Interface
                         //CraftBlueprint blueprint = ResourceLib.Blueprint(player.BuildControls.placeBuildingType);
                         content.newLine();
                         var bp = player.gameControls.build.placeBuildingOption().blueprint;
-                        bp.toMenu(content, subTile.city);
+                        bp.toMenu(content, subTile.city, false, true, true, true);
 
-                        var mayBuild = player.gameControls.map.hover.subTile.mayBuild(player, out bool upgrade);
+                        var mayBuild = player.gameControls.map.hover.subTile.mayBuild(player, out GroundType? mustTerraform, out bool upgrade);
                          mayBuild = player.gameControls.build.adjustMayBuild(mayBuild);
                         switch (mayBuild)
                         {
                             case Players.MayBuildResult.Yes_ChangeCity:
-                                content.text(DssRef.lang.BuildHud_OutsideCity).overrideColor = HudLib.InfoYellow_Light;
+                                content.icontext(HudLib.AvailableIcon, DssRef.lang.BuildHud_OutsideCity, HudLib.InfoYellow_Light);
                                 break;
 
                             case Players.MayBuildResult.No_OutsideRegion:
                                 avaialableAction = false;
-                                content.text(DssRef.lang.BuildHud_OutsideFaction).overrideColor = HudLib.NotAvailableColor;
+                                content.icontext(HudLib.NotAvailableIcon, DssRef.lang.BuildHud_OutsideFaction, HudLib.NotAvailableColor);
+                                break;
+                            case Players.MayBuildResult.No_InsideRegion:
+                                avaialableAction = false;
+                                content.icontext(HudLib.NotAvailableIcon, DssRef.todoLang.BuildHud_MustBuildOutsideBorders, HudLib.NotAvailableColor);
                                 break;
 
                             case Players.MayBuildResult.No_Occupied:
                                 avaialableAction = false;
-                                content.text(DssRef.lang.BuildHud_OccupiedTile).overrideColor = HudLib.NotAvailableColor;
+                                content.icontext(HudLib.NotAvailableIcon, DssRef.lang.BuildHud_OccupiedTile, HudLib.NotAvailableColor);
+                                break;
+
+                            case Players.MayBuildResult.No_BadGround:
+                                avaialableAction = false;
+                                content.icontext(HudLib.NotAvailableIcon, DssRef.todoLang.BuildHud_BadGround, HudLib.NotAvailableColor);
+                                break;
+
+                            case Players.MayBuildResult.No_RequirementFailed:
+                                avaialableAction = false;
+                                content.icontext(HudLib.NotAvailableIcon, DssRef.todoLang.BuildHud_RequirementFailed, HudLib.NotAvailableColor);
                                 break;
                         }
 
-                        //if (subTile.city.buildingStructure.buildingLevel_logistics < 2)
-                        //{
-                        //    content.text(string.Format(DssRef.lang.BuildHud_Queue, player.orders.buildQueue(subTile.city), subTile.city.MaxBuildQueue())).overrideColor = subTile.city.availableBuildQueue(player) ? HudLib.AvailableColor : HudLib.NotAvailableColor;
-                        //}
                         buildOpt.blueprint.requirementToHud(content, subTile.city, out _);
+
+                        if (avaialableAction && mustTerraform.HasValue)
+                        {
+                            //content.Add(new RbSeperationLine());
+                            //content.newParagraph();
+                            //content.icontext(SpriteName.MissingImage, ".Terraform ground type", HudLib.InfoYellow_Light);
+                            //var groundFromProp = GroundPropertiesLib.Get(subTile.subTile.groundType);
+                            //var groundToProp = GroundPropertiesLib.Get(mustTerraform.Value);
+                            //HudLib.LabelAndText(content, SpriteName.WarsConstructBuildingIcon, DssRef.lang.BuildHud_BuildTime, string.Format(DssRef.lang.Hud_Time_XSeconds, TextLib.PlusMinus(groundFromProp.TerraformFromTimeSec)));
+                            //if (groundToProp.TerraformToCost != null)
+                            //{
+                            //    groundToProp.TerraformToCost.toMenu(content, subTile.city, false, true, true, false);
+                            //}
+                            TerraformToHud(content, subTile.city, subTile.subTile.groundType, mustTerraform.Value);
+                        }
 
                         content.Add(new RbSeperationLine());
                         content.newParagraph();
@@ -328,23 +302,23 @@ namespace VikingEngine.DSSWars.Interface
                             }
                         }
                         break;
-                    case Players.SelectTileResult.School:
-                        {
-                            title = new RbText(DssRef.lang.BuildingType_School);
-                            content.Add(title);
-                            content.newLine();
-                        }
-                        break;
+                    //case Players.SelectTileResult.School:
+                    //    {
+                    //        title = new RbText(DssRef.lang.BuildingType_School);
+                    //        content.Add(title);
+                    //        content.newLine();
+                    //    }
+                    //    break;
 
-                    case SelectTileResult.ResearchCenter:
-                        title = new RbText(DssRef.lang.BuildingType_ReseachCenter);
-                        content.Add(title);
-                        break;
+                    //case SelectTileResult.ResearchCenter:
+                    //    title = new RbText(DssRef.lang.BuildingType_ReseachCenter);
+                    //    content.Add(title);
+                    //    break;
 
-                    case SelectTileResult.BookPress:
-                        title = new RbText(DssRef.lang.BuildingType_Bookpress);
-                        content.Add(title);
-                        break;
+                    //case SelectTileResult.BookPress:
+                    //    title = new RbText(DssRef.lang.BuildingType_Bookpress);
+                    //    content.Add(title);
+                    //    break;
 
                     case SelectTileResult.CessPit:
                         title = new RbText(DssRef.lang.BuildingType_Cesspit);
@@ -384,7 +358,7 @@ namespace VikingEngine.DSSWars.Interface
             }
             content.Add(new RbText(tileName));
 
-            HudLib.Label(content, ".Ground type");
+            HudLib.Label(content,DssRef.todoLang.GroundType);
             content.space();
             content.Add(new RbText(subTile.subTile.groundType.ToString()));
 
@@ -401,61 +375,104 @@ namespace VikingEngine.DSSWars.Interface
                 content.Add(new RbText(DssRef.lang.Building_BuildAction));
             }
 
-            if (subTile.subTile.mainTerrain == TerrainMainType.Building)
+            switch (subTile.subTile.mainTerrain)
             {
-                switch ((TerrainBuildingType)subTile.subTile.subTerrain)
-                {
-                    case TerrainBuildingType.BoarHabitat:
-                    case TerrainBuildingType.FowlHabitat:
-                    case TerrainBuildingType.OxHabitat:
-                    case TerrainBuildingType.PonyHabitat:
-                    case TerrainBuildingType.WolfHabitat:
-                    case TerrainBuildingType.CatHabitat:
-                    case TerrainBuildingType.ElephantHabitat:
-                        content.Add(new RbSeperationLine());
-                        content.h2(DssRef.lang.Tutorial_ToCapture, HudLib.TitleColor_Head2);
+                case TerrainMainType.Mine:
+                    var prop = MinePropertiesLib.Get((TerrainMineType)subTile.subTile.subTerrain);
+                    
+                    if (prop.needDigSite)
+                    {
+                        if (subTile.subTile.orient_variantOrLvl.Value2 == 0)
+                        {
+                            content.newLine();
+                            player.gameControls.input.Build.ToRichContent(content);
+                            content.hspace();
+                            content.Add(new RbImage(SpriteName.WarsConstructBuildingIcon));
+                            content.space();
+                            content.Add(new RbText(".Place Dig site to extract"));
+                        }
+                    }
+                    if (prop.hasExtractLimit)
+                    {
+                            MinePropertiesLib.GetExtractionLevel(subTile.subTile.terrainAmount, out ExtractionLevel level, out float extractionLevelPerc, out int expectedExtractCount);
+                            content.text($".Extraction level: {level} ({extractionLevelPerc * 100}%)");
+                            content.text($".Expected extractions: {expectedExtractCount}");
+                            content.text($".(Resources total: {expectedExtractCount * prop.mineAmount})");
+                            break;
+                    }
+                    break;
+
+                case TerrainMainType.Building:
+                    switch ((TerrainBuildingType)subTile.subTile.subTerrain)
+                    {
+                        case TerrainBuildingType.Smoker:
+                            content.newParagraph();
+                            content.Add(new RbSeperationLine());
+                            Resource.CraftResourceLib.ConservedFood_Smoked.toMenu(content, subTile.city);
+                            break;
+
+                        case TerrainBuildingType.Dryer:
+                            content.newParagraph();
+                            content.Add(new RbSeperationLine());
+                            Resource.CraftResourceLib.ConservedFood_Dried.toMenu(content, subTile.city);
+                            break;
+
+                        case TerrainBuildingType.Work_CoalPit:
+                            content.newParagraph();
+                            content.Add(new RbSeperationLine());
+                            Resource.CraftResourceLib.Charcoal.toMenu(content, subTile.city);
+                            break;
+
+                        case TerrainBuildingType.Brewery:
+                            content.newParagraph();
+                            content.Add(new RbSeperationLine());
+                            Resource.CraftResourceLib.Beer.toMenu(content, subTile.city);
+                            break;
+
+                    }
+                    break;
+
+                case TerrainMainType.Resourses:
+                    ResourceChunk resource = DssRef.state.resources.get(subTile.subTile.collectionPointer);
+
+                    for (int i = 0; i < resource.resources.Count; ++i)
+                    {
                         content.newLine();
-                        HudLib.BulletPoint(content);
-                        content.Add(new RbText(string.Format(DssRef.lang.Tutorial_PlaceBuildOrder, DssRef.lang.BuildingType_TrapperHut)));
+                        Resource.ResourceLib.ResourceIconCountDisplay(resource.resources[i], content);
+                    }
+                    break;
 
-                        content.newLine();
-                        HudLib.BulletPoint(content);
-                        content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.BuildHud_AreaRadius, DssConst.TrapperHutRadius)));
+                case TerrainMainType.AnimalPen:
+                    switch ((TerrainSubAnimalPenType)subTile.subTile.subTerrain)
+                    {
+                        case TerrainSubAnimalPenType.BoarHabitat:
+                        case TerrainSubAnimalPenType.FowlHabitat:
+                        case TerrainSubAnimalPenType.OxHabitat:
+                        case TerrainSubAnimalPenType.PonyHabitat:
+                        case TerrainSubAnimalPenType.WolfHabitat:
+                        case TerrainSubAnimalPenType.CatHabitat:
+                        case TerrainSubAnimalPenType.ElephantHabitat:
+                            content.Add(new RbSeperationLine());
+                            content.h2(DssRef.lang.Tutorial_ToCapture, HudLib.TitleColor_Head2);
+                            content.newLine();
+                            HudLib.BulletPoint(content);
+                            content.Add(new RbText(string.Format(DssRef.lang.Tutorial_PlaceBuildOrder, DssRef.lang.BuildingType_TrapperHut)));
 
-                        content.newLine();
-                        HudLib.BulletPoint(content);
-                        content.Add(new RbText(TextLib.LabelColon( DssRef.lang.Work_OrderPrioTitle)));
-                        content.space();
-                        content.Add(new RbImage(SpriteName.WarsWorkMove));
-                        content.hspace();
-                        content.Add(new RbText(DssRef.lang.Work_Move));
-                        break;
+                            content.newLine();
+                            HudLib.BulletPoint(content);
+                            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.BuildHud_AreaRadius, DssConst.TrapperHutRadius)));
 
-                    case TerrainBuildingType.Smoker:
-                        content.newParagraph();
-                        content.Add(new RbSeperationLine());
-                        Resource.CraftResourceLib.ConservedFood_Smoked.toMenu(content, subTile.city);
-                        break;
+                            content.newLine();
+                            HudLib.BulletPoint(content);
+                            content.Add(new RbText(TextLib.LabelColon(DssRef.lang.Work_OrderPrioTitle)));
+                            content.space();
+                            content.Add(new RbImage(SpriteName.WarsWorkMove));
+                            content.hspace();
+                            content.Add(new RbText(DssRef.lang.Work_Move));
+                            break;
 
-                    case TerrainBuildingType.Dryer:
-                        content.newParagraph();
-                        content.Add(new RbSeperationLine());
-                        Resource.CraftResourceLib.ConservedFood_Dried.toMenu(content, subTile.city);
-                        break;
-
-                    case TerrainBuildingType.Work_CoalPit:
-                        content.newParagraph();
-                        content.Add(new RbSeperationLine());
-                        Resource.CraftResourceLib.Charcoal.toMenu(content, subTile.city);
-                        break;
-
-                    case TerrainBuildingType.Brewery:
-                        content.newParagraph();
-                        content.Add(new RbSeperationLine());
-                        Resource.CraftResourceLib.Beer.toMenu(content, subTile.city);
-                        break;
-
-                }
+                    }
+                    break;
             }
 
             //content.text(subTile.subTile.TypeToString());
@@ -500,7 +517,7 @@ namespace VikingEngine.DSSWars.Interface
                     }
                 }
 
-                target.toTooltip(new ObjectHudArgs(content, player, false));
+                target.toTooltip(new ObjectHudArgs(null, content, player, false));
 
                 if (attackTarget)
                 {
@@ -560,47 +577,60 @@ namespace VikingEngine.DSSWars.Interface
             
         }
 
-        public void clear()
-        { 
-            images.DeleteAll();
-        }
+        
 
         public void create(Players.LocalPlayer player, List<AbsRichBoxMember> content, bool menuToolTip, int tooltip_id = -1)
         {
-            images.DeleteAll();
+            //images.DeleteAll();
 
+            //if (content.Count > 0)
+            //{
+
+            //    current_menuToolTip = menuToolTip;
+
+            //    float edge = 8;
+            //    float width = Engine.Screen.IconSize * 8;
+
+            //    RichBoxGroup richBox = new RichBoxGroup(new Vector2(edge),
+            //        width, HudLib.MapToolTipLayer, HudLib.RbSettings, content);
+
+            //    var area = richBox.maxArea;
+            //    area.AddRadius(edge);
+            //    var backgroundTextures = new NineSplitAreaTexture(HudLib.TooltipSettings.windowBackground, area, HudLib.MapToolTipLayer + 2);
+            //    images.Add(backgroundTextures.images);
+
+            //    size = area.Size;
+
+            //    images.Add(richBox);
+
+            //    baseUpdate(player, menuToolTip, false);
+
+            //}
+
+            basecreate(content, HudLib.MapToolTipLayer, menuToolTip, tooltip_id);
             if (content.Count > 0)
             {
+                baseUpdate(player.gameControls.input.mouse.Position, menuToolTip, false);
+            }
+        }
 
-                current_menuToolTip = menuToolTip;
+        protected override void createBackground(VectorRect area, ImageLayers layer)
+        {
+            var backgroundTextures = new NineSplitAreaTexture(HudLib.TooltipSettings.windowBackground, area, layer + 2);
+            images.Add(backgroundTextures.images);
+        }
 
-                float edge = 8;
-                float width = Engine.Screen.IconSize * 8;
-
-                RichBoxGroup richBox = new RichBoxGroup(new Vector2(edge),
-                    width, HudLib.MapToolTipLayer, HudLib.RbSettings, content);
-
-                var area = richBox.maxArea;
-                area.AddRadius(edge);
-                var backgroundTextures = new NineSplitAreaTexture(HudLib.TooltipSettings.windowBackground, area, HudLib.MapToolTipLayer + 2);
-                images.Add(backgroundTextures.images);
-                //Graphics.Image bg = new Graphics.Image(SpriteName.WhiteArea, area.Position, area.Size,
-                //    ImageLayers.Lay4);
-                //bg.ColorAndAlpha(Color.Black, 0.95f);
-                size = area.Size;
-
-                //images.Add(bg);
-
-                images.Add(richBox);
-
-                baseUpdate(player, menuToolTip, false);
-
-                //++tooltip_id_timesec;
-                //if (this.tooltip_id != tooltip_id)
-                //{ 
-                //    this.tooltip_id = tooltip_id;
-                //    tooltip_id_timesec = 0;
-                //}
+        public static void TerraformToHud(RichBoxContent content, City city, GroundType currentGroundType, GroundType terraform)
+        {
+            content.Add(new RbSeperationLine());
+            content.newParagraph();
+            content.icontext(SpriteName.MissingImage, ".Terraform ground type", HudLib.InfoYellow_Light);
+            var groundFromProp = GroundPropertiesLib.Get(currentGroundType);
+            var groundToProp = GroundPropertiesLib.Get(terraform);
+            HudLib.LabelAndText(content, SpriteName.WarsConstructBuildingIcon, DssRef.lang.BuildHud_BuildTime, string.Format(DssRef.lang.Hud_Time_XSeconds, TextLib.PlusMinus(groundFromProp.TerraformFromTimeSec)));
+            if (groundToProp.TerraformToCost != null)
+            {
+                groundToProp.TerraformToCost.toMenu(content, city, false, true, true, true, false);
             }
         }
     }

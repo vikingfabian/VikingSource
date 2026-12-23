@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.HUD.RichBox;
-using VikingEngine.ToGG.MoonFall.GO;
+
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace VikingEngine.DSSWars.GameObject.DetailObj.Data
@@ -16,8 +16,11 @@ namespace VikingEngine.DSSWars.GameObject.DetailObj.Data
     { 
         AntiSpear,
         AntiCavalry,
+        SlaughterCavalry,
+        MountedBonus,
         AntiPlateArmor,
         ArrowWeakness,
+        SwordWeakness,
         //DefenceBreak,
         NUM
     }

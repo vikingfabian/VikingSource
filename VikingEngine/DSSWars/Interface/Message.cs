@@ -4,6 +4,8 @@ using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VikingEngine.Core.DSSWars.Data.Sound;
+
 //using VikingEngine.DSSWars.Battle;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
@@ -134,7 +136,7 @@ namespace VikingEngine.DSSWars.Interface
 
         bool highEconomyWarningBlock()
         { 
-            return DssRef.storage.ruleset_instance.centralGold && player.pfaction.GetFaction().money.GetGold() > DssConst.Gold_RichStatus;
+            return DssRef.storage.ruleset_instance.module_physicalGold && player.pfaction.GetFaction().money.GetGold() > DssConst.Gold_RichStatus;
         }
 
         public void blockFoodWarning(bool block)

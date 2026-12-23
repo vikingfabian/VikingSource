@@ -7,7 +7,9 @@ namespace VikingEngine.DSSWars.GameObject.ObjectPointer
     struct PCity
     {
         public static readonly PCity Empty = new PCity(EmptyPointer);
+        public static readonly PCity Auto = new PCity(Automatic);
         const ushort EmptyPointer = ushort.MaxValue;
+        public const ushort Automatic = ushort.MaxValue-1;
         public ushort cityIndex;
 
         public PCity(ushort cityIndex)
@@ -20,9 +22,22 @@ namespace VikingEngine.DSSWars.GameObject.ObjectPointer
             this.cityIndex = (ushort)cityIndex;
         }
 
+        public void write(System.IO.BinaryWriter w)
+        {
+            w.Write(cityIndex);
+        }
+
+        public PCity(System.IO.BinaryReader r)
+        {
+            this.cityIndex = r.ReadUInt16();
+        }
+        public bool IsAuto()
+        {
+            return cityIndex == Automatic;
+        }
         public bool HasValue()
         {
-            return cityIndex != EmptyPointer;
+            return cityIndex < Automatic;
         }
         public bool IsEmpty()
         {
@@ -37,7 +52,14 @@ namespace VikingEngine.DSSWars.GameObject.ObjectPointer
             }
             return DssRef.world.cities.GetIndex_Safe(cityIndex);
         }
-
+        public City City(WorldData world)
+        {
+            if (cityIndex == EmptyPointer)
+            {
+                return null;
+            }
+            return world.cities.GetIndex_Safe(cityIndex);
+        }
         public Faction Faction()
         {
             if (cityIndex == EmptyPointer)

@@ -41,31 +41,31 @@ namespace VikingEngine.DSSWars.Resource
     {
         public static readonly ItemResourceType[] MovableCityResource_Misc =
         {
-            ItemResourceType.Wood_Group,
+            ItemResourceType.Water_G,
+            ItemResourceType.Wood_G,
+            ItemResourceType.FineWood_G,
             ItemResourceType.Fuel_G,
             ItemResourceType.Stone_G,
-        ItemResourceType.Clay,
-        ItemResourceType.Brick,
+            ItemResourceType.Clay,
+            ItemResourceType.Brick,
 
-            ItemResourceType.SkinLinen_Group,
-            ItemResourceType.RawFood_Group,
-        ItemResourceType.Salt,
+            ItemResourceType.SkinLinen_G,
+             ItemResourceType.Meat,
+            ItemResourceType.RawFood_G,
+            ItemResourceType.Salt,
 
             ItemResourceType.Food_G,
-        ItemResourceType.ConservedFood,
+            ItemResourceType.ConservedFood,
             ItemResourceType.Beer,
             ItemResourceType.CoolingFluid,
             ItemResourceType.Container,
-            ItemResourceType.Palisade,
-            ItemResourceType.Toolkit,
-            ItemResourceType.Wagon2Wheel,
-            ItemResourceType.Wagon4Wheel,
-            ItemResourceType.WagonClosed,
-            ItemResourceType.WagonIron,
-            ItemResourceType.WagonSteel,
-            ItemResourceType.BlackPowder,
-            ItemResourceType.GunPowder,
-            ItemResourceType.LedBullet,
+       
+            ItemResourceType.TechScroll_Build,
+             ItemResourceType.TechScroll_Farm,
+             ItemResourceType.TechScroll_Casting,
+             ItemResourceType.TechScroll_MetalWork,
+             ItemResourceType.TechScroll_Wood,
+             ItemResourceType.TechScroll_Chemistry,
         };
         public static readonly ItemResourceType[] MovableCityResource_Metals =
        {
@@ -90,11 +90,28 @@ namespace VikingEngine.DSSWars.Resource
             ItemResourceType.Steel,
             ItemResourceType.Mithril,
         };
+        public static readonly ItemResourceType[] MovableCityResource_Equipment =
+        {
+            
+            ItemResourceType.Palisade,
+            ItemResourceType.Toolkit,
+            ItemResourceType.Wagon2Wheel,
+            ItemResourceType.Wagon4Wheel,
+            ItemResourceType.WagonClosed,
+            ItemResourceType.WagonIron,
+            ItemResourceType.WagonSteel,
+            ItemResourceType.BlackPowder,
+            ItemResourceType.GunPowder,
+            ItemResourceType.LedBullet,
+        };
         public static readonly ItemResourceType[] MovableCityResource_WeaponMelee =
        {
             ItemResourceType.SharpStick,
             ItemResourceType.BronzeSword,
             ItemResourceType.HandSpear,
+            ItemResourceType.Pike,
+            ItemResourceType.Halberd,
+            ItemResourceType.Lance,
 
             ItemResourceType.ShortSword,
             ItemResourceType.Sword,
@@ -201,7 +218,8 @@ namespace VikingEngine.DSSWars.Resource
             switch (group)
             {
                 default: return MovableCityResource_Misc;
-                case ResourceGroupType.Metals: return MovableCityResource_Metals; 
+                case ResourceGroupType.Metals: return MovableCityResource_Metals;
+                case ResourceGroupType.Equipment: return MovableCityResource_Equipment;
                 case ResourceGroupType.Animals: return MovableCityResource_Animals; 
                 case ResourceGroupType.Weapons: return MovableCityResource_WeaponMelee;
                 case ResourceGroupType.Projectile: return MovableCityResource_WeaponRanged;
@@ -212,12 +230,22 @@ namespace VikingEngine.DSSWars.Resource
         public static void ResourceIconCountDisplay(City city, ItemResourceType item, RichBoxContent content)
         {
             EntityComponent.GroupedResource resources = city.GetGroupedResource(item);
-            IconName.Item(item, out SpriteName itemIcon, out string itemName);
+            ResourceIconCountDisplay(new ItemResource(item, resources.amount), content);
+            //IconName.Item(item, out SpriteName itemIcon, out string itemName);
+            //content.Add(new RbImage(itemIcon));
+            //content.space();
+            //content.Add(new RbText(TextLib.LargeFirstLetter(itemName) + ": ", HudLib.TitleColor_TypeName));
+            //content.space();
+            //content.Add(new RbText(TextLib.LargeNumber(resources.amount)));
+        }
+        public static void ResourceIconCountDisplay(ItemResource resource, RichBoxContent content)
+        {
+            IconName.Item(resource.type, out SpriteName itemIcon, out string itemName);
             content.Add(new RbImage(itemIcon));
             content.space();
             content.Add(new RbText(TextLib.LargeFirstLetter(itemName) + ": ", HudLib.TitleColor_TypeName));
             content.space();
-            content.Add(new RbText(TextLib.LargeNumber(resources.amount)));
+            content.Add(new RbText(TextLib.LargeNumber(resource.amount)));
         }
 
         public static void FullResourceInfo(RichBoxContent content, object tag)
@@ -254,7 +282,7 @@ namespace VikingEngine.DSSWars.Resource
                         RichBoxContent buttonContent = new RichBoxContent();
 
                         buttonContent.Add(new RbImage(SpriteName.WarsCityHall));
-                        city.tagToHud(buttonContent);
+                        city.Tag.tagToHud(buttonContent);
                         buttonContent.hspace();
                         buttonContent.Add(new RbText(city.myIndex.ToString(), HudLib.SecondaryTextColor));
                         buttonContent.space();
@@ -296,8 +324,17 @@ namespace VikingEngine.DSSWars.Resource
                         case SoldierAbility.AntiCavalry:
                             name = DssRef.lang.Conscript_Ability_AntiCavalry;
                             break;
+                        case SoldierAbility.SlaughterCavalry:
+                            name = ".Slaughter Cavalry";
+                            break;
+                        case SoldierAbility.MountedBonus:
+                            name = ".Mounted bonus damage";
+                            break;
                         case SoldierAbility.AntiPlateArmor:
                             name = DssRef.todoLang.Conscript_Ability_AntiPlate;
+                            break;
+                        case SoldierAbility.SwordWeakness:
+                            name = ".Sword Weakness";
                             break;
                         case SoldierAbility.ArrowWeakness:
                             name = DssRef.todoLang.Conscript_Ability_ArrowWeakness;
@@ -330,42 +367,48 @@ namespace VikingEngine.DSSWars.Resource
             content.Add(new RbImage(itemIcon));
             content.space();
             content.Add(new RbText(TextLib.LargeFirstLetter(itemName) + ": ", HudLib.TitleColor_TypeName));
-            content.space();
-            content.Add(new RbText(TextLib.LargeNumber(resources.amount)));
-
-            //todo public ResourceOverview res_wood
-            content.newLine();
-            resources.changeRate.toMenu(content);
-            content.text(DssRef.lang.Hud_Time_ValuePerMinute, HudLib.InfoYellow_Light);
-
-            if (properties.storageType != StorageType.NUM_NONE)
+            if (properties.canBeProduced)
             {
-                SpriteName stockIcon;
-                if (resources.amount >= resources.MaxLimit())
-                {
-                    stockIcon = SpriteName.WarsStockpileStop;
-                }
-                else
-                {
-                    stockIcon = SpriteName.WarsStockpileAdd;
-                }
-
+                content.space();
+                content.Add(new RbText(TextLib.LargeNumber(resources.amount)));
 
                 content.newLine();
+                resources.changeRate.toMenu(content);
+                content.text(DssRef.lang.Hud_Time_ValuePerMinute, HudLib.InfoYellow_Light);
 
-                content.Add(new RbText(DssRef.lang.Resource_StockpileLimit + ": ", HudLib.TitleColor_Label));
-                content.space();
-                content.Add(new RbImage(stockIcon));
-                content.space();
-                content.Add(new RbText(TextLib.LargeNumber(resources.MaxLimit())));
+                if (properties.storageType != StorageType.NUM_NONE)
+                {
+                    SpriteName stockIcon;
+                    if (resources.amount >= resources.MaxLimit())
+                    {
+                        stockIcon = SpriteName.WarsStockpileStop;
+                    }
+                    else
+                    {
+                        stockIcon = SpriteName.WarsStockpileAdd;
+                    }
 
 
-                content.newLine();
-                IconName.Storage(properties.storageType, out var storeIcon, out var storeText);
-                content.Add(new RbImage(storeIcon));
-                content.space();
-                content.Add(new RbText(storeText, HudLib.SecondaryTextColor));
+                    content.newLine();
+
+                    content.Add(new RbText(DssRef.lang.Resource_StockpileLimit + ": ", HudLib.TitleColor_Label));
+                    content.space();
+                    content.Add(new RbImage(stockIcon));
+                    content.space();
+                    content.Add(new RbText(TextLib.LargeNumber(resources.MaxLimit())));
+
+
+                    content.newLine();
+                    IconName.Storage(properties.storageType, out var storeIcon, out var storeText);
+                    content.Add(new RbImage(storeIcon));
+                    content.space();
+                    content.Add(new RbText(storeText, HudLib.SecondaryTextColor));
+                }
+
+                HudLib.LabelAndText(content, SpriteName.WarsIconWeight, ".Weight", TextLib.TwoDecimal(properties.weight));
+
             }
+
             bool hasPriority;
             Work.WorkPriority priority = city != null? city.workTemplate.GetWorkPriority(item, out hasPriority, out _) : faction.workTemplate.GetWorkPriority(item, out hasPriority, out _);
             if (hasPriority)
@@ -703,6 +746,7 @@ namespace VikingEngine.DSSWars.Resource
     {
         Resources,
         Metals,
+        Equipment,
         Weapons,
         Projectile,
         Armor,

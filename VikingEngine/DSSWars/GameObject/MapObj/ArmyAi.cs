@@ -7,6 +7,7 @@ using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Map;
+using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.LootFest.Players;
@@ -41,15 +42,13 @@ namespace VikingEngine.DSSWars.GameObject
         public IntVector2 walkGoal, adjustedWalkGoal;
         GameTimeStamp teleportTime;
 
+        
+        GameTimeStamp lastActiveTime = GameTimeStamp.None;
         public IntVector2 nextNodePos;
         public AbsMapObject attackTarget = null;
         public PFaction attackTargetFaction;
-        //bool nextPathNode = false;
-            
-        //public ArmyAi(Army army)
-        //{
-        //    this.army = army;
-        //}
+        
+
 
         public void aiUpdate(bool fullUpdate)
         {
@@ -150,7 +149,7 @@ namespace VikingEngine.DSSWars.GameObject
             return objective == ArmyObjective.Attack && path.NodeCountLeft() == 3;
         }
 
-        public void asyncPathUpdate(int pathThreadIndex)
+        public void asyncPathUpdate(Path3Thread thread)
         {
             //if (IdleObjetive())
             //{
@@ -187,7 +186,7 @@ namespace VikingEngine.DSSWars.GameObject
             var groupsC = groups.counter();
             while (groupsC.Next())
             {
-                groupsC.sel.asyncPathUpdate(pathThreadIndex);
+                groupsC.sel.asyncPathUpdate(thread);
             }
         }
 
@@ -347,7 +346,7 @@ namespace VikingEngine.DSSWars.GameObject
             
         }
 
-        public void Ai_Order_MoveTo(IntVector2 goalTilePos)
+        public void Ai_Order_MoveTo(Vector3 goalPos)
         {
             //if (orderOutsidePlayerAttension(goalTilePos))
             //{
@@ -359,7 +358,7 @@ namespace VikingEngine.DSSWars.GameObject
             //}
             //else
             //{ 
-                Order_MoveTo(goalTilePos);
+                Order_MoveTo(WP.ToMapTilePos(goalPos));
             //}
         }
 
@@ -492,7 +491,7 @@ namespace VikingEngine.DSSWars.GameObject
         void onNewGoal(bool teleport)
         {
             IntVector2 goal;
-            if (IdleObjetive())
+            if (IdleObjective())
             {
                 goal = maptilePos;
                 //needPath_playerview = false;
@@ -589,7 +588,7 @@ namespace VikingEngine.DSSWars.GameObject
                 var center = groups.GetIndex_Safe(mostCenterGroup);
                 if (center != null)
                 {
-                    var path_sp = center.path;
+                    var path_sp = center.path_old;
 
                     if (path_sp == null)
                     {
@@ -718,7 +717,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         }
        
-        override public bool IdleObjetive()
+        override public bool IdleObjective()
         {
             if (objective == ArmyObjective.Attack) 
             {

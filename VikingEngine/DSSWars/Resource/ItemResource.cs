@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.HUD.RichBox;
 
 namespace VikingEngine.DSSWars.Resource
 {
@@ -66,6 +67,16 @@ namespace VikingEngine.DSSWars.Resource
             //cost += other.cost;
         }
 
+        public void ToHud(RichBoxContent content)
+        {
+            IconName.Item(type, out var itemIcon, out var itemName);
+            content.Add(new RbText(amount.ToString()));
+            content.hspace();
+            content.Add(new RbImage(itemIcon));
+            //content.hspace();
+            //content.Add(new RbText(itemName, HudLib.TitleColor_TypeName));
+        }
+
         public override string ToString()
         {
             return "Item: " + amount.ToString() + type.ToString();
@@ -92,9 +103,7 @@ namespace VikingEngine.DSSWars.Resource
         Clay,
         Brick,
 
-        SoftWood,
-        HardWood,
-        DryWood,
+        
         WoodContainer,
         PotContainer,
         Container,
@@ -103,12 +112,21 @@ namespace VikingEngine.DSSWars.Resource
         WagonClosed,
         WagonIron,
         WagonSteel,
-        Toolkit,
+
+        Toolkit,        
+        LockMechanic,
+        AdvancedLockMechanic,
+        FineLockMechanic,
+
         CoolingFluid,
 
-        Wood_Group,
-        RawFood_Group,
-        SkinLinen_Group,
+        SoftWood,
+        HardWood,
+        DryWood,
+        FineWood_G,
+        Wood_G,
+        RawFood_G,
+        SkinLinen_G,
         
         Rapeseed,
         Hemp,
@@ -138,7 +156,7 @@ namespace VikingEngine.DSSWars.Resource
 
         SharpStick,
         Sword,
-        Pike,
+        
 
         BucklerShield, RoundShield, HeaterShield, TowerShield,
 
@@ -167,7 +185,11 @@ namespace VikingEngine.DSSWars.Resource
 
         BronzeSword,
         ShortSword,
-        HandSpear,
+        HandSpear,       
+        Pike,
+        Lance,
+        Halberd,
+
         LongSword,
         Warhammer,
         MithrilSword,
@@ -279,6 +301,17 @@ namespace VikingEngine.DSSWars.Resource
         SlaughterFowl,
         Boar,
         SlaughterBoar,
+
+        /// <summary>
+        /// Generic scroll description
+        /// </summary>
+        TechScroll,
+        TechScroll_Build,
+        TechScroll_Farm,
+        TechScroll_Casting,
+        TechScroll_MetalWork,
+        TechScroll_Wood,
+        TechScroll_Chemistry,
 
         NUM,
         RESOURCES,

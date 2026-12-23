@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection.Metadata;
 using System.Text;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
@@ -14,7 +15,7 @@ using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.HUD.RichMenu;
 using VikingEngine.ToGG.HeroQuest.Players.Ai;
-using VikingEngine.ToGG.MoonFall;
+
 using VikingEngine.ToGG.ToggEngine.Map;
 
 namespace VikingEngine.DSSWars.Interface.MapObjMenu
@@ -68,7 +69,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
             this.army = army;
             mapObj = army;
 
-            if (!DssRef.storage.ruleset_instance.centralGold)
+            if (!DssRef.storage.ruleset_instance.module_physicalGold)
             {
                 content.newLine();
                 content.Add(new RbImage(SpriteName.rtsMoney));
@@ -193,7 +194,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
         void infoTab(RichBoxContent content)
         {
-            army.basicInfoHud(new ObjectHudArgs( content, player, true));
+            army.basicInfoHud(new ObjectHudArgs(null, content, player, true));
 
             content.newLine();
             ColumnWidth(content, army);
@@ -233,10 +234,10 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
         public static void settlerButton(LocalPlayer player, RichBoxContent content, SoldierGroup unit)
         {
-            /*
-            if (DssRef.world.tileGrid.TryGet(WP.MaptileToSumTile(unit.maptilePos), out var tile))
+
+            if (DssRef.world.sumtileGrid.TryGet(WP.MaptileToSumTile(unit.maptilePos), out var tile))
             {
-                bool unclaimedLand = tile.pcity.City().cityType == CityType.UnClaimed;
+                bool unclaimedLand = tile.pcity.IsEmpty();
 
                 content.newLine();
                 content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember>{
@@ -250,7 +251,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
                 content.newLine();
             }
-            */
+
         }
 
         void divideTab(RichBoxContent content)
@@ -307,7 +308,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                 content.space();
 
                 var buttonContent = new RichBoxContent();
-                otherArmy.tagToHud(buttonContent);
+                otherArmy.Tag.tagToHud(buttonContent);
                 if (buttonContent.Count > 0)
                 {
                     buttonContent.space();
@@ -419,13 +420,13 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                 content.Add(new RbImage(AllUnits.UnitFilterIcon(kv.Key)));
                 content.Add(new RbText(string.Format(DssRef.lang.ArmyOption_XGroupsOfType, kv.Value, LangLib.UnitFilterName(kv.Key))));//kv.Key.ToString() + " groups: " + kv.Value);
                 content.newLine();
-                content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbText(string.Format(DssRef.lang.ArmyOption_RemoveX, 1)) },//"Remove 1",
+                content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbText(string.Format(DssRef.lang.Edit_RemoveX, 1)) },//"Remove 1",
                     new RbAction2Arg<UnitNameType, int>(army.disbandSoldiersAction, kv.Key, 1, RbSoundType.Default),
                     null, true));
 
                 content.space();
 
-                content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbText(string.Format(DssRef.lang.ArmyOption_RemoveX, 5)) },//"Remove 5",
+                content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> { new RbText(string.Format(DssRef.lang.Edit_RemoveX, 5)) },//"Remove 5",
                     new RbAction2Arg<UnitNameType, int>(army.disbandSoldiersAction, kv.Key, 5, RbSoundType.Default),
                     null,
                     kv.Value >= 5));

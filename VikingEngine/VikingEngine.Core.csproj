@@ -15,57 +15,60 @@
     <ApplicationIcon>Icon.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
     <Optimize>False</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
     <Optimize>False</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
     <Optimize>False</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Linux ARM|AnyCPU'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
     <Optimize>True</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Linux ARM|x64'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
     <Optimize>True</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Linux x64|AnyCPU'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
     <Optimize>True</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Linux x64|x64'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
     <Optimize>True</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Linux ARM|ARM64'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
     <Optimize>True</Optimize>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Linux x64|ARM64'">
-    <DefineConstants>$(DefineConstants);PCGAME;DSS</DefineConstants>
+    <DefineConstants>$(DefineConstants);DSS;PCGAME</DefineConstants>
     <Optimize>True</Optimize>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Content\**" />
     <Compile Remove="LF2\**" />
+    <Compile Remove="ToGG\MoonFall\**" />
     <EmbeddedResource Remove="Content\**" />
     <EmbeddedResource Remove="LF2\**" />
+    <EmbeddedResource Remove="ToGG\MoonFall\**" />
     <None Remove="Content\**" />
     <None Remove="LF2\**" />
+    <None Remove="ToGG\MoonFall\**" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="DSSWars\Presentation\Swedish.cs" />
@@ -93,7 +96,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
     <PackageReference Include="NVorbis" Version="0.10.5" />
-    <PackageReference Include="Sentry" Version="5.16.3" />
+    <PackageReference Include="Sentry" Version="7.1.0" />
     <PackageReference Include="MonoGame.Framework.Native" Version="3.8.*">
       <PrivateAssets>All</PrivateAssets>
     </PackageReference>

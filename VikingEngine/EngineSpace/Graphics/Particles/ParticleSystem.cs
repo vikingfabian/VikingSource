@@ -33,27 +33,13 @@ namespace VikingEngine.Graphics
             // OLD: If there are no free particles, we just have to give up.
             if (nextFreeParticle == firstRetiredParticle)
                 return;
-                //// NEW: force retire
-                //if (nextFreeParticle == firstRetiredParticle)
-                //{
-                //    firstRetiredParticle++;
-                //    if (firstRetiredParticle >= settings.MaxParticles)
-                //        firstRetiredParticle = 0;
-
-                //    firstActiveParticle++;
-                //    if (firstActiveParticle >= settings.MaxParticles)
-                //        firstActiveParticle = 0;
-                //}
-                //return;
+               
 
                 // Adjust the input velocity based on how much
                 // this particle system wants to be affected by it.
             velocity *= settings.EmitterVelocitySensitivity;
 
             // Add in some random amount of horizontal velocity.
-
-
-           // float horizontalVelocity = 0;
             if (settings.MinHorizontalVelocity != 0 || settings.MaxHorizontalVelocity != 0)
             {
                 //var rnd = Ref.peRnd.Float();

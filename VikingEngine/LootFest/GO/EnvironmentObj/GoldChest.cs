@@ -95,7 +95,7 @@ namespace VikingEngine.LootFest.GO.EnvironmentObj
                 
                 if (Health <= 0)
                 {
-                    SoundLib.SmallSuccessSound.PlayFlat();
+                    LfSoundLib.SmallSuccessSound.PlayFlat();
                     setState(1, true);
                 }
                 onTookDamage(damage, local);

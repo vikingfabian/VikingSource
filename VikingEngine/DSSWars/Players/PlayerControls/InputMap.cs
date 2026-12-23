@@ -253,7 +253,7 @@ namespace VikingEngine.DSSWars
         {
 #if DSS
             mousePan = new NoButtonMap();
-            
+            mouseOrder = new NoButtonMap();
             mouseCancel = new NoButtonMap();
             hasPanOrderMix = false;
 
@@ -285,17 +285,17 @@ namespace VikingEngine.DSSWars
                             break;
                         case MouseButtonAction.PanAndOrder:
                             mousePan = InputLib.CombineButtons(mousePan, button);
-                            mouseOrder = InputLib.CombineButtons(mousePan, button);
+                            mouseOrder = InputLib.CombineButtons(mouseOrder, button);
                             hasPanOrderMix = true;
                             break;
                         case MouseButtonAction.PanAndOrderAndCancel:
                             mousePan = InputLib.CombineButtons(mousePan, button);
-                            mouseOrder = InputLib.CombineButtons(mousePan, button);
+                            mouseOrder = InputLib.CombineButtons(mouseOrder, button);
                             hasPanOrderMix = true;
                             mouseCancel = InputLib.CombineButtons(mouseCancel, button);
                             break;
                         case MouseButtonAction.Order:
-                            mouseOrder = InputLib.CombineButtons(mousePan, button);
+                            mouseOrder = InputLib.CombineButtons(mouseOrder, button);
                             break;
                         case MouseButtonAction.Cancel:
                             mouseCancel = InputLib.CombineButtons(mouseCancel, button);

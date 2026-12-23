@@ -65,7 +65,7 @@ namespace VikingEngine.DSSWars.Data
                     {
                         var faction = ReadFactionPointer(r);
                         var index = r.ReadUInt16();
-                        return faction.armies.Array[index];
+                        return faction.armies.array[index];
                     }
                 case GameObjectType.City:
                     {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Engine;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.Sound;
@@ -55,31 +56,31 @@ namespace VikingEngine.HUD.RichBox
             switch (type)
             {
                 case RbSoundType.Default:
-                    return DSSWars.SoundLib.menu;
+                    return SoundLib.menu;
                 default:
                     return null;
                 case RbSoundType.Option:
-                    return DSSWars.SoundLib.menuOption;
+                    return SoundLib.menuOption;
                 case RbSoundType.Deselect:
-                    return DSSWars.SoundLib.menuOptionDeselect;
+                    return SoundLib.menuOptionDeselect;
                 case RbSoundType.Tab:
-                    return DSSWars.SoundLib.menutab;
+                    return SoundLib.menutab;
                 case RbSoundType.Back:
-                    return DSSWars.SoundLib.menuBack;
+                    return SoundLib.menuBack;
                 case RbSoundType.Expand:
-                    return DSSWars.SoundLib.menuExpand;
+                    return SoundLib.menuExpand;
                 case RbSoundType.Buy:
-                    return DSSWars.SoundLib.menuBuy;
+                    return SoundLib.menuBuy;
                 case RbSoundType.Copy:
-                    return DSSWars.SoundLib.menuCopy;
+                    return SoundLib.menuCopy;
                 case RbSoundType.Paste:
-                    return DSSWars.SoundLib.menuPaste;
+                    return SoundLib.menuPaste;
                 case RbSoundType.Start:
-                    return DSSWars.SoundLib.menuStart;
+                    return SoundLib.menuStart;
                 case RbSoundType.Stop:
-                    return DSSWars.SoundLib.menuStop;
+                    return SoundLib.menuStop;
                 case RbSoundType.Ping:
-                    return DSSWars.SoundLib.menuPing;
+                    return SoundLib.menuPing;
             }
         }
     }

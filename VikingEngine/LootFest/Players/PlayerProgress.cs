@@ -29,7 +29,7 @@ namespace VikingEngine.LootFest.Players
 
         public const int BossCastleUnlockBabyCount = 7;
 
-        public bool[] achievements = new bool[(int)Data.AchievementIndex.NUM_ACHIEVEMENTS];
+        public bool[] achievements = new bool[(int)Data.LfAchievementIndex.NUM_ACHIEVEMENTS];
         public CardCaptures[] cardCollection;
 
         public ArrayEnumWithIdStorage<BabyLocation> StoredBabyLocations = new ArrayEnumWithIdStorage<BabyLocation>(BabyLocation_Id);

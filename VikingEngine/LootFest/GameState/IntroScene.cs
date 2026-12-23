@@ -105,7 +105,7 @@ namespace VikingEngine.LootFest.GameState
 
         void tryAsynchContentLoading()
         {
-            SoundLib.LoadMusic();
+            LfSoundLib.LoadMusic();
 
             Engine.LoadContent.LoadTextures(new List<LoadedTexture> {
                     LoadedTexture.particle3,
@@ -128,7 +128,7 @@ namespace VikingEngine.LootFest.GameState
             LfRef.blockmaps.SaveLoad(false, false);
             
             Engine.LoadContent.LoadSteamVersion();
-            SoundLib.LoadSound();
+            LfSoundLib.LoadSound();
 
             // Load meshes
             Engine.LoadContent.LoadMesh(LoadedMesh.plane, Engine.LoadContent.ModelPath + "plane");

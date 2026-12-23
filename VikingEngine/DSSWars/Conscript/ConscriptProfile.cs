@@ -1,5 +1,6 @@
 ﻿
 using System;
+using VikingEngine.Core.DSSWars.Conscript2;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
@@ -79,7 +80,10 @@ namespace VikingEngine.DSSWars.Conscript
             animal = ItemResourceType.NONE;
             mountArmor = ItemResourceType.NONE;
             vehicle = ItemResourceType.NONE;
-            specialization = SpecializationType.None;
+            if (specialization != SpecializationType.CityGuard)
+            {
+                specialization = SpecializationType.None;
+            }
         }
 
         public float copperUpkeepPerSoldier()
@@ -860,6 +864,42 @@ namespace VikingEngine.DSSWars.Conscript
                 result += DssConst.TrainingTimeSec_Mount;
             }
             
+            return result;
+        }
+        public static float TrainingTime(TrainingLevel training, ItemResourceType animal, BarracksCategory type)
+        {
+            float result;
+            switch (training)
+            {
+                case TrainingLevel.Minimal:
+                    result = DssConst.TrainingTimeSec_Minimal;
+                    break;
+                case TrainingLevel.Basic:
+                    result = DssConst.TrainingTimeSec_Basic;
+                    break;
+                case TrainingLevel.Skillful:
+                    result = DssConst.TrainingTimeSec_Skillful;
+                    break;
+                case TrainingLevel.Professional:
+                    result = DssConst.TrainingTimeSec_Professional;
+                    break;
+
+                default: throw new NotImplementedException();
+            }
+
+            switch (type)
+            {
+                case  BarracksCategory.Gun:
+                case  BarracksCategory.Cannon:
+                    result /= 2;
+                    break;
+            }
+
+            if (animal != ItemResourceType.NONE)
+            {
+                result += DssConst.TrainingTimeSec_Mount;
+            }
+
             return result;
         }
 

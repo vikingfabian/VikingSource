@@ -16,6 +16,7 @@ namespace VikingEngine.DSSWars.Players.Profile
             {
 
                 case FactionType.UnitedKingdom:
+                    flag.moralSide = MoralSide.Dark;
                     flag.col0_Main = new Color(248, 248, 216);
                     flag.col1_Detail1 = new Color(120, 72, 8);
                     flag.col2_Detail2 = new Color(120, 40, 8);
@@ -45,6 +46,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                     break;
                 case FactionType.DarkFollower:
                     {
+                        flag.moralSide = MoralSide.Dark;
                         flag.col0_Main = new Color(56, 8, 56);
                         flag.col1_Detail1 = new Color(216, 8, 8);
                         flag.col2_Detail2 = new Color(56, 8, 8);
@@ -76,6 +78,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.Barbarians:
                     {
+                        flag.moralSide = MoralSide.Dark;
                         flag.col0_Main = new Color(64, 0, 23);
                         flag.col1_Detail1 = new Color(218, 11, 59);
                         flag.col2_Detail2 = new Color(0, 0, 255);
@@ -107,6 +110,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.GreenWood:
                     {
+                        flag.moralSide = MoralSide.Light;
                         flag.col0_Main = new Color(56, 88, 8);
                         flag.col1_Detail1 = new Color(248, 200, 24);
                         flag.col2_Detail2 = new Color(168, 216, 24);
@@ -167,6 +171,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                     break;
                 case FactionType.NordicRealm:
                     {
+                        flag.moralSide = MoralSide.Light;
                         flag.col0_Main = new Color(24, 168, 248);
                         flag.col1_Detail1 = new Color(8, 120, 184);
                         flag.col2_Detail2 = new Color(232, 232, 120);
@@ -289,6 +294,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.DyingMonger:
                     {
+                        flag.moralSide = MoralSide.Dark;
                         flag.col0_Main = Color.CornflowerBlue;
                         flag.col1_Detail1 = new Color(248, 184, 8);
                         flag.col2_Detail2 = new Color(248, 248, 152);
@@ -319,6 +325,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                     break;
                 case FactionType.DyingDestru:
                     {
+                        flag.moralSide = MoralSide.Dark;
                         flag.col0_Main = Color.Blue;
                         flag.col1_Detail1 = new Color(248, 184, 8);
                         flag.col2_Detail2 = new Color(248, 248, 152);
@@ -349,6 +356,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                     break;
                 case FactionType.DyingHate:
                     {
+                        flag.moralSide = MoralSide.Dark;
                         flag.col0_Main = Color.LightBlue;
                         flag.col1_Detail1 = new Color(248, 184, 8);
                         flag.col2_Detail2 = new Color(248, 248, 152);
@@ -411,6 +419,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.DarkLord:
                     {
+                        flag.moralSide = MoralSide.Dark;
                         flag.col0_Main = new Color(24, 8, 8);
                         flag.col1_Detail1 = new Color(232, 216, 88);
                         flag.col2_Detail2 = new Color(136, 8, 152);
@@ -441,6 +450,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                     break;
                 case FactionType.SouthHara:
                     {
+                        flag.moralSide = MoralSide.Dark;
                         flag.col0_Main = new Color(184, 40, 8);
                         flag.col1_Detail1 = new Color(0, 0, 0);
                         flag.col2_Detail2 = new Color(248, 200, 24);
@@ -697,6 +707,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.Tormürd:
                     {
+
                         flag.factionFlavorType = FactionFlavorType.Noble;
                         flag.col0_Main = new Color(15, 13, 29);
                         flag.col1_Detail1 = new Color(208, 193, 196);
@@ -729,6 +740,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.ElderysFyrd:
                     {
+
+                        flag.moralSide = MoralSide.Light;
                         flag.factionFlavorType = FactionFlavorType.Forest;
                         flag.col0_Main = new Color(255, 255, 255);
                         flag.col1_Detail1 = new Color(110, 107, 213);
@@ -793,6 +806,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.RûnothalOrder:
                     {
+                        flag.moralSide = MoralSide.Dark;
+
                         flag.factionFlavorType = FactionFlavorType.Mystical;
                         flag.col0_Main = new Color(47, 118, 45);
                         flag.col1_Detail1 = new Color(43, 23, 85);
@@ -857,6 +872,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.SkaeldraHaim:
                     {
+
+                        flag.moralSide = MoralSide.Light;
                         flag.factionFlavorType = FactionFlavorType.Forest;
                         flag.col0_Main = new Color(71, 152, 28);
                         flag.col1_Detail1 = new Color(11, 69, 107);
@@ -953,6 +970,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.ThurlanKin:
                     {
+
+                        flag.moralSide = MoralSide.Light;
                         flag.factionFlavorType = FactionFlavorType.Forest;
                         flag.col0_Main = new Color(78, 121, 51);
                         flag.col1_Detail1 = new Color(13, 74, 10);
@@ -985,6 +1004,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.ValestennOrder:
                     {
+
+                        flag.moralSide = MoralSide.Light;
                         flag.factionFlavorType = FactionFlavorType.Forest;
                         flag.col0_Main = new Color(72, 92, 180);
                         flag.col1_Detail1 = new Color(40, 23, 69);
@@ -1017,6 +1038,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.Mournfold:
                     {
+                        flag.moralSide = MoralSide.Dark;
+
                         flag.factionFlavorType = FactionFlavorType.Mystical;
                         flag.col0_Main = new Color(79, 3, 3);
                         flag.col1_Detail1 = new Color(79, 109, 220);
@@ -1113,6 +1136,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.Glimmerfell:
                     {
+                        flag.moralSide = MoralSide.Dark;
+
                         flag.factionFlavorType = FactionFlavorType.Mystical;
                         flag.col0_Main = new Color(30, 9, 123);
                         flag.col1_Detail1 = new Color(226, 145, 17);
@@ -1570,6 +1595,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.VerdicAlliance:
                     {
+
+                        flag.moralSide = MoralSide.Light;
                         flag.factionFlavorType = FactionFlavorType.Forest;
                         flag.col0_Main = new Color(101, 72, 30);
                         flag.col1_Detail1 = new Color(247, 232, 15);
@@ -1858,6 +1885,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.RavkanShield:
                     {
+                        flag.moralSide = MoralSide.Dark;
+
                         flag.factionFlavorType = FactionFlavorType.Mystical;
                         flag.col0_Main = new Color(48, 71, 57);
                         flag.col1_Detail1 = new Color(150, 217, 205);
@@ -2018,6 +2047,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.VarnokRimeguard:
                     {
+                        flag.moralSide = MoralSide.Dark;
+
                         flag.factionFlavorType = FactionFlavorType.Mystical;
                         flag.col0_Main = new Color(10, 85, 210);
                         flag.col1_Detail1 = new Color(66, 82, 105);
@@ -2082,6 +2113,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.MoongladeGat:
                     {
+
+                        flag.moralSide = MoralSide.Light;
                         flag.factionFlavorType = FactionFlavorType.Forest;
                         flag.col0_Main = new Color(146, 14, 196);
                         flag.col1_Detail1 = new Color(17, 189, 137);
@@ -2146,6 +2179,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.YrdenFlamekeepers:
                     {
+                        flag.moralSide = MoralSide.Dark;
+
                         flag.factionFlavorType = FactionFlavorType.Mystical;
                         flag.col0_Main = new Color(244, 43, 45);
                         flag.col1_Detail1 = new Color(122, 1, 18);
@@ -2498,6 +2533,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.AshgroveWard:
                     {
+
+                        flag.moralSide = MoralSide.Light;
                         flag.factionFlavorType = FactionFlavorType.Forest;
                         flag.col0_Main = new Color(19, 120, 42);
                         flag.col1_Detail1 = new Color(122, 215, 144);
@@ -2593,6 +2630,8 @@ namespace VikingEngine.DSSWars.Players.Profile
                 //    break;
                 case FactionType.SylvaranGlade:
                     {
+
+                        flag.moralSide = MoralSide.Light;
                         // Theme: Wood-elves who guard enchanted forests. Secretive, druidic, tied to nature spirits
                         flag.factionFlavorType = FactionFlavorType.Forest;
                         flag.col0_Main = new Color(56, 88, 8);
@@ -2722,6 +2761,8 @@ namespace VikingEngine.DSSWars.Players.Profile
                 case FactionType.ThalosCovenant:
                     {
                         // Theme: Eternal Flame zealots
+
+                        flag.moralSide = MoralSide.Dark;
                         flag.factionFlavorType = FactionFlavorType.Mystical;
                         flag.col0_Main = new Color(221, 221, 210);
                         flag.col1_Detail1 = new Color(240, 218, 23);
@@ -3005,6 +3046,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.GlenmereLordship:
                     {
+
+                        flag.moralSide = MoralSide.Light;
                         flag.factionFlavorType = FactionFlavorType.Forest;
                         flag.col0_Main = new Color(57, 145, 44);
                         flag.col1_Detail1 = new Color(193, 159, 26);
@@ -3098,6 +3141,8 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.ThornwickWardens:
                     {
+                        flag.moralSide = MoralSide.Dark;
+
                         flag.factionFlavorType = FactionFlavorType.Mystical;
                         flag.col0_Main = new Color(44, 43, 82);
                         flag.col1_Detail1 = new Color(173, 219, 220);
@@ -3161,6 +3206,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                 case FactionType.BryndralHollow:
                     {
                         // Theme: Forest hillfolk, stubborn and hearty, famed for boar-hunting feasts.
+                        flag.moralSide = MoralSide.Light;
                         flag.factionFlavorType = FactionFlavorType.People;
 
                         flag.col0_Main = new Color(212, 135, 82);
@@ -3330,6 +3376,7 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                 case FactionType.BramblebrookHill:
                     {
+                        flag.moralSide = MoralSide.Light;
                         flag.factionFlavorType = FactionFlavorType.People;
 
 
@@ -3550,7 +3597,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                 case FactionType.AerimAngren:
                     {
                         flag.factionFlavorType = FactionFlavorType.People;
-
+                        flag.moralSide = MoralSide.Light;
 
                         flag.col0_Main = new Color(228, 253, 226);
                         flag.col1_Detail1 = new Color(5, 96, 251);
@@ -3587,7 +3634,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                 case FactionType.Ellium:
                     {
                         flag.factionFlavorType = FactionFlavorType.Forest;
-
+                        flag.moralSide = MoralSide.Light;
 
                         flag.col0_Main = new Color(223, 227, 215);
                         flag.col1_Detail1 = new Color(25, 201, 41);
@@ -3622,7 +3669,7 @@ namespace VikingEngine.DSSWars.Players.Profile
                 case FactionType.GrakPushdug:
                     {
                         flag.factionFlavorType = FactionFlavorType.Mystical;
-
+                        flag.moralSide = MoralSide.Dark;
 
                         flag.col0_Main = new Color(122, 26, 28);
                         flag.col1_Detail1 = new Color(114, 148, 184);
@@ -3633,8 +3680,6 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                         flag.flagDesign = new FlagDesign(new byte[]
                         {
-
-
                         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                         0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0,
                         0, 0, 0, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 0, 0, 0,
@@ -3668,8 +3713,6 @@ namespace VikingEngine.DSSWars.Players.Profile
 
                         flag.flagDesign = new FlagDesign(new byte[]
                         {
-
-
                         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
                         0, 0, 0, 1, 1, 1, 2, 1, 1, 2, 1, 1, 0, 0, 0, 0,

@@ -77,7 +77,7 @@ namespace VikingEngine.LootFest.GO.NPC
                     if (hero.player.Gear.suit.Type != SuitType.Emo &&
                         (suit == null || suit.IsDeleted))
                     {
-                        SoundLib.LargeSuccessSound.PlayFlat();
+                        LfSoundLib.LargeSuccessSound.PlayFlat();
                         Vector3 startPos = image.position;
                         startPos.Y += 2;
                         startPos += VectorExt.V2toV3XZ(lib.AngleToV2( AngleDirToObject(hero), 1.6f));

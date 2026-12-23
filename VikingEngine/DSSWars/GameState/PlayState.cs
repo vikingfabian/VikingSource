@@ -14,6 +14,8 @@ using System.Linq;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Event;
@@ -25,8 +27,8 @@ using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Interface.CutScene;
 using VikingEngine.DSSWars.Map;
 using VikingEngine.DSSWars.Map.Path;
-using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Map.Path3;
+using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.XP;
@@ -37,7 +39,7 @@ using VikingEngine.LootFest.Players;
 using VikingEngine.Network;
 using VikingEngine.SteamWrapping;
 using VikingEngine.ToGG.Commander.LevelSetup;
-using VikingEngine.ToGG.MoonFall;
+
 using VikingEngine.ToGG.ToggEngine;
 using static System.Net.WebRequestMethods;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -49,7 +51,6 @@ namespace VikingEngine.DSSWars
     partial class PlayState : AbsPlayState
     {
         public int nextGroupId = 0;
-        //public bool PartyMode = false;   
         public bool casualControls;
 
         TechnologyManager technologyManager = new TechnologyManager();
@@ -124,7 +125,7 @@ namespace VikingEngine.DSSWars
             prePlayerInit();
 
             var playerFaction = new Faction(DssRef.world, FactionType.Player);
-            DssRef.world.factions.Array[0] = playerFaction;
+            DssRef.world.factions.array[0] = playerFaction;
             //playerFaction.initClient(DssRef.world);
             var local = new Players.LocalPlayer(playerFaction, false);
             localPlayers = new List<Players.LocalPlayer>(1);
@@ -407,7 +408,7 @@ namespace VikingEngine.DSSWars
 
             updateMouseVisible();
             Ref.music.OnGameStart();
-
+            TechNodePropertyLib.Init();
             if (host)
             {
                 DssRef.difficulty.refreshSettings();
@@ -437,6 +438,7 @@ namespace VikingEngine.DSSWars
                 
                 new AsynchUpdateable_TryCatch(asynchAiPlayersUpdate, "DSS ai player update", 52, System.Threading.ThreadPriority.BelowNormal);                
             }
+            DssRef.world.diplomacy.RefreshDifficulty();
 
             new AsynchUpdateable_TryCatch(asynchGameObjectsUpdate, "DSS gameobjects update", 51, System.Threading.ThreadPriority.BelowNormal);
 
@@ -480,9 +482,12 @@ namespace VikingEngine.DSSWars
             AutoSaveTimeStamp.setNow();
             events.onGameStarted();
 
-            if ((newGame && LocalHost().IntutorialMode()) == false)
+            if (PlatformSettings.DebugLevel > BuildDebugLevel.Dev)
             {
-                menuSystem.pauseMenu();
+                if ((newGame && LocalHost().IntutorialMode()) == false)
+                {
+                    menuSystem.pauseMenu();
+                }
             }
         }
 
@@ -653,6 +658,8 @@ namespace VikingEngine.DSSWars
                         }
                     }
 
+                    updateTransport();
+
                     if (profiling && factionsStart > 0)
                     {
                         factionsMs = (float)Stopwatch.GetElapsedTime(factionsStart).TotalMilliseconds;
@@ -675,6 +682,8 @@ namespace VikingEngine.DSSWars
                     {
                         factions.sel.PauseUpdate();
                     }
+
+                    updateTransport();
                 }                
             }
 
@@ -688,23 +697,26 @@ namespace VikingEngine.DSSWars
 
             switch (processTime.update())
             {
-                case ProcessEvent.OverviewMap:
-                    overviewMap.HalfSecondUpdate();
+                case ProcessEvent.MidLayerMap:
+                    mapLayerMid.HalfSecondUpdate();
+                    break;
+                case ProcessEvent.FarLayerMap:
+                    mapLayerFar.HalfSecondUpdate();
                     break;
                 case ProcessEvent.SubTileReload:
-                    if (detailMap != null)
+                    if (mapLayerNear != null)
                     {
-                        detailMap.oneSecondUpdate = true;
+                        mapLayerNear.oneSecondUpdate = true;
                     }
 
-                    if (overviewMap != null)
+                    if (mapLayerMid != null)
                     {
-                        overviewMap.bRefreshTimer = true;
+                        mapLayerMid.bRefreshTimer = true;
                     }
                     break;
             }
             
-            overviewMap.update();
+            mapLayerMid.update();
 
             //if (bUserUpdate)
             //{
@@ -716,6 +728,7 @@ namespace VikingEngine.DSSWars
             //}
 
             // --- User Input Update (runs unconditionally) ---
+            /*
             float userInputMs = 0f;
             long userInputStart = 0;
             if (profiling)
@@ -740,6 +753,7 @@ namespace VikingEngine.DSSWars
                     citiesMs, factionsMs, factionOneSecMs,
                     mapMs, userInputMs, particlesMs);
             }
+            */
         }
 
         //float AutoSaveTimeSec = DssRef.storage.autoSaveInterval_Minutes * TimeExt.MinuteInSeconds;
@@ -838,7 +852,7 @@ namespace VikingEngine.DSSWars
             {
                 if (cutScene == null)
                 {
-                    new SaveScene(true);
+                    new SaveScene(true, null);
                 }
             }
             AutoSaveTimeStamp.setNow();
@@ -882,9 +896,10 @@ namespace VikingEngine.DSSWars
                     {
                         if (citiesC.sel.IsNetHosted)
                         {
-                            citiesC.sel.async_workUpdate((int)Ref.TargetGameTimeSpeed);
-                            citiesC.sel.async_conscriptUpdate(time);
-                            citiesC.sel.async_deliveryUpdate();
+                            citiesC.sel.async_workUpdate((int)Ref.TargetGameTimeSpeed);                           
+                            citiesC.sel.async_conscriptUpdate2(time);
+                            //citiesC.sel.async_deliveryUpdate();
+                            citiesC.sel.async_transportUpdate(time);
                         }
                         else
                         {
@@ -920,28 +935,27 @@ namespace VikingEngine.DSSWars
 
                 int cityCount = 0;
                 var citiesC = DssRef.world.cities.counter();
-                while (citiesC.Next()) //foreach (var m in DssRef.world.cities)
+                while (citiesC.Next())
                 {
                     //if (m.cityType > CityType.UnClaimed)
-                    {
+                    //{
                         citiesC.sel.asynchGameObjectsUpdate(minute);
                         cityCount++;
-                    }
+                    //}
                 }
                 DssRef.world.claimedCityCount = cityCount;
 
+                strongestArmy_processing = 0;
                 var factions = DssRef.world.factions.counter();
                 while (factions.Next())
                 {
-                    //if (factions.sel.IsNetHosted())
-                    //{
+                   
                     if (factions.sel.player != null)
                     {
                         factions.sel.asynchGameObjectsUpdate(time, seconds, minute);
                     }
-                    //}
                 }
-
+                strongestArmy = strongestArmy_processing;
             }
             return exitThreads;
         }
@@ -1022,7 +1036,7 @@ namespace VikingEngine.DSSWars
 
         public override int PathThreadCount()
         {
-            return 4;
+            return 2;
         }
         public override PlayState playstate()
         {

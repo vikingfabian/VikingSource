@@ -21,12 +21,12 @@ namespace VikingEngine.ToGG
         public static readonly ArmyRace cmdAutoPickMyArmy = ArmyRace.NUM_NON;
         public static readonly ArmyRace cmdAutoPickAiArmy = ArmyRace.NUM_NON;
 
-        public static readonly bool RunMoonFall =
-#if DEBUG
-            false;
-#else
-false;
-#endif
+//        public static readonly bool RunMoonFall =
+//#if DEBUG
+//            false;
+//#else
+//false;
+//#endif
         public static readonly bool RunCommander =
 #if DEBUG
             false;

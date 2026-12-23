@@ -72,7 +72,7 @@ namespace VikingEngine.LootFest.Data
             switch (type)
             {
                 case UnlockType.Cape:
-                    return storage.progress.achievements[(int)AchievementIndex.CaptureAllCardTypes];
+                    return storage.progress.achievements[(int)LfAchievementIndex.CaptureAllCardTypes];
                 case UnlockType.Cards:
                     return false;//storage.progress.completedLevels[(int)VikingEngine.LootFest.BlockMap.LevelEnum.EndBoss].completed;
             }

@@ -11,7 +11,7 @@ namespace VikingEngine.DSSWars.Players.Profile
         public AiConscript aiConscript;
         public string name;
         public bool mayAttackPlayer;
-        public DiplomaticSide diplomaticSide;
+        public MoralSide diplomaticSide;
         public int aggressionLevel;
         public float growthMultiplier;
         public bool storyProtectedFaction;
@@ -21,7 +21,7 @@ namespace VikingEngine.DSSWars.Players.Profile
         public static FactionTypeData Default = new FactionTypeData()
         { 
             aiConscript = AiConscript.Default,
-            diplomaticSide = DiplomaticSide.None,
+            diplomaticSide = MoralSide.Neutral,
             aggressionLevel = AbsPlayer.AggressionLevel0_Passive,
             growthMultiplier = 1f,
 

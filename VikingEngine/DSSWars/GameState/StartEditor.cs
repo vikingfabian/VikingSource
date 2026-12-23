@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.DSSWars.GameState.FlagEditor;
 using VikingEngine.DSSWars.GameState.MapEditor2.IconEditor;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.Engine;
 
 namespace VikingEngine.DSSWars.GameState
@@ -13,13 +14,15 @@ namespace VikingEngine.DSSWars.GameState
     class StartEditor : AbsDssState
     {
         EditorType editor;
-        int waitUpdates = 2;
-        int ProfileIx;
+        int waitUpdates = 64;
+        //int ProfileIx;
+        FlagAndColor flag;
         bool controller;
-        public StartEditor(int ProfileIx, bool controller, EditorType editor)
+        public StartEditor(FlagAndColor flag, bool controller, EditorType editor)
             : base()
         {
-            this.ProfileIx = ProfileIx;
+            this.flag = flag;
+            // this.ProfileIx = ProfileIx;
             this.controller = controller;
             draw.ClrColor = Color.Black;
             Ref.lobby?.disconnect(null);
@@ -38,7 +41,7 @@ namespace VikingEngine.DSSWars.GameState
                 switch (editor)
                 {
                     case  EditorType.Flag:
-                        new PaintFlagState(ProfileIx, controller);
+                        new PaintFlagState(flag, controller);
                         break;
                     case  EditorType.Voxel:
                         DssRef.stats.start_voxeleditor.addOne_ifUnset();

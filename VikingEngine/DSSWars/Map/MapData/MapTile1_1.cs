@@ -12,33 +12,12 @@ using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.DSSWars.Map.Settings;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Presentation;
+using VikingEngine.EngineSpace.Maths;
 using VikingEngine.LootFest.Players;
 
 namespace VikingEngine.DSSWars.Map.MapData
 {
-    //struct LandTileData
-    //{ 
-    //    public byte subTerrain = byte.MaxValue;
-    //    /// <summary>
-    //    /// Amount of resources that can be extracted, animation frame for resources, or other value like building size
-    //    /// </summary>
-    //    public byte terrainAmount = 0;
-
-    //    public byte health = 100;
-
-    //    public byte orientation = 0;
-
-    //    //public byte terrainQuality = 0;
-
-    //    /// <summary>
-    //    /// Pointer to array with all resources found lying on ground
-    //    /// </summary>
-    //    public int collectionPointer = -1;
-
-    //    public LandTileData() 
-    //    { }
-    //}
-
+    
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     struct MapTile1_1
     {
@@ -70,7 +49,8 @@ namespace VikingEngine.DSSWars.Map.MapData
 
         public byte health = 100;
 
-        public TwoNibble orientation_variant = TwoNibble.Zero;
+       
+        public TwoNibble orient_variantOrLvl = TwoNibble.Zero;
 
         /// <summary>
         /// Pointer to array with all resources found lying on ground
@@ -87,7 +67,7 @@ namespace VikingEngine.DSSWars.Map.MapData
 
         public float GroundY_aboveWater()
         {
-           return Bound.Min(heightValue* MapHeight2.HeightY, MapHeight2.WaterSurfaceY);
+           return Bound.Min(groundY, MapHeight2.WaterSurfaceY);
         }
 
         
@@ -298,65 +278,126 @@ namespace VikingEngine.DSSWars.Map.MapData
 
             return false;
         }
-        public bool MayBuild(BuildAndExpandType build, out bool upgrade)
+
+        public MayBuildResult MayBuild(BuildAndExpandType build, bool autoPlace, out GroundType? mustTerraform, out bool upgrade)
+        {
+            if (MayBuild_GroundCheck(build, out mustTerraform))
+            {
+                if (MayBuild_TerrainCheck(build, autoPlace, out upgrade))
+                {
+                    return MayBuildResult.Yes;
+                }
+                else
+                {
+                    if (build == BuildAndExpandType.DigSite_Lvl1)
+                    {
+                        return MayBuildResult.No_RequirementFailed;
+                    }
+                    else
+                    {
+                        return MayBuildResult.No_Occupied;
+                    }
+                }
+            }
+            upgrade = false;
+            return MayBuildResult.No_BadGround;
+        }
+
+        public bool MayBuild_GroundCheck(BuildAndExpandType build, out GroundType? mustTerraform)
+        {
+            //if (groundType == GroundType.Frost)
+            //{
+            //    lib.DoNothing();
+            //}
+            var req = BuildLib.Get(build).groundRequirement;
+            return GroundPropertiesLib.MayBuild_GroundCheck(groundType, req, out mustTerraform);
+            
+        }
+
+        public bool MayBuild_TerrainCheck(BuildAndExpandType build, bool autoPlace, out bool upgrade)
         {
             upgrade = false;
-            switch (mainTerrain)
+
+            if (build == BuildAndExpandType.DigSite_Lvl1)
             {
-                case TerrainMainType.Building:
-                    switch ((TerrainBuildingType)subTerrain)
+                if (mainTerrain == TerrainMainType.Mine)
+                {
+                    switch ((TerrainMineType)subTerrain)
                     {
-                        default: return false;
-
-                        case TerrainBuildingType.Postal:
-                            upgrade = true;
-                            return build == BuildAndExpandType.PostalLevel2 || build == BuildAndExpandType.PostalLevel3;
-                        case TerrainBuildingType.PostalLevel2:
-                            upgrade = true;
-                            return build == BuildAndExpandType.PostalLevel3;
-
-                        case TerrainBuildingType.Recruitment:
-                            upgrade = true;
-                            return build == BuildAndExpandType.RecruitmentLevel2 || build == BuildAndExpandType.RecruitmentLevel3;
-                        case TerrainBuildingType.RecruitmentLevel2:
-                            upgrade = true;
-                            return build == BuildAndExpandType.RecruitmentLevel3;
+                        case TerrainMineType.BogIron:
+                        case TerrainMineType.ClayPit:
+                        case TerrainMineType.Salt:
+                        case TerrainMineType.Sulfur:
+                        case TerrainMineType.Coal:
+                        case TerrainMineType.StoneBlock:
+                        case TerrainMineType.IronOre:
+                        case TerrainMineType.TinOre:
+                        case TerrainMineType.CopperOre:
+                        case TerrainMineType.SilverOre:
+                        case TerrainMineType.GoldOre:
+                        case TerrainMineType.LeadOre:
+                        case TerrainMineType.Mithril:
+                            return true;
                     }
+                }
+                return false;
+            }
+            else
+            {
 
-                case TerrainMainType.Mine:
-                case TerrainMainType.DefaultSea:
-                    return false;
+                switch (mainTerrain)
+                {
+                    case TerrainMainType.Building:
+                        switch ((TerrainBuildingType)subTerrain)
+                        {
+                            default: return false;
 
-                case TerrainMainType.Foil:
-                    switch ((TerrainSubFoilType)subTerrain)
-                    {
-                        case TerrainSubFoilType.WheatFarm:
-                            upgrade = true;
-                            return build == BuildAndExpandType.WheatFarmUpgraded;
+                            //case TerrainBuildingType.LocalTransport:
+                            //    upgrade = true;
+                            //    return build == BuildAndExpandType.PostalLevel2 || build == BuildAndExpandType.PostalLevel3;
+                            //case TerrainBuildingType.PostalLevel2:
+                            //    upgrade = true;
+                            //    return build == BuildAndExpandType.PostalLevel3;
 
-                        case TerrainSubFoilType.LinenFarm:
-                            upgrade = true;
-                            return build == BuildAndExpandType.LinenFarmUpgraded;
+                            //case TerrainBuildingType.MerchantTransport:
+                            //    upgrade = true;
+                            //    return build == BuildAndExpandType.RecruitmentLevel2 || build == BuildAndExpandType.RecruitmentLevel3;
+                            //case TerrainBuildingType.RecruitmentLevel2:
+                            //    upgrade = true;
+                            //    return build == BuildAndExpandType.RecruitmentLevel3;
+                        }
+                    case TerrainMainType.Road:
+                        return !autoPlace;
 
-                        case TerrainSubFoilType.RapeSeedFarm:
-                            upgrade = true;
-                            return build == BuildAndExpandType.RapeSeedFarmUpgraded;
+                    case TerrainMainType.AnimalPen:
+                    case TerrainMainType.Wall:
+                    case TerrainMainType.DefaultSea:
+                        return false;
 
-                        case TerrainSubFoilType.HempFarm:
-                            upgrade = true;
-                            return build == BuildAndExpandType.HempFarmUpgraded;
+                    case TerrainMainType.Mine:
+                        return false;
 
-                        //case TerrainSubFoilType.WheatFarmUpgraded:
-                        //case TerrainSubFoilType.LinenFarmUpgraded:
-                        //case TerrainSubFoilType.RapeSeedFarmUpgraded:
-                        //case TerrainSubFoilType.HempFarmUpgraded:
-                        case TerrainSubFoilType.BogIron:
-                        case TerrainSubFoilType.ClayPit:
-                        case TerrainSubFoilType.SaltPit:
-                            return false;
-                        
-                    }
-                    break;
+                    case TerrainMainType.Farm:
+                        switch ((TerrainSubFarmType)subTerrain)
+                        {
+                            case TerrainSubFarmType.WheatFarm:
+                                upgrade = true;
+                                return build == BuildAndExpandType.WheatFarmUpgraded;
+
+                            case TerrainSubFarmType.LinenFarm:
+                                upgrade = true;
+                                return build == BuildAndExpandType.LinenFarmUpgraded;
+
+                            case TerrainSubFarmType.RapeSeedFarm:
+                                upgrade = true;
+                                return build == BuildAndExpandType.RapeSeedFarmUpgraded;
+
+                            case TerrainSubFarmType.HempFarm:
+                                upgrade = true;
+                                return build == BuildAndExpandType.HempFarmUpgraded;
+                        }
+                        break;
+                }
             }
 
             return true;
@@ -371,6 +412,17 @@ namespace VikingEngine.DSSWars.Map.MapData
             }
 
             return TerrainSubFoilType.NUM_NONE;
+        }
+
+        public TerrainSubFarmType GetFarmType()
+        {
+            if (mainTerrain == TerrainMainType.Farm &&
+                subTerrain >= 0)
+            {
+                return (TerrainSubFarmType)subTerrain;
+            }
+
+            return TerrainSubFarmType.NUM_NONE;
         }
 
         public TerrainBuildingType GetBuildingType()
@@ -406,7 +458,7 @@ namespace VikingEngine.DSSWars.Map.MapData
         }
         public bool IsWater()
         {
-            return heightValue <= MapHeight2.WaterPlaneHeight;//mainTerrain == TerrainMainType.DefaultSea;
+            return heightValue <= MapHeight2.WaterPlaneHeight;
         }
 
         public float BuildingHeight()
@@ -417,42 +469,59 @@ namespace VikingEngine.DSSWars.Map.MapData
                     return 0;
 
                 case TerrainMainType.Building:
-                    return Map.MapData.MapTile1_1.ModelScale * 0.4f;
+                    return ModelScale * 0.4f;
                 case TerrainMainType.Wall:
                     switch ((TerrainWallType)subTerrain)
                     {
                         default:
-                           return Map.MapData.MapTile1_1.ModelScale * 0.5f;
+                           return ModelScale * 0.5f;
 
                         case TerrainWallType.Palisade:
                             return 0;
 
                         case TerrainWallType.DirtWall:
-                            return Map.MapData.MapTile1_1.ModelScale * 0.3f;
+                            return ModelScale * 0.3f;
                         case TerrainWallType.DirtTower:
-                            return Map.MapData.MapTile1_1.ModelScale * 0.4f;
+                            return ModelScale * 0.4f;
 
 
                         case TerrainWallType.WoodWall:
-                            return Map.MapData.MapTile1_1.ModelScale * 0.4f;
+                            return ModelScale * 0.4f;
                         case TerrainWallType.WoodTower:
-                            return Map.MapData.MapTile1_1.ModelScale * 0.4f;
+                            return ModelScale * 0.4f;
 
                         case TerrainWallType.StoneWall:
                         case TerrainWallType.StoneWallBlueRoof:
                         case TerrainWallType.StoneWallGreen:
                         case TerrainWallType.StoneWallWoodHouse:
                         case TerrainWallType.StoneGate:
-                            return Map.MapData.MapTile1_1.ModelScale * 0.6f;
+                            return ModelScale * 0.6f;
 
                         case TerrainWallType.StoneTower:
-                            return Map.MapData.MapTile1_1.ModelScale * 1.3f;
+                            return ModelScale * 1.3f;
 
                     }
             }
         }
 
         public MoveCost GetMoveCost()
+        {
+            MoveCost result = TerrainCost();
+            if (IsLand())
+            {
+                var ground = GroundPropertiesLib.Get(groundType);
+                result.land *= ground.moveCost;
+                result.badMountTerrain |= ground.badMountTerrain;
+                result.natureTerrain |= groundType == GroundType.Rootmat;
+
+                if (heightValue >= MapHeight2.MountainStarHeight)
+                {
+                    result.land += (1 + heightValue - MapHeight2.MountainStarHeight) * 0.5f;
+                }
+            }
+            return result;
+        }
+        MoveCost TerrainCost()
         {
             switch (mainTerrain)
             {
@@ -484,8 +553,16 @@ namespace VikingEngine.DSSWars.Map.MapData
                 case TerrainMainType.Resourses:
                 case TerrainMainType.Mine:
                     return new MoveCost(2f, 200);
+
                 case TerrainMainType.Decor:
+                    return new MoveCost(2f, 200) { urbanTerrain = true };
+
                 case TerrainMainType.Building:
+                    switch ((TerrainBuildingType)subTerrain)
+                    {
+                        case TerrainBuildingType.Stakes:
+                            return new MoveCost(10f, 1000) { urbanTerrain = true };
+                    }
                     return new MoveCost(2f, 200) { urbanTerrain = true };
 
                 case TerrainMainType.Foil:
@@ -497,29 +574,38 @@ namespace VikingEngine.DSSWars.Map.MapData
                     switch ((TerrainWallType)subTerrain)
                     {
                         case TerrainWallType.Palisade:
-                            return new MoveCost(3f) { urbanTerrain = true };
+                            return new MoveCost(3f) { urbanTerrain = true, badMountTerrain = true };
 
                         case TerrainWallType.DirtWall:
                         case TerrainWallType.DirtTower:
-                            return new MoveCost(4f) { urbanTerrain = true };
+                            return new MoveCost(4f) { urbanTerrain = true, badMountTerrain = true };
 
                         case TerrainWallType.WoodWall:
                         case TerrainWallType.WoodTower:
-                            return new MoveCost(5f) { urbanTerrain = true };
+                            return new MoveCost(5f) { urbanTerrain = true, badMountTerrain = true };
 
                         default:
-                            return new MoveCost(8f) { urbanTerrain = true };
+                            return new MoveCost(8f) { urbanTerrain = true, badMountTerrain = true };
                     }
 
                 case TerrainMainType.Road:
-                    //switch ((TerrainRoadType)subTerrain)
-                    //{
-                    //    case TerrainRoadType.
-                    //}
-                    return new MoveCost(0.75f, 75f);
+                    switch ((TerrainRoadType)subTerrain)
+                    {
+                        case TerrainRoadType.DirtRoad:
+                            return new MoveCost(0.85f, 85f);
+                        case TerrainRoadType.GravelRoad:
+                            return new MoveCost(0.80f, 80f);
+                        case TerrainRoadType.CobblestoneRoad:
+                            return new MoveCost(0.73f, 73f);
+                        case TerrainRoadType.PavedRoad:
+                            return new MoveCost(0.65f, 65f);
+
+                        default: //Decorative streets
+                            return new MoveCost(0.75f, 75f);
+                    }
+
             }
         }
-
         const float ModelGroundYAdj = 0.06f;
         public float UnitGroundY()
         {
@@ -540,7 +626,7 @@ namespace VikingEngine.DSSWars.Map.MapData
                    $"  SubTerrain: {subTerrain}\n" +
                    $"  Amount: {terrainAmount}\n" +
                    $"  Health: {health}\n" +
-                   $"  Orientation: {orientation_variant}\n" +
+                   $"  Orientation: {orient_variantOrLvl}\n" +
                    $"  CollectionPointer: {collectionPointer}";
         }
     }

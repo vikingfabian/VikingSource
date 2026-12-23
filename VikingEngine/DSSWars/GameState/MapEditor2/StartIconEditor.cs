@@ -11,21 +11,19 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2
     class StartIconEditor : AbsDssState
     {
         //EditorType editor;
-        int waitUpdates = 2;
+        int waitUpdates = 64;
         WorldData revertWorld;
         //int ProfileIx;
         //bool controller;
-        public StartIconEditor(WorldData revertWorld/*int ProfileIx, bool controller, EditorType editor*/)
+        public StartIconEditor(WorldData revertWorld)
             : base()
 
         {
             this.revertWorld = revertWorld;
-            //this.ProfileIx = ProfileIx;
-            //this.controller = controller;
             draw.ClrColor = Color.Black;
             Ref.lobby?.disconnect(null);
 
-            //this.editor = editor;
+            
         }
 
         public override void Time_Update(float time)

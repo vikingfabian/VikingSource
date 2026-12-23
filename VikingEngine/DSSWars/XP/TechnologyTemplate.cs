@@ -126,63 +126,63 @@ namespace VikingEngine.DSSWars.XP
             }
         }
 
-        public static ref ResearchProgress GetResearchProgressRef(ref TechnologyTemplate template, TechnologyTreeType techType)
-        {
-            switch (techType)
-            {
-                case TechnologyTreeType.advancedBuilding:
-                    return ref template.advancedBuilding;
-                case TechnologyTreeType.advancedFarming:
-                    return ref template.advancedFarming;
-                case TechnologyTreeType.advancedCasting:
-                    return ref template.advancedCasting;
-                case TechnologyTreeType.iron:
-                    return ref template.iron;
-                case TechnologyTreeType.steel:
-                    return ref template.steel;
-                case TechnologyTreeType.catapult:
-                    return ref template.catapult;
-                case TechnologyTreeType.blackPowder:
-                    return ref template.blackPowder;
-                case TechnologyTreeType.gunPowder:
-                    return ref template.gunPowder;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(techType), $"Invalid TechnologyTreeType: {techType}");
-            }
-        }
+        //public static ref ResearchProgress GetResearchProgressRef(ref TechnologyTemplate template, TechnologyTreeType techType)
+        //{
+        //    switch (techType)
+        //    {
+        //        case TechnologyTreeType.advancedBuilding:
+        //            return ref template.advancedBuilding;
+        //        case TechnologyTreeType.advancedFarming:
+        //            return ref template.advancedFarming;
+        //        case TechnologyTreeType.advancedCasting:
+        //            return ref template.advancedCasting;
+        //        case TechnologyTreeType.iron:
+        //            return ref template.iron;
+        //        case TechnologyTreeType.steel:
+        //            return ref template.steel;
+        //        case TechnologyTreeType.catapult:
+        //            return ref template.catapult;
+        //        case TechnologyTreeType.blackPowder:
+        //            return ref template.blackPowder;
+        //        case TechnologyTreeType.gunPowder:
+        //            return ref template.gunPowder;
+        //        default:
+        //            throw new ArgumentOutOfRangeException(nameof(techType), $"Invalid TechnologyTreeType: {techType}");
+        //    }
+        //}
 
-        public ResearchProgress progress(TechnologyTreeType techType, out int goal)
-        {
-            switch (techType)
-            {
-                case TechnologyTreeType.advancedBuilding:
-                    goal = XpLib.Unlock.AdvancedBuildingUnlock;
-                    return advancedBuilding;
-                case TechnologyTreeType.advancedFarming:
-                    goal = XpLib.Unlock.AdvancedFarmingUnlock;
-                    return advancedFarming;
-                case TechnologyTreeType.advancedCasting:
-                    goal = XpLib.Unlock.AdvancedCastingUnlock;
-                    return advancedCasting;
-                case TechnologyTreeType.iron:
-                    goal = XpLib.Unlock.IronUnlock;
-                    return iron;
-                case TechnologyTreeType.steel:
-                    goal = XpLib.Unlock.SteelUnlock;
-                    return steel;
-                case TechnologyTreeType.catapult:
-                    goal = XpLib.Unlock.CatapultUnlock;
-                    return catapult;
-                case TechnologyTreeType.blackPowder:
-                    goal = XpLib.Unlock.BlackPowderUnlock;
-                    return blackPowder;
-                case TechnologyTreeType.gunPowder:
-                    goal = XpLib.Unlock.GunPowderUnlock;
-                    return gunPowder;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(techType), $"Invalid TechnologyTreeType: {techType}");
-            }
-        }
+        //public ResearchProgress progress(TechnologyTreeType techType, out int goal)
+        //{
+        //    switch (techType)
+        //    {
+        //        case TechnologyTreeType.advancedBuilding:
+        //            goal = XpLib.Unlock.AdvancedBuildingUnlock;
+        //            return advancedBuilding;
+        //        case TechnologyTreeType.advancedFarming:
+        //            goal = XpLib.Unlock.AdvancedFarmingUnlock;
+        //            return advancedFarming;
+        //        case TechnologyTreeType.advancedCasting:
+        //            goal = XpLib.Unlock.AdvancedCastingUnlock;
+        //            return advancedCasting;
+        //        case TechnologyTreeType.iron:
+        //            goal = XpLib.Unlock.IronUnlock;
+        //            return iron;
+        //        case TechnologyTreeType.steel:
+        //            goal = XpLib.Unlock.SteelUnlock;
+        //            return steel;
+        //        case TechnologyTreeType.catapult:
+        //            goal = XpLib.Unlock.CatapultUnlock;
+        //            return catapult;
+        //        case TechnologyTreeType.blackPowder:
+        //            goal = XpLib.Unlock.BlackPowderUnlock;
+        //            return blackPowder;
+        //        case TechnologyTreeType.gunPowder:
+        //            goal = XpLib.Unlock.GunPowderUnlock;
+        //            return gunPowder;
+        //        default:
+        //            throw new ArgumentOutOfRangeException(nameof(techType), $"Invalid TechnologyTreeType: {techType}");
+        //    }
+        //}
 
         public void writeGameState(System.IO.BinaryWriter w, bool faction)
         {
@@ -353,58 +353,58 @@ namespace VikingEngine.DSSWars.XP
             }
         }
 
-        public static void GainTechSpread(City city, TechnologyTemplate from, int gainSpeed, TechnologyGainReason reason)
-        {
-#if DEBUG
-            if (gainSpeed < 0)
-                throw new Exception();
-#endif
-            tech(TechnologyTreeType.advancedBuilding, ref city.technology.advancedBuilding.points, from.advancedBuilding.points, XpLib.Unlock.AdvancedBuildingUnlock);
-            tech(TechnologyTreeType.advancedFarming, ref city.technology.advancedFarming.points, from.advancedFarming.points, XpLib.Unlock.AdvancedFarmingUnlock);
-            tech(TechnologyTreeType.advancedCasting, ref city.technology.advancedCasting.points, from.advancedCasting.points, XpLib.Unlock.AdvancedCastingUnlock);
-            tech(TechnologyTreeType.iron, ref city.technology.iron.points, from.iron.points, XpLib.Unlock.IronUnlock);
-            if (city.technology.iron.points >= XpLib.Unlock.IronUnlock)
-                tech(TechnologyTreeType.steel, ref city.technology.steel.points, from.steel.points, XpLib.Unlock.SteelUnlock);
-            tech(TechnologyTreeType.catapult, ref city.technology.catapult.points, from.catapult.points, XpLib.Unlock.CatapultUnlock);
-            tech(TechnologyTreeType.blackPowder, ref city.technology.blackPowder.points, from.blackPowder.points, XpLib.Unlock.BlackPowderUnlock);
-            if (city.technology.blackPowder.points >= XpLib.Unlock.BlackPowderUnlock)
-                tech(TechnologyTreeType.gunPowder, ref city.technology.gunPowder.points, from.gunPowder.points, XpLib.Unlock.GunPowderUnlock);
+//        public static void GainTechSpread(City city, TechnologyTemplate from, int gainSpeed, TechnologyGainReason reason)
+//        {
+//#if DEBUG
+//            if (gainSpeed < 0)
+//                throw new Exception();
+//#endif
+//            tech(TechnologyTreeType.advancedBuilding, ref city.technology.advancedBuilding.points, from.advancedBuilding.points, XpLib.Unlock.AdvancedBuildingUnlock);
+//            tech(TechnologyTreeType.advancedFarming, ref city.technology.advancedFarming.points, from.advancedFarming.points, XpLib.Unlock.AdvancedFarmingUnlock);
+//            tech(TechnologyTreeType.advancedCasting, ref city.technology.advancedCasting.points, from.advancedCasting.points, XpLib.Unlock.AdvancedCastingUnlock);
+//            tech(TechnologyTreeType.iron, ref city.technology.iron.points, from.iron.points, XpLib.Unlock.IronUnlock);
+//            if (city.technology.iron.points >= XpLib.Unlock.IronUnlock)
+//                tech(TechnologyTreeType.steel, ref city.technology.steel.points, from.steel.points, XpLib.Unlock.SteelUnlock);
+//            tech(TechnologyTreeType.catapult, ref city.technology.catapult.points, from.catapult.points, XpLib.Unlock.CatapultUnlock);
+//            tech(TechnologyTreeType.blackPowder, ref city.technology.blackPowder.points, from.blackPowder.points, XpLib.Unlock.BlackPowderUnlock);
+//            if (city.technology.blackPowder.points >= XpLib.Unlock.BlackPowderUnlock)
+//                tech(TechnologyTreeType.gunPowder, ref city.technology.gunPowder.points, from.gunPowder.points, XpLib.Unlock.GunPowderUnlock);
 
-            void tech(TechnologyTreeType type, ref int thisTech, int otherTech, int unlock)
-            {
-                if (otherTech >= unlock && thisTech < unlock)
-                {
-                    thisTech = Bound.Max(thisTech + gainSpeed, unlock);
-                    city.onTechnologyGain(type, gainSpeed, reason);
-                }
-            }
-        }
+//            void tech(TechnologyTreeType type, ref int thisTech, int otherTech, int unlock)
+//            {
+//                if (otherTech >= unlock && thisTech < unlock)
+//                {
+//                    thisTech = Bound.Max(thisTech + gainSpeed, unlock);
+//                    city.onTechnologyGain(type, gainSpeed, reason);
+//                }
+//            }
+//        }
 
-        public List<TechnologyTreeType> availableTech()
-        {
-            List <TechnologyTreeType> result = new List <TechnologyTreeType>(8);
+//        public List<TechnologyTreeType> availableTech()
+//        {
+//            List <TechnologyTreeType> result = new List <TechnologyTreeType>(8);
 
-            tech(TechnologyTreeType.advancedBuilding, advancedBuilding.points, XpLib.Unlock.AdvancedBuildingUnlock);
-            tech(TechnologyTreeType.advancedFarming, advancedFarming.points, XpLib.Unlock.AdvancedFarmingUnlock);
-            tech(TechnologyTreeType.advancedCasting, advancedCasting.points, XpLib.Unlock.AdvancedCastingUnlock);
-            tech(TechnologyTreeType.iron, iron.points, XpLib.Unlock.IronUnlock);
-            if (iron.points >= XpLib.Unlock.IronUnlock)
-                tech(TechnologyTreeType.steel, steel.points, XpLib.Unlock.SteelUnlock);
-            tech(TechnologyTreeType.catapult,   catapult.points, XpLib.Unlock.CatapultUnlock);
-            tech(TechnologyTreeType.blackPowder, blackPowder.points, XpLib.Unlock.BlackPowderUnlock);
-            if (blackPowder.points >= XpLib.Unlock.BlackPowderUnlock)
-                tech(TechnologyTreeType.gunPowder, gunPowder.points, XpLib.Unlock.GunPowderUnlock);
+//            tech(TechnologyTreeType.advancedBuilding, advancedBuilding.points, XpLib.Unlock.AdvancedBuildingUnlock);
+//            tech(TechnologyTreeType.advancedFarming, advancedFarming.points, XpLib.Unlock.AdvancedFarmingUnlock);
+//            tech(TechnologyTreeType.advancedCasting, advancedCasting.points, XpLib.Unlock.AdvancedCastingUnlock);
+//            tech(TechnologyTreeType.iron, iron.points, XpLib.Unlock.IronUnlock);
+//            if (iron.points >= XpLib.Unlock.IronUnlock)
+//                tech(TechnologyTreeType.steel, steel.points, XpLib.Unlock.SteelUnlock);
+//            tech(TechnologyTreeType.catapult,   catapult.points, XpLib.Unlock.CatapultUnlock);
+//            tech(TechnologyTreeType.blackPowder, blackPowder.points, XpLib.Unlock.BlackPowderUnlock);
+//            if (blackPowder.points >= XpLib.Unlock.BlackPowderUnlock)
+//                tech(TechnologyTreeType.gunPowder, gunPowder.points, XpLib.Unlock.GunPowderUnlock);
             
-            return result;
+//            return result;
 
-            void tech(TechnologyTreeType type, int thisTech, int unlock)
-            {
-                if (thisTech < unlock)
-                { 
-                    result.Add(type);
-                }
-            }
-        }
+//            void tech(TechnologyTreeType type, int thisTech, int unlock)
+//            {
+//                if (thisTech < unlock)
+//                { 
+//                    result.Add(type);
+//                }
+//            }
+//        }
 
         public void addFactionUnlocked(TechnologyTemplate from, bool toCity, bool includeProgress)
         {
@@ -487,45 +487,45 @@ namespace VikingEngine.DSSWars.XP
             }
         }
 
-        public TechnologyTreeType ExperienceToTechField(WorkExperienceType experienceType)
-        {
-            switch (experienceType)
-            {
-                case WorkExperienceType.HouseBuilding:
-                case WorkExperienceType.StoneCutter:
-                    return TechnologyTreeType.advancedBuilding;
+        //public TechnologyTreeType ExperienceToTechField(WorkExperienceType experienceType)
+        //{
+        //    switch (experienceType)
+        //    {
+        //        case WorkExperienceType.HouseBuilding:
+        //        case WorkExperienceType.StoneCutter:
+        //            return TechnologyTreeType.advancedBuilding;
 
-                case WorkExperienceType.Farm:
-                case WorkExperienceType.AnimalCare:
-                    return TechnologyTreeType.advancedFarming;
+        //        case WorkExperienceType.Farm:
+        //        case WorkExperienceType.AnimalCare:
+        //            return TechnologyTreeType.advancedFarming;
 
-                case WorkExperienceType.Mining:
-                case WorkExperienceType.Smelting:
-                case WorkExperienceType.CastMetal:
-                    return TechnologyTreeType.advancedCasting;
+        //        case WorkExperienceType.Mining:
+        //        case WorkExperienceType.Smelting:
+        //        case WorkExperienceType.CastMetal:
+        //            return TechnologyTreeType.advancedCasting;
                
-                case WorkExperienceType.CraftMetal:
-                //case WorkExperienceType.CraftWeapon:
-                case WorkExperienceType.CraftArmor:
-                    return (iron.points < XpLib.Unlock.IronUnlock)
-                        ? TechnologyTreeType.iron
-                        : TechnologyTreeType.steel;
+        //        case WorkExperienceType.CraftMetal:
+        //        //case WorkExperienceType.CraftWeapon:
+        //        case WorkExperienceType.CraftArmor:
+        //            return (iron.points < XpLib.Unlock.IronUnlock)
+        //                ? TechnologyTreeType.iron
+        //                : TechnologyTreeType.steel;
 
-                case WorkExperienceType.WoodWork:
-                case WorkExperienceType.Fletcher:
-                    return TechnologyTreeType.catapult;
+        //        case WorkExperienceType.WoodWork:
+        //        case WorkExperienceType.Fletcher:
+        //            return TechnologyTreeType.catapult;
 
-                case WorkExperienceType.CraftFuel:
-                case WorkExperienceType.Chemistry:
-                    return (blackPowder.points < XpLib.Unlock.BlackPowderUnlock)
-                        ? TechnologyTreeType.blackPowder
-                        : TechnologyTreeType.gunPowder;
+        //        case WorkExperienceType.CraftFuel:
+        //        case WorkExperienceType.Chemistry:
+        //            return (blackPowder.points < XpLib.Unlock.BlackPowderUnlock)
+        //                ? TechnologyTreeType.blackPowder
+        //                : TechnologyTreeType.gunPowder;
 
-                default:
-                    return TechnologyTreeType.NUM_NONE;
-                    //throw new ArgumentOutOfRangeException(nameof(experienceType), $"Unhandled experience type: {experienceType}");
-            }
-        }
+        //        default:
+        //            return TechnologyTreeType.NUM_NONE;
+        //            //throw new ArgumentOutOfRangeException(nameof(experienceType), $"Unhandled experience type: {experienceType}");
+        //    }
+        //}
 
 
         public static int PercentProgress(int value)

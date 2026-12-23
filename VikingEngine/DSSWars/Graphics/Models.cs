@@ -218,6 +218,7 @@ namespace VikingEngine.DSSWars
             loadVoxelModel(VoxelModelName.war_town_factory, false);
             loadVoxelModel(VoxelModelName.war_workerhut, false);
             loadVoxelModel(VoxelModelName.city_mine, false);
+            loadVoxelModel(VoxelModelName.interest_treasure, false);
             loadVoxelModel(VoxelModelName.city_workstation, false);
             loadVoxelModel(VoxelModelName.city_meatstation, false);
             loadVoxelModel(VoxelModelName.city_storage, false);
@@ -231,6 +232,7 @@ namespace VikingEngine.DSSWars
             loadVoxelModel(VoxelModelName.city_stonetower, false);
 
             loadVoxelModel(VoxelModelName.city_stonehall, false);
+            loadVoxelModel(VoxelModelName.city_expansionhall, false);
             loadVoxelModel(VoxelModelName.city_tenthut, false);
             loadVoxelModel(VoxelModelName.city_workerhut, false);
             loadVoxelModel(VoxelModelName.city_workerhut_long, false);
@@ -247,6 +249,7 @@ namespace VikingEngine.DSSWars
             loadVoxelModel(VoxelModelName.city_postal, false);
             //loadVoxelModel(VoxelModelName.city_recruitment, false);
             loadVoxelModel(VoxelModelName.city_barracks, false);
+            loadVoxelModel(VoxelModelName.city_quarters, false);
             loadVoxelModel(VoxelModelName.city_carpenter, false);
             loadVoxelModel(VoxelModelName.city_nobelhouse, false);
             loadVoxelModel(VoxelModelName.city_logistic, false);
@@ -305,8 +308,6 @@ namespace VikingEngine.DSSWars
             loadVoxelModel(VoxelModelName.drafthorse_red, false);
             loadVoxelModel(VoxelModelName.warhorse_brown, false);
             
-
-
             loadVoxelModel(VoxelModelName.wagon_light, false);
             loadVoxelModel(VoxelModelName.wagon_light4, false);
             loadVoxelModel(VoxelModelName.wagon_coach, false);
@@ -476,7 +477,7 @@ namespace VikingEngine.DSSWars
                 instance.scale = VectorExt.V3(instance.SizeToScale * scale);
             }
 
-            Ref.draw.drawBatch.Add(instance.master.modelIndex, instance);               
+            Ref.draw.drawBatch?.Add(instance.master.modelIndex, instance);               
             
             return instance;        
         }
@@ -512,7 +513,7 @@ namespace VikingEngine.DSSWars
                 {                    
                     if (!detailLayer)
                     {
-                        int lay = detailLayer ? DrawGame.UnitDetailLayer : DrawGame.MidLayer;
+                        int lay = detailLayer ? DrawGame.NearLayer : DrawGame.MidLayer;
 
                         if (async)
                         {

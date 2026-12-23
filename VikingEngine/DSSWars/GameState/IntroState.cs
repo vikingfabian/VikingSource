@@ -8,6 +8,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.BlackBolts.Scene;
+using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.Resource;
+using VikingEngine.Core.DSSWars.Work;
+using VikingEngine.Core.DSSWars.XP.TechTree;
+using VikingEngine.Core.Wand.Scene;
 using VikingEngine.DataStream;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Conscript;
@@ -71,7 +76,6 @@ namespace VikingEngine.DSSWars
             Engine.LoadContent.LoadTexture(LoadedTexture.SpriteSheet, Engine.LoadContent.TexturePath + "Lf3Tiles2");
             bSpriteSheetTexture = true;
 
-
 #if !BLACK
             part++;
             Engine.LoadContent.LoadTexture(LoadedTexture.waterEdge, DssLib.ContentDir + "wave_mask1");
@@ -110,19 +114,22 @@ namespace VikingEngine.DSSWars
             part++;
 
             VikingEngine.HUD.Gui.LoadContent();
+#if !ANDROID
             part++;
             DataStream.FilePath.CreateStorageFolder(DesignerStorage.VoxelModelFolder);
             part++;
             DataStream.FilePath.CreateStorageFolder(DesignerStorage.VoxelProjectFolder);
             part++;
             UserGeneratedContent.UGClib.GameContentInit();
-            part++;
-#if BLACK
-            BlackMainScene.bgTex = Ref.main.Content.Load<Texture2D>(Core.BlackBolts.Data.MapStorage.ContentFolder + FilePath.Dir +
-                "black bolt_bg");
-#else
-            bgTex = MainMenuState.LoadBg();
 #endif
+
+            part++;
+//#if BLACK
+//            BlackMainScene.bgTex = Ref.main.Content.Load<Texture2D>(Core.BlackBolts.Data.MapStorage.ContentFolder + FilePath.Dir +
+//                "black bolt_bg");
+//#else
+            bgTex = MainMenuState.LoadBg();
+//#endif
             part++;
         }
 
@@ -134,18 +141,20 @@ namespace VikingEngine.DSSWars
             FlagDesign.Init();
             dataProcessPart++;
             Block.Init();
-#if !BLACK
+
+            
+            //#if !BLACK
             dataProcessPart++;
             FlagAndColor.Init();
             dataProcessPart++;
 
             ItemPropertyColl.Init();
+            MinePropertiesLib.Init();
             dataProcessPart++;
             WorkLib.Init();
+            
             dataProcessPart++;
-            BuildLib.Init();
-            dataProcessPart++;
-#endif
+//#endif
             GroundPropertiesLib.Init(); 
             dataProcessPart++;
 
@@ -194,15 +203,25 @@ namespace VikingEngine.DSSWars
 
         override protected void asyncStorageLoading(ref int part)
         {  
-            DssRef.storage = new Data.GameStorage();
+
+            new Data.GameStorage(true);
+
+#if !ANDROID
             DssRef.storage.Load();
             part++;
             DssRef.storage.meta.CreateImportFolders();
+#endif
             part++;
             new Presentation.Translation().setupLanguage(true);
             part++;
             CasualBuild.Init();
             part++;
+        }
+
+        public static void OnLanguageSelect()
+        {
+            WorkPropertyColl.Init();
+            InitBuildOptions.Init();
         }
 
         protected override bool tasksComplete()
@@ -223,10 +242,9 @@ namespace VikingEngine.DSSWars
 #if !BLACK
             DssRef.models.rawModels_temporary = null;
             Ref.main.criticalContentIsLoaded = true;
-            new Achievements();
-            //new GameStats();
+            new Core.DSSWars.Data.GameClient.Achievements();
+            
             DssRef.stats.startUp.addOne();
-
 
             if (Ref.gamesett.language == LanguageType.NONE)
             {
@@ -271,8 +289,8 @@ namespace VikingEngine.DSSWars
                 }
                 else
                 {
-#if BLACK
-                    new Core.BlackBolts.Scene.BlackIntroScene();
+#if WAND
+                    new WandIntroScene();
 #else
                     new MainMenuState(bgTex);
 #endif

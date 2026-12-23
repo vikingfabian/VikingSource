@@ -13,12 +13,15 @@ namespace VikingEngine.DSSWars.Map.MapLib
         Destroyed,
 
         Foil,
-        Mine,
-        Resourses,
+        Farm,
+        AnimalPen,
+        Mine,        
         Building,
         Decor,
         Wall,
         Road,
+
+        Resourses,
         NUM
     }
 
@@ -32,9 +35,20 @@ namespace VikingEngine.DSSWars.Map.MapLib
         Bush,
         Herbs,
         TallGrass,
-        Stones,
-        StoneBlock,
+        SmallStones,
+        LargeStones,
 
+        
+        //TreeAppleSprout,
+        //TreeBananaSprout,
+
+        
+       
+        NUM_NONE
+    }
+
+    enum TerrainSubFarmType : byte
+    {
         WheatFarm,
         WheatFarmUpgraded,
         LinenFarm,
@@ -43,17 +57,9 @@ namespace VikingEngine.DSSWars.Map.MapLib
         HempFarmUpgraded,
         RapeSeedFarm,
         RapeSeedFarmUpgraded,
-
-        
         TreeApple,
         TreeBanana,
-        //TreeAppleSprout,
-        //TreeBananaSprout,
 
-        BogIron,
-        ClayPit,
-        SaltPit,
-       
         NUM_NONE
     }
 
@@ -65,91 +71,19 @@ namespace VikingEngine.DSSWars.Map.MapLib
         Wood,
         Rubble,
         Storage,
+        TreasureRuins,
+        TreasureChest,
+        TreasureScrolls,
+
         NUM_NONE
     }
-
-    enum TerrainBuildingType : byte
-    {   
-        CityHall_Village,
-        CityHall_Town,
-        CityHall_Capital,
-
-        WorkerHut,
-        WorkerHutLarge,
-
-        ServiceMenHouse_small,
-        ServiceMenHouse_Large,
-
-        GuardHouse_Small,
-        GuardHouse_Large,
-
-        Brewery,
-        Work_Cook,
-        Work_Bench,
-        Work_CoalPit,
-        Work_Smith,
-        PigPen,
+    enum TerrainSubAnimalPenType : byte
+    {
+        FowlPen,
         HenPen,
-        Tavern,
+        BoarPen,
+        PigPen,
         
-        Postal,
-        PostalLevel2,
-        PostalLevel3,
-
-        Recruitment,
-        RecruitmentLevel2,
-        RecruitmentLevel3,
-
-        GoldDeliveryLevel1,
-        GoldDeliveryLevel2,
-        GoldDeliveryLevel3,
-
-        SoldierBarracks,
-        ArcherBarracks,
-        WarmachineBarracks,
-        GunBarracks,
-        CannonBarracks,
-        //KnightsBarracks,
-
-        Carpenter,
-        Nobelhouse,
-        Storehouse,
-        Bank,
-        CoinMinter,
-
-        Logistics,
-        Smelter,
-        WoodCutter,
-        StoneCutter,
-        Embassy,
-        WaterResovoir,
-        
-        Foundry,
-        Armory,
-        Chemist,
-        Gunmaker,
-        School,
-        ResearchCenter,
-        BookPress,
-        ImmigrationTent,
-
-        WorkerTent,
-        CityHall_Unclaimed,
-        CityHall_Tent,
-        ManorLord,
-
-        //NEW
-        GreatHall,
-        Pottery,
-        DryingPan,
-        Butcher,
-        Smoker,
-        Dryer,
-        ShieldMaker,
-
-        MaterialStorage, FoodStorage, WeaponStorage, ArmorStorage, AnimalStorage,
-        Cesspit,
-
         OxenPen,
         KineOxenPen,
 
@@ -173,11 +107,7 @@ namespace VikingEngine.DSSWars.Map.MapLib
         ElephantCage,
         WarElephantCage,
         OliphantCage,
-
-        TrappersHut,
-
-        FowlPen,
-        BoarPen,
+                
 
         FowlHabitat,
         BoarHabitat,
@@ -190,9 +120,115 @@ namespace VikingEngine.DSSWars.Map.MapLib
 
         NUM_NONE
     }
+    enum TerrainBuildingType : byte
+    {   
+        CityHall_Village,
+        CityHall_Town,
+        CityHall_Capital,
+
+        /// <summary>
+        /// Lords seat
+        /// </summary>
+        ExpansionHall_Lvl1,
+        ExpansionHall_Lvl2,
+        ExpansionHall_Lvl3,
+
+
+        WorkerHut,
+        WorkerHutLarge,
+
+        ServiceMenHouse_Small,
+        ServiceMenHouse_Large,
+
+        SoldiersQuarter_Small,
+        SoldiersQuarter_Large,
+
+
+        GuardHouse_Small,
+        GuardHouse_Large,
+
+        Stakes,
+        Brewery,
+        Work_Cook,
+        Work_Bench,
+        Work_CoalPit,
+        Work_Smith,
+        Work_Whitesmith,
+        Tavern,
+        
+        LocalTransport,
+        //PostalLevel2,
+        //PostalLevel3,
+
+        MerchantTransport,
+        //RecruitmentLevel2,
+        //RecruitmentLevel3,
+
+        ArmedTransport,
+        //GoldDeliveryLevel2,
+        //GoldDeliveryLevel3,
+
+        SoldierBarracks,
+        ArcherBarracks,
+        WarmachineBarracks,
+        GunBarracks,
+        CannonBarracks,
+        AnimalTrainer,
+        //KnightsBarracks,
+
+        Carpenter,
+        Nobelhouse,
+        Storehouse,
+        Bank,
+        CoinMinter,
+
+        Logistics,
+
+        Economics,
+
+        TingsHouse,
+        Smelter,
+        WoodCutter,
+        StoneCutter,
+        Embassy,
+        
+        WaterResovoir,
+
+        Foundry,
+        Armory,
+        Chemist,
+        Gunmaker,
+        School,
+        ResearchCenter,
+        ScriberDesk,
+        BookPress,
+        ImmigrationTent,
+
+        WorkerTent,
+        CityHall_Unclaimed,
+        CityHall_Tent,
+        ManorLord,
+
+        
+        GreatHall,
+        Pottery,
+        DryingPan,
+        Butcher,
+        Smoker,
+        Dryer,
+        ShieldMaker,
+
+        MaterialStorage, FoodStorage, WeaponStorage, ArmorStorage, AnimalStorage,
+        Cesspit,
+
+        TrappersHut,
+
+        NUM_NONE
+    }
 
     enum TerrainWallType : byte
     {
+        
         DirtWall,
         DirtTower,
         WoodWall,
@@ -203,22 +239,19 @@ namespace VikingEngine.DSSWars.Map.MapLib
         StoneWallBlueRoof,
         StoneWallWoodHouse,
         StoneGate,
-        StoneHouse,
+        
         Palisade,
         NUM_NONE
     }
 
     enum TerrainDecorType : byte
     {
-        Square,
-        CobbleStones,
 
-        Pavement,
-        PavementFlower,
+        // CobbleStones,
+        StoneHouse,
+
         Statue_ThePlayer,
-        PavementLamp,
-        PavemenFountain,
-        PavementRectFlower,
+       
         GardenFourBushes,
         GardenLongTree,
         GardenWalledBush,
@@ -251,12 +284,37 @@ namespace VikingEngine.DSSWars.Map.MapLib
     enum TerrainRoadType : byte
     {
         DirtRoad,
+        GravelRoad,
+        CobblestoneRoad,
+        PavedRoad,
+
+        PavementStreet,
+        PavementFlower,
+        PavementLamp,
+        PavemenFountain,
+        PavementRectFlower,
+
+        Square,
         NUM_NONE
     }
 
     enum TerrainMineType : byte
     {
+        PointOfInterest,
+        Explored1,
+        Explored2,
+        ExploredFully,
+        //ClosedMine,
+
+        WaterNaturalSpring,
+        WaterWell,
+
+        //All above are needDigSite = false, and hasExtractLimit = false
+        BogIron,
+        ClayPit,
         Salt,
+        //Salt,
+        Sulfur,
         Coal,
         StoneBlock,
         IronOre,
@@ -266,7 +324,10 @@ namespace VikingEngine.DSSWars.Map.MapLib
         GoldOre,
         LeadOre,
         Mithril,
-        Sulfur,
+
+        NUM_NONE,
+
+        DigSiteLvl1,
     }
 
     //enum TerrainSeaType : byte

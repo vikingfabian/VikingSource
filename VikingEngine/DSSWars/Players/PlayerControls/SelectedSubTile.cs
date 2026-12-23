@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Metadata;
 using System.Text;
+using VikingEngine.Core.BlackBolts.Player;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.GameObject;
+using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.Graphics;
@@ -59,7 +61,7 @@ namespace VikingEngine.DSSWars.Players
                 TextureEffectType.Flat, SpriteName.WhiteArea, Color.White, false);
 
             model.setVisibleCamera(player.playerData.localPlayerIndex);
-            model.AddToRender(DrawGame.UnitDetailLayer);
+            model.AddToRender(DrawGame.NearLayer);
             model.Visible = false;
 
             return model;
@@ -76,7 +78,7 @@ namespace VikingEngine.DSSWars.Players
                     this.subTilePos = subTilePos;
                     isNew = true;
                     tileOfInterest = false;
-                    if (DssRef.world.tileGrid.TryGet(WP.MaptileToSumTile(subTilePos), out var tile))
+                    if (DssRef.world.sumtileGrid.TryGet(WP.MaptileToSumTile(subTilePos), out var tile))
                     {
                         city = tile.pcity.City();
                     }
@@ -112,21 +114,21 @@ namespace VikingEngine.DSSWars.Players
                                             case TerrainBuildingType.CityHall_Capital:
                                                 selectTileResult = SelectTileResult.CityHall;
                                                 break;
-                                            case TerrainBuildingType.Postal:
-                                            case TerrainBuildingType.PostalLevel2:
-                                            case TerrainBuildingType.PostalLevel3:
-                                                selectTileResult = SelectTileResult.Postal;
-                                                break;
-                                            case TerrainBuildingType.Recruitment:
-                                            case TerrainBuildingType.RecruitmentLevel2:
-                                            case TerrainBuildingType.RecruitmentLevel3:
-                                                selectTileResult = SelectTileResult.Recruitment;
-                                                break;
-                                            case TerrainBuildingType.GoldDeliveryLevel1:
-                                            case TerrainBuildingType.GoldDeliveryLevel2:
-                                            case TerrainBuildingType.GoldDeliveryLevel3:
-                                                selectTileResult = SelectTileResult.GoldDeliver;
-                                                break;
+                                            //case TerrainBuildingType.LocalTransport:
+                                            ////case TerrainBuildingType.PostalLevel2:
+                                            ////case TerrainBuildingType.PostalLevel3:
+                                            //    selectTileResult = SelectTileResult.Postal;
+                                            //    break;
+                                            //case TerrainBuildingType.MerchantTransport:
+                                            ////case TerrainBuildingType.RecruitmentLevel2:
+                                            ////case TerrainBuildingType.RecruitmentLevel3:
+                                            //    selectTileResult = SelectTileResult.Recruitment;
+                                            //    break;
+                                            //case TerrainBuildingType.ArmedTransport:
+                                            //case TerrainBuildingType.GoldDeliveryLevel2:
+                                            //case TerrainBuildingType.GoldDeliveryLevel3:
+                                            //    selectTileResult = SelectTileResult.GoldDeliver;
+                                            //    break;
 
                                             case TerrainBuildingType.SoldierBarracks:
                                             case TerrainBuildingType.ArcherBarracks:
@@ -137,15 +139,15 @@ namespace VikingEngine.DSSWars.Players
                                                 selectTileResult = SelectTileResult.Conscript;
                                                 break;
 
-                                            case TerrainBuildingType.School:
-                                                selectTileResult = SelectTileResult.School;
-                                                break;
-                                            case TerrainBuildingType.ResearchCenter:
-                                                selectTileResult = SelectTileResult.ResearchCenter;
-                                                break;
-                                            case TerrainBuildingType.BookPress:
-                                                selectTileResult = SelectTileResult.BookPress;
-                                                break;
+                                            //case TerrainBuildingType.School:
+                                            //    selectTileResult = SelectTileResult.School;
+                                            //    break;
+                                            //case TerrainBuildingType.ResearchCenter:
+                                            //    selectTileResult = SelectTileResult.ResearchCenter;
+                                            //    break;
+                                            //case TerrainBuildingType.BookPress:
+                                            //    selectTileResult = SelectTileResult.BookPress;
+                                            //    break;
 
                                             case TerrainBuildingType.Cesspit:
                                                 selectTileResult = SelectTileResult.CessPit;
@@ -154,6 +156,10 @@ namespace VikingEngine.DSSWars.Players
                                         break;
 
                                     case TerrainMainType.Mine:
+                                        tileOfInterest = true;
+                                        break;
+
+                                    case TerrainMainType.Resourses:
                                         tileOfInterest = true;
                                         break;
 
@@ -199,71 +205,127 @@ namespace VikingEngine.DSSWars.Players
             }
         }
 
-        public MayBuildResult mayBuild(LocalPlayer player, out bool upgrade)
+        public static MayBuildResult mayTerraform(IntVector2 subTilePos, LocalPlayer player, GroundType toGround, out City city)
+        {
+            city = null;
+
+            if (DssRef.state.GodPowers())
+            {
+                return MayBuildResult.Yes;
+            }
+            if (DssRef.world.subTileGrid.TryGet(subTilePos, out var subTile))
+            {
+                if (subTile.groundType != toGround && GroundPropertiesLib.Get(subTile.groundType).canTerraform)
+                {
+                    city = DssRef.world.sumtileGrid.Get(WP.MaptileToSumTile(subTilePos)).pcity.City();
+                    if (city.pfaction == player.pfaction)
+                    {
+
+                        return MayBuildResult.Yes;
+                    }
+                    else
+                    {
+                        return MayBuildResult.No_OutsideRegion;
+                    }
+                }
+            }
+
+            return MayBuildResult.No_BadGround;
+        }
+
+        public MayBuildResult mayBuild(LocalPlayer player, out GroundType? mustTerraform, out bool upgrade)
         {
             if (DssRef.state.GodPowers())
             {
                 upgrade = false;
+                mustTerraform = null;
                 return MayBuildResult.Yes;
             }
-            return MayBuild(subTilePos, player, out upgrade, out _);
+            return MayBuild(subTilePos, player, out mustTerraform, out upgrade, out _);
         }
 
-        public static MayBuildResult MayBuild(IntVector2 subTilePos, LocalPlayer player, out bool upgrade, out City city)
+        public static MayBuildResult MayBuild(IntVector2 subTilePos, LocalPlayer player, out GroundType? mustTerraform, out bool upgrade, out City city)
         {
             if (DssRef.world.subTileGrid.TryGet(subTilePos, out var subTile))
             { 
-                if (DssRef.world.tileGrid.TryGet(WP.MaptileToSumTile(subTilePos), out var tile))
+                if (DssRef.world.sumtileGrid.TryGet(WP.MaptileToSumTile(subTilePos), out var tile))
                 {
                     //if (tile.MayBuild())
                     {
-                        city = tile.pcity.City();
+                        
 
-                        return MayBuild(city, subTile, player, out upgrade);
+                        var result = MayBuild(tile.pcity, subTile, subTilePos, player, out mustTerraform, out upgrade);
+                        if (tile.pcity.HasValue())
+                        {
+                            city = tile.pcity.City();
+                        }
+                        else
+                        {
+                            city = player.gameControls.map.selection.obj.GetCity();
+                        }
+                        return result;
                     }
                 }
             }
 
             city = null;
             upgrade = false;
+            mustTerraform = null;
             return MayBuildResult.ERR;
         }
 
-        public static MayBuildResult MayBuild(City city, MapTile1_1 subTile, LocalPlayer player, out bool upgrade)
+        public static MayBuildResult MayBuild(PCity tilePCity, MapTile1_1 subTile, IntVector2 subTilePos, LocalPlayer player, out GroundType? mustTerraform, out bool upgrade)
         {
+            mustTerraform = null;
             upgrade = false;
-            if (city != null)
+
+            MayBuildResult regionResult = BuildLib.Get(player.gameControls.build.placeBuildingType).mayBuild_regionCheck(tilePCity, subTilePos, player.pfaction, player.gameControls.map.selection.obj.GetCity());
+
+            //if (tilecity != null)
+            //{
+            //    if (tilecity.pfaction.GetPlayer() == player || DssRef.state.GodPowers())
+            //    {
+            switch (regionResult)
             {
-                if (city.pfaction.GetPlayer() == player || DssRef.state.GodPowers())
-                {
-                    if (subTile.MayBuild(player.gameControls.build.placeBuildingType, out upgrade))
-                    {
-                        if (player.gameControls.map.selection.obj == city)
-                        {
-                            return MayBuildResult.Yes;
-                        }
-                        else
-                        {
-                            List<BuildAndExpandType> available = new List<BuildAndExpandType>((int)BuildAndExpandType.NUM_NONE);
-                            BuildLib.AvailableBuildTypes(available, city, false);
-                            if (!available.Contains(player.gameControls.build.placeBuildingType))
-                            {
-                                return MayBuildResult.Yes_ChangeCity;
-                            }
-                            else
-                            {
-                                return MayBuildResult.No_OutsideRegion;
-                            }
-                        }
-                    }
-                    else
-                    { 
-                        return MayBuildResult.No_Occupied;
-                    }
-                }
+                default:
+                    return regionResult;
+
+                case MayBuildResult.Yes:
+                case MayBuildResult.Yes_ChangeCity:
+                    MayBuildResult tileMayBuild = subTile.MayBuild(player.gameControls.build.placeBuildingType, false, out mustTerraform, out upgrade);
+                    return tileMayBuild;
+
             }
 
-            return MayBuildResult.No_OutsideRegion;
+                    //if (tileMayBuild == MayBuildResult.Yes)
+                    //{
+                    //    if (player.gameControls.map.selection.obj == tilecity)
+                    //    {
+                    //        return MayBuildResult.Yes;
+                    //    }
+                    //    else
+                    //    {
+                    //        List<BuildAndExpandType> available = new List<BuildAndExpandType>((int)BuildAndExpandType.NUM_NONE);
+                    //        AvailableBuildTypes.Available(available, tilecity, false);
+
+                    //        if (!available.Contains(player.gameControls.build.placeBuildingType))
+                    //        {
+                    //            return MayBuildResult.Yes_ChangeCity;
+                    //        }
+                    //        else
+                    //        {
+                    //            return MayBuildResult.No_OutsideRegion;
+                    //        }
+                    //    }
+                    //}
+                    //else
+                    //{ 
+                    //    return tileMayBuild;
+                    //}
+            //    }
+            //}
+
+            //return MayBuildResult.No_OutsideRegion;
         }
 
         //public MayBuildResult MayBuild(LocalPlayer player, out bool upgrade)
@@ -300,7 +362,7 @@ namespace VikingEngine.DSSWars.Players
             if (DssRef.world.subTileGrid.TryGet(subTilePos, out var subTile))
             {
                 IntVector2 tilePos = WP.MaptileToSumTile(subTilePos);
-                if (DssRef.world.tileGrid.TryGet(tilePos, out var tile) && tile.pcity.HasValue())
+                if (DssRef.world.sumtileGrid.TryGet(tilePos, out var tile) && tile.pcity.HasValue())
                 {
                     city = tile.pcity.City();
                     
@@ -367,14 +429,15 @@ namespace VikingEngine.DSSWars.Players
         Recruitment,
         GoldDeliver,
         Conscript,
-        School,
-        ResearchCenter,
-        BookPress,
+        //School,
+        //ResearchCenter,
+        //BookPress,
         Wall,
         CessPit,
         //Resources,
-        
+
         Build,
+        Terraform,
         ClearTerrain,
         Demolish,
 
@@ -390,7 +453,10 @@ namespace VikingEngine.DSSWars.Players
         YesUpgrade,
         Yes_ChangeCity,
         No_OutsideRegion,
+        No_InsideRegion,
         No_Occupied,
+        No_RequirementFailed,
+        No_BadGround,
 
     }
 }

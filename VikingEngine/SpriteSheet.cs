@@ -44,6 +44,8 @@ namespace VikingEngine
 
         const int WarsCheckSize = 20;
 
+        const int OneAndHalfTile = 48;
+
         public SpriteSheet()
         {
             addTexture(SpriteName.WaterEdgeMask_coast, 32, 32, LoadedTexture.waterEdge);
@@ -502,6 +504,7 @@ namespace VikingEngine
             add(SpriteName.DeckTouchR, 2, 2);
             add(SpriteName.ButtonRZ, 2, 2);
             add(SpriteName.ButtonLZ, 2, 2);
+
             currentIndex = numTilesWidth * 19;
             {
                 add(SpriteName.EditorToolOptionAdd);
@@ -2074,55 +2077,69 @@ namespace VikingEngine
             {
                 currentIndex = numTilesWidth * 83;
                 {
+
                     //add(SpriteName.rtsAIFlaySymbol);
-                    currentIndex += 26;
+                    //currentIndex += 26;
                     //add(SpriteName.rtsBBTree);
                     //add(SpriteName.rtsBBStone);
-                    add(SpriteName.rtsBattleHistory,2,2);
-                    add(SpriteName.rtsAllianceIcon, 2, 2);
-                    add(SpriteName.rtsRelationNeurtal, 2, 2);
+                    //add(SpriteName.rtsBattleHistory,2,2);
+                    //add(SpriteName.rtsAllianceIcon, 2, 2);
+                    //add(SpriteName.rtsRelationNeurtal, 2, 2);
                     add(SpriteName.rtsIncome, 2, 2);
                     add(SpriteName.rtsUpkeep, 2, 2);
                     add(SpriteName.rtsMoney, 2, 2);
                     add(SpriteName.rtsHonor, 2, 2);
-                    add(SpriteName.rtsAPbar, currentIndex, 4, 1);
+                    //add(SpriteName.rtsAPbar, currentIndex, 4, 1);
                     add(SpriteName.rtsIncomeSum, 2, 2);
 
-                    add(SpriteName.rtsCityLink);
-                    add(SpriteName.rtsArmyLink);
-                    add(SpriteName.rtsWarningPopBG);
-                    add(SpriteName.rtsWarningPopBgArrow);
-                    add(SpriteName.rtsWarningPopReady);
-                    add(SpriteName.rtsWarningPopExpression);
-                    add(SpriteName.rtsHomeIcon);
-                    add(SpriteName.rtsShipRemove);
-                    add(SpriteName.rtsShipBuild);
-                    add(SpriteName.rtsShip);
-                    add(SpriteName.rtsRelationAllied);
-                    add(SpriteName.rtsRelationAtWar);
-                    add(SpriteName.rtsRelationNemesis);
+                    //add(SpriteName.rtsCityLink);
+                    //add(SpriteName.rtsArmyLink);
+                    //add(SpriteName.rtsWarningPopBG);
+                    //add(SpriteName.rtsWarningPopBgArrow);
+                    //add(SpriteName.rtsWarningPopReady);
+                    //add(SpriteName.rtsWarningPopExpression);
+                    //add(SpriteName.rtsHomeIcon);
+                    //add(SpriteName.rtsShipRemove);
+                    //add(SpriteName.rtsShipBuild);
+                    //add(SpriteName.rtsShip);
+                    //add(SpriteName.rtsRelationAllied);
+                    //add(SpriteName.rtsRelationAtWar);
+                    //add(SpriteName.rtsRelationNemesis);
 
-                    add(SpriteName.rtsLoading0of8);
-                    add(SpriteName.rtsLoading1of8);
-                    add(SpriteName.rtsLoading2of8);
-                    add(SpriteName.rtsLoading3of8);
-                    add(SpriteName.rtsLoading4of8);
-                    add(SpriteName.rtsLoading5of8);
-                    add(SpriteName.rtsLoading6of8);
-                    add(SpriteName.rtsLoading7of8);
-                    add(SpriteName.rtsLoading8of8);
+                    //add(SpriteName.rtsLoading0of8);
+                    //add(SpriteName.rtsLoading1of8);
+                    //add(SpriteName.rtsLoading2of8);
+                    //add(SpriteName.rtsLoading3of8);
+                    //add(SpriteName.rtsLoading4of8);
+                    //add(SpriteName.rtsLoading5of8);
+                    //add(SpriteName.rtsLoading6of8);
+                    //add(SpriteName.rtsLoading7of8);
+                    //add(SpriteName.rtsLoading8of8);
 
-                    add(SpriteName.rtsFactionFlagIcon);
+                    //add(SpriteName.rtsFactionFlagIcon);
 
-                    add(SpriteName.rtsApDotFull);
-                    add(SpriteName.rtsApDotHalf);
-                    add(SpriteName.rtsApDotEmpty);
-                    add(SpriteName.rtsDisbandArmy);
-                    add(SpriteName.rtsAnalyzeBattle);
+                    //add(SpriteName.rtsApDotFull);
+                    //add(SpriteName.rtsApDotHalf);
+                    //add(SpriteName.rtsApDotEmpty);
+                    //add(SpriteName.rtsDisbandArmy);
+                    add(SpriteName.rtsAnalyzeBattle, 2, 2);
 
-                    add(SpriteName.rtsBattleXpMeter, currentIndex, 4, 2);
-                    add(SpriteName.rtsFatigueMeter, currentIndex, 4, 2);
-                    add(SpriteName.rtsBattleIcon);
+                    //add(SpriteName.rtsBattleXpMeter, currentIndex, 4, 2);
+                    //add(SpriteName.rtsFatigueMeter, currentIndex, 4, 2);
+                    add(SpriteName.rtsBattleIcon, 2, 2);
+
+
+                    add(SpriteName.WarsBuild_ScribersDesk, 2, 2);
+                    add(SpriteName.WarsBuild_ExpansionHall1, 2, 2);
+                    add(SpriteName.WarsBuild_ExpansionHall2, 2, 2);
+                    add(SpriteName.WarsBuild_ExpansionHall3, 2, 2);
+                    add(SpriteName.WarsBuild_SoldierQuartersLarge, 2, 2);
+                    add(SpriteName.WarsBuild_SoldierQuarters, 2, 2);
+                    
+                    add(SpriteName.WarsBuild_Economics, 2, 2);
+                    add(SpriteName.WarsBuild_TingsHouse, 2, 2);
+                    add(SpriteName.WarsBuild_WhiteSmith, 2, 2);
+                    add(SpriteName.WarsBuild_WaterWell, 2, 2);
                 }
 
 
@@ -2229,8 +2246,7 @@ namespace VikingEngine
                 addWithSizeDef(SpriteName.WarsTechOptionNo, currentIndex, WarsCheckSize, WarsCheckSize);
                 add(SpriteName.WarsTechChildArrow);
                 add(SpriteName.WarsTechNextArrow);
-       
-               
+
                 add(SpriteName.DssMapTextureSand);
                 add(SpriteName.DssMapTextureHardPan);
                 add(SpriteName.DssMapTextureFertile);
@@ -2248,13 +2264,22 @@ namespace VikingEngine
                 add(SpriteName.DssMapTextureGrassFoil2);
                 add(SpriteName.DssMapTextureGrassFoil3);
 
-                add(SpriteName.DssMapTextureRubble);
-                add(SpriteName.DssMapTextureRootmat);
+                add(SpriteName.DssMapTextureRubble1);
+                add(SpriteName.DssMapTextureRootmat1);
 
                 add(SpriteName.DssMapTextureMadeSolid);
                 add(SpriteName.DssMapTextureMud);
                 add(SpriteName.DssMapTextureSwamp);
                 add(SpriteName.DssMapTextureFrozen);
+
+                add(SpriteName.WarsResource_FineWood);
+                add(SpriteName.WarsIconArmySupply);
+                add(SpriteName.WarsHudSuperPrimaryButton);
+                add(SpriteName.WarsHudIconReset);
+                add(SpriteName.WarsHudIconWarning);
+                add(SpriteName.WarsHudModuleButton);
+ add(SpriteName.WarsHudListItemButton);
+
             }
 
 
@@ -2716,7 +2741,8 @@ namespace VikingEngine
                     add(SpriteName.WarsResource_Copper);
                     add(SpriteName.WarsResource_Gold);
                     add(SpriteName.WarsResource_Mithril);
-                    currentIndex += 5;
+                    add(SpriteName.WarsResource_WoodStock);
+                    currentIndex += 4;
                     add(SpriteName.WarsResource_SkinAndLinen);
                     currentIndex += 5;
                     add(SpriteName.WarsResource_Stone);
@@ -3048,9 +3074,67 @@ namespace VikingEngine
                     add(SpriteName.LangButton_Polish, 8, 2);
                     add(SpriteName.LangButton_Thai, 8, 2);
                     add(SpriteName.WarsClayPit, 2, 2);
+                    add(SpriteName.warsWorkerPromoMap2, 4, 2);
+
+
+                    addWithSizeDef(SpriteName.WarsMinimapButtonMapLay1, currentIndex, OneAndHalfTile, OneAndHalfTile);
+                    addWithSizeDef(SpriteName.WarsMinimapButtonMapLay2, currentIndex, OneAndHalfTile, OneAndHalfTile);
+                    addWithSizeDef(SpriteName.WarsMinimapButtonMapLay3, currentIndex, OneAndHalfTile, OneAndHalfTile);
+                    addWithSizeDef(SpriteName.WarsMinimapButtonAutoPanOn, currentIndex, OneAndHalfTile, OneAndHalfTile);
+                    addWithSizeDef(SpriteName.WarsMinimapButtonAutoPanOff, currentIndex, OneAndHalfTile, OneAndHalfTile);
+                    addWithSizeDef(SpriteName.WarsMinimapButtonAutoZoomOn, currentIndex, OneAndHalfTile, OneAndHalfTile);
+                    addWithSizeDef(SpriteName.WarsMinimapButtonAutoZoomOff, currentIndex, OneAndHalfTile, OneAndHalfTile);
+                    addWithSizeDef(SpriteName.WarsMinimapButtonBlackAndWhite, currentIndex, OneAndHalfTile, OneAndHalfTile);
+                    addWithSizeDef(SpriteName.WarsMinimapButtonFullColor, currentIndex, OneAndHalfTile, OneAndHalfTile);
+
                     //add(SpriteName.DSS2MainMenu, DSS2Logo.X, DSS2Logo.Y); x = 5
                 }
 
+                currentIndex = numTilesWidth * 103;
+                {
+                    add(SpriteName.DssMapTextureGravelRoad1);
+                    add(SpriteName.DssMapTextureGravelRoad2);
+                    add(SpriteName.DssMapTextureRootmat2);
+                    add(SpriteName.DssMapTextureRubble2);
+                    add(SpriteName.DssMapTextureGeneral1);
+                    add(SpriteName.DssMapTextureGeneral2);
+                    add(SpriteName.DssMapTextureGeneralWithStones1);
+                    add(SpriteName.DssMapTextureGeneralWithStones2);
+                    add(SpriteName.DssMapTextureGeneralWithStones3);
+                    add(SpriteName.DssMapTextureStructureGroundCirkular);
+                    add(SpriteName.DssMapTextureStructureGround);
+                    add(SpriteName.DssMapTextureCobbleRoad1);
+                    add(SpriteName.DssMapTexturePavedRoad1);
+                    addWithSizeDef(SpriteName.WarsHudModuleCheckYes, currentIndex, WarsCheckSize, WarsCheckSize);
+                    addWithSizeDef(SpriteName.WarsHudModuleCheckNo, currentIndex, WarsCheckSize, WarsCheckSize);
+                    add(SpriteName.WarsResource_Lance);
+                    add(SpriteName.WarsResource_Pike2);
+                    add(SpriteName.WarsResource_Halberd);
+                    add(SpriteName.WarsResource_LockMechanism);
+                    add(SpriteName.WarsResource_AdvancedLockMechanism);
+                    add(SpriteName.WarsHudIconCityProfile);
+                    add(SpriteName.SurveyLandIcon);
+                    add(SpriteName.WarsIconTransportRoute);
+                    add(SpriteName.WarsIconTransportWorker);
+                    add(SpriteName.WarsIconTransportMerchant);
+                    add(SpriteName.WarsIconWeight);
+                    add(SpriteName.WarsIconTransportArrow);
+                    add(SpriteName.WarsHudIconSummary);
+                    add(SpriteName.TechField_Casting);
+                    add(SpriteName.TechField_Build);
+                    add(SpriteName.TechField_Wood);
+                    add(SpriteName.TechField_Farm);
+                    add(SpriteName.TechField_MetalWork);
+                    add(SpriteName.TechField_Chemistry);
+                    add(SpriteName.TechScroll_Casting);
+                    add(SpriteName.TechScroll_Build);
+                    add(SpriteName.TechScroll_Wood);
+                    add(SpriteName.TechScroll_Farm);
+                    add(SpriteName.TechScroll_MetalWork);
+                    add(SpriteName.TechScroll_Chemistry);
+                    add(SpriteName.WarsHudIconBrowse);
+                    add(SpriteName.WarsHudIconListAll);
+                }
                 currentIndex = numTilesWidth * 106;
                 {
                     //currentIndex += 2;
@@ -3118,6 +3202,11 @@ namespace VikingEngine
 
                     addWithSizeDef(SpriteName.WarsTextureGroupSquare, currentIndex, 64, 48);
                     addWithSizeDef(SpriteName.WarsTextureGroupSquareMelee, currentIndex, 64, 48);
+                    add(SpriteName.EditorPencilCube, 2, 2);
+                    add(SpriteName.EditorDottedOutline_Draw, 2, 2);
+                    add(SpriteName.EditorDottedOutline_Select, 2, 2);
+                    add(SpriteName.EditorDottedOutline_Delete, 2, 2);
+
                 }
             }
 
@@ -3214,8 +3303,8 @@ namespace VikingEngine
                 add(SpriteName.cgSacrificeForMana, currentIndex, 4, 2);
                 //currentIndex += 2;
                 add(SpriteName.birdSkyTex, currentIndex, 2, 2);
-                currentIndex += 14;
-                add(SpriteName.EditorPencilCube, 2, 2);
+                currentIndex += 16;
+                add(SpriteName.RectangleOutline_2pix_64w, 2, 2);//Change
                 add(SpriteName.EditorFillAreaTexture, 2, 2);
 
                 add(SpriteName.cmdTileOpenWater, currentIndex, 2, 2);

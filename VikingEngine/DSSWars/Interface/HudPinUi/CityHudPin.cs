@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Resource;
@@ -47,13 +48,13 @@ namespace VikingEngine.DSSWars.Interface.HudPinUi
             id = (int)itemResource;
         }
 
-        public HudPin(TechnologyTreeType techType)
-        {
-            type = HudPinType.TechnologyTree;
-            id = (int)techType;
-        }
+        //public HudPin(TechnologyTreeType techType)
+        //{
+        //    type = HudPinType.TechnologyTree;
+        //    id = (int)techType;
+        //}
 
-        public HudPin(WorkExperienceType experienceType)
+        public HudPin(TechFieldType experienceType)
         {
             type = HudPinType.WorkerXp;
             id = (int)experienceType;
@@ -74,34 +75,34 @@ namespace VikingEngine.DSSWars.Interface.HudPinUi
                             new RbText(resourceCount.amount.ToString(), Color.White)
                         }, null, new RbTooltip(ResourceLib.FullResourceInfo, new ResourceInfoTag(null, city, item)), true, BgCol));
                     break;
-                case HudPinType.TechnologyTree:
-                    var techType = (TechnologyTreeType)id;
-                    LangLib.Technology(techType, out SpriteName techicon, out string techname);
-                    ResearchProgress progress = city.technology.progress(techType, out int goal);
+                //case HudPinType.TechnologyTree:
+                //    var techType = (TechnologyTreeType)id;
+                //    LangLib.Technology(techType, out SpriteName techicon, out string techname);
+                //    ResearchProgress progress = city.technology.progress(techType, out int goal);
 
-                    List<AbsRichBoxMember> buttonContent = new List<AbsRichBoxMember>(3);
-                    if (progress.points >= goal)
-                    {
-                        buttonContent.Add(new RbImage(SpriteName.WarsTechnology_Unlocked));
-                    }
-                    else
-                    {
-                        buttonContent.Add(new RbImage(SpriteName.WarsTechnology_Locked));
-                    }
-                    buttonContent.Add(new RbImage(techicon));
-                    buttonContent.Add(new RbSpace(0.5f));
-                    if (progress.points < goal)
-                    {
-                        buttonContent.Add(new RbText($"{progress.points}/{goal}", Color.White));
-                    }
-                    content.Add(new RbButton(
-                        buttonContent, null,
-                        new RbTooltip_Text(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Technology_Title, techname)),
-                        true, BgCol));
-                    break;
+                //    List<AbsRichBoxMember> buttonContent = new List<AbsRichBoxMember>(3);
+                //    if (progress.points >= goal)
+                //    {
+                //        buttonContent.Add(new RbImage(SpriteName.WarsTechnology_Unlocked));
+                //    }
+                //    else
+                //    {
+                //        buttonContent.Add(new RbImage(SpriteName.WarsTechnology_Locked));
+                //    }
+                //    buttonContent.Add(new RbImage(techicon));
+                //    buttonContent.Add(new RbSpace(0.5f));
+                //    if (progress.points < goal)
+                //    {
+                //        buttonContent.Add(new RbText($"{progress.points}/{goal}", Color.White));
+                //    }
+                //    content.Add(new RbButton(
+                //        buttonContent, null,
+                //        new RbTooltip_Text(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Technology_Title, techname)),
+                //        true, BgCol));
+                //    break;
 
                 case HudPinType.WorkerXp:
-                    WorkExperienceType experienceType = (WorkExperienceType)id;
+                    TechFieldType experienceType = (TechFieldType)id;
                     LangLib.ExperienceType(experienceType, out string xpName, out SpriteName xpIcon);
                     WorkExperienceLevels levels = city.cityExperienceLevels.Get(experienceType);
 

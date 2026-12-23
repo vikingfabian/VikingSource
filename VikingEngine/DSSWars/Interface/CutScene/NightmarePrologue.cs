@@ -7,6 +7,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Engine;
 using VikingEngine.Graphics;
 using VikingEngine.Timer;
@@ -64,7 +65,7 @@ namespace VikingEngine.DSSWars.Interface.CutScene
 
         void load_asynch()
         {
-            Ref.music.PlaySong(Data.Music.Nightmare, true);
+            Ref.music.PlaySong(Music.Nightmare, true);
             bgTex = Ref.main.Content.Load<Texture2D>(DssLib.StoryContentDir + "nighmare");
         }
 

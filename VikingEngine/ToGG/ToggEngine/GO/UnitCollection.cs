@@ -105,7 +105,7 @@ namespace VikingEngine.ToGG.ToggEngine.GO
         public AbsUnit getUnitFromId(int id)
         {
             AbsUnit result;
-            arraylib.TryGet(units.Array, id, out result);
+            arraylib.TryGet(units.array, id, out result);
 
             if (result == null)
             {

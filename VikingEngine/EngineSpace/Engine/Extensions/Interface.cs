@@ -29,6 +29,29 @@ namespace VikingEngine
         void write(System.IO.BinaryWriter w);
         void read(System.IO.BinaryReader r);
     }
+
+    /// <summary>
+    /// Object to pass a struct to a reader
+    /// </summary>
+    class BinaryIOobjContainer<T> : IBinaryIOobj where T : IBinaryIOobj
+    {
+        public T data;
+
+        public BinaryIOobjContainer(T data)
+        {
+            this.data = data;
+        }
+
+        public void write(System.IO.BinaryWriter w)
+        {
+            data.write(w);
+        }
+        public void read(System.IO.BinaryReader r)
+        {
+            data.read(r);
+        }
+
+    }
     /// <summary>
     /// Used by the RotationQuarterion to callback a event action when changed
     /// </summary>

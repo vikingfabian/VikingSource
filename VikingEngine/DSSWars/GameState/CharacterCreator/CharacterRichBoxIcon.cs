@@ -15,19 +15,19 @@ namespace VikingEngine.DSSWars.GameState.CharacterCreator
     {
         CharacterPreview preview;
         int characterIndex;
-        int flagIndex;
+        //int flagIndex;
         bool rotating;
-        public CharacterRichBoxIcon(int characterIndex, int flagIndex, bool rotating)
+        public CharacterRichBoxIcon(int characterIndex, /*int flagIndex, */bool rotating)
             : base(null)
         {
             this.rotating = rotating;
             this.characterIndex = characterIndex;
-            this.flagIndex = flagIndex;
+            //this.flagIndex = flagIndex;
         }
 
         public override void Create(RichBoxGroup group)
         {
-            preview = new CharacterPreview(characterIndex, flagIndex, new Vector2(64));
+            preview = new CharacterPreview(characterIndex, /*flagIndex, */new Vector2(64));
             this.tex = preview.Texture();
 
             base.Create(group);

@@ -4,12 +4,34 @@ using VikingEngine.DSSWars.GameObject;
 using System;
 using VikingEngine.ToGG.HeroQuest.Data;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Sentry;
 
 namespace VikingEngine.DSSWars
 {
     static class DssConst
     {
         public const int MaxSpeedOption = 5;
+
+        //MINING
+        public const int MineDecay_DepositsPerTick = 4;
+        public const float MineDecay_Chance = 1f / MineDecay_DepositsPerTick;
+
+        public const int ExtractionSpeedDying_Value = 1;
+        public const int ExtractionSpeedLow_Value = 20;
+        public const int ExtractionSpeedHigh_Value = 50;
+
+        public const float ExtractionSpeedDying_Percentage = 0.1f;
+        public const float ExtractionSpeedLow_Percentage = 0.5f;
+        public const float ExtractionSpeedHigh_Percentage = 1f;
+
+
+        public static readonly Range MineDeposits_VeryLow = new Range(20, 30);
+        public static readonly Range MineDeposits_Low = new Range(50, 90);
+
+        public static readonly Range MineDeposits_High = new Range(180, 240);
+        //public const byte MineDeposits_Endless = byte.MaxValue;
+
+        public const double MineDeposits_Endless_Chance = 0.5;
 
         //DIPLOMACY
         public const int TruceTimeSec = 180;
@@ -76,7 +98,12 @@ namespace VikingEngine.DSSWars
         public static float SwordAttackRange = 0.04f;
         public static float MeleeAwareRange = SwordAttackRange * 3f;
 
-        public static int WeaponDamage_Handspear = 15;
+        public static int WeaponDamage_Handspear = 30;
+        public static int WeaponDamage_Pike = 70;
+        public static int WeaponDamage_Lance = 60;
+        public static int WeaponDamage_Halberd = 80;
+
+
         public static int WeaponHealthAdd_Handspear = 200;
         public static int WeaponDamage_SharpStick = 24;
         public static int WeaponDamage_BronzeSword = 45;
@@ -84,7 +111,7 @@ namespace VikingEngine.DSSWars
         public static int WeaponDamage_Sword = 80;
         public static int WeaponDamage_LongSword = 120;
 
-        public static int WeaponDamage_Pike = 80;
+        
         public static int WeaponDamage_Warhammer = 50;
         public static int WeaponDamage_TwoHandSword = 140;
         public static int WeaponDamage_KnigtsLance = 200;
@@ -116,6 +143,7 @@ namespace VikingEngine.DSSWars
         public static int WeaponDamage_Hound = 150;
 
         public static float AntiCavalryBonusMultiply = 2;
+        public static float SlaughterCavalryBonusMultiply = 10;
         public static float ArrowWeaknessBonusMultiply = 1.5f;
 
         public static int ArmorHealth_None = (int)(Soldier_DefaultHealth * 0.25);
@@ -149,27 +177,23 @@ namespace VikingEngine.DSSWars
 
         //OTHER
         public static float Livestock_WalkingSpeed = Men_StandardWalkingSpeed * 0.2f;
-        public static int DeliveryMaxDistance = 80;
+        public static int DeliveryMaxDistance = 800;
         public const int Gold_RichStatus = 1000000;
 
         //CITY
-        public static int TaxPerWorker_copp = 2;
-        public static int UpkeepPerServiceMan_copp = 4;
-        public static int UpkeepPerGuard_copp = 4;
-        public static int CampsiteCityStartMaxWorkForce = HousingCount_WorkerTent;
-        public static int SmallCityStartMaxWorkForce = Convert.ToInt32(SoldierGroup_DefaultCount * 5);
-        public static int LargeCityStartMaxWorkForce = Convert.ToInt32(SoldierGroup_DefaultCount * 7);
-        public static int HeadCityStartMaxWorkForce = Convert.ToInt32(SoldierGroup_DefaultCount * 10);
-
-        public static float WaterAdd_Average = 2.8f;
-        public static float WaterAdd_SmallCity = 0.8f * WaterAdd_Average;
-        public static float WaterAdd_LargeCity = 0.9f * WaterAdd_Average;
-        public static float WaterAdd_HeadCity = 1f * WaterAdd_Average;
-        public static float WaterAdd_RandomAdd = 0.2f * WaterAdd_Average; 
-
+        public static int TaxPerWorker_copp = 100;
+        public static int UpkeepPerServiceMan_copp = 200;
+        public static int UpkeepPerGuard_copp = 200;       
         public static int Maxwater = 60;
         public static int WaterResovoirWaterAdd = 20;
-        public static int ExpandWorkForce = SoldierGroup_DefaultCount * 4;
+
+        public static IntervalF GroundWaterRefillPerMinute = new IntervalF(1.5f, 2.5f);
+        public const double GroundWaterDepthAddPerCollect = 0.5;
+        public const double GroundWaterDepthAddPerCollect_Spring = GroundWaterDepthAddPerCollect * 0.5;
+        public const int MinGroundWater = 1;
+        public const int GroundWaterCollectTimePerDepthSec = 5;
+        public const int CollectGroundWaterAmount = 15;
+        //public static int ExpandWorkForce = SoldierGroup_DefaultCount * 4;
         //public static int ExpandGuardSize = SoldierGroup_DefaultCount;
 
         public static int CopperSellValue = 5;
@@ -207,24 +231,16 @@ namespace VikingEngine.DSSWars
         public const int HousingCount_ServiceHouse_Large = 10;
         public const int HousingCount_ServiceHouse_Small = 5;
 
-        public static int CampHall_MaxWorkForce = 120;
-        public static int VillageHall_MaxWorkForce = 250;
-        public static int TownHall_MaxWorkForce = 500;
+      
 
-
-        public static int CampHall_GuardHousing = 5;
-        public static int VillageHall_GuardHousing = 10;
-        public static int TownHall_GuardHousing = 20;
-        public static int CapitalHall_GuardHousing = 40;
-
-        public static int VillageHall_RequiredStaff = 5;
-        public static int TownHall_RequiredStaff = 20;
-        public static int CapitalHall_RequiredStaff = 80;
-
-        public const double ImmigrantsRemovePerSec = 0.1;
+        public const double ImmigrantsRemovePerMin = 5;
         public const int ImmigrantsTransfereSpeed = 5;
         public const int ImmigrantionTent_TransfereSpeedBonus = 2;
         public const int ImmigrantionTent_Capacity = 60;
+
+        public static int SoldiersQuarter_Small_Supply = 4 * SoldierGroup_DefaultCount;
+        public static int SoldiersQuarter_Large_Supply = 6 * SoldierGroup_DefaultCount;
+
 
         //ARMY UPKEEP
         public static float TrainingLevelMinimal_CopperUpkeep = 0;
@@ -271,6 +287,13 @@ namespace VikingEngine.DSSWars
         //public static float WorkTime_Till_Upgraded = 24;
         public static float WorkTime_Plant = 25;
         public static float WorkTime_Plant_Upgraded = 15;
+
+        public static float WorkTime_ExplorePoint =
+//#if DEBUG
+//            20;
+//#else
+            TimeExt.MinuteInSeconds * 2;
+//#endif
         public static float WorkTime_Mine = 35;
         public static float WorkTime_BogIron = WorkTime_Mine * 4;
         public static float WorkTime_ClayPit = WorkTime_Mine;
@@ -331,11 +354,13 @@ namespace VikingEngine.DSSWars
         public const int StorageBuildingSizeAdd = 500;
 
         //XP
+        public const int ScrollTransferePoints = 10;
+
         public static byte WorkXpToLevel = 50;
         public static int WorkXpToLevel_Squared = WorkXpToLevel * WorkXpToLevel;
         public static int WorkLevel_Expert = WorkXpToLevel * 2;
         public static int WorkLevel_Master = WorkXpToLevel * 3;
-        public static byte DefaultWorkXpGain = 3;
+        public static byte DefaultWorkXpGain = 2;
         public static float XpLevelWorkTimePercReduction = 0.1f;
 
         //public static int WorkQueue_Start = 3;
@@ -345,9 +370,9 @@ namespace VikingEngine.DSSWars
         public static int Logistics1FoodStorage = 300;
         public static int Logistics2_PopulationRequirement = 1200;
 
-        public static int TechnologyGain_GoodRelation_PerMin = 1;
-        public static int TechnologyGain_AllyRelation_PerMin = 2;
-        public static int TechnologyGain_CitySpread = 4;
+        //public static int TechnologyGain_GoodRelation_PerMin = 1;
+        //public static int TechnologyGain_AllyRelation_PerMin = 2;
+        //public static int TechnologyGain_CitySpread = 4;
         public static int TechnologyGain_AnyLevelUp = 2;
         public static int TechnologyGain_MasterLevelUp = 20;
         public static int TechnologyGain_ResearchCenter = 2;

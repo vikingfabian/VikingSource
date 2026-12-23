@@ -25,6 +25,7 @@ namespace VikingEngine.Graphics
 
     class PixelTexture : Texture2D
     {
+        public bool updateFlag = false;
         Color[] pixels;
 
         private PixelTexture(GpuResourceSync.Scope scope, GraphicsDevice gd, int width, int height)
@@ -150,10 +151,11 @@ namespace VikingEngine.Graphics
 
         public void ClearPixelArray(Color color)
         {
-            for (int i = 0; i < pixels.Length; i++)
-            {
-                pixels[i] = color;
-            }
+            Array.Fill(pixels, color);
+        }
+        public void ClearPixelArray()
+        {
+            Array.Clear(pixels);
         }
 
         public void SaveAsPNG(string path)

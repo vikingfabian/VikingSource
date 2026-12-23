@@ -4,6 +4,8 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
@@ -80,7 +82,7 @@ namespace VikingEngine.DSSWars.GameObject
                                         if (!correctOwner && DssRef.world.diplomacy.GetRelation(pfaction, othercity.pfaction).Relation >= RelationType.RelationType2_Good)
                                         {
                                             correctOwner = true;
-                                            if (!othercity.IsNetHosted && status.remoteDeliveryUpdateRequest.minPassed(5))
+                                            if (!othercity.IsNetHosted && status.remoteDeliveryUpdateRequest.hasMinPassed(5))
                                             { 
                                                 var w = Ref.netSession.BeginWritingPacket_Asynch(Network.PacketType.DssDeliverStatusRequest, Network.PacketReliability.Unrelyable,
                                                     Network.SendPacketTo.OneSpecific, othercity.NetHostingPeer().fullId, out var packet);
@@ -119,7 +121,6 @@ namespace VikingEngine.DSSWars.GameObject
                                                 {
                                                     Ref.update.AddSyncAction(new SyncAction(() =>
                                                     {
-                                                        /*new ResourceEffect*/
                                                         SpriteText3D.GetOrCreate().init(status.inProgress.type, status.inProgress.SendAmount,
                                                            VectorExt.AddY(WP.SubtileToWorldPosXZgroundY_Centered(conv.IntToIntVector2(status.idAndPosition)), DssConst.Men_StandardModelScale * 2f),
                                                            ResourceEffectType.Deliver);
@@ -365,6 +366,10 @@ namespace VikingEngine.DSSWars.GameObject
                     return result;
                 }
                 if (find(ResourceLib.MovableCityResource_Metals))
+                {
+                    return result;
+                }
+                if (find(ResourceLib.MovableCityResource_Equipment))
                 {
                     return result;
                 }

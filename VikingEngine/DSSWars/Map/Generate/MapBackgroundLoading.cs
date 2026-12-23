@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-
+using VikingEngine.Core.DSSWars.Map.Generate;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Map.Map2;
@@ -36,26 +36,26 @@ namespace VikingEngine.DSSWars.Map.Generate
     {
         WorldDataStorage storage;
         protected LoadingState loadingState = 0;
-        bool abort = false;
+        public bool aborting = false;
         bool abortCompleted = false;
 
         TimeStamp abortTime;
         TimeStamp abortCompleteTime;
 
 
-        public Map2.Map2Generator dataGenerate = null;
+        public Map2.IconMapGenerator dataGenerate = null;
         Map2PostGenerate postGenerate = null;
         //GenerateMap postGenerate;
         int failCount = 0;
         bool generateSuccess =false;
         CancellationTokenSource tokenSource;
         public SaveStateMeta loadMeta;
-        public Map2GenerateSettings generateSettings = new Map2GenerateSettings();
+        public Map2GenerateSettings generateSettings;
 
         public MapBackgroundLoading()
         { }
 
-        public MapBackgroundLoading(Map2.Map2Generator generator)
+        public MapBackgroundLoading(Map2.IconMapGenerator generator)
         {
             this.generateSettings = generator.generateSettings;
             dataGenerate = generator;
@@ -70,6 +70,10 @@ namespace VikingEngine.DSSWars.Map.Generate
         public MapBackgroundLoading(SaveStateMeta loadMeta)
         {
             this.loadMeta = loadMeta;
+            if (loadMeta == null)
+            {
+                generateSettings = new Map2GenerateSettings() { mapScale = DssRef.storage.ruleset.mapSize };
+            }
             begin();
         }
 
@@ -133,7 +137,7 @@ namespace VikingEngine.DSSWars.Map.Generate
             {
                 try
                 {
-                    while (!abort && failCount < 10)
+                    while (!aborting && failCount < 10)
                     {
                         List<Task> extraTasks = new List<Task>();
 
@@ -144,7 +148,7 @@ namespace VikingEngine.DSSWars.Map.Generate
                             //generatePass == GenerateMapPass.Clear ||
                             //generatePass == GenerateMapPass.AllTerrain)
                         {
-                            dataGenerate = new Map2.Map2Generator();
+                            dataGenerate = new Map2.IconMapGenerator();
                         }
 
                         WorldMetaData worldmeta;
@@ -165,7 +169,7 @@ namespace VikingEngine.DSSWars.Map.Generate
                         {
                             List<Task> tasks = new List<Task>();
                             //success = dataGenerate.Generate(false, worldmeta, generateSettings, tasks).Result;
-                            await dataGenerate.generatePassRange_async(generateSettings, dataGenerate.currentPass +1, Map2Pass.BuildMapData, null);
+                            await dataGenerate.generatePassRange_async(generateSettings, dataGenerate.currentPass +1, Map2Pass.BuildMapData, null, true);
                             //success = true;
                         }
                         else
@@ -176,7 +180,7 @@ namespace VikingEngine.DSSWars.Map.Generate
 
                         //if (success)
                         //{
-                            if (!abort)
+                            if (!aborting)
                             {
                                 DssRef.world = dataGenerate.mapBuilder.world;
                             }
@@ -201,7 +205,7 @@ namespace VikingEngine.DSSWars.Map.Generate
 
         public void Update()
         {
-            if (abort)
+            if (aborting)
             {
                 return;
             }
@@ -239,27 +243,30 @@ namespace VikingEngine.DSSWars.Map.Generate
             {
                 if (loadingState <= LoadingState.StorageDone)
                 {
-                    //    if (dataGenerate != null)
-                    //    {
-                    //        loadingState = LoadingState.Post1Started;
-                    //    }
-                    //}
-                    //else if (loadingState == LoadingState.Post1Started)
-                    //{
-                    if (dataGenerate != null)
+                    loadingState = LoadingState.Post1Started;
+                    Task.Factory.StartNew(async () =>
                     {
+                        try
+                        {
+                            if (dataGenerate != null)
+                            {
+                                
+                                postGenerate = new Map2PostGenerate(dataGenerate.mapBuilder.world);
+                                //postGenerate.placeTerrain();
+                                new GenerateMapTileContent(dataGenerate.mapBuilder.world).placeTerrain();
+                                postGenerate.citiesAndFactionsSetup(dataGenerate.generateSettings, this);
 
-                        loadingState = LoadingState.Post1Started;
-                        postGenerate = new Map2PostGenerate(dataGenerate.mapBuilder.world);
-                        postGenerate.placeTerrain();
-                        postGenerate.citiesAndFactionsSetup(dataGenerate.generateSettings);
-                        
-                        //postGenerate.generateCityBuildings();
-                        
-                    }
+                                loadingState++;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            BlueScreen.ThreadException = ex;
 
+                        }
+                    });
                 }
-                else if (loadingState == LoadingState.Post1Started)
+                else if (loadingState == LoadingState.PostPart1Done)
                 {
                     //if (postGenerate.citiesComplete)
                     {
@@ -280,7 +287,7 @@ namespace VikingEngine.DSSWars.Map.Generate
 
         public void Abort()
         { 
-            abort = true;
+            aborting = true;
             abortTime = TimeStamp.Now();
 
             if (storage != null)
@@ -312,7 +319,7 @@ namespace VikingEngine.DSSWars.Map.Generate
 
         public bool Complete()
         {
-            if (abort)
+            if (aborting)
             {
                 return true;
             }
@@ -326,12 +333,12 @@ namespace VikingEngine.DSSWars.Map.Generate
             {
                 if (GenerateNewMap())
                 {
-                    if (!abort)
+                    if (!aborting)
                     { DssRef.world = dataGenerate.mapBuilder.world; }
                 }
                 else
                 {
-                    if (!abort)
+                    if (!aborting)
                     { DssRef.world = storage.worldData; }
                 }
                 return true;
