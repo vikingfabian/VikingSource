@@ -1,4 +1,5 @@
 using VikingEngine.DSSWars;
+using VikingEngine.Graphics;
 using Xunit;
 
 namespace VikingEngine.Tests
@@ -65,6 +66,27 @@ namespace VikingEngine.Tests
             Assert.Equal(chunkCount - 1, chunks.Y);
             Assert.Equal(1, chunks.Width);
             Assert.Equal(1, chunks.Height);
+        }
+
+        [Fact]
+        public void ShouldDeferUpload_MainThread_NeverDefers()
+        {
+            Assert.False(PixelTexture.ShouldDeferUpload(syncEnabled: true, isMainThread: true, currentFrame: 5, lastUploadFrame: 5));
+            Assert.False(PixelTexture.ShouldDeferUpload(syncEnabled: true, isMainThread: true, currentFrame: 0, lastUploadFrame: 0));
+        }
+
+        [Fact]
+        public void ShouldDeferUpload_SyncDisabled_NeverDefers()
+        {
+            Assert.False(PixelTexture.ShouldDeferUpload(syncEnabled: false, isMainThread: false, currentFrame: 5, lastUploadFrame: 5));
+        }
+
+        [Fact]
+        public void ShouldDeferUpload_BackgroundThread_DefersOnlyOnSameFrame()
+        {
+            Assert.False(PixelTexture.ShouldDeferUpload(syncEnabled: true, isMainThread: false, currentFrame: 0, lastUploadFrame: -1));
+            Assert.False(PixelTexture.ShouldDeferUpload(syncEnabled: true, isMainThread: false, currentFrame: 6, lastUploadFrame: 5));
+            Assert.True(PixelTexture.ShouldDeferUpload(syncEnabled: true, isMainThread: false, currentFrame: 5, lastUploadFrame: 5));
         }
     }
 }

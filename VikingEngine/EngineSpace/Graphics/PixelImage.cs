@@ -30,6 +30,13 @@ namespace VikingEngine.Graphics
         Color[] pixels;
         private string releaseSite;
         private int invalidUseReported;
+        private long lastUploadFrame = -1;
+        private bool uploadPending;
+
+        internal static bool ShouldDeferUpload(bool syncEnabled, bool isMainThread, long currentFrame, long lastUploadFrame)
+        {
+            return syncEnabled && !isMainThread && currentFrame == lastUploadFrame;
+        }
 
         internal void RecordReleaseSite(string reason, bool includeStack)
         {
@@ -171,7 +178,15 @@ namespace VikingEngine.Graphics
                     reportInvalidGpuAccess(nameof(ApplyPixelsToTexture));
                     return;
                 }
+                long frame = GpuResourceSync.CurrentDrawFrame;
+                if (ShouldDeferUpload(GpuResourceSync.Enabled, GpuResourceSync.IsMainThread, frame, lastUploadFrame))
+                {
+                    Volatile.Write(ref uploadPending, true);
+                    return;
+                }
                 SetData(this.pixels);
+                lastUploadFrame = frame;
+                Volatile.Write(ref uploadPending, false);
             }
         }
         public void ApplyPixelsToTexture(Color[] pixels)
@@ -184,7 +199,44 @@ namespace VikingEngine.Graphics
                     reportInvalidGpuAccess(nameof(ApplyPixelsToTexture));
                     return;
                 }
+                long frame = GpuResourceSync.CurrentDrawFrame;
+                if (ShouldDeferUpload(GpuResourceSync.Enabled, GpuResourceSync.IsMainThread, frame, lastUploadFrame))
+                {
+                    Volatile.Write(ref uploadPending, true);
+                    return;
+                }
                 base.SetData(this.pixels);
+                lastUploadFrame = frame;
+                Volatile.Write(ref uploadPending, false);
+            }
+        }
+
+        public void FlushPendingUpload()
+        {
+            if (!Volatile.Read(ref uploadPending))
+            {
+                return;
+            }
+            using (GpuResourceSync.Acquire())
+            {
+                if (IsDisposed || this.pixels == null)
+                {
+                    Volatile.Write(ref uploadPending, false);
+                    reportInvalidGpuAccess(nameof(FlushPendingUpload));
+                    return;
+                }
+                if (!Volatile.Read(ref uploadPending))
+                {
+                    return;
+                }
+                long frame = GpuResourceSync.CurrentDrawFrame;
+                if (ShouldDeferUpload(GpuResourceSync.Enabled, GpuResourceSync.IsMainThread, frame, lastUploadFrame))
+                {
+                    return;
+                }
+                SetData(this.pixels);
+                lastUploadFrame = frame;
+                Volatile.Write(ref uploadPending, false);
             }
         }
 
