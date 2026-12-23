@@ -50,6 +50,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
         {
             var previousTexture = texture;
             texture = new Graphics.PixelTexture(PixelTextureScale());
+            texture.Name = GetType().Name + "_p" + playerIx;
             texture.ClearPixelArray(Color.Black);
             Graphics.GpuResourceSync.Release(previousTexture);
         }

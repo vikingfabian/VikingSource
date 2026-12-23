@@ -33,6 +33,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapModels
         {
             var previousTexture = texture;
             texture = new Graphics.PixelTexture(DssRef.world.sumtileGrid.Size);
+            texture.Name = "FogPixelTexture";
             texture.ClearPixelArray(DssLib.FogColor);
             texture.ApplyPixelsToTexture();
 

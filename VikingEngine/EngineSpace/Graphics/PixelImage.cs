@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.IO;
+using System.Threading;
 
 namespace VikingEngine.Graphics
 {
@@ -27,6 +28,42 @@ namespace VikingEngine.Graphics
     {
         public bool updateFlag = false;
         Color[] pixels;
+        private string releaseSite;
+        private int invalidUseReported;
+
+        internal void RecordReleaseSite(string reason, bool includeStack)
+        {
+            string threadName = Thread.CurrentThread.Name;
+            if (string.IsNullOrEmpty(threadName))
+            {
+                threadName = "Thread#" + Thread.CurrentThread.ManagedThreadId;
+            }
+            string site = reason + " on '" + threadName + "' at drawFrame " + GpuResourceSync.CurrentDrawFrame;
+            if (includeStack)
+            {
+                site += ":\n" + Environment.StackTrace;
+            }
+            Volatile.Write(ref releaseSite, site);
+        }
+
+        private void reportInvalidGpuAccess(string operation)
+        {
+            if (Interlocked.Exchange(ref invalidUseReported, 1) == 0)
+            {
+                string texName = string.IsNullOrEmpty(Name) ? "unnamed" : Name;
+                string threadName = Thread.CurrentThread.Name;
+                if (string.IsNullOrEmpty(threadName))
+                {
+                    threadName = "Thread#" + Thread.CurrentThread.ManagedThreadId;
+                }
+                string recordedRelease = Volatile.Read(ref releaseSite) ?? "unknown (not released through GpuResourceSync)";
+                Debug.LogError(
+                    "PixelTexture '" + texName + "' (" + Width + "x" + Height + ") invalid GPU access in " + operation +
+                    " (IsDisposed=" + IsDisposed + ", pixelsNull=" + (this.pixels == null) + ") on '" + threadName +
+                    "'.\nReleased at: " + recordedRelease +
+                    "\nUsed at:\n" + Environment.StackTrace);
+            }
+        }
 
         private PixelTexture(GpuResourceSync.Scope scope, GraphicsDevice gd, int width, int height)
             : base(gd, width, height)
@@ -129,15 +166,25 @@ namespace VikingEngine.Graphics
         {
             using (GpuResourceSync.Acquire())
             {
-                SetData(pixels);
+                if (IsDisposed || this.pixels == null)
+                {
+                    reportInvalidGpuAccess(nameof(ApplyPixelsToTexture));
+                    return;
+                }
+                SetData(this.pixels);
             }
         }
         public void ApplyPixelsToTexture(Color[] pixels)
         {
-            this.pixels = pixels;
             using (GpuResourceSync.Acquire())
             {
-                base.SetData(pixels);
+                this.pixels = pixels;
+                if (IsDisposed || this.pixels == null)
+                {
+                    reportInvalidGpuAccess(nameof(ApplyPixelsToTexture));
+                    return;
+                }
+                base.SetData(this.pixels);
             }
         }
 
@@ -145,7 +192,12 @@ namespace VikingEngine.Graphics
         {
             using (GpuResourceSync.Acquire())
             {
-                GetData(pixels);
+                if (IsDisposed || this.pixels == null)
+                {
+                    reportInvalidGpuAccess(nameof(PullPixelsFromTexture));
+                    return;
+                }
+                GetData(this.pixels);
             }
         }
 

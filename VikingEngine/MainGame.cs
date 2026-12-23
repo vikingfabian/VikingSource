@@ -41,6 +41,7 @@ namespace VikingEngine
         internal static void SetMainThreadForTest()
         {
             _mainThreadId = Thread.CurrentThread.ManagedThreadId;
+            Graphics.GpuResourceSync.SetMainThread();
         }
 
         public bool criticalContentIsLoaded = false;
@@ -276,6 +277,7 @@ namespace VikingEngine
 #if PCGAME
             _mainThreadId = System.Threading.Thread.CurrentThread.ManagedThreadId;
 #endif
+            Graphics.GpuResourceSync.SetMainThread();
             var sett = new GameSettings();
             new Network.NetworkSettings();
 

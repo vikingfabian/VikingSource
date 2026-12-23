@@ -65,6 +65,10 @@ namespace VikingEngine
                 }
             });
             
+            if (!string.IsNullOrEmpty(name))
+            {
+                _thread.Name = name;
+            }
             _thread.Start();
             _thread.Priority = priority;
         }
