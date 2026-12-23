@@ -248,5 +248,17 @@ namespace VikingEngine.DSSWars
         {
             return mapTilePos / MapChunkData8_8.TileWidth;
         }
+
+        /// <summary>Converts a maptile rectangle to the chunks it touches. Callers must clamp with SetBounds(chunkGrid.Area).</summary>
+        public static Rectangle2 MaptileAreaToChunkArea(Rectangle2 maptileArea)
+        {
+            if (maptileArea.size.X <= 0 || maptileArea.size.Y <= 0)
+            {
+                return Rectangle2.Zero;
+            }
+            return Rectangle2.FromTwoTilePoints(
+                MaptileToChunk(maptileArea.pos),
+                MaptileToChunk(maptileArea.BottomRightTile));
+        }
     }
 }

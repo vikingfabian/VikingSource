@@ -182,10 +182,8 @@ namespace VikingEngine.DSSWars.Map.MapLayer
                         var p = DssRef.state.culling.players[pIx];
 
                         var state = DssRef.state.culling.cullingStateA ? p.stateA : p.stateB;
-                        Rectangle2 loopArea = state.enterArea / Map.MapData.MapChunkData8_8.TileWidth;
-                        loopArea.size += 1;
-
-                        loopArea.SetBounds(world_sp.chunkBounds);
+                        Rectangle2 loopArea = WP.MaptileAreaToChunkArea(state.enterArea);
+                        loopArea.SetBounds(world_sp.chunkGrid.Area);
 
                         if (loopArea.Area > 0)
                         {

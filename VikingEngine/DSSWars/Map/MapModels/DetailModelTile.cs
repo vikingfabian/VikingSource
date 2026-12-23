@@ -71,6 +71,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
         
            
         public IntVector2 chunkGrindex;
+        private int generation;
         VerticeDataColorTexture verticeData;
         VerticeDataColorTexture waterEdgeVerticeData;
         public Graphics.VoxelModel model = new Graphics.VoxelModel(false);
@@ -1718,7 +1719,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                 m.addToRender();
             }
            
-            if (animalData != null)
+            if (!PlatformSettings.LoadResourcesInBackground && animalData != null)
             {
                 foreach (var m in animalData)
                 {
@@ -1728,6 +1729,27 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
 
             renderState = DetailMapTileState.InRender;
+
+            if (PlatformSettings.LoadResourcesInBackground && animalData != null && animalData.Count > 0)
+            {
+                AnimalData[] animals = animalData.ToArray();
+                int gen = generation;
+                IntVector2 chunkPos = chunkGrindex;
+                var world = DssRef.world;
+                Ref.update.AddSyncAction(() =>
+                {
+                    if (generation == gen &&
+                        exitRender == DetailMapTileExitState.None &&
+                        DssRef.world == world &&
+                        DssRef.state != null && !DssRef.state.exitThreads)
+                    {
+                        foreach (var m in animals)
+                        {
+                            m.create(chunkPos);
+                        }
+                    }
+                });
+            }
 
             //return add;
         }
@@ -1739,6 +1761,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
         public void DeleteMe()
         {
+            generation++;
             model.Visible = false;
             if (waterEdgeModel != null)
             {

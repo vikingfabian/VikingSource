@@ -138,7 +138,11 @@ namespace VikingEngine.DSSWars.GameObject
         {
             if (IsNetHosted || lastNetUpdate.belowTime_sec(20))
             {
-                DssRef.state.culling.InRender_Asynch(ref enterRender_overviewLayer_async, ref enterRender_detailLayer_async, maptilePos);
+                bool enterOverview = false;
+                bool enterDetail = false;
+                DssRef.state.culling.InRender_Asynch(ref enterOverview, ref enterDetail, maptilePos);
+                enterRender_overviewLayer_async = enterOverview;
+                enterRender_detailLayer_async = enterDetail;
             }
             else
             {
