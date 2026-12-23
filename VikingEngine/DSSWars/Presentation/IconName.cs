@@ -1704,7 +1704,6 @@ namespace VikingEngine.DSSWars
                         case TerrainMineType.GoldOre:
                             name = string.Format(DssRef.lang.BuildingType_ResourceMine, DssRef.lang.ResourceType_Gold);
                             break;
-
                         case TerrainMineType.TinOre:
                             name = string.Format(DssRef.lang.BuildingType_ResourceMine, DssRef.lang.Resource_TypeName_Tin);
                             break;
@@ -1725,6 +1724,10 @@ namespace VikingEngine.DSSWars
                             break;
                         case TerrainMineType.Sulfur:
                             name = string.Format(DssRef.lang.BuildingType_ResourceMine, DssRef.lang.Resource_TypeName_Sulfur);
+                            break;
+
+                        case TerrainMineType.WaterNaturalSpring:
+                            name = DssRef.todoLang.TerrainType_NaturalSpring;
                             break;
                     }
                     break;
@@ -1867,7 +1870,13 @@ namespace VikingEngine.DSSWars
                     break;
 
                 case TerrainMainType.Resourses:
-                    name = DssRef.lang.Resource;
+                    switch ((TerrainResourcesType)subType)
+                    {
+                        default: name = DssRef.lang.Resource;break;
+                        case TerrainResourcesType.TreasureChest: name = DssRef.todoLang.TerrainType_DiscoveredTreasure; break;
+                        case TerrainResourcesType.TreasureScrolls: name = DssRef.todoLang.TerrainType_DiscoveredScrolls; break;
+                        case TerrainResourcesType.TreasureRuins: name = DssRef.todoLang.TerrainType_DiscoveredRuins; break;
+                    }
                     break;
 
                 //case TerrainMainType.Wall:

@@ -24,6 +24,7 @@ namespace VikingEngine.DSSWars.Resource
         public WorldResources()
         {
             registerCounter = new SpottedArrayCounter_Resource(resourceRegister);
+            registerCounter.Add(ResourceChunk.Empty);
         }
 
         public void writeGameState(System.IO.BinaryWriter w)
@@ -57,7 +58,7 @@ namespace VikingEngine.DSSWars.Resource
 
         public void addItem(ItemResource resource, ref int collIndex)
         {
-            if (collIndex < 0)
+            if (collIndex <= 0)
             {
                 ResourceChunk newChunk = ResourceChunk.Empty;
                 newChunk.Add(resource);

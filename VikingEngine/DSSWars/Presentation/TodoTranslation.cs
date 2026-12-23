@@ -52,6 +52,11 @@ namespace VikingEngine.DSSWars.Presentation
         public string TerrainType_PointOfInterest => "Point of interest";
         public string TerrainType_Explored => "Explored";
         public string TerrainType_NaturalSpring => "Natural spring";
+
+        public string TerrainType_DiscoveredTreasure => "Discovered treasure";
+        public string TerrainType_DiscoveredScrolls => "Discovered scrolls";
+        public string TerrainType_DiscoveredRuins => "Discovered ruins";
+
         public string BuildingType_GravelRoad => "Gravel road";
         public string BuildingType_CobblestoneRoad => "Cobbled road";
         public string BuildingType_PavedRoad => "Paved road";
@@ -72,6 +77,8 @@ namespace VikingEngine.DSSWars.Presentation
 
         public string BuildingType_DigSite => "Dig site";
         public string BuildingType_DigSite_Description => "Place on resource pools to extract them";
+
+        
 
         public string BuildHud_MustBuildOutsideBorders => "Must build outside city region!";
         public string BuildHud_BadGround => "Bad ground";

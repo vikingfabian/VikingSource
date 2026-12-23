@@ -5,6 +5,7 @@ using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
+using VikingEngine.DSSWars.Resource;
 
 namespace VikingEngine.Core.DSSWars.Map.MapData
 {
@@ -124,8 +125,9 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
             depthToResultRange(depthLevel, ref result);
         }
 
-        public bool LandSurveyResult(int depthLevel, out MapTile1_1 result)
+        public bool LandSurveyResult(int depthLevel, out MapTile1_1 result, out bool editCollection)
         {
+            editCollection = false;
             MineLocationType locationFound = MineLocationType.None;
             result = new MapTile1_1() { mainTerrain = TerrainMainType.Mine };
 
@@ -163,16 +165,39 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
                     result.mainTerrain = TerrainMainType.Resourses;
                     result.subTerrain = (int)TerrainResourcesType.TreasureRuins;
                     result.terrainAmount = (byte)Ref.rnd.Int(3, 7);
+
+                    editCollection = true;
+                    DssRef.state.resources.addItem(
+                       new ItemResource(
+                           ItemResourceType.Iron_G,
+                           1000),
+                       ref result.collectionPointer);
                     break;
+
                 case MineLocationType.TreasureChest:
                     result.mainTerrain = TerrainMainType.Resourses;
                     result.subTerrain = (int)TerrainResourcesType.TreasureChest;
                     result.terrainAmount = (byte)Ref.rnd.Int(2, 4);
+
+                    editCollection = true;
+                    DssRef.state.resources.addItem(
+                       new ItemResource(
+                           ItemResourceType.Gold,
+                           1000),
+                       ref result.collectionPointer);
                     break;
+
                 case MineLocationType.TreasureScrolls:
                     result.mainTerrain = TerrainMainType.Resourses;
                     result.subTerrain = (int)TerrainResourcesType.TreasureScrolls;
                     result.terrainAmount = 1;
+
+                    editCollection = true;
+                    DssRef.state.resources.addItem(
+                       new ItemResource(
+                           ItemResourceType.TechScroll,
+                           5),
+                       ref result.collectionPointer);
                     break;
 
                 case MineLocationType.BogIron:

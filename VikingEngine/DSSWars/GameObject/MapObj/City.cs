@@ -2665,8 +2665,9 @@ namespace VikingEngine.DSSWars.GameObject
                        //content.Add(new RbImage(SpriteName.WarsBuild_WaterWell));
                        //content.Add(new RbText(string.Format(DssRef.lang.Resource_AddPerSec, waterDepthLevel.Int())));
                        HudLib.LabelAndText(content, SpriteName.WarsBuild_WaterWell, ".Water depth level", waterDepthLevel.Int().ToString());
-                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, ".Depth per collect", TextLib.PlusMinusOneDecimal(DssConst.GroundWaterDepthAddPerCollect));
-                       
+                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, string.Format(DssRef.lang.Language_CatergoryDashUndercategory, ".Depth per collect", DssRef.todoLang.BuildingType_WaterWell), TextLib.PlusMinusOneDecimal(DssConst.GroundWaterDepthAddPerCollect));
+                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, string.Format(DssRef.lang.Language_CatergoryDashUndercategory, ".Depth per collect", DssRef.todoLang.TerrainType_NaturalSpring), TextLib.PlusMinusOneDecimal(DssConst.GroundWaterDepthAddPerCollect_Spring));
+
                        HudLib.LabelAndText(content, SpriteName.NO_IMAGE, ".Collect time per depth", TextLib.PlusMinus(DssConst.GroundWaterCollectTimePerDepthSec));
                        content.space();
                        content.Add(new RbText(DssRef.todoLang.Info_SecondsDisplay, HudLib.InfoYellow_Light));

@@ -64,7 +64,7 @@ namespace VikingEngine.DSSWars
             instance.scale = new Vector3(scale);
             getOrCreateMaster(name, instance);
 
-            Ref.draw.drawBatch.Add(instance);
+            Ref.draw.drawBatch?.Add(instance);
 
             return instance;
         }

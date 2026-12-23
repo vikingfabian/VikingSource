@@ -553,12 +553,16 @@ namespace VikingEngine.DSSWars.Work
                                             add += 1;
                                         }
                                         break;
-                                    
+
                                 }
 
                                 city.AddGroupedResource(item, add);
                                 if (visualUnit)
                                 {
+                                    //if (item == ItemResourceType.Water_G)
+                                    //{
+                                    //    lib.DoNothing();
+                                    //}
                                     SpriteText3D.GetOrCreate().init(item, add, VectorExt.AddY(WP.SubtileToWorldPosXZgroundY_Centered(me.subTileEnd), 0.08f * number), ResourceEffectType.Add);
                                 }
                             }
@@ -747,7 +751,7 @@ namespace VikingEngine.DSSWars.Work
                         {
                             DssRef.state.resources.update(subTile.collectionPointer, ref chunk);
 
-                            if (chunk.count <= 0)
+                            if (chunk.resources.Count <= 0)
                             {
                                 EditSubTile editTile = new EditSubTile(city.pfaction, true, subTileEnd, subTile, false, false, false, true, false);
                                 editTile.value.collectionPointer = -1;
@@ -1227,9 +1231,9 @@ namespace VikingEngine.DSSWars.Work
                             city.terrainStructure.mineCount_bogIron++;
 
                         }
-                        else if (DssRef.world.mineLocations.LandSurveyResult(subTile.terrainAmount, out var terrainFound))
+                        else if (DssRef.world.mineLocations.LandSurveyResult(subTile.terrainAmount, out var terrainFound, out bool editCollection))
                         {
-                            edit = new EditSubTile(city.pfaction, true, subTileEnd, terrainFound, true, false, true, false, false);
+                            edit = new EditSubTile(city.pfaction, true, subTileEnd, terrainFound, true, false, true, editCollection, false);
                         }
                         else
                         {
@@ -1252,7 +1256,14 @@ namespace VikingEngine.DSSWars.Work
                             carry = new ItemResource(
                                  ItemResourceType.Water_G,
                                 DssConst.CollectGroundWaterAmount);
-                            city.waterDepthLevel.value += DssConst.GroundWaterDepthAddPerCollect;
+                            if (subTile.mainTerrain == TerrainMainType.Mine)
+                            {
+                                city.waterDepthLevel.value += DssConst.GroundWaterDepthAddPerCollect_Spring;
+                            }
+                            else
+                            {
+                                city.waterDepthLevel.value += DssConst.GroundWaterDepthAddPerCollect;
+                            }
                             gainXp = TechFieldType.NUM_NONE;
                         }
                         else
@@ -1908,15 +1919,11 @@ namespace VikingEngine.DSSWars.Work
 
             carry = new Resource.ItemResource(
                 resourceType,
-                //subTile.terrainQuality,
-                //Convert.ToInt32(processTimeLengthSec),
                 Resource.ItemPropertyColl.Get(resourceType).carryCount);
 
             DssRef.state.resources.addItem(
                 new Resource.ItemResource(
                     resourceType,
-                    //subTile.terrainQuality,
-                    //Convert.ToInt32(processTimeLengthSec),
                     amount),
                 ref subTile.collectionPointer);
 

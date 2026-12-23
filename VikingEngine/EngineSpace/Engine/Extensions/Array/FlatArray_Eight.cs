@@ -88,6 +88,51 @@ namespace VikingEngine
             Count++;
         }
 
+        public T Last()
+        {
+            if (Count > 0)
+            {
+                return (Count - 1) switch
+                {
+                    0 => value1,
+                    1 => value2,
+                    2 => value3,
+                    3 => value4,
+                    4 => value5,
+                    5 => value6,
+                    6 => value7,
+                    7 => value8,
+                    _ => throw new IndexOutOfRangeException()
+                };
+            }
+
+            return default;
+        }
+
+        public void DeleteLast()
+        {
+            if (Count > 0)
+            {
+                Count--;
+            }
+        }
+
+
+        public void ReplaceLast(T value)
+        {
+            switch (Count - 1)
+            {
+                case 0: value1 = value; break;
+                case 1: value2 = value; break;
+                case 2: value3 = value; break;
+                case 3: value4 = value; break;
+                case 4: value5 = value; break;
+                case 5: value6 = value; break;
+                case 6: value7 = value; break;
+                case 7: value8 = value; break;
+                default: throw new IndexOutOfRangeException();
+            }
+        }
         public T this[int index]
         {
             readonly get

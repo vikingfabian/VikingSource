@@ -230,12 +230,22 @@ namespace VikingEngine.DSSWars.Resource
         public static void ResourceIconCountDisplay(City city, ItemResourceType item, RichBoxContent content)
         {
             EntityComponent.GroupedResource resources = city.GetGroupedResource(item);
-            IconName.Item(item, out SpriteName itemIcon, out string itemName);
+            ResourceIconCountDisplay(new ItemResource(item, resources.amount), content);
+            //IconName.Item(item, out SpriteName itemIcon, out string itemName);
+            //content.Add(new RbImage(itemIcon));
+            //content.space();
+            //content.Add(new RbText(TextLib.LargeFirstLetter(itemName) + ": ", HudLib.TitleColor_TypeName));
+            //content.space();
+            //content.Add(new RbText(TextLib.LargeNumber(resources.amount)));
+        }
+        public static void ResourceIconCountDisplay(ItemResource resource, RichBoxContent content)
+        {
+            IconName.Item(resource.type, out SpriteName itemIcon, out string itemName);
             content.Add(new RbImage(itemIcon));
             content.space();
             content.Add(new RbText(TextLib.LargeFirstLetter(itemName) + ": ", HudLib.TitleColor_TypeName));
             content.space();
-            content.Add(new RbText(TextLib.LargeNumber(resources.amount)));
+            content.Add(new RbText(TextLib.LargeNumber(resource.amount)));
         }
 
         public static void FullResourceInfo(RichBoxContent content, object tag)

@@ -159,6 +159,10 @@ namespace VikingEngine.DSSWars.Players
                                         tileOfInterest = true;
                                         break;
 
+                                    case TerrainMainType.Resourses:
+                                        tileOfInterest = true;
+                                        break;
+
                                     case TerrainMainType.Foil:
                                         switch ((TerrainSubFoilType)subTile.subTerrain)
                                         {

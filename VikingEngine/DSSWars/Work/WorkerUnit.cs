@@ -124,29 +124,20 @@ namespace VikingEngine.DSSWars.Work
 
     class WorkerUnit : AbsWorkerUnit
     {
-        //WalkingAnimation walkingAnimation;
-        ////protected WorkerStatus status;
-
-        //public Graphics.AbsVoxelObj model;
-        //Graphics.Mesh resourceModel;
-
         WorkerUnitState state = WorkerUnitState.None;
         Vector3 goalPos;
         Vector3 walkDir;
         AbsArmy parentMapObject;
         float finalizeWorkTime;
         GameTimer workAnimation = new GameTimer(1f, true, true);
-        //bool isShip = false;
-        IntVector2 prevmapTile;//X, prevZ;
+        IntVector2 prevmapTile;
         float walkDist_beforeRefresh = 0f;
         AbsWorkEffect workEffect = null;
-        //PFaction pFaction;
 
         public WorkerUnit(AbsArmy mapObject, WorkerStatus status, int statusIndex)
         {
             parentMapObject = mapObject;
-            pfaction = mapObject.pfaction;//factionIndex = mapObject.factionIndex;
-            //this.status = status;
+            pfaction = mapObject.pfaction;
             myIndex = statusIndex;
             model = mapObject.pfaction.GetFaction().AutoLoadModelInstance_batched(
                  DssLib.WorkerModel, DssConst.Men_StandardModelScale * 0.9f);
@@ -167,12 +158,6 @@ namespace VikingEngine.DSSWars.Work
 
         public bool update(City city)
         {
-
-            //if (myIndex == 6)
-            //{
-            //    lib.DoNothing();
-            //}
-
             ref WorkerStatus status = ref parentMapObject.getRefWorkerStatus(myIndex);
 
             switch (state)
@@ -268,8 +253,6 @@ namespace VikingEngine.DSSWars.Work
                                         case TerrainSubFoilType.LargeStones:
                                             SoundLib.pickaxe.Play(model.position);
                                             break;
-                                        //case TerrainSubFoilType.ClayPit:
-                                        //case TerrainSubFoilType.BogIron:
                                         default:
                                         case TerrainSubFoilType.SmallStones:
                                             if (SoundStackManager.RareAvailable())
@@ -291,24 +274,6 @@ namespace VikingEngine.DSSWars.Work
                                     {
                                         SoundLib.scythe.Play(model.position);
                                     }
-                                    //switch ((TerrainSubFarmType)subTile.subTerrain)
-                                    //{
-                                    //    case TerrainSubFarmType.TreeApple:
-                                    //    case TerrainSubFarmType.TreeBanana:
-                                    //    case TerrainSubFarmType.WheatFarm:
-                                    //    case TerrainSubFarmType.WheatFarmUpgraded:
-                                    //    case TerrainSubFarmType.LinenFarm:
-                                    //    case TerrainSubFarmType.LinenFarmUpgraded:
-                                    //    case TerrainSubFarmType.RapeSeedFarm:
-                                    //    case TerrainSubFarmType.RapeSeedFarmUpgraded:
-                                    //    case TerrainSubFarmType.HempFarm:
-                                    //    case TerrainSubFarmType.HempFarmUpgraded:
-                                    //        if (SoundStackManager.RareAvailable())
-                                    //        {
-                                    //            SoundLib.scythe.Play(model.position);
-                                    //        }
-                                    //        break;
-                                    //}
                                 }
                             }
                             break;
@@ -441,27 +406,14 @@ namespace VikingEngine.DSSWars.Work
                                 break;
                         }
 
-//#if !DEBUG
-//                        try
-//                        {
-//#endif
-                            status.WorkComplete(parentMapObject, true);
-//#if !DEBUG
-//                        }
-//                        catch
-//                        {
-//                            //muted
-//                            lib.DoNothing();
-//                        }
-//#endif
-                        //parentMapObject.setWorkerStatus(myIndex, ref status);
+                        status.WorkComplete(parentMapObject, true);
+
                         state = WorkerUnitState.None;
                         refreshCarryModel();
                     }
                     break;
 
                 case WorkerUnitState.None:
-                    //parentMapObject.getWorkerStatus(myIndex, ref status);
                     checkForGoal(false, city);
                     break;
             }
@@ -646,14 +598,12 @@ namespace VikingEngine.DSSWars.Work
             {
                 hasImage = true;
                 IconName.Item(status.carry.type, out sprite, out var name);
-                //sprite = Resource.ResourceLib.Icon(status.carry.type);
             }
             else if (status.work == WorkType.Craft && state == WorkerUnitState.FinalizeWork)
             {
                 hasImage = true;
                 ItemResourceType item = (ItemResourceType)status.workSubType;
                 IconName.Item(item, out sprite, out var name);
-                //sprite = ResourceLib.Icon(item);
             }
             else
             {
@@ -670,12 +620,6 @@ namespace VikingEngine.DSSWars.Work
                 resourceModel = null;
             }
         }
-
-        
-
-        //const float ModelGroundYAdj = 0.01f;
-
-
 
 
         void WorkerPresentationHud(ObjectHudArgs args, bool tooltip)
@@ -698,7 +642,6 @@ namespace VikingEngine.DSSWars.Work
             secondMenuContent = null;
             WorkerStatus status = parentMapObject.getWorkerStatus(myIndex);
             WorkerPresentationHud(args, false);
-            //args.content.h2(Name(out _)).overrideColor = Color.LightYellow;
             args.content.text(string.Format(DssRef.lang.WorkerHud_WorkType, status.workString()));
             
             args.content.Add(new RbSeperationLine());
@@ -746,44 +689,15 @@ namespace VikingEngine.DSSWars.Work
                         }
                     }, exp)));
                     args.content.space();
-                    // var button = new ArtOption(exp == currentStatus.learnExperience, buttonContent,
-                    //    new RbAction1Arg<WorkExperienceType>(experienceClick, exp, RbSoundType.Option),
-                    //new RbTooltip(expTooltip, exp));
-                    // //button.setGroupSelectionColor(HudLib.RbSettings, );
-                    // content.Add(button);
-                    //content.space();
                 }
 
-                //args.content.newLine();
-                //HudLib.Label(args.content, DssRef.lang.GeneralSetting_SetAll);
-                //args.content.space();
-                //args.content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> {
-                //    new RbImage(SpriteName.WarsUnitLevelMinimal),  new RbSpace(), new RbText(DssRef.lang.ExperienceLevel_1, HudLib.GodPower_Color),  
-                //},
-                //    new RbAction(() => {
-                        
-                //        status.xp1 = 0;
-                //        status.xp2 = 0;
-                //        status.xp3 = 0;
-
-                //    })));
             }
 
             args.content.text("status ix: " + myIndex.ToString(), HudLib.SecondaryTextColor);
             args.content.text("xp ix: " + status.XpEntityIndex.ToString(), HudLib.SecondaryTextColor);
 
-//#if DEBUG
-//            args.content.text(string.Format("XP1: {0} {1}", status.xpType1, status.xp1));
-//            args.content.text(string.Format("XP2: {0} {1}", status.xpType2, status.xp2));
-//            args.content.text(string.Format("XP3: {0} {1}", status.xpType3, status.xp3));
-//#endif
         }
 
-        //public void toolTip(RichBoxContent content)
-        //{
-        //    WorkerPresentationHud(content, true);
-        //    status.xpToHud(content);
-        //}
         public override void toTooltip(ObjectHudArgs args)
         {
             WorkerStatus status = parentMapObject.getWorkerStatus(myIndex);
@@ -797,36 +711,20 @@ namespace VikingEngine.DSSWars.Work
             selection.groupModels_detail.BeginGroupModel();
             selection.groupModels_detail.setGroupModel(0, model.position, scale, hover, true, false);
 
-        }
-
-       
+        }      
 
         public override GameObjectType gameobjectType()
         {
             return GameObjectType.Worker;
         }
-        //public override Faction GetFaction()
-        //{
-        //    return parentMapObject.GetFaction();
-        //}
         public override City GetCity()
         {
             return parentMapObject.GetCity();
         }
-        //public override Faction GetFaction()
-        //{
-        //    return parentMapObject.GetFaction();
-        //}
-
         public override Vector3 WorldPos()
         {
             return model.position;
         }
-
-        //public override bool aliveAndBelongTo(Faction faction)
-        //{
-        //    return faction == parentMapObject.GetFaction();
-        //}
 
         public override WorkerUnit GetWorker()
         {

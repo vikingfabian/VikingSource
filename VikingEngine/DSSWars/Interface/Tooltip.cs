@@ -379,21 +379,7 @@ namespace VikingEngine.DSSWars.Interface
             {
                 case TerrainMainType.Mine:
                     var prop = MinePropertiesLib.Get((TerrainMineType)subTile.subTile.subTerrain);
-                    //switch ((TerrainMineType)subTile.subTile.subTerrain)
-                    //{
-                    //    case TerrainMineType.BogIron:
-                    //    case TerrainMineType.ClayPit:
-                    //    case TerrainMineType.Salt:
-                    //    case TerrainMineType.Sulfur:
-                    //    case TerrainMineType.Coal:
-                    //    case TerrainMineType.StoneBlock:
-                    //    case TerrainMineType.IronOre:
-                    //    case TerrainMineType.TinOre:
-                    //    case TerrainMineType.CopperOre:
-                    //    case TerrainMineType.SilverOre:
-                    //    case TerrainMineType.GoldOre:
-                    //    case TerrainMineType.LeadOre:
-                    //    case TerrainMineType.Mithril:
+                    
                     if (prop.needDigSite)
                     {
                         if (subTile.subTile.orient_variantOrLvl.Value2 == 0)
@@ -443,6 +429,16 @@ namespace VikingEngine.DSSWars.Interface
                             Resource.CraftResourceLib.Beer.toMenu(content, subTile.city);
                             break;
 
+                    }
+                    break;
+
+                case TerrainMainType.Resourses:
+                    ResourceChunk resource = DssRef.state.resources.get(subTile.subTile.collectionPointer);
+
+                    for (int i = 0; i < resource.resources.Count; ++i)
+                    {
+                        content.newLine();
+                        Resource.ResourceLib.ResourceIconCountDisplay(resource.resources[i], content);
                     }
                     break;
 

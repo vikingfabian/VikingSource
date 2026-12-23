@@ -121,7 +121,6 @@ namespace VikingEngine.DSSWars.GameObject
                                                 {
                                                     Ref.update.AddSyncAction(new SyncAction(() =>
                                                     {
-                                                        /*new ResourceEffect*/
                                                         SpriteText3D.GetOrCreate().init(status.inProgress.type, status.inProgress.SendAmount,
                                                            VectorExt.AddY(WP.SubtileToWorldPosXZgroundY_Centered(conv.IntToIntVector2(status.idAndPosition)), DssConst.Men_StandardModelScale * 2f),
                                                            ResourceEffectType.Deliver);

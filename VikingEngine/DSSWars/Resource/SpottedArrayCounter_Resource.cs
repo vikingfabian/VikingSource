@@ -47,7 +47,7 @@ namespace VikingEngine.DSSWars.Resource
             { return array.array.Length; }
             else
             {
-                while (array.array[result].count > 0) //!= null)
+                while (array.array[result].resources.Count > 0) //!= null)
                 {
                     ++result;
                     if (result >= array.array.Length)
@@ -73,7 +73,7 @@ namespace VikingEngine.DSSWars.Resource
         {
             var safePointer1 = array.NextIteration(ref selIndex);
             sel = safePointer1;
-            return sel.count > 0;//sel != null;
+            return sel.resources.Count > 0;
         }
 
         public void RemoveAtCurrent()
