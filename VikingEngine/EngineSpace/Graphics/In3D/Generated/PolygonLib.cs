@@ -149,6 +149,36 @@ namespace VikingEngine.Graphics
             }
         }
 
+        public void Recycle(int polyCount, int triangleCount, int crossPolyCount)
+        {
+            numVertices = polyCount * PolygonLib.VerticeCountPolygon +
+                triangleCount * PolygonLib.VerticeCountTriangle +
+                crossPolyCount * PolygonLib.VerticeCountCrossPoly;
+
+            numTriangles = polyCount * 2 + triangleCount + crossPolyCount * 4;
+
+            indexDrawOrderLength = polyCount * PolygonLib.NumDrawIxPerPoly +
+                triangleCount * PolygonLib.NumDrawIxPerTriangle +
+                crossPolyCount * PolygonLib.NumDrawIxPerCrossPoly;
+
+            bitSize = drawOrderLengthToBitSz(indexDrawOrderLength);
+            if (bitSize == IndexElementSize.SixteenBits)
+            {
+                if (indexDrawOrder16 == null || indexDrawOrder16.Length < indexDrawOrderLength)
+                {
+                    int allocLen = Math.Min(Math.Max(indexDrawOrderLength, 4096), ushort.MaxValue - 1);
+                    indexDrawOrder16 = new ushort[allocLen];
+                }
+            }
+            else
+            {
+                if (indexDrawOrder32 == null || indexDrawOrder32.Length < indexDrawOrderLength)
+                {
+                    indexDrawOrder32 = new uint[indexDrawOrderLength];
+                }
+            }
+        }
+
         static IndexElementSize drawOrderLengthToBitSz(int drawOrderLength)
         {
             return drawOrderLength < ushort.MaxValue ? IndexElementSize.SixteenBits : IndexElementSize.ThirtyTwoBits;
@@ -213,7 +243,7 @@ namespace VikingEngine.Graphics
 
         public void recycle(int polyCount, int triangleCount, int crossPolyCount)//pooling
         {
-            drawOrderData = new VerticeDrawOrderData(polyCount, triangleCount, crossPolyCount);
+            drawOrderData.Recycle(polyCount, triangleCount, crossPolyCount);
             Vertices.setLenght(drawOrderData.numVertices);
         }
         public void SetVertice(int index, object vertice)
@@ -456,35 +486,75 @@ namespace VikingEngine.Graphics
             int totalVerticeIx = 0;
             int indexDrawOrderPointer = 0;
 
-            for (int polyIx = 0; polyIx < numPolygons; polyIx++)
+            if (drawOrder.bitSize == IndexElementSize.SixteenBits)
             {
-                var poly = polygons[polyIx];
-                vertices[totalVerticeIx++] = poly.V0sw;
-                vertices[totalVerticeIx++] = poly.V1nw;
-                vertices[totalVerticeIx++] = poly.V2se;
-                vertices[totalVerticeIx++] = poly.V3ne;
-
-                int baseVerticeIx = polyIx * PolygonLib.VerticeCountPolygon;
-                for (int drawOrderIx = 0; drawOrderIx < NumDrawIxPerPoly; drawOrderIx++)
+                ushort[] idx16 = drawOrder.indexDrawOrder16;
+                for (int polyIx = 0; polyIx < numPolygons; polyIx++)
                 {
-                    drawOrder.SetDrawOrder(indexDrawOrderPointer++, QuadIndexDrawOrder[drawOrderIx] + baseVerticeIx);
+                    var poly = polygons[polyIx];
+                    int baseVerticeIx = totalVerticeIx;
+                    vertices[totalVerticeIx++] = poly.V0sw;
+                    vertices[totalVerticeIx++] = poly.V1nw;
+                    vertices[totalVerticeIx++] = poly.V2se;
+                    vertices[totalVerticeIx++] = poly.V3ne;
+
+                    idx16[indexDrawOrderPointer++] = (ushort)baseVerticeIx;
+                    idx16[indexDrawOrderPointer++] = (ushort)(baseVerticeIx + 1);
+                    idx16[indexDrawOrderPointer++] = (ushort)(baseVerticeIx + 2);
+                    idx16[indexDrawOrderPointer++] = (ushort)(baseVerticeIx + 2);
+                    idx16[indexDrawOrderPointer++] = (ushort)(baseVerticeIx + 1);
+                    idx16[indexDrawOrderPointer++] = (ushort)(baseVerticeIx + 3);
+                }
+
+                for (int crossIx = 0; crossIx < numCrossPolys; crossIx++)
+                {
+                    var crossPoly = crossPolygons[crossIx];
+                    var rect = crossPoly.rectangle;
+                    vertices[totalVerticeIx++] = crossPoly.centerVertex;
+                    vertices[totalVerticeIx++] = rect.V0sw;
+                    vertices[totalVerticeIx++] = rect.V1nw;
+                    vertices[totalVerticeIx++] = rect.V2se;
+                    vertices[totalVerticeIx++] = rect.V3ne;
+
+                    int baseVerticeIx = crossIx * PolygonLib.VerticeCountCrossPoly;
+                    for (int drawOrderIx = 0; drawOrderIx < NumDrawIxPerCrossPoly; drawOrderIx++)
+                    {
+                        idx16[indexDrawOrderPointer++] = (ushort)(CrossQuadIndexDrawOrder[drawOrderIx] + baseVerticeIx);
+                    }
                 }
             }
-
-            for (int crossIx = 0; crossIx < numCrossPolys; crossIx++)
+            else
             {
-                var crossPoly = crossPolygons[crossIx];
-                var rect = crossPoly.rectangle;
-                vertices[totalVerticeIx++] = crossPoly.centerVertex;
-                vertices[totalVerticeIx++] = rect.V0sw;
-                vertices[totalVerticeIx++] = rect.V1nw;
-                vertices[totalVerticeIx++] = rect.V2se;
-                vertices[totalVerticeIx++] = rect.V3ne;
-
-                int baseVerticeIx = crossIx * PolygonLib.VerticeCountCrossPoly;
-                for (int drawOrderIx = 0; drawOrderIx < NumDrawIxPerCrossPoly; drawOrderIx++)
+                for (int polyIx = 0; polyIx < numPolygons; polyIx++)
                 {
-                    drawOrder.SetDrawOrder(indexDrawOrderPointer++, CrossQuadIndexDrawOrder[drawOrderIx] + baseVerticeIx);
+                    var poly = polygons[polyIx];
+                    vertices[totalVerticeIx++] = poly.V0sw;
+                    vertices[totalVerticeIx++] = poly.V1nw;
+                    vertices[totalVerticeIx++] = poly.V2se;
+                    vertices[totalVerticeIx++] = poly.V3ne;
+
+                    int baseVerticeIx = polyIx * PolygonLib.VerticeCountPolygon;
+                    for (int drawOrderIx = 0; drawOrderIx < NumDrawIxPerPoly; drawOrderIx++)
+                    {
+                        drawOrder.SetDrawOrder(indexDrawOrderPointer++, QuadIndexDrawOrder[drawOrderIx] + baseVerticeIx);
+                    }
+                }
+
+                for (int crossIx = 0; crossIx < numCrossPolys; crossIx++)
+                {
+                    var crossPoly = crossPolygons[crossIx];
+                    var rect = crossPoly.rectangle;
+                    vertices[totalVerticeIx++] = crossPoly.centerVertex;
+                    vertices[totalVerticeIx++] = rect.V0sw;
+                    vertices[totalVerticeIx++] = rect.V1nw;
+                    vertices[totalVerticeIx++] = rect.V2se;
+                    vertices[totalVerticeIx++] = rect.V3ne;
+
+                    int baseVerticeIx = crossIx * PolygonLib.VerticeCountCrossPoly;
+                    for (int drawOrderIx = 0; drawOrderIx < NumDrawIxPerCrossPoly; drawOrderIx++)
+                    {
+                        drawOrder.SetDrawOrder(indexDrawOrderPointer++, CrossQuadIndexDrawOrder[drawOrderIx] + baseVerticeIx);
+                    }
                 }
             }
 

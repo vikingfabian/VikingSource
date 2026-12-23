@@ -93,6 +93,14 @@ namespace VikingEngine
                 resetEvent.Set(); // Signal the waiting thread
             }
         }
+
+        public void WakeUp()
+        {
+            if (!busyThread && !End())
+            {
+                resetEvent.Set();
+            }
+        }
         virtual protected void asynchAction()
         {
             if (updateAction != null)

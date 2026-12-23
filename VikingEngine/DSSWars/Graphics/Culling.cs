@@ -115,6 +115,7 @@ namespace VikingEngine.DSSWars
             playerInDetailView = detailview;
 
             cullingStateA = !cullingStateA;
+            DssRef.state?.detailLayerThread?.WakeUp();
         }
 
         public void InRender_Asynch(ref bool enterRender_overviewLayer, ref bool enterRender_detailLayer, IntVector2 mapTilePos)
@@ -335,6 +336,7 @@ namespace VikingEngine.DSSWars
     {
         public Rectangle2 screenAreaRaw = Rectangle2.Zero;
         public Rectangle2 enterArea = Rectangle2.Zero;
+        public Rectangle2 terrainEnterArea = Rectangle2.Zero;
         public Rectangle2 exitArea = Rectangle2.Zero;
         public Rectangle2 attensionArea = Rectangle2.Zero;
         public Rectangle2 attensionArea_subTile = Rectangle2.Zero;
@@ -366,6 +368,7 @@ namespace VikingEngine.DSSWars
 
             screenAreaRaw = area;
             enterArea = enter;
+            terrainEnterArea = enter;
             
             EightBit bools = EightBit.FromStream(r);
             bools.Get(out detailLayer, out midLayer, out farLayer);
@@ -392,7 +395,10 @@ namespace VikingEngine.DSSWars
             }
 
             enterArea.SetBounds(DssRef.world.maptileBounds);
-            exitArea = enterArea;
+            terrainEnterArea = enterArea;
+            terrainEnterArea.AddRadius(1 * Map.MapData.MapChunkData8_8.TileWidth);
+
+            exitArea = terrainEnterArea;
             exitArea.AddRadius(1 * Map.MapData.MapChunkData8_8.TileWidth);
             attensionArea = enterArea;
             attensionArea.AddRadius(20 * Map.MapData.MapChunkData8_8.TileWidth);

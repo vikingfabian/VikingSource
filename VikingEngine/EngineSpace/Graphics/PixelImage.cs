@@ -32,10 +32,34 @@ namespace VikingEngine.Graphics
         private int invalidUseReported;
         private long lastUploadFrame = -1;
         private bool uploadPending;
+        private int pendingMinY = int.MaxValue;
+        private int pendingMaxY = -1;
 
         internal static bool ShouldDeferUpload(bool syncEnabled, bool isMainThread, long currentFrame, long lastUploadFrame)
         {
             return syncEnabled && !isMainThread && currentFrame == lastUploadFrame;
+        }
+
+        internal static void MergeRowSpan(int startY, int rowCount, int textureHeight, ref int pendingMinY, ref int pendingMaxY)
+        {
+            if (rowCount <= 0 || textureHeight <= 0)
+            {
+                return;
+            }
+            int clampedStart = Math.Max(0, startY);
+            int clampedEnd = Math.Min(textureHeight - 1, startY + rowCount - 1);
+            if (clampedEnd < clampedStart)
+            {
+                return;
+            }
+            if (clampedStart < pendingMinY)
+            {
+                pendingMinY = clampedStart;
+            }
+            if (clampedEnd > pendingMaxY)
+            {
+                pendingMaxY = clampedEnd;
+            }
         }
 
         internal void RecordReleaseSite(string reason, bool includeStack)
@@ -181,11 +205,15 @@ namespace VikingEngine.Graphics
                 long frame = GpuResourceSync.CurrentDrawFrame;
                 if (ShouldDeferUpload(GpuResourceSync.Enabled, GpuResourceSync.IsMainThread, frame, lastUploadFrame))
                 {
+                    pendingMinY = 0;
+                    pendingMaxY = Height - 1;
                     Volatile.Write(ref uploadPending, true);
                     return;
                 }
                 SetData(this.pixels);
                 lastUploadFrame = frame;
+                pendingMinY = int.MaxValue;
+                pendingMaxY = -1;
                 Volatile.Write(ref uploadPending, false);
             }
         }
@@ -202,11 +230,61 @@ namespace VikingEngine.Graphics
                 long frame = GpuResourceSync.CurrentDrawFrame;
                 if (ShouldDeferUpload(GpuResourceSync.Enabled, GpuResourceSync.IsMainThread, frame, lastUploadFrame))
                 {
+                    pendingMinY = 0;
+                    pendingMaxY = Height - 1;
                     Volatile.Write(ref uploadPending, true);
                     return;
                 }
                 base.SetData(this.pixels);
                 lastUploadFrame = frame;
+                pendingMinY = int.MaxValue;
+                pendingMaxY = -1;
+                Volatile.Write(ref uploadPending, false);
+            }
+        }
+
+        public void ApplyPixelsToTextureRows(int startY, int rowCount)
+        {
+            if (rowCount <= 0)
+            {
+                return;
+            }
+            using (GpuResourceSync.Acquire())
+            {
+                if (IsDisposed || this.pixels == null)
+                {
+                    reportInvalidGpuAccess(nameof(ApplyPixelsToTextureRows));
+                    return;
+                }
+                if (!Volatile.Read(ref uploadPending))
+                {
+                    pendingMinY = int.MaxValue;
+                    pendingMaxY = -1;
+                }
+                MergeRowSpan(startY, rowCount, Height, ref pendingMinY, ref pendingMaxY);
+                if (pendingMaxY < pendingMinY)
+                {
+                    return;
+                }
+                long frame = GpuResourceSync.CurrentDrawFrame;
+                if (ShouldDeferUpload(GpuResourceSync.Enabled, GpuResourceSync.IsMainThread, frame, lastUploadFrame))
+                {
+                    Volatile.Write(ref uploadPending, true);
+                    return;
+                }
+                int uploadRows = pendingMaxY - pendingMinY + 1;
+                if (pendingMinY == 0 && uploadRows >= Height)
+                {
+                    SetData(this.pixels);
+                }
+                else
+                {
+                    Rectangle rect = new Rectangle(0, pendingMinY, Width, uploadRows);
+                    SetData(0, rect, this.pixels, pendingMinY * Width, uploadRows * Width);
+                }
+                lastUploadFrame = frame;
+                pendingMinY = int.MaxValue;
+                pendingMaxY = -1;
                 Volatile.Write(ref uploadPending, false);
             }
         }
@@ -221,6 +299,8 @@ namespace VikingEngine.Graphics
             {
                 if (IsDisposed || this.pixels == null)
                 {
+                    pendingMinY = int.MaxValue;
+                    pendingMaxY = -1;
                     Volatile.Write(ref uploadPending, false);
                     reportInvalidGpuAccess(nameof(FlushPendingUpload));
                     return;
@@ -234,8 +314,22 @@ namespace VikingEngine.Graphics
                 {
                     return;
                 }
-                SetData(this.pixels);
-                lastUploadFrame = frame;
+                if (pendingMaxY >= pendingMinY)
+                {
+                    int uploadRows = pendingMaxY - pendingMinY + 1;
+                    if (pendingMinY == 0 && uploadRows >= Height)
+                    {
+                        SetData(this.pixels);
+                    }
+                    else
+                    {
+                        Rectangle rect = new Rectangle(0, pendingMinY, Width, uploadRows);
+                        SetData(0, rect, this.pixels, pendingMinY * Width, uploadRows * Width);
+                    }
+                    lastUploadFrame = frame;
+                }
+                pendingMinY = int.MaxValue;
+                pendingMaxY = -1;
                 Volatile.Write(ref uploadPending, false);
             }
         }
@@ -260,6 +354,21 @@ namespace VikingEngine.Graphics
         public void ClearPixelArray()
         {
             Array.Clear(pixels);
+        }
+
+        public void ClearPixelRows(int startY, int rowCount)
+        {
+            if (rowCount <= 0 || Height <= 0)
+            {
+                return;
+            }
+            int clampedStart = Math.Max(0, startY);
+            int clampedEnd = Math.Min(Height - 1, startY + rowCount - 1);
+            int clampedCount = clampedEnd - clampedStart + 1;
+            if (clampedCount > 0)
+            {
+                Array.Clear(pixels, clampedStart * Width, clampedCount * Width);
+            }
         }
 
         public void SaveAsPNG(string path)

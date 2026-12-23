@@ -162,7 +162,9 @@ namespace VikingEngine.Graphics
         {
             visible = false;
             texture = spriteSheet;
+            var previousVB = VB;
             VB = new VertexAndIndexBufferAnimated(verticeData, numPolysPerFrame);
+            previousVB?.ReleaseBuffers();
             visible = true;
         }
 
@@ -170,7 +172,9 @@ namespace VikingEngine.Graphics
         {
             visible = false;
             texture = spriteSheet;
+            var previousVB = VB;
             VB = new VertexAndIndexBufferAnimated(verticeData, numPolysPerFrame);
+            previousVB?.ReleaseBuffers();
             visible = true;
         }
 
