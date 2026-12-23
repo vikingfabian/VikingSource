@@ -7,6 +7,8 @@ using System.Linq;
 using System.Text;
 using VikingEngine.DSSWars;
 using System.Collections.Concurrent;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+
 
 
 
@@ -109,7 +111,7 @@ namespace VikingEngine.SteamWrapping
                     else if (PlatformSettings.RunProgram == StartProgram.DSS)
                     {
 #if DSS
-                        new DSSWars.Data.GameStats();
+                        new GameStats();
 #endif
                     }
                     steamInitErrorMsg = null;
@@ -223,7 +225,7 @@ namespace VikingEngine.SteamWrapping
             if (PlatformSettings.RunProgram == StartProgram.DSS)
             {
 #if DSS
-                new DSSWars.Data.GameStats();
+                new GameStats();
 #endif
             }
         }

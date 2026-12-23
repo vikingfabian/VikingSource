@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.ToGG.ToggEngine.Map;
 
 namespace VikingEngine.DSSWars.GameObject
@@ -42,19 +43,27 @@ namespace VikingEngine.DSSWars.GameObject
             }
         }
 
-        public override bool IdleObjetive()
+        public override bool IdleObjective()
         {
             return true;
         }
 
-        public void asyncPathUpdate(int pathThreadIndex)
+        public void asyncPathUpdate(Path3Thread thread)
         {
             var groupsC = groups.counter();
             while (groupsC.Next())
             {
                 if (!groupsC.sel.restingGuardMode)
                 {
-                    groupsC.sel.asyncPathUpdate(pathThreadIndex);
+                    groupsC.sel.asyncPathUpdate(thread);
+                }
+            }
+
+            for (int i = 0; i < transportPaths.Count; i++)
+            {
+                if (!transportPaths[i].complete)
+                {
+                    transportPaths[i].asyncPathCalc(thread);
                 }
             }
         }

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameClient;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Conscript;
@@ -70,7 +71,6 @@ namespace VikingEngine.DSSWars.GameObject
                                 break;
 
                             case ConscriptActiveStatus.CollectingEquipment:
-
                                 if (status.que == 0)
                                 {
                                     resetActive(ref status);
@@ -362,7 +362,7 @@ namespace VikingEngine.DSSWars.GameObject
             }
             else
             {
-                startPos = WP.ChunkToWorldPos(maptilePos);
+                startPos = WP.MaptileToWorldPosXZ(maptilePos);
             }
 
             return startPos;
@@ -404,8 +404,12 @@ namespace VikingEngine.DSSWars.GameObject
         }
         public Army conscriptSettler(City settleArea, bool checkIfExists)
         {
-            Army army = recruitToClosestArmy();
-            
+            Army army = null;
+            if (checkIfExists)
+            {
+                recruitToClosestArmy();
+            }
+
             if ((!checkIfExists || army == null || !army.HasSettler(out _)) &&
                 SettlerBp().tryPayResources(this))
             {
@@ -419,7 +423,7 @@ namespace VikingEngine.DSSWars.GameObject
 
                 if (settleArea != null)
                 {
-                    army.Ai_Order_MoveTo(settleArea.maptilePos);
+                    army.Order_MoveTo(settleArea.maptilePos);
                 }
             }
 

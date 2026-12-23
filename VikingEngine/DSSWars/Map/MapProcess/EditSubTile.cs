@@ -15,13 +15,16 @@ namespace VikingEngine.DSSWars.Map.MapProcess
         public IntVector2 position;
         public MapTile1_1 value;
         public bool editTerrain;
+        public bool editGround;
         public bool editAmount;
         public bool editCollection;
+        public bool editOrientVariant;
         public bool hostedTile;
         public bool isPlayer;
         public bool netShare;
+              
 
-        public EditSubTile(PFaction pfaction, bool netShare, IntVector2 position, MapTile1_1 value, bool editTerrain, bool editAmount, bool editCollection)
+        public EditSubTile(PFaction pfaction, bool netShare, IntVector2 position, MapTile1_1 value, bool editTerrain, bool editGround, bool editAmount, bool editCollection, bool editOrientVariant)
         {
             hostedTile = pfaction.TryGetFaction(out var faction) && faction.IsNetHosted();
             isPlayer = faction.player != null && faction.player.IsLocalPlayer();
@@ -29,33 +32,45 @@ namespace VikingEngine.DSSWars.Map.MapProcess
             this.position = position;
             this.value = value;
             this.editTerrain = editTerrain;
+            this.editGround = editGround;
             this.editAmount = editAmount;
             this.editCollection = editCollection;
+            this.editOrientVariant = editOrientVariant;
         }
 
-        public EditSubTile(bool hosted, bool isPlayer, IntVector2 position, MapTile1_1 value, bool editTerrain, bool editAmount, bool editCollection)
+        public EditSubTile(bool hosted, bool isPlayer, IntVector2 position, MapTile1_1 value, bool editTerrain, bool editGround, bool editAmount, bool editCollection, bool editOrientVariant)
         {
             hostedTile = hosted;
             this.isPlayer = isPlayer;
             this.position = position;
             this.value = value;
             this.editTerrain = editTerrain;
+            this.editGround = editGround;
             this.editAmount = editAmount;
             this.editCollection = editCollection;
+            this.editOrientVariant = editOrientVariant;
         }
 
         void write(System.IO.BinaryWriter w)
         { 
             position.writeUshort(w);
-            new EightBit(editTerrain, editAmount, editCollection).write(w);
+            new EightBit(editTerrain, editGround, editAmount, editCollection, editOrientVariant).write(w);
             if (editTerrain)
             {
                 w.Write((byte)value.mainTerrain);
                 w.Write(Debug.Byte_OrCrash(value.subTerrain));
             }
+            if (editGround)
+            {
+                w.Write((byte)value.groundType);
+            }
             if (editAmount)
             {
                 w.Write((byte)value.terrainAmount);
+            }
+            if (editOrientVariant)
+            {
+                value.orient_variantOrLvl.write(w);
             }
         }
 
@@ -65,15 +80,23 @@ namespace VikingEngine.DSSWars.Map.MapProcess
 
             position.readShort(r);
             EightBit eightBit = new EightBit(r);
-            eightBit.Get(out editTerrain, out editAmount, out editCollection);
+            eightBit.Get(out editTerrain, out editGround, out editAmount, out editCollection, out editOrientVariant);
             if (editTerrain)
             {
                 value.mainTerrain = (TerrainMainType)r.ReadByte();
                 value.subTerrain = r.ReadByte();
             }
+            if (editGround)
+            {
+               value.groundType = (GroundType)r.ReadByte();
+            }
             if (editAmount)
             {
                 value.terrainAmount = r.ReadByte();
+            }
+            if (editOrientVariant)
+            {
+                value.orient_variantOrLvl.read(r);
             }
 
             hostedTile = true;
@@ -114,6 +137,11 @@ namespace VikingEngine.DSSWars.Map.MapProcess
                 }
             }
 
+            if (editGround)
+            {
+                subTile.groundType = value.groundType;
+            }
+
             if (editAmount)
             {
                 subTile.terrainAmount = value.terrainAmount;
@@ -122,6 +150,11 @@ namespace VikingEngine.DSSWars.Map.MapProcess
             if (editCollection)
             {
                 subTile.collectionPointer = value.collectionPointer;
+            }
+
+            if (editOrientVariant)
+            {
+                subTile.orient_variantOrLvl = value.orient_variantOrLvl;
             }
 
             if (netShare && Ref.netSession.InMultiplayerSession)

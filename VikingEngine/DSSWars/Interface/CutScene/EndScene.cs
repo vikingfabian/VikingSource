@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.DSSWars.Event;
 using VikingEngine.Engine;
 using VikingEngine.Timer;
@@ -106,7 +107,7 @@ namespace VikingEngine.DSSWars.Interface.CutScene
                     blackout.Opacity += 0.6f * Ref.DeltaTimeSec;
                     if (blackout.Opacity >= 1)
                     {
-                        Ref.music.PlaySong(endReason == GameEndReason.Victory ? Data.Music.Victory : Data.Music.Fail, false);
+                        Ref.music.PlaySong(endReason == GameEndReason.Victory ? Music.Victory : Music.Fail, false);
                         state_0black_1in_2ready++;
                     }
                     break;

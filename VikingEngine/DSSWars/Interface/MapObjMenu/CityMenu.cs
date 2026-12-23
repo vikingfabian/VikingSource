@@ -1,6 +1,12 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using VikingEngine.Core.DSSWars.Conscript2;
+using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.Interface.MapObjMenu;
+using VikingEngine.Core.DSSWars.Resource;
+using VikingEngine.Core.DSSWars.Transport;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Defence;
@@ -21,6 +27,7 @@ using VikingEngine.Graphics;
 using VikingEngine.HUD;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
+using VikingEngine.HUD.RichMenu;
 using VikingEngine.ToGG;
 
 
@@ -61,14 +68,15 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
             //}
         }
 
-        public MapObjMenu(LocalPlayer player, City city, RichBoxContent content, out RichBoxContent secondMenuContent)
+        public MapObjMenu(LocalPlayer player, City city, RichMenu menu, RichBoxContent content, out RichBoxContent secondMenuContent)
         {
             this.player = player;
             this.city = city;
+            //this.menu = menu;
             mapObj = city;
             secondMenuContent = null;
 
-            if (!DssRef.storage.ruleset_instance.centralGold)
+            if (DssRef.storage.ruleset_instance.module_physicalGold)
             {
                 content.newLine();
                 content.Add(new RbImage(SpriteName.rtsMoney));
@@ -81,16 +89,10 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
             if (city.automateCity && !player.profile.casualControls) 
             {
-                city.CityDetailsHud(false, player, content);
+                city.CityDetailsHud(false, player, menu, content);
             }
             else
             {
-#if DEBUG
-                //content.Button("*soldier", new RbAction(()=> { city.debugGuardConscript( ItemResourceType.Sword); }) , null, true);
-                //content.Button("*archer", new RbAction(() => { city.debugConscript(ItemResourceType.Bow); }), null, true);
-                //content.Button("*ballista", new RbAction(() => { city.debugConscript(ItemResourceType.Ballista); }), null, true);
-#endif
-
                 int tabSel = 0;
 
                 var tabs = new List<ArtTabMember>((int)MenuTab.NUM_NONE);
@@ -150,7 +152,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                 switch (player.cityTab)
                 {
                     case MenuTab.Info:
-                        city.CityDetailsHud(false, player, content);
+                        city.CityDetailsHud(false, player, menu, content);
                         break;
 
                     case MenuTab.Resources:
@@ -158,7 +160,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                         break;
 
                     case MenuTab.BlackMarket:
-                        BlackMarketResources.ToHud(player, content, city);
+                        MarketTab(content);
                         break;
 
                     case MenuTab.Conscript:
@@ -214,6 +216,49 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                         break;
                 }
             }
+        }
+
+        void MarketTab(RichBoxContent content)
+        {
+            for (Interface.MapObjMenu.MarketTab sTab = 0; sTab < Interface.MapObjMenu.MarketTab.NUM; ++sTab)
+            {
+                var tabContent = new RichBoxContent();
+                string description = null;
+                //string text = null;
+                switch (sTab)
+                {
+                    case Interface.MapObjMenu.MarketTab.BlackMarket:                       
+                        tabContent.Add(new RbText(DssRef.lang.Hud_BlackMarket));
+                        break;
+
+                    case Interface.MapObjMenu.MarketTab.Convert:
+                        tabContent.Add(new RbText(DssRef.todoLang.Resource_ConvertTitle));
+                        break;
+
+                }
+
+                var subTab = new ArtButton(player.marketSubTab == sTab ? RbButtonStyle.SubTabSelected : RbButtonStyle.SubTabNotSelected, tabContent,
+                    new RbAction1Arg<MarketTab>((MarketTab selected) =>
+                    {
+                        player.marketSubTab = selected;
+                    }, sTab, RbSoundType.Tab), new RbTooltip_Text(description));
+
+                content.Add(subTab);
+                //content.space();
+            }
+            content.newParagraph();
+
+            switch (player.marketSubTab)
+            {
+                case Interface.MapObjMenu.MarketTab.BlackMarket:
+                    BlackMarketResources.ToHud(player, content, city);
+                    break;
+                case Interface.MapObjMenu.MarketTab.Convert:
+                    ResourceQuickConvert.ToMenu(player, city, content);
+                    break;
+            }
+
+
         }
 
         static readonly int[] RecruitTabCounts = [2, 5, 10, 25];
@@ -462,18 +507,37 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
         void progressTab(RichBoxContent content)
         {
             //bool foodSafeGuard = false;
-
+           
             for (ProgressSubTab workSubTab = 0; workSubTab < ProgressSubTab.NUM; ++workSubTab)
             {
+                
                 var tabContent = new RichBoxContent();
                 string description = null;
                 //string text = null;
                 switch (workSubTab)
                 {
-                    case ProgressSubTab.Technology:
-                        tabContent.Add(new RbImage(SpriteName.WarsTechnology_Unlocked));
+                    default:
+                        TechFieldType fieldTab = (TechFieldType)workSubTab;
+                        SpriteName fieldIcon = SpriteName.MissingImage;
+                        IconName.TechField(fieldTab, out fieldIcon, out description);
+                        if (fieldTab == (TechFieldType)city.techFocus)
+                        {
+                            tabContent.Add(new RbOverlapImage(new RbImage(fieldIcon, 1.2f), SpriteName.WarsHudHeadBarPlayIcon, Vector2.Zero, 0.8f));
+                        }
+                        else
+                        {
+                            tabContent.Add(new RbImage(fieldIcon));
+                        }
+                        break;
+
+                    case ProgressSubTab.TechFieldNUM:
+                        content.space();
+                        continue;
+
+                    case ProgressSubTab.TechnologyInfo:
+                        tabContent.Add(new RbImage(SpriteName.WarsHudInfoIcon));
                         tabContent.space(0.6f);
-                        tabContent.Add(new RbText(DssRef.lang.Technology_Title));
+                        tabContent.Add(new RbText(DssRef.lang.Lobby_Tutorial));
                         description = DssRef.lang.Technology_Description;
                         break;
 
@@ -484,21 +548,22 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                         description = DssRef.lang.Experience_Description;
                         break;
 
-                    case ProgressSubTab.Schools:
-                        tabContent.Add(new RbImage(SpriteName.WarsBuild_School));
-                        tabContent.space(0.6f);
-                        tabContent.Add(new RbText(DssRef.lang.BuildingType_School_Tab));
-                        description = DssRef.lang.BuildingType_School_Description + Environment.NewLine +
-                             DssRef.lang.Building_ListDescription;
-                        break;
-                    case ProgressSubTab.Research:
-                        tabContent.Add(new RbImage(SpriteName.WarsBuild_ResearchCenter));
-                        tabContent.space(0.6f);
-                        tabContent.Add(new RbText(DssRef.lang.Research_Tab));
-                        description = DssRef.lang.Building_ListDescription;
-                        break;
+                    //case ProgressSubTab.Schools:
+                    //    tabContent.Add(new RbImage(SpriteName.WarsBuild_School));
+                    //    tabContent.space(0.6f);
+                    //    tabContent.Add(new RbText(DssRef.lang.BuildingType_School_Tab));
+                    //    description = DssRef.lang.BuildingType_School_Description + Environment.NewLine +
+                    //         DssRef.lang.Building_ListDescription;
+                    //    break;
+                    //case ProgressSubTab.Research:
+                    //    tabContent.Add(new RbImage(SpriteName.WarsBuild_ResearchCenter));
+                    //    tabContent.space(0.6f);
+                    //    tabContent.Add(new RbText(DssRef.lang.Research_Tab));
+                    //    description = DssRef.lang.Building_ListDescription;
+                    //    break;
                 }
             
+
                 var subTab = new ArtButton(player.progressSubTab == workSubTab? RbButtonStyle.SubTabSelected : RbButtonStyle.SubTabNotSelected, tabContent,
                     new RbAction1Arg<ProgressSubTab>((resourcesSubTab) =>
                     {
@@ -513,10 +578,11 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
             switch (player.progressSubTab)
             {
                 default:
-                    
-                    new TechtreeMenu().ToHud(city, player, content, player.hud.objMenu.menu);
-
-                    content.newParagraph();
+                    TechFieldType fieldTab = (TechFieldType)player.progressSubTab;
+                    new TechtreeMenu().ToHud(city, player, content, player.hud.objMenu.menu, fieldTab);
+                    break;
+                case ProgressSubTab.TechnologyInfo:
+                    //content.newParagraph();
                     new TechnologyHud(player, city).technologyHud(content, city.pfaction.GetFaction());
                     break;
 
@@ -524,13 +590,13 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     experienceTab(content);
                     break;
 
-                case ProgressSubTab.Schools:
-                    new SchoolMenu().ToHud(city, player, content);
-                    break;
+                //case ProgressSubTab.Schools:
+                //    new SchoolMenu().ToHud(city, player, content);
+                //    break;
 
-                case ProgressSubTab.Research:
-                    new ResearchMenu().ToHud(city, player, content, player.hud.objMenu.menu);
-                    break;
+                //case ProgressSubTab.Research:
+                //    new ResearchMenu().ToHud(city, player, content, player.hud.objMenu.menu);
+                //    break;
             }
             
         }
@@ -538,22 +604,12 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
         void experienceTab(RichBoxContent content)
         {
             HudLib.Label(content, DssRef.lang.Experience_TopExperience);
-            experience( WorkExperienceType.Farm, SpriteName.WarsWorkFarm, DssRef.lang.ExperienceType_Farm, city.cityExperienceLevels.levels_Farm);
-            experience(WorkExperienceType.AnimalCare, SpriteName.WarsBuild_HenPen, DssRef.lang.ExperienceType_AnimalCare, city.cityExperienceLevels.levels_AnimalCare);
-            experience(WorkExperienceType.HouseBuilding, SpriteName.WarsHammer, DssRef.lang.ExperienceType_HouseBuilding, city.cityExperienceLevels.levels_HouseBuilding);
-            experience(WorkExperienceType.WoodWork, SpriteName.WarsResource_Wood, DssRef.lang.ExperienceType_WoodWork, city.cityExperienceLevels.levels_WoodCutter);
-            experience(WorkExperienceType.StoneCutter, SpriteName.WarsResource_Stone, DssRef.lang.ExperienceType_StoneCutter, city.cityExperienceLevels.levels_StoneCutter);
-            experience(WorkExperienceType.Mining, SpriteName.WarsWorkMine, DssRef.lang.ExperienceType_Mining, city.cityExperienceLevels.levels_Mining);
-            experience(WorkExperienceType.Transport, SpriteName.WarsWorkMove, DssRef.lang.ExperienceType_Transport, city.cityExperienceLevels.levels_Transport);
-            experience(WorkExperienceType.Cook, SpriteName.WarsResource_Food, DssRef.lang.ExperienceType_Cook, city.cityExperienceLevels.levels_Cook);
-            experience(WorkExperienceType.Fletcher, SpriteName.WarsFletcherArrowIcon, DssRef.lang.ExperienceType_Fletcher, city.cityExperienceLevels.levels_Fletcher);
-            experience(WorkExperienceType.Smelting, SpriteName.WarsWorkSmelting, DssRef.lang.ExperienceType_Smelting, city.cityExperienceLevels.levels_Smelting);
-            experience(WorkExperienceType.CastMetal, SpriteName.WarsWorkCasting, DssRef.lang.ExperienceType_Casting, city.cityExperienceLevels.levels_Casting);
-            experience(WorkExperienceType.CraftMetal, SpriteName.WarsResource_Iron, DssRef.lang.ExperienceType_CraftMetal, city.cityExperienceLevels.levels_CraftMetal);
-            experience(WorkExperienceType.CraftArmor, SpriteName.WarsResource_IronArmor, DssRef.lang.ExperienceType_CraftArmor, city.cityExperienceLevels.levels_CraftArmor);
-            //experience(SpriteName.WarsResource_Sword, DssRef.lang.ExperienceType_CraftWeapon, city.cityExperienceLevels.levels_CraftWeapon);
-            experience(WorkExperienceType.CraftFuel, SpriteName.WarsResource_Fuel, DssRef.lang.ExperienceType_CraftFuel, city.cityExperienceLevels.levels_CraftFuel);
-            experience(WorkExperienceType.Chemistry, SpriteName.WarsBuild_Chemist, DssRef.lang.ExperienceType_Chemist, city.cityExperienceLevels.levels_Chemistry);
+            experience(TechFieldType.Build, city.cityExperienceLevels.levels_HouseBuilding);
+            experience(TechFieldType.Farm, city.cityExperienceLevels.levels_Farm);
+            experience(TechFieldType.Casting,  city.cityExperienceLevels.levels_Casting);
+            experience(TechFieldType.MetalWork, city.cityExperienceLevels.levels_CraftMetal);
+            experience(TechFieldType.Wood,  city.cityExperienceLevels.levels_Wood);
+            experience(TechFieldType.Chemistry,  city.cityExperienceLevels.levels_Chemistry);
 
             content.newParagraph();
             HudLib.Description(content, string.Format(DssRef.lang.Experience_TimeReductionDescription, MathExt.PercentageInteger(DssConst.XpLevelWorkTimePercReduction)));
@@ -590,24 +646,23 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     }, prio, RbSoundType.Option));
                 content.Add(option);
             }
-
-
             
-            void experience(WorkExperienceType experienceType, SpriteName typeIcon, string typeName, WorkExperienceLevels experienceLevels)
+            void experience(TechFieldType experienceType, WorkExperienceLevels experienceLevels)
             {
+                IconName.TechField(experienceType, out SpriteName fieldIcon, out string fieldName);
                 ExperienceLevel level = experienceLevels.Max();
 
                 content.newLine();
-                content.Add(new RbImage(typeIcon));
+                content.Add(new RbImage(fieldIcon));
                 content.space();
-                var typeNameText = new RbText(typeName + ":");
+                var typeNameText = new RbText(fieldName + ":");
                 typeNameText.overrideColor = HudLib.TitleColor_TypeName;
                 content.Add(typeNameText);
 
                 if (StartupSettings.UnlockAllProgress)
                 {
                     content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbText("+1") }, 
-                        new RbAction1Arg<WorkExperienceType>(city.debug_addOneMaster, experienceType)));
+                        new RbAction1Arg<TechFieldType>(city.debug_addOneMaster, experienceType)));
                 }
 
                 content.Add(new RbTab(0.4f));
@@ -858,48 +913,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
         {
             if (player.tutorial == null || player.tutorial.DisplayResourseSubTabs())
             {
-                /*
-                for (ResourceManagementType managementType = 0; managementType < ResourceManagementType.Auto; managementType++)
-                {
-                    IconName.Tab(managementType, out SpriteName managementIcon, out string managementName);
-
-                    content.newLine();
-                    content.Add(new ArtButton(RbButtonStyle.HoverArea,
-                        new List<AbsRichBoxMember> { new RbImage(managementIcon) },
-                        null, new RbTooltip_Text(managementName)));
-
-                    for (ResourceGroupType group = 0; group < ResourceGroupType.NUM; group++)
-                    {
-                        if (group == ResourceGroupType.Mint)
-                        {
-                            bool includeMint = managementType == ResourceManagementType.WorkPrio && city.buildingStructure.CoinMinter_count > 0;
-                            if (!includeMint)
-                            {
-                                continue;
-                            }
-                        }
-
-                        IconName.Tab(group, out SpriteName groupIcon, out string groupName);
-                        var tab = new ResourcesSubTab(managementType, group);
-                        content.Add(new ArtButton(player.resourcesSubTab.EqualTab(tab)? RbButtonStyle.SubTabSelected : RbButtonStyle.SubTabNotSelected,
-                            new List<AbsRichBoxMember> { new RbImage(groupIcon) },
-                            new RbAction1Arg<ResourcesSubTab>((resourcesSubTab) =>
-                            {
-                                if (player.resourcesSubTab.managementType != resourcesSubTab.managementType)
-                                {   
-                                    SoundLib.SubTab(resourcesSubTab.managementType);
-                                }
-                                player.resourcesSubTab = resourcesSubTab;
-
-                            }, tab, RbSoundType.Option),
-                            new RbTooltip(resourceTabToolTip, tab)));
-                        
-                    }
-
-                    HudLib.InfoButton(content, new RbTooltip(resourceTabsInfo, managementType));
-
-                }
-                */
+               
                 for (ResourceManagementType managementType = 0; managementType < ResourceManagementType.Auto; managementType++)
                 {
                     IconName.Tab(managementType, out SpriteName managementIcon, out string managementName);
@@ -983,12 +997,13 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
             {
                 case ResourceGroupType.Resources:
                     content.newLine();
-                    city.waterToHud(content, true);
-
-                    //bool foodSafeGuard = city.foodSafeGuardIsActive(out bool fuelSafeGuard, out bool rawFoodSafeGuard, out bool woodSafeGuard);
-
-                    city.GetGroupedResource(CityResourceIndex.wood).toMenu(content, ItemResourceType.Wood_Group, ref reachedBuffer, player, city);//New solution
                     
+                    city.GetGroupedResource(CityResourceIndex.water).toMenu(content, ItemResourceType.Water_G, ref reachedBuffer, player, city);
+                    content.hspace();
+                    city.waterToHud(content, true);
+                    city.GetGroupedResource(CityResourceIndex.wood).toMenu(content, ItemResourceType.Wood_G, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.FineWood).toMenu(content, ItemResourceType.FineWood_G, ref reachedBuffer, player, city);
+
                     city.GetGroupedResource(CityResourceIndex.fuel).toMenu(content, ItemResourceType.Fuel_G, ref reachedBuffer, player, city);
                     int totalmines = 0;
                     city.terrainStructure.mine(player, content, city.terrainStructure.mineCount_coal, ItemResourceType.Coal, Map.MapData.MapTile1_1.Empty, ref totalmines);
@@ -996,81 +1011,57 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     content.space();
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.Charcoal);
 
-                    city.GetGroupedResource(CityResourceIndex.stone).toMenu(content, ItemResourceType.Stone_G, ref reachedBuffer, player, city);// Replace "res_stone", and continue with the rest
-                    city.GetGroupedResource(CityResourceIndex.Clay).toMenu(content, ItemResourceType.Clay, ref reachedBuffer, player, city);// Replace "res_stone", and continue with the rest
-                    city.GetGroupedResource(CityResourceIndex.Brick).toMenu(content, ItemResourceType.Brick, ref reachedBuffer, player, city);// Replace "res_stone", and continue with the rest
+                    city.GetGroupedResource(CityResourceIndex.stone).toMenu(content, ItemResourceType.Stone_G, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.Clay).toMenu(content, ItemResourceType.Clay, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.Brick).toMenu(content, ItemResourceType.Brick, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.ClayBrick);
 
-                    city.GetGroupedResource(CityResourceIndex.skinLinnen).toMenu(content, ItemResourceType.SkinLinen_Group, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.skinLinnen).toMenu(content, ItemResourceType.SkinLinen_G, ref reachedBuffer, player, city);
 
                     content.newParagraph();
 
-                    city.GetGroupedResource(CityResourceIndex.rawFood).toMenu(content, ItemResourceType.RawFood_Group, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.Meat).toMenu(content, ItemResourceType.Meat, ref reachedBuffer, player, city);
+                    city.GetGroupedResource(CityResourceIndex.rawFood).toMenu(content, ItemResourceType.RawFood_G, ref reachedBuffer, player, city);
                     city.GetGroupedResource(CityResourceIndex.Salt).toMenu(content, ItemResourceType.Salt, ref reachedBuffer, player, city);
-                    
 
-                    city.GetGroupedResource(CityResourceIndex.food).toMenu(content, ItemResourceType.Food_G, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Food1, CraftResourceLib.Food2);
-                    content.space();
+                    if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                    {
+                        city.GetGroupedResource(CityResourceIndex.food).toMenu(content, ItemResourceType.Food_G, ref reachedBuffer, player, city);
+                        HudLib.blueprintButton(city, player, content, CraftResourceLib.Food1, CraftResourceLib.Food2);
+                        content.space();
 
-                    //content.Add(new ArtToggle(city.res_food_safeguard, new List<AbsRichBoxMember> {
-                    //        new RbImage(city.res_food_safeguard? SpriteName.WarsProtectedStockpileOn : SpriteName.WarsProtectedStockpileOff, 0.7f),
-                    //    },
-                    //new RbAction(() =>
-                    //{
-                    //    city.res_food_safeguard = !city.res_food_safeguard;
-                    //}),
-                    //new RbTooltip((RichBoxContent content, object tag) =>
-                    //{
-                    //    content.text(string.Format(DssRef.lang.Resource_FoodSafeGuard_Description, DssConst.WorkSafeGuardAmount)).overrideColor = HudLib.InfoYellow_Light;
-                    //    content.text(city.res_food_safeguard ? DssRef.lang.Hud_On : DssRef.lang.Hud_Off);
-                    //})));
+                        city.GetGroupedResource(CityResourceIndex.ConservedFood).toMenu(content, ItemResourceType.ConservedFood, ref reachedBuffer, player, city);
+                        HudLib.blueprintButton(city, player, content, CraftResourceLib.ConservedFood_Barrel, CraftResourceLib.ConservedFood_Smoked);
 
-                    city.GetGroupedResource(CityResourceIndex.ConservedFood).toMenu(content, ItemResourceType.ConservedFood, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.ConservedFood_Barrel, CraftResourceLib.ConservedFood_Smoked);
+                        city.GetGroupedResource(CityResourceIndex.beer).toMenu(content, ItemResourceType.Beer, ref reachedBuffer, player, city);
+                        HudLib.blueprintButton(city, player, content, CraftResourceLib.Beer);
 
-                    city.GetGroupedResource(CityResourceIndex.beer).toMenu(content, ItemResourceType.Beer, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Beer);
-
-                    city.GetGroupedResource(CityResourceIndex.coolingfluid).toMenu(content, ItemResourceType.CoolingFluid, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.CoolingFluid);
-                    
-
-                    
-
+                        city.GetGroupedResource(CityResourceIndex.coolingfluid).toMenu(content, ItemResourceType.CoolingFluid, ref reachedBuffer, player, city);
+                        HudLib.blueprintButton(city, player, content, CraftResourceLib.CoolingFluid);
+                    }
 
                     city.GetGroupedResource(CityResourceIndex.Container).toMenu(content, ItemResourceType.Container, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.Container_wood, CraftResourceLib.Container_clay);
 
-                    city.GetGroupedResource(CityResourceIndex.Palisade).toMenu(content, ItemResourceType.Palisade, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Palisade);
+                    
+                    content.newParagraph();
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Build).toMenu(content, ItemResourceType.TechScroll_Build, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
-                    city.GetGroupedResource(CityResourceIndex.Toolkit).toMenu(content, ItemResourceType.Toolkit, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Toolkit);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Farm).toMenu(content, ItemResourceType.TechScroll_Farm, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
-                    city.GetGroupedResource(CityResourceIndex.Wagon2Wheel).toMenu(content, ItemResourceType.Wagon2Wheel, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Wagon2Wheel);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Casting).toMenu(content, ItemResourceType.TechScroll_Casting, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
-                    city.GetGroupedResource(CityResourceIndex.Wagon4Wheel).toMenu(content, ItemResourceType.Wagon4Wheel, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Wagon4Wheel);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_MetalWork).toMenu(content, ItemResourceType.TechScroll_MetalWork, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
-                    city.GetGroupedResource(CityResourceIndex.WagonClosed).toMenu(content, ItemResourceType.WagonClosed, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonClosed);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Wood).toMenu(content, ItemResourceType.TechScroll_Wood, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
-                    city.GetGroupedResource(CityResourceIndex.WagonIron).toMenu(content, ItemResourceType.WagonIron, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonIron);
-
-                    city.GetGroupedResource(CityResourceIndex.WagonSteel).toMenu(content, ItemResourceType.WagonSteel, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonSteel);
-
-                    city.GetGroupedResource(CityResourceIndex.BlackPowder).toMenu(content, ItemResourceType.BlackPowder, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.BlackPowder);
-
-                    city.GetGroupedResource(CityResourceIndex.GunPowder).toMenu(content, ItemResourceType.GunPowder, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.GunPowder);
-
-                    city.GetGroupedResource(CityResourceIndex.LedBullet).toMenu(content, ItemResourceType.LedBullet, ref reachedBuffer, player, city);
-                    HudLib.blueprintButton(city, player, content, CraftResourceLib.LedBullets);
+                    city.GetGroupedResource(CityResourceIndex.TechScoll_Chemistry).toMenu(content, ItemResourceType.TechScroll_Chemistry, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.TechScroll);
 
                     godPowerSetAllResources(content, ResourceLib.MovableCityResource_Misc);
 
@@ -1145,6 +1136,47 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     godPowerSetAllResources(content, ResourceLib.MovableCityResource_Metals);
                     break;
 
+                case ResourceGroupType.Equipment:
+                    city.GetGroupedResource(CityResourceIndex.Palisade).toMenu(content, ItemResourceType.Palisade, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Palisade);
+
+                    city.GetGroupedResource(CityResourceIndex.Toolkit).toMenu(content, ItemResourceType.Toolkit, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Toolkit);
+
+                    city.GetGroupedResource(CityResourceIndex.LockMechanic).toMenu(content, ItemResourceType.LockMechanic, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.LockMechanic);
+
+                    city.GetGroupedResource(CityResourceIndex.AdvancedLockMechanic).toMenu(content, ItemResourceType.AdvancedLockMechanic, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.AdvancedLockMechanic);
+
+                    city.GetGroupedResource(CityResourceIndex.Wagon2Wheel).toMenu(content, ItemResourceType.Wagon2Wheel, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Wagon2Wheel);
+
+                    city.GetGroupedResource(CityResourceIndex.Wagon4Wheel).toMenu(content, ItemResourceType.Wagon4Wheel, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Wagon4Wheel);
+
+                    city.GetGroupedResource(CityResourceIndex.WagonClosed).toMenu(content, ItemResourceType.WagonClosed, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonClosed);
+
+                    city.GetGroupedResource(CityResourceIndex.WagonIron).toMenu(content, ItemResourceType.WagonIron, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonIron);
+
+                    city.GetGroupedResource(CityResourceIndex.WagonSteel).toMenu(content, ItemResourceType.WagonSteel, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.WagonSteel);
+
+                    city.GetGroupedResource(CityResourceIndex.BlackPowder).toMenu(content, ItemResourceType.BlackPowder, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.BlackPowder);
+
+                    city.GetGroupedResource(CityResourceIndex.GunPowder).toMenu(content, ItemResourceType.GunPowder, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.GunPowder);
+
+                    city.GetGroupedResource(CityResourceIndex.LedBullet).toMenu(content, ItemResourceType.LedBullet, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.LedBullets);
+
+
+                    godPowerSetAllResources(content, ResourceLib.MovableCityResource_Equipment);
+                    break;
+
                 case ResourceGroupType.Weapons:
 
                     city.GetGroupedResource(CityResourceIndex.sharpstick).toMenu(content, ItemResourceType.SharpStick, ref reachedBuffer, player, city);
@@ -1155,6 +1187,15 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
                     city.GetGroupedResource(CityResourceIndex.HandSpear).toMenu(content, ItemResourceType.HandSpear, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.HandSpearIron, CraftResourceLib.HandSpearBronze);
+
+                    city.GetGroupedResource(CityResourceIndex.Pike).toMenu(content, ItemResourceType.Pike, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.PikeIron, CraftResourceLib.PikeBronze);
+
+                    city.GetGroupedResource(CityResourceIndex.Halberd).toMenu(content, ItemResourceType.Halberd, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Halberd);
+
+                    city.GetGroupedResource(CityResourceIndex.Lance).toMenu(content, ItemResourceType.Lance, ref reachedBuffer, player, city);
+                    HudLib.blueprintButton(city, player, content, CraftResourceLib.Lance);
 
                     city.GetGroupedResource(CityResourceIndex.shortsword).toMenu(content, ItemResourceType.ShortSword, ref reachedBuffer, player, city);
                     HudLib.blueprintButton(city, player, content, CraftResourceLib.ShortSword);
@@ -1442,7 +1483,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
         void conscriptTab(RichBoxContent content)
         {
-            new ConscriptMenu().ToHud(city, player, content);
+            new ConscriptMenu2().ToHud(city, player, content);
         }
 
         void defenceTab(RichBoxContent content)
@@ -1452,7 +1493,8 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
         void deliveryTab(RichBoxContent content)
         {
-            new DeliveryMenu().ToHud(city, player, content);
+            new TransportMenu().ToHud(city, player, content);
+            //new DeliveryMenu().ToHud(city, player, content);
         }
 
         public void burnToolTip()
@@ -1521,10 +1563,14 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
     enum ProgressSubTab
     { 
-        Technology,
+        TechFieldStart,
+        TechFieldNUM = TechFieldType.NUM_NONE,
+        
         Experience,
-        Schools,
-        Research,
+
+        TechnologyInfo,
+        //Schools,
+        //Research,
         NUM
     }
 
@@ -1533,6 +1579,13 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
         Tag,
         HudPin,
         TagSettings,
+        NUM
+    }
+
+    enum MarketTab
+    {
+        BlackMarket,
+        Convert,
         NUM
     }
 }

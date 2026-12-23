@@ -5,10 +5,12 @@ using System.Text;
 using System.Threading.Tasks;
 using VikingEngine;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Work;
+using VikingEngine.DSSWars.XP;
 using VikingEngine.PJ.Joust;
 
 
@@ -115,7 +117,7 @@ namespace VikingEngine.DSSWars.GameObject
             else
             {
                 //Order new food
-                City city = DssRef.world.tileGrid.Get(maptilePos).pcity.City();
+                City city = DssRef.world.sumtileGrid.Get(WP.MaptileToSumTile( maptilePos)).pcity.City();
                 if (city != null && city.pfaction.TryGetFaction(out _))
                 {
                     float bufferGoal_percentage = -1;
@@ -158,7 +160,7 @@ namespace VikingEngine.DSSWars.GameObject
                                 int statusIx = getOrCreateFreeWorker();
                                 var status = workerStatuses[statusIx];
                                 //status.createWorkOrder(WorkType.TrossCityTrade, (int)foodType, 0, XP.WorkExperienceType.NUM_NONE, -1, city.maptilePos, null);
-                                status.createWorkOrder(WorkType.TrossCityTrade, (int)foodType, 0, XP.WorkExperienceType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, WP.ToSubTilePos_Centered(city.maptilePos), null);
+                                status.createWorkOrder(WorkType.TrossCityTrade, (int)foodType, 0, TechFieldType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, city.maptilePos, null);
                                 if (goldValue > 0)
                                 {
                                     foodCosts_import.add(status.carry.amount);
@@ -187,9 +189,9 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     for (int i = 0; i < workerStatuses.Count; i++)
                     {
-                        if (workerStatuses.Array[i].work == WorkType.IsDeleted)
+                        if (workerStatuses.array[i].work == WorkType.IsDeleted)
                         {
-                            workerStatuses.Array[i] = worker;
+                            workerStatuses.array[i] = worker;
                             return i;
                         }
                     }
@@ -215,7 +217,7 @@ namespace VikingEngine.DSSWars.GameObject
                         lp.hud.messages.armyLowFoodMessage(this);
                     }));
                 }
-                else if (!DssRef.storage.ruleset_instance.centralGold && money.copper > -soldiersCount * DssConst.FoodGoldValue_BlackMarket * 100)
+                else if (!DssRef.storage.ruleset_instance.module_physicalGold && money.copper > -soldiersCount * DssConst.FoodGoldValue_BlackMarket * 100)
                 {
                     allowDept = true;
                 }

@@ -8,6 +8,8 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using System.Xml.Xsl;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Data;
@@ -55,10 +57,11 @@ namespace VikingEngine.DSSWars.GameObject
 
         static readonly Vector2 CamCullingRadius = new Vector2(DssVar.SoldierGroup_Spacing * 1.4f);
         public Vector2 cullingTopLeft, cullingBottomRight;
-
+        public bool inFogView = false;
         public float food = 0;
         public float conservedFood = 0;
         public SoldierUpkeep totalUpkeep = new SoldierUpkeep();
+        public int armySupplyUse = 0;
         public int missingUpkeepSeconds = 0;
         public float foodBuffer_minutes = 2f;
 
@@ -85,6 +88,19 @@ namespace VikingEngine.DSSWars.GameObject
         public Army()
         {
             id = ++DssRef.state.NextArmyId;
+        }
+
+        public int fogViewRadius()
+        {
+            const float TimePerExpandLevel = 20;
+            const int MaxExpandLevel = 6;
+
+            double expandedView = 1;
+            if (army_isIdle)
+            {
+                expandedView += 0.25f * Bound.Max(lastActiveTime.secPassed() / TimePerExpandLevel, MaxExpandLevel);
+            }
+            return MathExt.MultiplyInt(4 + groups.Count * 0.75, expandedView);
         }
 
         public override bool MayBattle()
@@ -237,14 +253,8 @@ namespace VikingEngine.DSSWars.GameObject
         {
             this.pfaction = faction.pfaction;
 
-            if (subVersion < 105)
-            {
-                id = r.ReadUInt16();
-            }
-            else
-            {
-                id = r.ReadInt32();
-            }
+            id = r.ReadInt32();
+            
             name.read(r, subVersion);
             if (!name.custom)
             {
@@ -264,7 +274,7 @@ namespace VikingEngine.DSSWars.GameObject
 
             readResources(r);
 
-            Tag.read(r, subVersion);
+            Tag.read(r);
             
 
             armyColumnWidth = r.ReadByte();
@@ -290,7 +300,7 @@ namespace VikingEngine.DSSWars.GameObject
         {
             content.Add(new RbImage(SpriteName.WarsArmy));
             content.hspace();
-            tagToHud(content);
+            Tag.tagToHud(content);
             content.hspace();
         }
 
@@ -306,7 +316,7 @@ namespace VikingEngine.DSSWars.GameObject
             nameToHud(args.content, !tooltip);
 
             args.content.Add(new RbBeginTitle(tooltip ? 2 : 1));
-            tagToHud(args.content);
+            Tag.tagToHud(args.content);
             //if (!)
             //{
                 var faction = pfaction.GetFaction();
@@ -468,7 +478,7 @@ namespace VikingEngine.DSSWars.GameObject
                 args.content.Add(new RbText(DssRef.lang.Resource_ConservedFood_Reserves +": " + TextLib.LargeNumber((int)conservedFood)));
                 args.content.Add(new RbText(" / " + TextLib.LargeNumber((int)bufferGoalConservedFood), HudLib.SecondaryTextColor));
 
-                args.content.icontext(SpriteName.rtsUpkeepTime, string.Format(DssRef.lang.ArmyHud_Food_Costs_X, TextLib.TwoDecimal(foodCosts_import.displayValue_gold_sec + foodCosts_blackmarket.displayValue_gold_sec)));
+                args.content.icontext(SpriteName.rtsUpkeepTime, string.Format(DssRef.lang.ArmyHud_Food_Costs_X, TextLib.TwoDecimal(foodCosts_import.displayValue_perMinute + foodCosts_blackmarket.displayValue_perMinute)));
                 args.content.space();
                 HudLib.PerSecondInfo(args.player, args.content, true);
             }
@@ -709,10 +719,10 @@ namespace VikingEngine.DSSWars.GameObject
 
         virtual public void update()
         {
-            if (debugTagged || id == -1)
-            {
-                lib.DoNothing();
-            }
+            //if (debugTagged || id == -1)
+            //{
+            //    lib.DoNothing();
+            //}
 
             updateArmyMovement(Ref.DeltaGameTimeMs);
 
@@ -783,7 +793,7 @@ namespace VikingEngine.DSSWars.GameObject
         {
             bool inPointMode = false; //for later opt, all groups are removed for perfromance
 
-            if (!IdleObjetive())
+            if (!IdleObjective())
             {
                 if (inPointMode)
                 {
@@ -856,7 +866,7 @@ namespace VikingEngine.DSSWars.GameObject
                         ++armyCenterCount;
                     }
 
-                    if ((!IdleObjetive() || Ref.peRnd.ChanceF(0.05f)) && armyCenterCount > 0 && armyCenter.X > 1) 
+                    if ((!IdleObjective() || Ref.peRnd.ChanceF(0.05f)) && armyCenterCount > 0 && armyCenter.X > 1) 
                     {
                         var newPosition = armyCenter / armyCenterCount;
 
@@ -879,7 +889,7 @@ namespace VikingEngine.DSSWars.GameObject
             if (overviewBanner != null)
             {
                 var tile = DssRef.world.subTileGrid.Get(maptilePos);
-                overviewBanner.position = VectorExt.AddY(position, tile.GroundY_aboveWater());
+                overviewBanner.position = VectorExt.SetY(position, tile.GroundY_aboveWater());
                 bound.Center = overviewBanner.position;
             }
         }
@@ -930,29 +940,6 @@ namespace VikingEngine.DSSWars.GameObject
             return half;
         }
 
-
-        //public void refreshPositionsFor(ArmyPlacement armyPlacement, ref IntVector2 nextGroupPlacementIndex, int groupsWidth, bool onPurchase)
-        //{
-        //    var groupsC = groups.counter();
-
-        //    while (groupsC.Next())
-        //    {
-        //        var soldier = groupsC.sel.FirstSoldier();
-        //        if (soldier != null)
-        //        {
-        //            if (soldier.soldierData.ArmyFrontToBackPlacement == armyPlacement)
-        //            {
-        //                IntVector2 result = nextGroupPlacementIndex;
-        //                result.X = TogglePlacementX(nextGroupPlacementIndex.X);// PlacementX[result.X];
-
-        //                nextGroupPlacementIndex.Grindex_Next(groupsWidth);
-        //                groupsC.sel.SetArmyPlacement(result, onPurchase); //behöver en wake up alert
-                                                                          
-        //            }
-        //        }
-        //    }
-        //}
-
         public override void setInRenderState()
         {              
             if (inRender_overviewLayer)
@@ -994,18 +981,14 @@ namespace VikingEngine.DSSWars.GameObject
                 double speedbonus = 0;
                 float totalStrength = 0;
                 float totalMobility = 0;
+                int totalSupply = 0;
                 FindMinValue lowestMobility = new FindMinValue(false);
 
-                //int dps;
                 bool allGropsAreIdle = true;
-
+                bool fogViewResult = false;
                 Vector2 minpos = VectorExt.V2Max;
                 Vector2 maxpos = VectorExt.V2Min;
 
-                //if (DssRef.world.subTileGrid.TryGet(maptilePos, out Map.MapData.MapTile1_1 tile))
-                //{
-                //    terrainSpeedMultiplier = tile.TerrainSpeedMultiplier(isShip);
-                //}
                 terrainSpeedMultiplier = DssRef.world.TerrainSpeedMultiplier(maptilePos, isShip);
 
                 var groupsC = groups.counter();
@@ -1013,30 +996,21 @@ namespace VikingEngine.DSSWars.GameObject
                 while (groupsC.Next())
                 {
                     count += groupsC.sel.soldierCount;
-                    //groupsC.sel.setBattleWalkingSpeed();
 
                     allGropsAreIdle &= groupsC.sel.HasIdleState();
-                    //int health;
+                    
 
                     if (groupsC.sel.isShip)
                     {
                         ++shipCount;
-                        //dps = groupsC.sel.soldierData.DPS_sea();
-
                         
                         speedbonus += groupsC.sel.soldierConscript.conscript.armySpeedBonus(false);
                         groupsC.sel.walkSpeed_peace = transportSpeedSea;
-                        
-                        //TODO ship health
-                        //health = groupsC.sel.soldierData.basehealth;
                     }
                     else
                     {
-                        //dps = groupsC.sel.soldierData.DPS_land();
                         speedbonus += groupsC.sel.soldierConscript.conscript.armySpeedBonus(true);
                         groupsC.sel.walkSpeed_peace = transportSpeedLand;
-
-                        //health = groupsC.sel.soldierData.basehealth;
                     }
 
                     if (groupsC.sel.position.X < minpos.X)
@@ -1057,23 +1031,27 @@ namespace VikingEngine.DSSWars.GameObject
                         maxpos.Y = groupsC.sel.position.Z;
                     }
 
+                    if (!fogViewResult)
+                    {
+                        fogViewResult = DssRef.world.sumtileGrid.Get(WP.MaptileToSumTile(groupsC.sel.maptilePos)).fogExploreLevel > WorldData.FogOfWarView_TerrainOnly;
+                    }
+                    
                     totalStrength += groupsC.sel.strengthValue();/*AllUnits.GroupStrengh(groupsC.sel.soldierCount, ref groupsC.sel.soldierData, !groupsC.sel.isShip)*/;//(dps + health * AllUnits.HealthToStrengthConvertion) * groupsC.sel.soldierCount;
                     float mobility = groupsC.sel.mobilityValue();
                     totalMobility += mobility;
                     lowestMobility.Next(mobility);
+                    totalSupply += AllUnits.GroupSupply(groupsC.sel.soldierCount, ref groupsC.sel.soldierData);
                 }
 
-                army_isIdle = allGropsAreIdle && IdleObjetive();
+                army_isIdle = allGropsAreIdle && IdleObjective();
+                if (!army_isIdle)
+                {
+                    lastActiveTime.setNow();
+                }
                 isShip = shipCount > groups.Count / 2;
                 soldierRadius = MathExt.SquareRootF(count) / 20f;
                 soldiersCount = count;
-                //if (soldiersCount <= 0)
-                //{
-                //    lib.DoNothing();
-                //}
-
-                //Endbart ändra när arme är i rörelse, måste följa center person
-                //tilePos = WP.ToTilePos(position);
+               
                 speedbonus /= groups.Count;
                 if (speedbonus < 0)
                 {
@@ -1083,7 +1061,12 @@ namespace VikingEngine.DSSWars.GameObject
                 transportSpeedLand = Convert.ToSingle(DssConst.Men_StandardWalkingSpeed * speedbonus);
                 transportSpeedSea = Convert.ToSingle(DssConst.Men_StandardShipSpeed * speedbonus);
 
-                strengthValue = totalStrength; // AllUnits.AverageGroupStrength;
+                strengthValue = totalStrength; 
+                armySupplyUse = totalSupply;
+                if (strengthValue > DssRef.state.strongestArmy_processing)
+                {
+                    DssRef.state.strongestArmy_processing = strengthValue;
+                }
 
                 if (totalStrength > ArmyStrengthLeaderBoard.SizeUploaded && pfaction.TryGetLocalPlayer(out _))
                 {
@@ -1105,6 +1088,7 @@ namespace VikingEngine.DSSWars.GameObject
 
                 cullingTopLeft = minpos - CamCullingRadius;
                 cullingBottomRight = maxpos + CamCullingRadius;
+                inFogView = fogViewResult;
             }
 
         }
@@ -1121,11 +1105,11 @@ namespace VikingEngine.DSSWars.GameObject
                     foodCosts_blackmarket.minuteUpdate();
                 }
 
-                if (!DssRef.storage.ruleset_instance.centralGold && time > 0)
+                if (!DssRef.storage.ruleset_instance.module_physicalGold && time > 0)
                 {
-                    var onCity = DssRef.world.tileGrid.Get(maptilePos).pcity.City();
+                    var onCity = DssRef.world.sumtileGrid.Get(WP.MaptileToSumTile(maptilePos)).pcity.City();
 
-                    if (onCity.pfaction == pfaction)
+                    if (onCity != null && onCity.pfaction == pfaction)
                     {
                         if (pfaction.TryGetFaction(out var faction))
                         {
@@ -1146,13 +1130,9 @@ namespace VikingEngine.DSSWars.GameObject
 
         override public void asynchCullingUpdate(float time, bool bStateA)
         {
-            //if (this.debugTagged)
-            //{
-            //    lib.DoNothing();
-            //}
-            DssRef.state.culling.InRender_Asynch(ref enterRender_overviewLayer_async, ref enterRender_detailLayer_async, bStateA, ref cullingTopLeft, ref cullingBottomRight);
+            DssRef.state.culling.InRender_Asynch(ref enterRender_overviewLayer_async, ref enterRender_detailLayer_async, bStateA, inFogView, ref cullingTopLeft, ref cullingBottomRight);
 
-            if (DssRef.state.LocalHost().unitsPixelTexture != null)
+            if (inFogView && DssRef.state.LocalHost().unitsPixelTexture != null)
             {
                 foreach (var p in DssRef.state.localPlayers)
                 {

@@ -4,11 +4,16 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+using VikingEngine.Core.DSSWars.Data.GameSetup;
+using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Players;
+using VikingEngine.DSSWars.Players.Profile;
 
 namespace VikingEngine.DSSWars.Event
 {
@@ -364,7 +369,7 @@ namespace VikingEngine.DSSWars.Event
 
             init(
                 triggerTimeSpan_Minutes,
-                nextExpectedPlayerSize: new IntervalF(DssConst.HeadCityStartMaxWorkForce * 1f, DssConst.HeadCityStartMaxWorkForce * 2f));
+                nextExpectedPlayerSize: new IntervalF(CityHallSetup.HeadCityStartMaxWorkForce * 1f, CityHallSetup.HeadCityStartMaxWorkForce * 2f));
         }
 
         protected override void calcAndRunEvent_async()
@@ -428,12 +433,12 @@ namespace VikingEngine.DSSWars.Event
 
             init(
                 triggerTimeSpan_Minutes: new IntervalF(1.2f, 2.4f) * TimeExt.HourInMinutes,
-                nextExpectedPlayerSize: new IntervalF(DssConst.HeadCityStartMaxWorkForce * 1f, DssConst.HeadCityStartMaxWorkForce * 2f));
+                nextExpectedPlayerSize: new IntervalF(CityHallSetup.HeadCityStartMaxWorkForce * 1f, CityHallSetup.HeadCityStartMaxWorkForce * 2f));
         }
 
         protected override void calcAndRunEvent_async()
         {
-            var attackCities = new List<int>(8);
+            var attackCities = new List<PCity>(8);
 
             List<City> completedCities = new List<City>();
 
@@ -447,29 +452,35 @@ namespace VikingEngine.DSSWars.Event
                     var check = arraylib.RandomListMemberPop(searchcities);
                     if (check != null)
                     {
-                        EcsStaticArrayCounter neighbors = check.CityNeighbors();
-                        while (neighbors.Next(out int nCityIx))//foreach (var ncityIx in check.neighborCities)
+                        CityCollection ncoll = check.Neighbors();
                         {
-                            //int nCityIx = DssRef.world.neighborCities.array[ncaIx];
-                            if (!attackCities.Contains(nCityIx))
+                            //EcsStaticArrayCounter neighbors = check.CityNeighbors();
+                            //while (neighbors.Next(out int nCityIx))//foreach (var ncityIx in check.neighborCities)
+                            //{
+                            foreach (var pnCity in ncoll.list)
                             {
-                                var ncity_p = DssRef.world.cities[nCityIx];
-                                if (!completedCities.Contains(ncity_p) &&
-                                    !searchcities.Contains(ncity_p))
+                                //int nCityIx = DssRef.world.neighborCities.array[ncaIx];
+                                if (!attackCities.Contains(pnCity))
                                 {
-                                    searchcities.Add(ncity_p);
+                                    var ncity_p = pnCity.City();//DssRef.world.cities[nCityIx];
+                                    if (!completedCities.Contains(ncity_p) &&
+                                        !searchcities.Contains(ncity_p))
+                                    {
+                                        searchcities.Add(ncity_p);
+                                    }
                                 }
                             }
                         }
+                        City.ReturnToPool(ncoll);
 
                         var player = check.pfaction.GetPlayer();
                         if (player != null &&
                             player.IsBot() &&
-                            player.pfaction.GetFaction().diplomaticSide != DiplomaticSide.Dark &&
+                            player.pfaction.GetFaction().player.profile.flag.moralSide != MoralSide.Dark &&
                             check.cityType < CityType.Capital &&
                             DssRef.world.diplomacy.GetRelation(check.pfaction, p.pfaction).Relation >= RelationType.RelationType0_Neutral)
                         {
-                            attackCities.Add(check.myIndex);
+                            attackCities.Add(check.Pointer());
                             found++;
                         }
                     }
@@ -489,7 +500,7 @@ namespace VikingEngine.DSSWars.Event
 
                     foreach (var cityIx in attackCities)
                     {
-                        spawnBarbarians(DssRef.world.cities[cityIx], false);
+                        spawnBarbarians(cityIx.City(), false);
                     }
                 }
                 attackCities = null;
@@ -644,7 +655,7 @@ namespace VikingEngine.DSSWars.Event
         {
            init(
             triggerTimeSpan_Minutes: new IntervalF(3.6f, 4.5f) * TimeExt.HourInMinutes,
-            nextExpectedPlayerSize: new IntervalF(DssConst.HeadCityStartMaxWorkForce * 2f, DssConst.HeadCityStartMaxWorkForce * 4f));
+            nextExpectedPlayerSize: new IntervalF(CityHallSetup.HeadCityStartMaxWorkForce * 2f, CityHallSetup.HeadCityStartMaxWorkForce * 4f));
         }
 
         protected override void asyncPrepare(ref float time)
@@ -704,17 +715,17 @@ namespace VikingEngine.DSSWars.Event
 
                         var army = enemyFac.NewArmy(VectorExt.AddY(spawn, 0));
                         army.rotation = enemyRot;
-                        int count = soldierCount.GetRandom() / DssRef.state.localPlayers.Count;
+                        int count = soldierCount.GetRandom_Inc() / DssRef.state.localPlayers.Count;
                         for (int i = 0; i < count; ++i)
                         {
                             new SoldierGroup(army, DssLib.SoldierProfile_Pikeman, army.position);
                         }
-                        count = soldierCount.GetRandom() / DssRef.state.localPlayers.Count;
+                        count = soldierCount.GetRandom_Inc() / DssRef.state.localPlayers.Count;
                         for (int i = 0; i < count; ++i)
                         {
                             new SoldierGroup(army, DssLib.SoldierProfile_Sailor, army.position);
                         }
-                        count = soldierCount.GetRandom() / DssRef.state.localPlayers.Count;
+                        count = soldierCount.GetRandom_Inc() / DssRef.state.localPlayers.Count;
                         for (int i = 0; i < count; ++i)
                         {
                             new SoldierGroup(army, DssLib.SoldierProfile_CrossbowMan, army.position);
@@ -854,7 +865,7 @@ namespace VikingEngine.DSSWars.Event
             {
                 if (p.pfaction.GetFaction().cities.Count >= p.nextDominationSize)
                 {
-                    p.nextDominationSize = p.pfaction.GetFaction().cities.Count + DssConst.DominationSizeIncrease.GetRandom();
+                    p.nextDominationSize = p.pfaction.GetFaction().cities.Count + DssConst.DominationSizeIncrease.GetRandom_Inc();
                 }
             }
         }
@@ -1099,7 +1110,7 @@ namespace VikingEngine.DSSWars.Event
 
             init(
              triggerTimeSpan_Minutes: hours * TimeExt.HourInMinutes,
-             nextExpectedPlayerSize: new IntervalF(DssConst.HeadCityStartMaxWorkForce * 4f, DssConst.HeadCityStartMaxWorkForce * 16f));
+             nextExpectedPlayerSize: new IntervalF(CityHallSetup.HeadCityStartMaxWorkForce * 4f, CityHallSetup.HeadCityStartMaxWorkForce * 16f));
         }
 
         protected override void calcAndRunEvent_async()
@@ -1168,16 +1179,22 @@ namespace VikingEngine.DSSWars.Event
                 foreach (var city in cityList)
                 {
                     int distance = city.distanceFromPlayer + 1;
-                    
-                    EcsStaticArrayCounter neighbors = city.CityNeighbors();
-                    while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (var n in city.neighborCities)
+                    CityCollection ncoll = city.Neighbors();
                     {
-                        if (nCity.distanceFromPlayer < 0)
+                        //EcsStaticArrayCounter neighbors = city.CityNeighbors();
+                        //while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (var n in city.neighborCities)
+                        //{
+                        foreach (var pnCity in ncoll.list)
                         {
-                            nCity.distanceFromPlayer = distance;
-                            nextList.Add(nCity);
+                            City nCity = pnCity.City();
+                            if (nCity.distanceFromPlayer < 0)
+                            {
+                                nCity.distanceFromPlayer = distance;
+                                nextList.Add(nCity);
+                            }
                         }
                     }
+                    City.ReturnToPool(ncoll);
                 }
 
                 cityList.Clear();
@@ -1237,7 +1254,7 @@ namespace VikingEngine.DSSWars.Event
                 }
 
                 if (DssRef.world.diplomacy.NegativeRelationWithPlayer(factionC.sel) ||
-                    factionC.sel.diplomaticSide == DiplomaticSide.Dark)
+                    factionC.sel.diplomaticSide == MoralSide.Dark)
                 {
                     darkLordAllies.Add(factionC.sel.pfaction);
                 }

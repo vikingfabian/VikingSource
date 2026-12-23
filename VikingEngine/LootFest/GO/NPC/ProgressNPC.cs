@@ -42,7 +42,7 @@ namespace VikingEngine.LootFest.GO.NPC
             if (start)
             {
                 targetHero = hero;
-                SoundLib.NpcChatSound.PlayFlat();
+                LfSoundLib.NpcChatSound.PlayFlat();
                 new Display.ProgressDisplay(hero.player);
             }
         }

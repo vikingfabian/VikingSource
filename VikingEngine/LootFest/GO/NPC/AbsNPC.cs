@@ -639,7 +639,7 @@ namespace VikingEngine.LootFest.GO.NPC
         virtual protected void startSpeechDialogue(PlayerCharacter.AbsHero hero)
         {
             targetHero = hero;
-            SoundLib.NpcChatSound.PlayFlat();
+            LfSoundLib.NpcChatSound.PlayFlat();
             speechbobble = new Display.NpcSpeechBobble(hero.player);
             //speechbobble.craftEmoSuit(); 
         }

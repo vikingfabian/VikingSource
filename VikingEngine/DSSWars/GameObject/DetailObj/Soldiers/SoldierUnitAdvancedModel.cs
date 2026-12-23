@@ -2,11 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.Sound;
 using VikingEngine.ToGG.HeroQuest.Gadgets;
-using VikingEngine.ToGG.MoonFall.GO;
+
 
 namespace VikingEngine.DSSWars.GameObject
 {
@@ -137,7 +138,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         protected void createShadow(AbsSoldierUnit soldier)
         {
-            if (!Ref.gamesett.modelShadow)
+            if (!Ref.gamesett.renderShadows)
             {
                 shadowPlane = new Graphics.Mesh(LoadedMesh.plane, soldier.position,
                      soldier.soldierData.ShadowModelScale(), Graphics.TextureEffectType.Flat,

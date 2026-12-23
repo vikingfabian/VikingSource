@@ -829,6 +829,8 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                 }
                 content.newLine();
                 content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.IconBuildStamp), new RbImage(SpriteName.VoxelEditorAllFrames), new RbText(DssRef.lang.Editor_StampAllFrames) }, new RbAction1Arg<int>(designer.LinkStampOnFrames, -1)));
+                content.newLine();
+                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.Editor_StampEmpty) }, designer.Settings.StampEmptyProperty));
 
                 content.newParagraph();
                 content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.IconBuildRemove), new RbText(DssRef.lang.Editor_ClearAllFrames) }, new RbAction1Arg<bool>(designer.ClearSelectedAreaOnFrames, true)));
@@ -974,13 +976,17 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
             content.newLine();
             content.Add(new RbText(DssRef.lang.Editor_Settings_BackgroundColor + ":", HudLib.TitleColor_Label));
             content.Add(new RbSpace());
-            List<Color> bgcolors = new List<Color>() { Color.White, Color.CornflowerBlue, Color.Black };
+            List<Color> bgcolors = new List<Color>() { new Color(248, 245, 220), Color.CornflowerBlue, VoxelDesignState.DefaultBgCol, new Color(128, 128, 128), ColorExt.VeryDarkGray };
             foreach (Color color in bgcolors)
             {
                 content.Add(new ArtOption(color == Ref.draw.ClrColor, new List<AbsRichBoxMember> { new RbImage(SpriteName.WhiteArea, 0.8f, color) },
-                    new RbAction1Arg<Color>((col) => { Ref.draw.ClrColor = col; }, color, RbSoundType.Option)));
+                    new RbAction1Arg<Color>((Color selected) => {
+                        VoxelDesignState scene = Ref.gamestate as VoxelDesignState;
+                        scene.refreshColor(selected, designer.Settings.useBgGradient);
+                    }, color, RbSoundType.Option)));
             }
-
+            content.newLine();
+            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(".Gradient") }, designer.Settings.BgGradientProperty));
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.Editor_Settings_HideHUD) },
                 new RbAction(designer.LinkHideHUD)));
@@ -1015,8 +1021,6 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
 
             colorTintButton(brighter2, Color.White, false, SpriteName.MissingImage, DssRef.lang.Editor_Color_BrighterPlus, content, designer.pickColorLink);
             colorTintButton(brighter, Color.White, false, SpriteName.MissingImage, DssRef.lang.Editor_Color_Brighter, content, designer.pickColorLink);
-
-            //colorTintButton(current, curr, true, SpriteName.MissingImage, "Current", content, designer.pickColorLink);
 
             colorTintButton(darker, Color.Black, false, SpriteName.MissingImage, DssRef.lang.Editor_Color_Darker, content, designer.pickColorLink);
             colorTintButton(darker2, Color.Black, false, SpriteName.MissingImage, DssRef.lang.Editor_Color_DarkerPlus, content, designer.pickColorLink);
@@ -1144,9 +1148,11 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
             return menu == null;
         }
 
+        bool stopLoadingIconsFlag = false;
+
         void beginListProjectFiles()
         {
-
+            stopLoadingIconsFlag = false;
             RichBoxContent content = new RichBoxContent();
 
             HudLib.returnButton(content, menu, true, closeMenu);
@@ -1167,7 +1173,7 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                     listFilesMenu();
                 }));
 
-                //TopViewCamera modelView = null;
+                
 
                 FileIndex fileIndex_sp = fileIndex;
                 var menu_sp = menu;
@@ -1177,7 +1183,8 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                     //Generate all icons
                     foreach (var file in fileIndex_sp.Files)
                     {
-                        if (menu != null &&
+                        if (!stopLoadingIconsFlag &&
+                            menu != null &&
                             (menu_sp.CurrentMenuState == Page_ListFiles || menu_sp.CurrentMenuState == Page_Loading)
                             )
                         {
@@ -1188,7 +1195,7 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                             {
                                 try
                                 {
-                                    using (FileStream stream = new FileStream(path.CompleteLocalPath(false), FileMode.Open))
+                                    using (FileStream stream = new FileStream(path.CompletePath(false), FileMode.Open))
                                     {
                                         Texture2D texture;
                                         using (Graphics.GpuResourceSync.Acquire())
@@ -1203,38 +1210,6 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                                 catch
                                 { }
                             }
-                            //VoxelObjGridDataAnimHD animationFrames = new VoxelObjGridDataAnimHD();
-                            //BeginReadWrite.BinaryIO(false, path, null, animationFrames.ReadBinaryStream, null, false);
-                            //if (animationFrames.Frames != null)
-                            //{
-                            //    VoxelModel voxelObj = VoxelObjBuilder.BuildModelHD(animationFrames.Frames, Vector3.Zero);
-                            //    Vector3 modelGridSz = animationFrames.Frames[0].Size.Vec;
-
-                            //    new Timer.Action0ArgTrigger(renderModel);
-
-
-                            //    void renderModel()
-                            //    {
-                            //        const int Size = 32;
-
-                            //        RenderTargetImage target = new RenderTargetImage(Vector2.Zero, new Vector2(Size), ImageLayers.Foreground4, false);
-                            //        if (modelView == null)
-                            //        {
-                            //            modelView = new TopViewCamera(22, new Vector2(MathHelper.PiOver2 - 0.8f, MathHelper.PiOver4 + 0.12f),
-                            //                Size, Size);
-                            //        }
-                            //        modelView.LookTarget = modelGridSz * 0.5f;
-                            //        modelView.Time_Update(0);
-                            //        modelView.RecalculateMatrices();
-
-                            //        target.Camera = modelView;
-                            //        target.DrawImagesToTarget(null, new List<AbsDraw> { voxelObj }, true, 0);
-
-                            //        file.Tag = target.renderTarget;
-
-                            //        menu_sp.needRefresh = true;
-                            //    }
-                            //}
                         }
                         else
                         {
@@ -1275,7 +1250,8 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                     //Generate all icons
                     foreach (var file in fileIndex_sp.Files)
                     {
-                        if (menu != null &&
+                        if (!stopLoadingIconsFlag && 
+                        menu != null &&
                             (menu_sp.CurrentMenuState == Page_ListFiles || menu_sp.CurrentMenuState == Page_Loading)
                             )
                         {
@@ -1450,6 +1426,8 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
 
         void loadUserModelLink(string name, int type_0proj_1user_2retail, bool preview, bool combine)
         {
+            stopLoadingIconsFlag = true;
+
             //designer.loadOption_fromStorage = userModel;
             designer.loadOption_combine = combine;
             designer.loadOption_preview = preview;

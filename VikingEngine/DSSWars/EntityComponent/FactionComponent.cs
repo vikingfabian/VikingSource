@@ -1,12 +1,12 @@
 ﻿using System;
 using System.IO;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Communication;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Work;
-using VikingEngine.DSSWars.XP;
 
 namespace VikingEngine.DSSWars
 {
@@ -16,7 +16,7 @@ namespace VikingEngine.DSSWars
         const int DefaultFactionCount = 64;
         public GroupedResource[] factionResourceOverviews;
         public WorkPriority[] factionWork;
-        public TechTreeNodeProgress_Faction[] faction_techNodes /*= new TechTreeNodeProgress[DefaultFactionCount * TechTreeNodeProgress.NodeCount]*/;
+        public TechTreeNodeProgress_Faction[] faction_techNodes;
 
         public void init_FactionComponents(int factionCount)
         {
@@ -27,11 +27,11 @@ namespace VikingEngine.DSSWars
             //diplomaticRelations = new DiplomaticRelation[MathExt.GaussSum(factions.Array.Length)];
             diplomacy = new Diplomacy(factionCount);
 
-            for (int i = 0; i < factions.Array.Length; i++)
+            for (int i = 0; i < factions.array.Length; i++)
             {
-                if (factions.Array[i] != null)
+                if (factions.array[i] != null)
                 { 
-                    initFaction(factions.Array[i]);
+                    initFaction(factions.array[i]);
                 }
             }
         }
@@ -44,14 +44,14 @@ namespace VikingEngine.DSSWars
             //    return;
             //}
 
-            if (factions.Array.Length * CityResourceIndex.COUNT >= factionResourceOverviews.Length)
+            if (factions.array.Length * CityResourceIndex.COUNT >= factionResourceOverviews.Length)
             {
                 int startIndex = factionResourceOverviews.Length;
                 Array.Resize(ref factionResourceOverviews, factionResourceOverviews.Length * 2);
                 Array.Resize(ref factionWork, factionWork.Length * 2);
                 Array.Resize(ref faction_techNodes, faction_techNodes.Length * 2);
                 //Array.Resize(ref diplomaticRelations, MathExt.GaussSum((factions.Array.Length -1) * 2));
-                diplomacy = new Diplomacy((factions.Array.Length - 1) * 2);
+                diplomacy = new Diplomacy((factions.array.Length - 1) * 2);
             }
 
             initFaction(faction);            
@@ -63,6 +63,7 @@ namespace VikingEngine.DSSWars
             
             runList(ResourceLib.MovableCityResource_Misc);
             runList(ResourceLib.MovableCityResource_Metals);
+            runList(ResourceLib.MovableCityResource_Equipment);
             runList(ResourceLib.MovableCityResource_WeaponMelee);
             runList(ResourceLib.MovableCityResource_WeaponRanged);
             runList(ResourceLib.MovableCityResource_Armor);

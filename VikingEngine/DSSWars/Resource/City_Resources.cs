@@ -7,18 +7,20 @@ using System.Threading;
 using System.Threading.Tasks;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.EntityComponent;
+using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Map;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Resource;
+using VikingEngine.DSSWars.XP;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.LootFest.GO.Characters.Monsters;
 using VikingEngine.LootFest.GO.Gadgets;
 using VikingEngine.LootFest.GO.PickUp;
 using VikingEngine.PJ.Joust;
-using VikingEngine.ToGG.MoonFall;
+
 
 namespace VikingEngine.DSSWars.GameObject
 {
@@ -28,17 +30,22 @@ namespace VikingEngine.DSSWars.GameObject
         
         public MinuteStats soldResources = new MinuteStats();
 
-        public int maxWaterBase = DssConst.Maxwater;
-        public int maxWaterTotal = DssConst.Maxwater;
+        /// <summary>
+        /// Starts at 1, increases for each collecting
+        /// </summary>
+        public FloatingInt waterDepthLevel = new FloatingInt();
+        public float groundWaterRefillPerMinute = (float)Math.Round(DssConst.GroundWaterRefillPerMinute.GetRandom(), 1);
+        //public int maxWaterBase = DssConst.Maxwater;
+        //public int maxWaterTotal = DssConst.Maxwater;
         FloatingInt nextWater = new FloatingInt();
-        public float waterAddPerSec;
+        //public float waterAddPerSec;
         static GroupedResource Res_Nothing = new GroupedResource() { amount = 100000 };
 
         
-        public GroupedResource res_water = new GroupedResource();
+        //public GroupedResource res_water = new GroupedResource();
         
 
-        public bool res_food_safeguard = true;
+        //public bool res_food_safeguard = true;
         public int resourceComponentStartIndex;
 
         bool followFaction_Stockpile_Resources = true;
@@ -80,6 +87,7 @@ namespace VikingEngine.DSSWars.GameObject
             
             runList(ResourceLib.MovableCityResource_Misc);
             runList(ResourceLib.MovableCityResource_Metals);
+            runList(ResourceLib.MovableCityResource_Equipment);
             runList(ResourceLib.MovableCityResource_WeaponMelee);
             runList(ResourceLib.MovableCityResource_WeaponRanged);
             runList(ResourceLib.MovableCityResource_Armor);
@@ -157,9 +165,9 @@ namespace VikingEngine.DSSWars.GameObject
                         freeNobelMen.amount += add;
                         return;
 
-                    case ItemResourceType.Water_G:
-                        res_water.amount += add;
-                        return;
+                    //case ItemResourceType.Water_G:
+                    //    res_water.amount += add;
+                    //    return;
 
                     case ItemResourceType.NONE:
                         return;
@@ -289,7 +297,7 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     case ItemResourceType.Gold:
                         int amount;
-                        if (DssRef.storage.ruleset_instance.centralGold)
+                        if (DssRef.storage.ruleset_instance.module_physicalGold)
                         {
                             var faction = pfaction.GetFaction();
                             if (faction != null)
@@ -314,7 +322,7 @@ namespace VikingEngine.DSSWars.GameObject
                     case ItemResourceType.ServiceMen:
                         return freeServiceMen;
 
-                    case ItemResourceType.Water_G: return res_water;
+                    //case ItemResourceType.Water_G: return res_water;
                     case ItemResourceType.NONE: return Res_Nothing;
 
                 }
@@ -380,16 +388,16 @@ namespace VikingEngine.DSSWars.GameObject
         {
             switch (type)
             {
-                case ItemResourceType.RawFood_Group:
+                case ItemResourceType.RawFood_G:
                 case ItemResourceType.Wheat:
                 case ItemResourceType.Egg:
                     return needMore(CityResourceIndex.rawFood);
 
-                case ItemResourceType.Wood_Group:
+                case ItemResourceType.Wood_G:
                 case ItemResourceType.DryWood:
                 case ItemResourceType.SoftWood:
                 case ItemResourceType.HardWood:
-                    return needMore(CityResourceIndex.wood);
+                    return needMore(CityResourceIndex.wood) || needMore(CityResourceIndex.FineWood);
 
                 case ItemResourceType.NONE:
                     return false;
@@ -411,8 +419,38 @@ namespace VikingEngine.DSSWars.GameObject
 
             AddGroupedResource(itemResourceType, -carry);
             
-            return new ItemResource(itemResourceType,/* 1, payment,*/ carry);
+            return new ItemResource(itemResourceType, carry);
         }
+        public void deliverTransportItem(ItemResource item, PCity deliveredFromCity)
+        {
+            switch (item.type)
+            {
+                case ItemResourceType.TechScroll_Build:
+                    scrollDeliver(TechFieldType.Build, item.amount, deliveredFromCity);
+                    break;
+                case ItemResourceType.TechScroll_Casting:
+                    scrollDeliver(TechFieldType.Casting, item.amount, deliveredFromCity);
+                    break;
+                case ItemResourceType.TechScroll_Chemistry:
+                    scrollDeliver(TechFieldType.Chemistry, item.amount, deliveredFromCity);
+                    break;
+                case ItemResourceType.TechScroll_Farm:
+                    scrollDeliver(TechFieldType.Farm, item.amount, deliveredFromCity);
+                    break;
+                case ItemResourceType.TechScroll_MetalWork:
+                    scrollDeliver(TechFieldType.MetalWork, item.amount, deliveredFromCity);
+                    break;
+                case ItemResourceType.TechScroll_Wood:
+                    scrollDeliver(TechFieldType.Wood, item.amount, deliveredFromCity);
+                    break;
+
+                default:
+                    dropOffItem(item, out _, out _);
+                    break;
+            }
+        }
+
+       
 
         public void dropOffItem(ItemResource item, out ItemResource convert1, out ItemResource convert2)
         {
@@ -421,10 +459,40 @@ namespace VikingEngine.DSSWars.GameObject
 
             switch (item.type)
             {
+                case ItemResourceType.NONE:
+                    return;
                 case ItemResourceType.DryWood:
+                    {
+                        //count around 30
+                        const double FineWoodPerc = 0.5;
+
+                        convert1.type = ItemResourceType.Wood_G;
+                        convert2.type = ItemResourceType.FineWood_G;
+                        convert2.amount = (ushort)(convert1.amount * FineWoodPerc);
+                        convert1.amount -= convert2.amount;
+                    }
+                    break;
                 case ItemResourceType.SoftWood:
+                    {
+                        //count around 30
+                        const double FineWoodPerc = 0.2;
+
+                        convert1.type = ItemResourceType.Wood_G;
+                        convert2.type = ItemResourceType.FineWood_G;
+                        convert2.amount = (ushort)(convert1.amount * FineWoodPerc);
+                        convert1.amount -= convert2.amount;
+                    }
+                    break;
                 case  ItemResourceType.HardWood:
-                    convert1.type = ItemResourceType.Wood_Group;
+                    {
+                        //count around 30
+                        const double FineWoodPerc = 0.8;
+
+                        convert1.type = ItemResourceType.Wood_G;
+                        convert2.type = ItemResourceType.FineWood_G;
+                        convert2.amount = (ushort)(convert1.amount * FineWoodPerc);
+                        convert1.amount -= convert2.amount;
+                    }
                     break;
                 
                 case ItemResourceType.Coal:
@@ -432,41 +500,27 @@ namespace VikingEngine.DSSWars.GameObject
                     break;
 
                 case ItemResourceType.Wheat:
-                    convert1.type = ItemResourceType.RawFood_Group;
-                    //convert1.amount = DssConst.WheatFoodAmount;
+                    convert1.type = ItemResourceType.RawFood_G;
                     break;
 
-                case ItemResourceType.Egg:                                   
-                //case ItemResourceType.Hen:
-                    convert1.type = ItemResourceType.RawFood_Group;
+                case ItemResourceType.Egg:
+                    convert1.type = ItemResourceType.RawFood_G;
                     convert1.amount = (ushort)DssConst.HenRawFoodAmout;
-                    //animalResourceBonus(ref item);
                     break;
-
-                //case ItemResourceType.Pig:
-                //    convert1.type = ItemResourceType.RawFood_Group;
-                //    convert1.amount = DssConst.PigRawFoodAmout;
-                //    //animalResourceBonus(ref item);
-
-                //    convert2 = new ItemResource(ItemResourceType.SkinLinen_Group, 1, 1, DssConst.PigSkinAmount);
-                //    break;
 
                 case ItemResourceType.Linen:
-                    convert1.type = ItemResourceType.SkinLinen_Group;
-                    //convert1.amount = DssConst.LinenHarvestAmount;
+                    convert1.type = ItemResourceType.SkinLinen_G;
                     break;
 
                 case ItemResourceType.Rapeseed:
                     convert1.type = ItemResourceType.Fuel_G;
-                    //convert1.amount = DssConst.RapeSeedFuelAmount;
                     break;
 
                 case ItemResourceType.Hemp:
-                    convert1.type = ItemResourceType.SkinLinen_Group;
-                    //convert1.amount = DssConst.HempLinenAndFuelAmount;
+                    convert1.type = ItemResourceType.SkinLinen_G;
 
                     convert2.type = ItemResourceType.Fuel_G;
-                    convert2.amount = convert1.amount;//DssConst.HempLinenAndFuelAmount;
+                    convert2.amount = convert1.amount;
                     break;
 
                

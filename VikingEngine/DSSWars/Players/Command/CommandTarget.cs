@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Map.MapLayer;
@@ -66,7 +67,7 @@ namespace VikingEngine.DSSWars.Players.Command
         { 
             this.soldierGroup = soldierGroup;
             player.gameControls.mapSelect(soldierGroup);
-            player.gameControls.map.SetTargetZoom(MapDetailLayerType.UnitDetail1);
+            player.gameControls.map.SetTargetZoom(MapDetailLayerType.Layer1_Near);
 
             model = SelectedSubTile.CreateOutlineModel(player, true);
             model.Visible = true;            
@@ -74,18 +75,24 @@ namespace VikingEngine.DSSWars.Players.Command
 
         public override bool update(LocalPlayer player)
         {
-            /*
+
             model.position = WP.SubtileToWorldPosXZgroundY_Centered(player.gameControls.map.hover.subTile.subTilePos);
             available = false;
 
-            if (DssRef.world.tileGrid.TryGet(WP.MaptileToSumTile(player.gameControls.map.hover.subTile.subTilePos), out var tile))
+            //if (player.gameControls.map.hover.subTile.subTile.groundType == Map.MapLib.GroundType.Frost)
+            //{
+            //    lib.DoNothing();
+            //}
+
+            if (player.gameControls.map.hover.subTile.subTile.MayBuild_GroundCheck( Build.BuildAndExpandType.GreatHall, out _) &&
+                DssRef.world.sumtileGrid.TryGet(WP.MaptileToSumTile(player.gameControls.map.hover.subTile.subTilePos), out var tile))
             {
-                available = tile.pcity.City().cityType == CityType.UnClaimed;
+                available = tile.pcity.IsEmpty();
             }
 
             model.Color = available ? Color.White : HudLib.NotAvailableColor;
 
-            */
+
             return base.update(player);
         }
 

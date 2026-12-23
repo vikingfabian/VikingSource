@@ -10,9 +10,11 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine;
+using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
 using VikingEngine.DebugExtensions;
-using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.Defence;
+using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameState.MapEditor2.DetailEditor;
 using VikingEngine.DSSWars.Map.MapData;
@@ -30,10 +32,22 @@ using VikingEngine.LootFest.Players;
 using VikingEngine.Sound;
 using VikingEngine.ToGG;
 using VikingEngine.ToGG.HeroQuest.Display;
-using VikingEngine.ToGG.MoonFall;
+
 
 namespace VikingEngine.DSSWars.Build
 {
+    struct AutoBuildPos
+    {
+        public static readonly AutoBuildPos Empty = new AutoBuildPos() { pos = IntVector2.Zero };
+        public GroundType? terraform;
+        public IntVector2 pos;
+
+        public bool HasValue()
+        {
+            return pos.X >= 0;
+        }
+    }
+
     class BuildControls
     {
         static readonly Build.BuildAndExpandType[] AutoBuildOptions =
@@ -51,6 +65,7 @@ namespace VikingEngine.DSSWars.Build
         
         public SelectTileResult buildMode = SelectTileResult.None;
         public BuildAndExpandType placeBuildingType = BuildAndExpandType.OrchardApple;
+        public GroundType placeTerraformType = GroundType.Default;
         bool availableBuildingType = true;
         public MapPaintToolShape toolShape = MapPaintToolShape.Area;
 
@@ -90,7 +105,7 @@ namespace VikingEngine.DSSWars.Build
         {
             this.city = city;
             List<BuildAndExpandType> available = new List<BuildAndExpandType>((int)BuildAndExpandType.NUM_NONE);
-            BuildLib.AvailableBuildTypes(available, city, false);
+            AvailableBuildTypes.Available(available, city, false);
             availableBuildingType = available.Contains(placeBuildingType);
             
         }
@@ -109,15 +124,51 @@ namespace VikingEngine.DSSWars.Build
         {
             switch (buildMode)
             {
+                case SelectTileResult.Terraform:
+                    {
+                        usesBuildQue = 1;
+                        var mayBuild = SelectedSubTile.mayTerraform(subTilePos, player, placeTerraformType, out city);
+                        if (mayBuild == MayBuildResult.Yes)
+                        {
+
+                            if (commit)
+                            {
+                                if (DssRef.state.GodPowers())
+                                {
+                                    EditSubTile edit = new EditSubTile(player.pfaction, true, subTilePos, new MapTile1_1() { groundType = placeTerraformType }, false, true, false, false, false);
+                                    edit.Submit();
+
+                                    new GodBuild(subTilePos);
+                                }
+
+                                //    else if (placeBuildingOption().blueprint.meetsRequirements(city))
+                                //    {
+                                //        player.orders.addOrder(player.playerData.localPlayerIndex, new BuildOrder(city.workTemplate.Get(WorkPriorityType.buildOrders).value, true, city, subTilePos, placeBuildingType, upgrade), ActionOnConflict.FollowTool, toolAdd);
+                                //    }
+                                //    else
+                                //    {
+                                //        //Remove current orders
+                                //        player.orders.orderConflictingSubTile(subTilePos, true);
+                                //    }
+                                //}
+                                player.orders.addOrder(player.playerData.localPlayerIndex, new BuildOrder(city.workTemplate.Get(WorkPriorityType.buildOrders).value, true, city, subTilePos, placeTerraformType,  BuildAndExpandType.TERRAFORM, false), ActionOnConflict.FollowTool, toolAdd);
+                            }
+                            else
+                            {
+                                if (player.orders.orderConflictingSubTile(subTilePos, false))
+                                {
+                                    usesBuildQue = -1;
+                                }
+                            }
+
+                            return true;
+                        }
+                    }
+                    break;
                 case SelectTileResult.Build:
                     {
                         usesBuildQue = 1;
-                        var mayBuild = adjustMayBuild(SelectedSubTile.MayBuild(subTilePos, player, out bool upgrade, out city));
-
-                        //if (!availableBuildingType)
-                        //{
-                        //    mayBuild = MayBuildResult.No_OutsideRegion;
-                        //}
+                        var mayBuild = adjustMayBuild(SelectedSubTile.MayBuild(subTilePos, player, out GroundType? mustTerraform, out bool upgrade, out city));
 
                         if (mayBuild == MayBuildResult.Yes || mayBuild == MayBuildResult.Yes_ChangeCity)
                         {
@@ -128,9 +179,13 @@ namespace VikingEngine.DSSWars.Build
                                 {
                                     var build = BuildLib.BuildOptions[(int)placeBuildingType];
                                     MapTile1_1 subTile = DssRef.world.subTileGrid.Get(subTilePos);
-                                    if (build.execute_async(city, subTilePos, ref subTile, upgrade, false))
+                                    if (mustTerraform.HasValue)
                                     {
-                                        EditSubTile edit = new EditSubTile(player.pfaction, true, subTilePos, subTile, true, true, false);
+                                        subTile.groundType = mustTerraform.Value;
+                                    }
+                                    if (build.execute_async(city, subTilePos, ref subTile, out bool bTerraform, upgrade, false))
+                                    {
+                                        EditSubTile edit = new EditSubTile(player.pfaction, true, subTilePos, subTile, true,mustTerraform.HasValue, true, false, false);
                                         edit.Submit();
                                     }
 
@@ -138,7 +193,7 @@ namespace VikingEngine.DSSWars.Build
                                 }
                                 else if (placeBuildingOption().blueprint.meetsRequirements(city))
                                 {
-                                    player.orders.addOrder(player.playerData.localPlayerIndex, new BuildOrder(city.workTemplate.Get(WorkPriorityType.buildOrders).value, true, city, subTilePos, placeBuildingType, upgrade), ActionOnConflict.FollowTool, toolAdd);
+                                    player.orders.addOrder(player.playerData.localPlayerIndex, new BuildOrder(city.workTemplate.Get(WorkPriorityType.buildOrders).value, true, city, subTilePos, mustTerraform, placeBuildingType, upgrade), ActionOnConflict.FollowTool, toolAdd);
                                 }
                                 else
                                 {
@@ -167,7 +222,7 @@ namespace VikingEngine.DSSWars.Build
                             {
                                 if (DssRef.difficulty.GodPowers())
                                 {
-                                    BuildLib.Demolish(city, subTilePos, true);
+                                    BuildTool.Demolish(city, subTilePos, true);
                                     new GodBuild(subTilePos);
                                 }
                                 else
@@ -429,111 +484,117 @@ namespace VikingEngine.DSSWars.Build
                 return true;
             }
         }
-
-
         public void autoPlaceBuilding(City city, int count)
         {
+            AutoPlaceBuilding(city, placeBuildingType, city.workTemplate.Get(WorkPriorityType.buildOrders).value, count);
+        }
 
-            BuildAndExpandType buildType = placeBuildingType;
-
+        public static void AutoPlaceBuilding(City city, BuildAndExpandType buildType, byte priority, int count)
+        {
             Task.Factory.StartNew(() =>
             {
                 try
                 {
-                    List<IntVector2> positions = new List<IntVector2>(count);
-                    CityStructure structure = new CityStructure();
-                    structure.update( DssRef.world, city, 1);
-
-                    findBuildPositons_AutoBuilder(positions);
-                    if (count > 0)
+                    if (city.pfaction.TryGetLocalPlayer(out var player))
                     {
-                        findBuildPositons_Loop(positions);
-                    }
+                       var groundReq =  Build.BuildLib.Get(buildType).groundRequirement;
 
-                    foreach (IntVector2 position in positions)
-                    {
-                        player.orders.addOrder(player.playerData.localPlayerIndex, new BuildOrder(WorkTemplate.MaxPrio, true, city, position, placeBuildingType, false), ActionOnConflict.Cancel, ToolAddType.NUM_NONE, false);
-                    }
+                        List<AutoBuildPos> positions = new List<AutoBuildPos>(count);
+                        CityStructureProcess structure = new CityStructureProcess();
+                        structure.update(DssRef.world, city, 1);
 
-                    void findBuildPositons_AutoBuilder(List<IntVector2> result)
-                    {
-                        if (city.buildingStructure.getCount(buildType) > 0)
+                        findBuildPositons_AutoBuilder(positions);
+                        if (count > 0)
                         {
-                            var prevPos = structure.buildingPosition.getPos(buildType);
-                            if (prevPos.X > 0)
-                            {
-                                findAdjacentFreeSpot(prevPos);
-                            }
+                            findBuildPositons_Loop(positions);
                         }
 
-                        void findAdjacentFreeSpot(IntVector2 center)
+                        foreach (AutoBuildPos position in positions)
                         {
-                            ForXYEdgeLoopRandomPicker Auto_EdgeRandomizer = new ForXYEdgeLoopRandomPicker();
-                            for (int r = 0; r <= 2; r++)
-                            {
-                                if (r == 0)
-                                {
-                                    Auto_EdgeRandomizer.addDir4(center);
-                                    Auto_EdgeRandomizer.add(center);
-                                }
-                                else
-                                { 
-                                    Auto_EdgeRandomizer.start(Rectangle2.FromCenterTileAndRadius(center, r));
-                                }
+                            player.orders.addOrder(player.playerData.localPlayerIndex, new BuildOrder(priority, true, city, position.pos, position.terraform, buildType, false), ActionOnConflict.Cancel, ToolAddType.NUM_NONE, false);
+                        }
 
-                                while (Auto_EdgeRandomizer.Next())
+                        void findBuildPositons_AutoBuilder(List<AutoBuildPos> result)
+                        {
+                            if (city.buildingStructure.getCount(buildType) > 0)
+                            {
+                                var prevPos = structure.buildingPosition.getPos(buildType);
+                                if (prevPos.X > 0)
                                 {
-                                    if (city.MayAutoBuildHere(Auto_EdgeRandomizer.Position) &&
-                                        !player.orders.orderConflictingSubTile(Auto_EdgeRandomizer.Position, false))
+                                    findAdjacentFreeSpot(prevPos);
+                                }
+                            }
+
+                            void findAdjacentFreeSpot(IntVector2 center)
+                            {
+                                ForXYEdgeLoopRandomPicker Auto_EdgeRandomizer = new ForXYEdgeLoopRandomPicker();
+                                for (int r = 0; r <= 2; r++)
+                                {
+                                    if (r == 0)
                                     {
-                                        result.Add(Auto_EdgeRandomizer.Position);
-                                        //player.orders.addOrder(new BuildOrder(WorkTemplate.MaxPrio, true, city, subTileLoop.Position, placeBuildingType, upgrade), ActionOnConflict.Cancel);
-                                        if (--count <= 0)
-                                        { return; }
+                                        Auto_EdgeRandomizer.addDir4(center);
+                                        Auto_EdgeRandomizer.add(center);
+                                    }
+                                    else
+                                    {
+                                        Auto_EdgeRandomizer.start(Rectangle2.FromCenterTileAndRadius(center, r));
+                                    }
+
+                                    while (Auto_EdgeRandomizer.Next())
+                                    {
+                                        if (city.MayAutoBuildHere(Auto_EdgeRandomizer.Position, groundReq, out var mustTerraform) &&
+                                            !player.orders.orderConflictingSubTile(Auto_EdgeRandomizer.Position, false))
+                                        {
+                                            result.Add(new AutoBuildPos() { pos = Auto_EdgeRandomizer.Position, terraform = mustTerraform });
+
+                                            if (--count <= 0)
+                                            { return; }
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
 
-                    void findBuildPositons_Loop(List<IntVector2> result)
-                    {
-                        IntVector2 topleft;
-                        ForXYLoop subTileLoop;
-
-                        int cityradius = city.citySumTileArea.size.SideLength() / 2;
-                        for (int radius = 1; radius <= cityradius; ++radius)
+                        void findBuildPositons_Loop(List<AutoBuildPos> result)
                         {
-                            int distanceValue = -radius;
-                            ForXYEdgeLoop cirkleLoop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(city.maptilePos, radius));
+                            IntVector2 topleft;
+                            ForXYLoop subTileLoop;
 
-                            while (cirkleLoop.Next())
+                            int cityradius = city.citySumTileArea.size.SideLength() / 2;
+                            for (int radius = 1; radius <= cityradius; ++radius)
                             {
-                                if (DssRef.world.maptileBounds.IntersectTilePoint(cirkleLoop.Position))
+                                int distanceValue = -radius;
+                                ForXYEdgeLoop cirkleLoop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(WP.MaptileToSumTile(city.maptilePos), radius));
+
+                                while (cirkleLoop.Next())
                                 {
-                                    var tile = DssRef.world.tileGrid.Get(cirkleLoop.Position);
-                                    if (tile.pcity.cityIndex == city.myIndex /*&& tile.MayBuild()*/)
+
+                                    if (DssRef.world.sumtileGrid.TryGet(cirkleLoop.Position, out var sumTile))
                                     {
-                                        topleft = /*WP.ToSubTilePos_TopLeft(*/cirkleLoop.Position/*)*/;
-                                        subTileLoop = new ForXYLoop(topleft, topleft + Map.MapData.MapTile1_1.ModelScale_Inv_MaxIndex);
-
-                                        while (subTileLoop.Next())
+                                        if (sumTile.pcity.cityIndex == city.myIndex)
                                         {
-                                            var subTile = DssRef.world.subTileGrid.Get(subTileLoop.Position);
+                                            topleft = WP.SumTileToMaptile( cirkleLoop.Position);
+                                            subTileLoop = new ForXYLoop(topleft, topleft + Map.MapData.MapTile1_1.ModelScale_Inv_MaxIndex);
 
-                                            if (subTile.MayBuild(placeBuildingType, out bool upgrade)
-                                                &&
-                                                !player.orders.orderConflictingSubTile(subTileLoop.Position, false))
+                                            while (subTileLoop.Next())
                                             {
-                                                result.Add(subTileLoop.Position);
-                                                //player.orders.addOrder(new BuildOrder(WorkTemplate.MaxPrio, true, city, subTileLoop.Position, placeBuildingType, upgrade), ActionOnConflict.Cancel);
-                                                if (--count <= 0)
-                                                { return; }
+                                                var subTile = DssRef.world.subTileGrid.Get(subTileLoop.Position);
+
+                                                if (subTile.MayBuild(buildType, true, out GroundType? mustTerraform, out bool upgrade) == MayBuildResult.Yes
+                                                    &&
+                                                    !player.orders.orderConflictingSubTile(subTileLoop.Position, false))
+                                                {
+                                                    result.Add(new AutoBuildPos() { pos = subTileLoop.Position, terraform = mustTerraform });
+
+                                                    if (--count <= 0)
+                                                    { return; }
+                                                }
                                             }
                                         }
                                     }
                                 }
+                                
                             }
                         }
                     }
@@ -552,7 +613,7 @@ namespace VikingEngine.DSSWars.Build
             List<BuildAndExpandType> available = new List<BuildAndExpandType>((int)BuildAndExpandType.NUM_NONE);
 
             if (player.tutorial == null || player.tutorial.AdvisorMode())
-            { BuildLib.AvailableBuildTypes(available, city, false); }
+            { AvailableBuildTypes.Available(available, city, false); }
             else
             { available = player.tutorial.AvailableBuildTypes(); }
 
@@ -640,7 +701,7 @@ namespace VikingEngine.DSSWars.Build
                             var build = BuildLib.BuildOptions[(int)opt];
 
                             var optButton = new ArtOption(opt == city.autoExpandFarmType, new List<AbsRichBoxMember> {
-                        new RbImage(build.sprite),
+                        new RbImage(build.icon),
                         new RbSpace(),
                         new RbText(build.Label())
                         }, new RbAction(() =>
@@ -655,7 +716,7 @@ namespace VikingEngine.DSSWars.Build
 
                     content.newParagraph();
 
-                    city.workTemplate.Get(WorkPriorityType.autoBuild).toHud(player, content, DssRef.lang.Work_OrderPrioTitle, SpriteName.AutomationGearIcon, SpriteName.NO_IMAGE, WorkPriorityType.autoBuild, player.pfaction.GetFaction(), city, ItemResourceType.NONE);
+                    city.workTemplate.Get(WorkPriorityType.autoBuild).toHud(WorkPriorityType.autoBuild, player, content, city, player.pfaction.GetFaction());//, DssRef.lang.Work_OrderPrioTitle, SpriteName.AutomationGearIcon, SpriteName.NO_IMAGE,, ItemResourceType.NONE, null);
                     
                 }
             }
@@ -670,9 +731,18 @@ namespace VikingEngine.DSSWars.Build
                     }
                 }
 
-                upgradeButtons(player, content, city, buildOpt);
-
-                buildOptionsToHud(content, viewTabs);
+                if (player.buildCategoryTab == BuildCategoryTab.Upgrade)
+                {
+                    upgradeButtons(player, content, city, buildOpt);
+                }
+                if (player.buildCategoryTab == BuildCategoryTab.Terraform)
+                {
+                    terraformOptionsToHud(content);
+                }
+                else
+                {
+                    buildOptionsToHud(content, viewTabs);
+                }
 
                 if (player.tutorial == null || !player.tutorial.DisplayCompressedBuildTab())
                 {
@@ -747,8 +817,8 @@ namespace VikingEngine.DSSWars.Build
                     content.newLine();
                     HudLib.Label(content, DssRef.lang.Work_OrderPrioTitle);
                     content.newLine();
-                    city.workTemplate.Get(WorkPriorityType.buildOrders).toHud(player, content, DssRef.lang.Build_Order, SpriteName.WarsHammer, SpriteName.warsBuildCategoryHouse, WorkPriorityType.buildOrders,
-                        player.pfaction.GetFaction(), city, ItemResourceType.NONE);
+                    city.workTemplate.Get(WorkPriorityType.buildOrders).toHud(WorkPriorityType.buildOrders, player, content, city, player.pfaction.GetFaction());
+                        
                     content.newLine();
                     content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
                         new RbImage(SpriteName.WarsConstructBuildingIcon),
@@ -764,9 +834,7 @@ namespace VikingEngine.DSSWars.Build
 
         private void upgradeButtons(LocalPlayer player, RichBoxContent content, City city, BuildOption buildOpt)
         {
-            if (player.buildCategoryTab == BuildCategoryTab.Upgrade)
-            {
-
+            
                 if (city.buildingStructure.buildingLevel_logistics == 1)
                 {
 
@@ -803,7 +871,7 @@ namespace VikingEngine.DSSWars.Build
                                 content.newLine();
                                 HudLib.BulletPoint(content);
                                 content.Add(new RbText(DssRef.lang.XP_UnlockBuilding, HudLib.SecondaryTextColor));
-                                content.Add(new RbImage(opt.sprite));
+                                content.Add(new RbImage(opt.icon));
                                 content.space();
                                 content.Add(new RbText(opt.Label()));
                             }
@@ -828,7 +896,7 @@ namespace VikingEngine.DSSWars.Build
                         }, new RbAction(city.upgradeCityHall), new RbTooltip(city.upgradeCityHallTooltip),
                             city.CanUpgradeCityHall()));
                 }
-            }
+            
 
            
         }
@@ -860,6 +928,8 @@ namespace VikingEngine.DSSWars.Build
                 BuildCategoryTab.Decor,
                 BuildCategoryTab.Upgrade,
                 BuildCategoryTab.Filter,
+                BuildCategoryTab.Terraform,
+
             };
 
             if (DssRef.state.GodPowers())
@@ -884,6 +954,35 @@ namespace VikingEngine.DSSWars.Build
             }
         }
 
+        const float BuildButtonScale = 2.1f;
+
+        void terraformOptionsToHud(RichBoxContent content)
+        {
+            content.Add(new RichBoxScale(BuildButtonScale));
+            content.newLine();
+
+            for (int i = 0; i < GroundPropertiesLib.TerraformOptions.Count; ++i)//each (var m in GroundPropertiesLib.TerraformOptions)
+            {
+                GroundType groundType = GroundPropertiesLib.TerraformOptions[i];
+                var groundProp = GroundPropertiesLib.Get(groundType);
+
+                IconName.GroundType(groundType, out var icon, out var name);
+
+                var buttonIcon = new RbImage(icon);
+                var buttonContent = new List<AbsRichBoxMember> { buttonIcon };                
+                var button = new ArtToggle(buildMode == SelectTileResult.Terraform && placeBuildingType == BuildAndExpandType.TERRAFORM && placeTerraformType == groundType, 
+                    buttonContent,
+               new RbAction2Arg<BuildAndExpandType, GroundType>(buildingTypeClick,  BuildAndExpandType.TERRAFORM, groundType, RbSoundType.Option),
+                new RbTooltip(groundTooltip, groundType));
+
+                content.Add(button);
+            }
+
+            content.Add(new RichBoxScale(1));
+
+            content.newParagraph();
+            exitBuildButton(content);
+        }
 
         void buildOptionsToHud(RichBoxContent content, bool viewTabs)
         {
@@ -909,8 +1008,13 @@ namespace VikingEngine.DSSWars.Build
                         null, true, player.buildFilterTag == tag ? HudLib.ColFilterSelected : HudLib.ColFilterUnSelected));
                 }
             }
-            content.Add(new RichBoxScale(2.1f));
+            content.Add(new RichBoxScale(BuildButtonScale));
             content.newLine();
+
+            if (available.Count == 0)
+            {
+                content.text(DssRef.lang.Hud_EmptyList, HudLib.InfoYellow_Light);
+            }
 
             foreach (var opt in available)
             {
@@ -918,7 +1022,7 @@ namespace VikingEngine.DSSWars.Build
 
                 var buildCount = city.buildingStructure.getCount(opt);
 
-                var buttonIcon = new RbImage(build.sprite);
+                var buttonIcon = new RbImage(build.icon);
                 var buttonContent = new List<AbsRichBoxMember> { buttonIcon };
                 if (buildCount > 0)
                 {
@@ -926,14 +1030,19 @@ namespace VikingEngine.DSSWars.Build
                 }
 
                 var button = new ArtToggle(buildMode == SelectTileResult.Build && placeBuildingType == opt, buttonContent,
-                new RbAction1Arg<BuildAndExpandType>(buildingTypeClick, opt, RbSoundType.Option),
+                new RbAction2Arg<BuildAndExpandType, GroundType>(buildingTypeClick, opt, placeTerraformType, RbSoundType.Option),
                 new RbTooltip(buildingTooltip, opt));
 
 
                 bool availableBuild = true;
-                if (opt == BuildAndExpandType.Logistics)
+                switch (build.specialBuildRequirement)
                 {
-                    availableBuild = city.CanBuildLogistics(1);
+                    case SpecialBuildRequirement.FoodStorage:
+                        availableBuild = city.CanBuildLogistics(1);
+                        break;
+                    case SpecialBuildRequirement.MaxSoldierQuarters:
+                        availableBuild = city.CanBuildSoldierQuarters(out _, out _);
+                        break;
                 }
 
                 button.enabled = availableBuild;
@@ -954,7 +1063,11 @@ namespace VikingEngine.DSSWars.Build
                 }, new RbAction1Arg<SelectTileResult>(modeClick, SelectTileResult.Demolish, RbSoundType.Option)));
 
             content.space();
+            exitBuildButton(content);
+        }
 
+        private void exitBuildButton(RichBoxContent content)
+        {
             if (buildMode != SelectTileResult.None)
             {
                 var button = new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
@@ -967,37 +1080,92 @@ namespace VikingEngine.DSSWars.Build
                 content.Add(button);
                 content.space();
 
-                //if (buildMode == SelectTileResult.Build)
-                //{
-                //    buildOpt = BuildLib.BuildOptions[(int)placeBuildingType];
-                //}
             }
+        }
+        void groundTooltip(RichBoxContent content, object tag)
+        {
+            GroundType groundType = (GroundType)tag;
+            IconName.GroundType(groundType, out var icon, out var name);
+            content.icontext(icon, name);
         }
 
         void buildingTooltip(RichBoxContent content, object tag)
         {
             BuildAndExpandType type = (BuildAndExpandType)tag;
 
-            BuildOption build = BuildLib.BuildOptions[(int)type];
-            content.h2(TextLib.LargeFirstLetter(build.Label())).overrideColor = HudLib.TitleColor_TypeName;
+            BuildOption buildOpt = BuildLib.BuildOptions[(int)type];
+            content.h2(TextLib.LargeFirstLetter(buildOpt.Label()), HudLib.TitleColor_Head);
 
-            //content.newLine();
-            build.blueprint.toMenu(content, city, false, true, true);
-            if (build.altBlueprint != null)
+            buildOpt.blueprint.toMenu(content, city, false, true, true);
+            if (buildOpt.altBlueprint != null)
             {
                 content.Add(new RbSeperationLine(HudLib.TitleColor_Head, 0.2f));
-                build.altBlueprint.toMenu(content, city, false, false);
+                buildOpt.altBlueprint.toMenu(content, city, false, false);
             }
             content.Add(new RbSeperationLine(HudLib.TitleColor_Head, 0.2f));
-            //content.newLine();
-            content.Add(new RbText(DssRef.lang.BuildHud_BuildTime + ":", HudLib.TitleColor_Label));
-            content.space();
-            content.Add(new RbText(string.Format(DssRef.lang.Hud_Time_XSeconds, build.buildTimeSec)));
+           
+            HudLib.LabelAndText(content, SpriteName.WarsConstructBuildingIcon, DssRef.lang.BuildHud_BuildTime, string.Format(DssRef.lang.Hud_Time_XSeconds, buildOpt.buildTimeSec));
+
+            IconName.GroundRequirement(buildOpt.groundRequirement, out var groundReqIcon, out var groundReqText);
+            HudLib.LabelAndText(content, groundReqIcon, DssRef.todoLang.GroundRequired, groundReqText);
+
 
             content.Add(new RbSeperationLine());
-            HudLib.Description(content, build.Description());
+            if (buildOpt.description != null)
+            {
+                content.text(buildOpt.description, HudLib.InfoYellow_Light);
+            }
 
             content.newLine();
+
+            if (buildOpt.specialBuildRequirement != SpecialBuildRequirement.None)
+            {
+                switch (buildOpt.specialBuildRequirement)
+                {
+                    case SpecialBuildRequirement.PlacedOnMines:
+                        HudLib.BulletPoint(content);
+                        content.Add(new RbText(".Place on mine locations"));
+                        break;
+
+                    case SpecialBuildRequirement.FoodStorage:
+                        {
+                            HudLib.BulletPoint(content);
+                            content.Add(new RbImage(SpriteName.WarsResource_Food));
+                            content.space();
+                            bool canBuild = city.CanBuildLogistics(1);
+                            content.Add(new RbImage(canBuild ? HudLib.AvailableIcon : HudLib.NotAvailableIcon));
+                            content.hspace();
+                            var reqText = new RbText(string.Format(DssRef.lang.Requirements_XItemStorageOfY, DssRef.lang.Resource_TypeName_Food, DssConst.Logistics1FoodStorage));
+                            reqText.overrideColor = canBuild ? HudLib.AvailableColor : HudLib.NotAvailableColor;
+                            content.Add(reqText);
+                        }
+                        break;
+
+                    case SpecialBuildRequirement.MaxSoldierQuarters:
+                        var maxSoldierQuarters = city.HallSetup().maxSoldierQuarters;
+                        if (maxSoldierQuarters.HasLimit)
+                        {
+                            bool canBuild = city.CanBuildSoldierQuarters(out int count, out int max);//count < maxSoldierQuarters.Value;
+
+                            HudLib.Label(content, DssRef.lang.Hud_PurchaseTitle_Requirement);
+                            content.newLine();
+                            HudLib.BulletPoint(content);
+                            content.Add(new RbText(DssRef.todoLang.BuildingType_SoldiersQuarter, HudLib.TitleColor_TypeName));
+                            content.newLine();
+                            content.Add(new RbImage(SpriteName.WarsCityHall));
+                            content.hspace();
+                            content.Add(new RbText(string.Format(DssRef.lang.Resource_MaxAmount, maxSoldierQuarters)));
+                            content.newLine();
+
+                           
+                            content.Add(new RbImage(canBuild ? HudLib.AvailableIcon : HudLib.NotAvailableIcon));
+                            content.hspace();
+                            content.Add(new RbText(string.Format(DssRef.lang.Resource_CurrentAmount, count), canBuild ? HudLib.AvailableColor : HudLib.NotAvailableColor));
+                        }
+                        break;
+                }
+            }
+
             switch (type)
             {
                 case BuildAndExpandType.Cesspit:
@@ -1037,13 +1205,13 @@ namespace VikingEngine.DSSWars.Build
                     HudLib.Label(content, DssRef.lang.Hud_ThisCity);
                     content.newLine();
                     content.Add(new RbImage(SpriteName.WarsResource_Water));
-                    content.Add(new RbText(string.Format(DssRef.lang.Resource_CurrentAmount, city.res_water.amount)));
+                    content.Add(new RbText(string.Format(DssRef.lang.Resource_CurrentAmount, city.resourceAmount(CityResourceIndex.water))));
                     content.newLine();
-                    content.Add(new RbImage(SpriteName.WarsResource_Water));
-                    content.Add(new RbText(string.Format(DssRef.lang.Resource_MaxAmount, city.maxWaterTotal)));
-                    content.newLine();
-                    content.Add(new RbImage(SpriteName.WarsResource_WaterAdd));
-                    content.Add(new RbText(string.Format(DssRef.lang.Resource_AddPerSec, TextLib.OneDecimal(city.waterAddPerSec))));
+                    //content.Add(new RbImage(SpriteName.WarsResource_Water));
+                    //content.Add(new RbText(string.Format(DssRef.lang.Resource_MaxAmount, city.maxWaterTotal)));
+                    //content.newLine();
+                    //content.Add(new RbImage(SpriteName.WarsResource_WaterAdd));
+                    //content.Add(new RbText(string.Format(DssRef.lang.Resource_AddPerSec, TextLib.OneDecimal(city.waterAddPerSec))));
                     break;
 
                 case BuildAndExpandType.WoodCutter:
@@ -1090,19 +1258,6 @@ namespace VikingEngine.DSSWars.Build
                     break;
 
                 case BuildAndExpandType.Logistics:
-
-                    HudLib.Label(content, DssRef.lang.Hud_PurchaseTitle_Requirement);
-                    content.newLine();
-                    HudLib.BulletPoint(content);
-                    content.Add(new RbImage(SpriteName.WarsResource_Food));
-                    content.space();
-                    bool canBuild = city.CanBuildLogistics(1);
-                    content.Add(new RbImage(canBuild ? HudLib.AvailableIcon : HudLib.NotAvailableIcon));
-                    content.hspace();
-                    var reqText = new RbText(string.Format(DssRef.lang.Requirements_XItemStorageOfY, DssRef.lang.Resource_TypeName_Food, DssConst.Logistics1FoodStorage));
-                    reqText.overrideColor = canBuild ? HudLib.AvailableColor : HudLib.NotAvailableColor;
-                    content.Add(reqText);
-
                     content.newParagraph();
                     HudLib.Label(content, DssRef.lang.Hud_PurchaseTitle_Gain);
                     content.newLine();
@@ -1123,13 +1278,10 @@ namespace VikingEngine.DSSWars.Build
                         content.newLine();
                         HudLib.BulletPoint(content);
                         content.Add(new RbText(DssRef.lang.XP_UnlockBuilding, HudLib.SecondaryTextColor));
-                        content.Add(new RbImage(opt.sprite));
+                        content.Add(new RbImage(opt.icon));
                         content.space();
                         content.Add(new RbText(opt.Label()));
-                    }
-                    //content.newParagraph();
-
-                    
+                    }                    
                     break;
 
                 case BuildAndExpandType.ManorLord:
@@ -1139,18 +1291,37 @@ namespace VikingEngine.DSSWars.Build
                         content.newLine();
                         HudLib.BulletPoint(content);
                         content.Add(new RbText(DssRef.lang.XP_UnlockBuilding, HudLib.SecondaryTextColor));
-                        content.Add(new RbImage(opt.sprite));
+                        content.Add(new RbImage(opt.icon));
                         content.space();
                         content.Add(new RbText(opt.Label()));
                     }
 
                     break;
 
+                case BuildAndExpandType.TingsHouse:
+                    ReadOnlySpan<BuildAndExpandType> replace = stackalloc BuildAndExpandType[]
+                        {
+                            BuildAndExpandType.Logistics,
+                            BuildAndExpandType.Economics,
+                            BuildAndExpandType.ManorLord,
+                            BuildAndExpandType.GreatHall,
+                        };
+
+                    HudLib.Label(content, ".Will replace");
+                    foreach (var m in replace)
+                    {
+                        var building = BuildLib.Get(m);
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.Add(new RbImage(building.icon));
+                        content.hspace();
+                        content.Add(new RbText(building.name));                        
+                    }
+                    break;
+
                 case BuildAndExpandType.Noblehouse:
-
-
                     HudLib.BulletPoint(content);
-                    //content.Add(new RbText(DssRef.lang.Building_NobleHouse_UnlocksKnight));
+
                     content.Add(new RbText(string.Format(DssRef.lang.NobleHouse_HousingCount, DssConst.NobleHouseMenCount)));
                     
                     content.newLine();
@@ -1160,27 +1331,10 @@ namespace VikingEngine.DSSWars.Build
                     content.Add(new RbImage(SpriteName.WarsBuild_Embassy));
                     content.Add(new RbText(DssRef.lang.BuildingType_Embassy));
                     content.newLine();
-
-                    //HudLib.BulletPoint(content);
-                    //content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-                    //content.Add(new RbText(string.Format(DssRef.lang.Hud_Upkeep, Resource.Money.CopperToGoldString_Decimal( DssConst.NobleHouseUpkeep_copp))));
-
                     break;
 
                 case BuildAndExpandType.Embassy:
                     EmbassyDescription(content);
-
-                    //int diplomacydSec = Convert.ToInt32(DssRef.world.diplomacy.EmbassyAddDiplomacy * 3600);
-
-                    //HudLib.BulletPoint(content);
-                    //content.Add(new RbImage(SpriteName.WarsDiplomaticAddTime));
-                    //content.Add(new RbText(string.Format(DssRef.lang.Building_NobleHouse_DiplomacyPointsAdd, diplomacydSec)));
-                    //content.newLine();
-
-                    //HudLib.BulletPoint(content);
-                    //content.Add(new RbImage(SpriteName.WarsDiplomaticPoint));
-                    //content.Add(new RbText(string.Format(DssRef.lang.Building_NobleHouse_DiplomacyPointsLimit, DssRef.world.diplomacy.EmbassyAddMaxDiplomacy)));
-                    //content.newLine();
                     break;
 
                 case BuildAndExpandType.OrchardApple:
@@ -1190,20 +1344,20 @@ namespace VikingEngine.DSSWars.Build
                     break;
 
                 case BuildAndExpandType.WheatFarm:
-                    farmHud(false, new ItemResource(ItemResourceType.RawFood_Group, DssConst.WheatFoodAmount), ItemResource.Empty);
+                    farmHud(false, new ItemResource(ItemResourceType.RawFood_G, DssConst.WheatFoodAmount), ItemResource.Empty);
                     break;
                 case BuildAndExpandType.WheatFarmUpgraded:
-                    farmHud(true, new ItemResource(ItemResourceType.RawFood_Group, DssConst.WheatFoodAmount), ItemResource.Empty);
+                    farmHud(true, new ItemResource(ItemResourceType.RawFood_G, DssConst.WheatFoodAmount), ItemResource.Empty);
 
                     break;
 
                 case BuildAndExpandType.LinenFarm:
-                    farmHud(false, new ItemResource(ItemResourceType.SkinLinen_Group, DssConst.LinenHarvestAmount), ItemResource.Empty);
+                    farmHud(false, new ItemResource(ItemResourceType.SkinLinen_G, DssConst.LinenHarvestAmount), ItemResource.Empty);
 
                     break;
 
                 case BuildAndExpandType.LinenFarmUpgraded:
-                    farmHud(true, new ItemResource(ItemResourceType.SkinLinen_Group, DssConst.LinenHarvestAmount), ItemResource.Empty);
+                    farmHud(true, new ItemResource(ItemResourceType.SkinLinen_G, DssConst.LinenHarvestAmount), ItemResource.Empty);
                     break;
 
                 case BuildAndExpandType.RapeSeedFarm:
@@ -1215,11 +1369,11 @@ namespace VikingEngine.DSSWars.Build
                     break;
 
                 case BuildAndExpandType.HempFarm:
-                    farmHud(false, new ItemResource(ItemResourceType.Fuel_G, DssConst.HempLinenAndFuelAmount), new ItemResource(ItemResourceType.SkinLinen_Group, DssConst.HempLinenAndFuelAmount));
+                    farmHud(false, new ItemResource(ItemResourceType.Fuel_G, DssConst.HempLinenAndFuelAmount), new ItemResource(ItemResourceType.SkinLinen_G, DssConst.HempLinenAndFuelAmount));
                     break;
 
                 case BuildAndExpandType.HempFarmUpgraded:
-                    farmHud(true, new ItemResource(ItemResourceType.SkinLinen_Group, DssConst.HempLinenAndFuelAmount), new ItemResource(ItemResourceType.Fuel_G, DssConst.HempLinenAndFuelAmount));
+                    farmHud(true, new ItemResource(ItemResourceType.SkinLinen_G, DssConst.HempLinenAndFuelAmount), new ItemResource(ItemResourceType.Fuel_G, DssConst.HempLinenAndFuelAmount));
                     break;
 
                 case BuildAndExpandType.TrapperHut:
@@ -1233,117 +1387,92 @@ namespace VikingEngine.DSSWars.Build
 
                     break;
                 case BuildAndExpandType.FowlPen:
-                    pen(build, TerrainContent.FowlGrowth, ItemResourceType.Fowl, CraftResourceLib.SlaughterFowl, true, false, true);
+                    pen(buildOpt, TerrainContent.FowlGrowth, ItemResourceType.Fowl, CraftResourceLib.SlaughterFowl, true, false, true);
 
                     //eggProduction();
                     break;
                 case BuildAndExpandType.HenPen:
-                    pen(build, TerrainContent.HenGrowth, ItemResourceType.Hen, CraftResourceLib.SlaughterHen, false, true, true);
+                    pen(buildOpt, TerrainContent.HenGrowth, ItemResourceType.Hen, CraftResourceLib.SlaughterHen, false, true, true);
 
                     //eggProduction();
                     break;
 
                 case BuildAndExpandType.BoarPen:
-                    pen(build, TerrainContent.BoarGrowth, ItemResourceType.Boar, CraftResourceLib.SlaughterBoar, true, false);  
+                    pen(buildOpt, TerrainContent.BoarGrowth, ItemResourceType.Boar, CraftResourceLib.SlaughterBoar, true, false);  
                     break;
 
                 case BuildAndExpandType.PigPen:
-                    pen(build, TerrainContent.PigGrowth, ItemResourceType.Pig, CraftResourceLib.SlaughterPig, false, true);                                    
+                    pen(buildOpt, TerrainContent.PigGrowth, ItemResourceType.Pig, CraftResourceLib.SlaughterPig, false, true);                                    
                     break;
-
-                //content.h2(DssRef.lang.BuildHud_PerCycle).overrideColor = HudLib.TitleColor_Label;
-                //content.newLine();
-                //HudLib.BulletPoint(content);
-                //content.Add(new RbText(string.Format(DssRef.lang.BuildHud_GrowTime, string.Format(DssRef.lang.Hud_Time_Minutes, TerrainContent.PigGrowth.harvestReady - 1))));
-
-                //content.newLine();
-                //HudLib.BulletPoint(content);
-                //content.Add(new RbText(string.Format(DssRef.lang.BuildHud_WorkTime, string.Format(DssRef.lang.Hud_Time_Seconds, DssConst.WorkTime_PickUpProduce))));
-
-                //content.newLine();
-                //HudLib.BulletPoint(content);
-                //content.Add(new RbText(DssRef.lang.BuildHud_Produce));
-                //content.space();
-                //IconName.Item(ItemResourceType.Pig, out SpriteName itemIcon, out string itemName);
-                //content.Add(new RbImage(itemIcon));
-                //content.hspace();
-                //content.Add(new RbText(itemName));    
-                //content.Add(new RbText(DssConst.PigRawFoodAmout.ToString()));
-                //content.Add(new RbImage(SpriteName.WarsResource_RawFood));
-                //content.Add(new RbText(DssRef.lang.Resource_TypeName_RawFood));
-                //content.Add(new RbImage(SpriteName.pjNumPlus));
-                //content.Add(new RbText(DssConst.PigSkinAmount.ToString()));
-                //content.Add(new RbImage(SpriteName.WarsResource_LinenCloth));
-                //content.Add(new RbText(DssRef.lang.Resource_TypeName_Linen));
 
                 case BuildAndExpandType.OxenPen:
-                    pen(build, TerrainContent.OxenGrowth, ItemResourceType.Oxen, CraftResourceLib.SlaughterOxen, true, false);
+                    pen(buildOpt, TerrainContent.OxenGrowth, ItemResourceType.Oxen, CraftResourceLib.SlaughterOxen, true, false);
                     break;
                 case BuildAndExpandType.KineOxenPen:
-                    pen(build, TerrainContent.KineOxenGrowth, ItemResourceType.KineOxen, CraftResourceLib.SlaughterKineOxen, false, true);
+                    pen(buildOpt, TerrainContent.KineOxenGrowth, ItemResourceType.KineOxen, CraftResourceLib.SlaughterKineOxen, false, true);
                     break;
 
                 case BuildAndExpandType.DogCage:
-                    pen(build, TerrainContent.DogGrowth, ItemResourceType.Dog, null, true, false);
+                    pen(buildOpt, TerrainContent.DogGrowth, ItemResourceType.Dog, null, true, false);
                     break;
                 case BuildAndExpandType.HoundCage:
-                    pen(build, TerrainContent.HoundGrowth, ItemResourceType.Hound, null, false, true);
+                    pen(buildOpt, TerrainContent.HoundGrowth, ItemResourceType.Hound, null, false, true);
                     break;
 
                 case BuildAndExpandType.PonyPen:
-                    pen(build, TerrainContent.PonyGrowth, ItemResourceType.Pony, CraftResourceLib.SlaughterPony, true, false);
+                    pen(buildOpt, TerrainContent.PonyGrowth, ItemResourceType.Pony, CraftResourceLib.SlaughterPony, true, false);
                     break;
                 case BuildAndExpandType.HorsePen:
-                    pen(build, TerrainContent.HorseGrowth, ItemResourceType.Horse, CraftResourceLib.SlaughterHorse, true, true);
+                    pen(buildOpt, TerrainContent.HorseGrowth, ItemResourceType.Horse, CraftResourceLib.SlaughterHorse, true, true);
                     break;
                 case BuildAndExpandType.WarHorsePen:
-                    pen(build, TerrainContent.WarHorseGrowth, ItemResourceType.WarHorse, CraftResourceLib.SlaughterWarHorse, false, true);
+                    pen(buildOpt, TerrainContent.WarHorseGrowth, ItemResourceType.WarHorse, CraftResourceLib.SlaughterWarHorse, false, true);
                     break;
                 case BuildAndExpandType.DraftHorsePen:
-                    pen(build, TerrainContent.DraftHorseGrowth, ItemResourceType.DraftHorse, CraftResourceLib.SlaughterDraftHorse, false, true);
+                    pen(buildOpt, TerrainContent.DraftHorseGrowth, ItemResourceType.DraftHorse, CraftResourceLib.SlaughterDraftHorse, false, true);
                     break;
 
                 case BuildAndExpandType.WildPigPen:
-                    pen(build, TerrainContent.WildPigGrowth, ItemResourceType.WildPig, CraftResourceLib.SlaughterWildPig, true, false);
+                    pen(buildOpt, TerrainContent.WildPigGrowth, ItemResourceType.WildPig, CraftResourceLib.SlaughterWildPig, true, false);
                     break;
                 case BuildAndExpandType.WildHogPen:
-                    pen(build, TerrainContent.WildHogGrowth, ItemResourceType.WildHog, CraftResourceLib.SlaughterWildHog, true, true);
+                    pen(buildOpt, TerrainContent.WildHogGrowth, ItemResourceType.WildHog, CraftResourceLib.SlaughterWildHog, true, true);
                     break;
                 case BuildAndExpandType.WarHogPen:
-                    pen(build, TerrainContent.WarHogGrowth, ItemResourceType.WarHog, CraftResourceLib.SlaughterWarHog, false, true);
+                    pen(buildOpt, TerrainContent.WarHogGrowth, ItemResourceType.WarHog, CraftResourceLib.SlaughterWarHog, false, true);
                     break;
                 case BuildAndExpandType.StagHogPen:
-                    pen(build, TerrainContent.StagHogGrowth, ItemResourceType.StagHog, CraftResourceLib.SlaughterStagHog, false, true);
+                    pen(buildOpt, TerrainContent.StagHogGrowth, ItemResourceType.StagHog, CraftResourceLib.SlaughterStagHog, false, true);
                     break;
 
                 case BuildAndExpandType.WolfCage:
-                    pen(build, TerrainContent.WolfGrowth, ItemResourceType.Wolf, CraftResourceLib.SlaughterWolf, true, false);
+                    pen(buildOpt, TerrainContent.WolfGrowth, ItemResourceType.Wolf, CraftResourceLib.SlaughterWolf, true, false);
                     break;
                 case BuildAndExpandType.WargCage:
-                    pen(build, TerrainContent.WargGrowth, ItemResourceType.Warg, CraftResourceLib.SlaughterWarg, true, true);
+                    pen(buildOpt, TerrainContent.WargGrowth, ItemResourceType.Warg, CraftResourceLib.SlaughterWarg, true, true);
                     break;
                 case BuildAndExpandType.AlphaWargCage:
-                    pen(build, TerrainContent.AlphaWargGrowth, ItemResourceType.AlphaWarg, CraftResourceLib.SlaughterAlphaWarg, false, true);
+                    pen(buildOpt, TerrainContent.AlphaWargGrowth, ItemResourceType.AlphaWarg, CraftResourceLib.SlaughterAlphaWarg, false, true);
                     break;
 
                 case BuildAndExpandType.WildCatCage:
-                    pen(build, TerrainContent.WildCatGrowth, ItemResourceType.WildCat, CraftResourceLib.SlaughterWildCat, true, false);
+                    pen(buildOpt, TerrainContent.WildCatGrowth, ItemResourceType.WildCat, CraftResourceLib.SlaughterWildCat, true, false);
                     break;
                 case BuildAndExpandType.LionCage:
-                    pen(build, TerrainContent.LionGrowth, ItemResourceType.Lion, CraftResourceLib.SlaughterLion, true, true);
+                    pen(buildOpt, TerrainContent.LionGrowth, ItemResourceType.Lion, CraftResourceLib.SlaughterLion, true, true);
                     break;
                 case BuildAndExpandType.WarLionCage:
-                    pen(build, TerrainContent.WarLionGrowth, ItemResourceType.WarLion, CraftResourceLib.SlaughterWarLion, false, true);
+                    pen(buildOpt, TerrainContent.WarLionGrowth, ItemResourceType.WarLion, CraftResourceLib.SlaughterWarLion, false, true);
                     break;
 
                 case BuildAndExpandType.ElephantCage:
-                    pen(build, TerrainContent.ElephantGrowth, ItemResourceType.Elephant, CraftResourceLib.SlaughterElephant, true, false);
+                    pen(buildOpt, TerrainContent.ElephantGrowth, ItemResourceType.Elephant, CraftResourceLib.SlaughterElephant, true, false);
                     break;
                 case BuildAndExpandType.WarElephantCage:
-                    pen(build, TerrainContent.WarElephantGrowth, ItemResourceType.WarElephant, CraftResourceLib.SlaughterWarElephant, true, true);
+                    pen(buildOpt, TerrainContent.WarElephantGrowth, ItemResourceType.WarElephant, CraftResourceLib.SlaughterWarElephant, true, true);
                     break;
                 case BuildAndExpandType.OliphantCage:
-                    pen(build, TerrainContent.OliphantGrowth, ItemResourceType.Oliphant, CraftResourceLib.SlaughterOliphant, false, true);
+                    pen(buildOpt, TerrainContent.OliphantGrowth, ItemResourceType.Oliphant, CraftResourceLib.SlaughterOliphant, false, true);
                     break;
 
                 case BuildAndExpandType.Brewery:
@@ -1395,6 +1524,9 @@ namespace VikingEngine.DSSWars.Build
                 case BuildAndExpandType.Smith:
                     mayCraftList(content, city, CraftList.SmithCraftTypes);
                     break;
+                case BuildAndExpandType.Whitesmith:
+                    mayCraftList(content, city, CraftList.WhitesmithCraftTypes);
+                    break;
 
                 case BuildAndExpandType.Gunmaker:
                     mayCraftList(content, city, CraftList.GunmakerCraftTypes);
@@ -1404,20 +1536,20 @@ namespace VikingEngine.DSSWars.Build
                     mayCraftList(content, CraftResourceLib.Charcoal);
                     break;
 
-                case BuildAndExpandType.Postal:
-                case BuildAndExpandType.Recruitment:
+                case BuildAndExpandType.LocalTransport:
+                case BuildAndExpandType.MerchantTransport:
                     deliveryHud(1);
                     break;
 
-                case BuildAndExpandType.PostalLevel2:
-                case BuildAndExpandType.RecruitmentLevel2:
-                    deliveryHud(2);
-                    break;
+                //case BuildAndExpandType.PostalLevel2:
+                //case BuildAndExpandType.RecruitmentLevel2:
+                //    deliveryHud(2);
+                //    break;
 
-                case BuildAndExpandType.PostalLevel3:
-                case BuildAndExpandType.RecruitmentLevel3:
-                    deliveryHud(3);
-                    break;
+                //case BuildAndExpandType.PostalLevel3:
+                //case BuildAndExpandType.RecruitmentLevel3:
+                //    deliveryHud(3);
+                //    break;
 
                 case BuildAndExpandType.Bank:
                     content.h2(DssRef.lang.XP_UnlockBuilding).overrideColor = HudLib.TitleColor_Label;
@@ -1437,7 +1569,7 @@ namespace VikingEngine.DSSWars.Build
                         content.newLine();
                         HudLib.BulletPoint(content);
                         content.Add(new RbText(DssRef.lang.XP_UnlockBuilding));
-                        content.Add(new RbImage(opt.sprite));
+                        content.Add(new RbImage(opt.icon));
                         content.space();
                         content.Add(new RbText(opt.Label()));
                     }
@@ -1460,7 +1592,7 @@ namespace VikingEngine.DSSWars.Build
                 case BuildAndExpandType.StoneWallBlueRoof:
                 case BuildAndExpandType.StoneWallWoodHouse:
 
-                    DefenceMenu.WallDefenceToHud(content, (TerrainWallType)build.terrainType.subTerrain, true);
+                    DefenceMenu.WallDefenceToHud(content, (TerrainWallType)buildOpt.terrainType.subTerrain, true);
                     break;
 
             }
@@ -1469,9 +1601,9 @@ namespace VikingEngine.DSSWars.Build
             content.Add(new RbSeperationLine());
             HudLib.Label(content, DssRef.lang.HUD_Tags);
             content.space();
-            filterTag(build.filterTag1);
-            filterTag(build.filterTag2);
-            filterTag(build.filterTag3);
+            filterTag(buildOpt.filterTag1);
+            filterTag(buildOpt.filterTag2);
+            filterTag(buildOpt.filterTag3);
 
             void filterTag(BuildFilterTag value)
             {
@@ -1486,7 +1618,7 @@ namespace VikingEngine.DSSWars.Build
             }
 
             //RESOURCES
-            buildTooltip_YouOwn(city, content, type);
+            buildTooltip_YouOwn(city, content, null, type);
 
             void deliveryHud(int level)
             {
@@ -1581,9 +1713,19 @@ namespace VikingEngine.DSSWars.Build
                 content.h2(DssRef.lang.Hud_Upkeep, HudLib.TitleColor_Label);
                 content.newLine();
                 HudLib.BulletPoint(content);
-                content.Add(new RbImage(SpriteName.WarsResource_RawFoodRemove));
-                content.hspace();
-                content.Add(new RbText(DssRef.lang.Resource_TypeName_RawFood, HudLib.TitleColor_TypeName));
+
+                if (build.upkeep.type == ItemResourceType.RawFood_G)
+                {
+                    content.Add(new RbImage(SpriteName.WarsResource_RawFoodRemove));
+                    content.hspace();
+                    content.Add(new RbText(DssRef.lang.Resource_TypeName_RawFood, HudLib.TitleColor_TypeName));
+                }
+                else
+                {
+                    content.Add(new RbImage(SpriteName.WarsResource_RawMeat));
+                    content.hspace();
+                    content.Add(new RbText(DssRef.lang.Resource_TypeName_Meat, HudLib.TitleColor_TypeName));
+                }
                 content.hspace();
                 content.Add(new RbText(build.upkeep.amount.ToString()));
 
@@ -1661,24 +1803,40 @@ namespace VikingEngine.DSSWars.Build
             }
         }
 
-        public static void buildTooltip_YouOwn(City city, RichBoxContent content, BuildAndExpandType type)
-        {
-            var build = BuildLib.BuildOptions[(int)type];
+        public static void buildTooltip_YouOwn(City city, RichBoxContent content, GroundType? terraform, BuildAndExpandType type)
+        {            
 
             content.Add(new RbSeperationLine());
             content.h2(DssRef.lang.Hud_PurchaseTitle_CurrentlyOwn, HudLib.TitleColor_Head2);
-            build.blueprint.listResources(content, city);
-            if (type == BuildAndExpandType.Logistics)
+
+            BuildOption buildOpt = null;
+            if (type != BuildAndExpandType.TERRAFORM)
             {
-                bool reachedBuffer = false;
-                city.GetGroupedResource(EntityComponent.CityResourceIndex.food)/*res_food*/.toMenu(content, ItemResourceType.Food_G, ref reachedBuffer);
+                buildOpt = BuildLib.BuildOptions[(int)type];
+
+                buildOpt.blueprint.listResources(content, city);
             }
 
-            if (build.blueprint.levelRequirement > XP.ExperienceLevel.Beginner_1)
+            if (terraform != null)
             {
-                content.newLine();
+                var groundBp = GroundPropertiesLib.Get(terraform.Value).TerraformToCost;
+                groundBp?.listResources(content, city);
+            }
 
-                HudLib.Experience(content, build.blueprint.experienceType, city.cityExperienceLevels.Get(build.blueprint.experienceType).Max());
+            if (type != BuildAndExpandType.TERRAFORM)
+            {
+                if (type == BuildAndExpandType.Logistics)
+                {
+                    bool reachedBuffer = false;
+                    city.GetGroupedResource(EntityComponent.CityResourceIndex.food).toMenu(content, ItemResourceType.Food_G, ref reachedBuffer);
+                }
+
+                if (buildOpt.blueprint.levelRequirement > XP.ExperienceLevel.Beginner_1)
+                {
+                    content.newLine();
+
+                    HudLib.Experience(content, buildOpt.blueprint.experienceType, city.cityExperienceLevels.Get(buildOpt.blueprint.experienceType).Max());
+                }
             }
         }
 
@@ -1751,25 +1909,23 @@ namespace VikingEngine.DSSWars.Build
             }
         }
 
-        public void buildingTypeClick(BuildAndExpandType type)
+        public void buildingTypeClick(BuildAndExpandType type, GroundType groundType)
         {
             if (player.gameControls.input.inputSource.ControllerMode)
             {
                 blockBuildUpdate = true;
             }
 
-            //buildMode = SelectTileResult.Build;
-            //placeBuildingType = type;
-            //availableBuildingType = true;
+            if (type == BuildAndExpandType.TERRAFORM)
+            {
+                placeTerraformType = groundType;
+            }
             SetBuildMode(type);
             player.gameControls.setMenuFocus(false, true);
-
-            
-            //player.gameControls.mapControls.setObjectMenuFocus(false);
         }
         public void SetBuildMode(BuildAndExpandType type) 
         {
-            buildMode = SelectTileResult.Build;
+            buildMode = type == BuildAndExpandType.TERRAFORM? SelectTileResult.Terraform : SelectTileResult.Build;
             placeBuildingType = type;
             availableBuildingType = true;
         }

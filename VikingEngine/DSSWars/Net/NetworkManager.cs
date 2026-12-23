@@ -7,6 +7,8 @@ using System.Linq;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
@@ -31,7 +33,7 @@ using VikingEngine.Network;
 using VikingEngine.SteamWrapping;
 using VikingEngine.ToGG.HeroQuest.Display;
 using VikingEngine.ToGG.HeroQuest.Gadgets;
-using VikingEngine.ToGG.MoonFall;
+
 using static System.Net.Mime.MediaTypeNames;
 
 namespace VikingEngine.DSSWars
@@ -150,7 +152,7 @@ namespace VikingEngine.DSSWars
                         Ref.update.AddSyncAction(new SyncAction(() =>
                         {
                             Ref.SetPause(waitingForClientHandover_Paused);
-                            new SaveScene(waitingForClientHandover_autosave).ExitGame = waitingForClientHandover_exit;
+                            new SaveScene(waitingForClientHandover_autosave, null).ExitGame = waitingForClientHandover_exit;
                         }));
                     }
                 }
@@ -379,7 +381,7 @@ namespace VikingEngine.DSSWars
                 case PacketType.DssFactionStatus:
                     {
                         int faction = packet.r.ReadUInt16();
-                        DssRef.world.factions.Array[faction].readNet_Status(packet.r);
+                        DssRef.world.factions.array[faction].readNet_Status(packet.r);
                     }
                     break;
 
@@ -485,8 +487,8 @@ namespace VikingEngine.DSSWars
 
                 case PacketType.DssWorldTiles:
                     DssRef.world.readNet_Tile(packet.r);//l 32 * 4 * 4
-                    overviewMap.bRefreshDataRecieved = true;
-                    DssRef.world.BordersUpdated = true;
+                    mapLayerMid.bRefreshDataRecieved = true;
+                    DssRef.world.CrossMapTextureNeedsUpdate = true;
                     break;
 
                 case PacketType.DssWorldSubTiles:
@@ -577,9 +579,9 @@ namespace VikingEngine.DSSWars
                         }
                     }
                     break;
-                case PacketType.DssGiftAchievement:
-                    readGiftedAchievement(packet);
-                    break;
+                //case PacketType.DssGiftAchievement:
+                //    readGiftedAchievement(packet);
+                //    break;
 
                 case PacketType.DssDiplomacyRelation:
                     Communication.DiplomaticRelation.NetReadRelation(packet.r);
@@ -1251,7 +1253,7 @@ namespace VikingEngine.DSSWars
                     if (aiPlayer != null)
                     {
                         aiPlayer.AssignFaction(player.pfaction.GetFaction());
-                        DssRef.world.BordersUpdated = true;
+                        DssRef.world.CrossMapTextureNeedsUpdate = true;
                     }
                 }
 
@@ -1277,29 +1279,29 @@ namespace VikingEngine.DSSWars
             return GetOrCreateRemotePlayer(peer, index);
         }
 
-        public void sendGiftedAchievement(GiftedAchievementType type, RemotePlayer toPlayer)
-        {
-            var w = Ref.netSession.BeginWritingPacket(PacketType.DssGiftAchievement, PacketReliability.Reliable);
-            toPlayer.networkPeer.writeNetID(w);
-            w.Write((byte)type);
+        //public void sendGiftedAchievement(GiftedAchievementType type, RemotePlayer toPlayer)
+        //{
+        //    var w = Ref.netSession.BeginWritingPacket(PacketType.DssGiftAchievement, PacketReliability.Reliable);
+        //    toPlayer.networkPeer.writeNetID(w);
+        //    w.Write((byte)type);
 
-            giftMessage(LocalHost(), toPlayer, type);
+        //    giftMessage(LocalHost(), toPlayer, type);
 
-            DssRef.stats.onSendGift(type);
-        }
+        //    DssRef.stats.onSendGift(type);
+        //}
 
-        void readGiftedAchievement(ReceivedPacket packet)
-        {
-            AbsHumanPlayer toPlayer = NetReadPlayer(packet.r);
-            GiftedAchievementType type = (GiftedAchievementType)packet.r.ReadByte();
-            giftMessage(GetRemotePlayer(packet), toPlayer, type);
+        //void readGiftedAchievement(ReceivedPacket packet)
+        //{
+        //    AbsHumanPlayer toPlayer = NetReadPlayer(packet.r);
+        //    GiftedAchievementType type = (GiftedAchievementType)packet.r.ReadByte();
+        //    giftMessage(GetRemotePlayer(packet), toPlayer, type);
 
-            if (toPlayer.IsLocal)
-            {
-                var gift = GiftedAchievementCollection.Get(type);
-                DssRef.achieve.UnlockAchievement(gift.achievement);
-            }
-        }
+        //    if (toPlayer.IsLocal)
+        //    {
+        //        var gift = GiftedAchievementCollection.Get(type);
+        //        DssRef.achieve.UnlockAchievement(gift.achievement);
+        //    }
+        //}
 
         void giftMessage(AbsHumanPlayer from, AbsHumanPlayer to, GiftedAchievementType type)
         {

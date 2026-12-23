@@ -1,17 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Data;
-using VikingEngine.DSSWars.GameObject.DetailObj.Soldiers;
-using VikingEngine.DSSWars.Map;
-using VikingEngine.Engine;
-using VikingEngine.LootFest;
-using VikingEngine.LootFest.Map;
 using VikingEngine.Sound;
 
 namespace VikingEngine.DSSWars.GameObject.Animal

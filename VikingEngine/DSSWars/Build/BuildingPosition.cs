@@ -11,9 +11,11 @@ namespace VikingEngine.DSSWars.Build
         // --- Existing Fields ---
         public IntVector2 WorkerHuts_pos;
         public IntVector2 ServiceHouse_pos;
+        public IntVector2 GovernentBuildings_pos;
         public IntVector2 GuardHouse_pos;
-        public IntVector2 Postal_pos;
-        public IntVector2 Recruitment_pos;
+        public IntVector2 SoldiersQuarter_pos;
+        public IntVector2 LocalTransport_pos;
+        public IntVector2 Merchant_pos;
         public IntVector2 SoldierBarracks_pos;
         public IntVector2 ImmigrationTent_pos;
         public IntVector2 Noblehouse_pos;
@@ -24,6 +26,7 @@ namespace VikingEngine.DSSWars.Build
         public IntVector2 CoalPit_pos;
         public IntVector2 WorkBench_pos;
         public IntVector2 Smith_pos;
+        public IntVector2 Whitesmith_pos;
         public IntVector2 Carpenter_pos;
         public IntVector2 Orchard_pos;
         public IntVector2 WheatFarm_pos;
@@ -40,15 +43,16 @@ namespace VikingEngine.DSSWars.Build
         public IntVector2 PavementFlower_pos;
         public IntVector2 Bank_pos;
         public IntVector2 CoinMinter_pos;
-        public IntVector2 GoldDelivery_pos;
+        public IntVector2 ArmedTransport_pos;
         public IntVector2 WoodCutter_pos;
         public IntVector2 StoneCutter_pos;
-        public IntVector2 Embassy_pos;
-        public IntVector2 WaterResovoir_pos;
+        //public IntVector2 Embassy_pos;
+        public IntVector2 Water_pos;
         public IntVector2 ArcherBarracks_pos;
         public IntVector2 WarmachineBarracks_pos;
         public IntVector2 GunBarracks_pos;
         public IntVector2 CannonBarracks_pos;
+        public IntVector2 AnimalTrainer_pos;
         //public IntVector2 KnightsBarracks_pos;
         public IntVector2 Smelter_pos;
         public IntVector2 Foundry_pos;
@@ -128,16 +132,24 @@ namespace VikingEngine.DSSWars.Build
                 case BuildAndExpandType.GuardHouse_Small:
                 case BuildAndExpandType.GuardHouse_Large:
                     return GuardHouse_pos;
+                case BuildAndExpandType.SoldiersQuarter_Small:
+                case BuildAndExpandType.SoldiersQuarter_Large:
+                    return SoldiersQuarter_pos;
 
-                case BuildAndExpandType.Postal:
-                case BuildAndExpandType.PostalLevel2:
-                case BuildAndExpandType.PostalLevel3:
-                    return Postal_pos;
+                case BuildAndExpandType.LocalTransport:
+                //case BuildAndExpandType.PostalLevel2:
+                //case BuildAndExpandType.PostalLevel3:
+                    return LocalTransport_pos;
 
-                case BuildAndExpandType.Recruitment:
-                case BuildAndExpandType.RecruitmentLevel2:
-                case BuildAndExpandType.RecruitmentLevel3:
-                    return Recruitment_pos;
+                case BuildAndExpandType.MerchantTransport:
+                //case BuildAndExpandType.RecruitmentLevel2:
+                //case BuildAndExpandType.RecruitmentLevel3:
+                    return Merchant_pos;
+
+                case BuildAndExpandType.ArmedTransport:
+                //case BuildAndExpandType.GoldDeliveryLvl2:
+                //case BuildAndExpandType.GoldDeliveryLvl3:
+                    return ArmedTransport_pos;
 
                 case BuildAndExpandType.SoldierBarracks: return SoldierBarracks_pos;
                 case BuildAndExpandType.Noblehouse: return Noblehouse_pos;
@@ -148,6 +160,7 @@ namespace VikingEngine.DSSWars.Build
                 case BuildAndExpandType.CoalPit: return CoalPit_pos;
                 case BuildAndExpandType.WorkBench: return WorkBench_pos;
                 case BuildAndExpandType.Smith: return Smith_pos;
+                case BuildAndExpandType.Whitesmith: return Whitesmith_pos;
                 case BuildAndExpandType.Carpenter: return Carpenter_pos;
 
                 case BuildAndExpandType.OrchardApple:
@@ -175,23 +188,22 @@ namespace VikingEngine.DSSWars.Build
                 case BuildAndExpandType.PigPen: return PigPen_pos;
                 case BuildAndExpandType.HenPen: return HenPen_pos;
                 case BuildAndExpandType.Statue_ThePlayer: return Statue_ThePlayer_pos;
-                case BuildAndExpandType.Pavement: return Pavement_pos;
+                case BuildAndExpandType.PavementStreet: return Pavement_pos;
                 case BuildAndExpandType.PavementFlower: return PavementFlower_pos;
                 case BuildAndExpandType.Bank: return Bank_pos;
                 case BuildAndExpandType.CoinMinter: return CoinMinter_pos;
 
-                case BuildAndExpandType.GoldDeliveryLvl1:
-                case BuildAndExpandType.GoldDeliveryLvl2:
-                case BuildAndExpandType.GoldDeliveryLvl3:
-                    return GoldDelivery_pos;
+                
 
                 case BuildAndExpandType.WoodCutter: return WoodCutter_pos;
                 case BuildAndExpandType.StoneCutter: return StoneCutter_pos;
-                case BuildAndExpandType.Embassy: return Embassy_pos;
-                case BuildAndExpandType.WaterResovoir: return WaterResovoir_pos;
+               
+                case BuildAndExpandType.WaterWell: return Water_pos;
+                case BuildAndExpandType.WaterResovoir: return Water_pos;
                 case BuildAndExpandType.ArcherBarracks: return ArcherBarracks_pos;
                 case BuildAndExpandType.WarmachineBarracks: return WarmachineBarracks_pos;
                 case BuildAndExpandType.GunBarracks: return GunBarracks_pos;
+                case BuildAndExpandType.AnimalTrainer: return AnimalTrainer_pos;
                 case BuildAndExpandType.CannonBarracks: return CannonBarracks_pos;
                 //case BuildAndExpandType.KnightsBarracks: return KnightsBarracks_pos;
                 case BuildAndExpandType.Smelter: return Smelter_pos;
@@ -247,7 +259,13 @@ namespace VikingEngine.DSSWars.Build
                 case BuildAndExpandType.OliphantCage: return OliphantCage_pos;
 
                 case BuildAndExpandType.Logistics:
-                    return IntVector2.NegativeOne;
+                case BuildAndExpandType.Economics:
+                case BuildAndExpandType.GreatHall:
+                case BuildAndExpandType.ManorLord:
+                case BuildAndExpandType.TingsHouse:
+                case BuildAndExpandType.Embassy:
+                    
+                    return GovernentBuildings_pos;
 
 
                 default:

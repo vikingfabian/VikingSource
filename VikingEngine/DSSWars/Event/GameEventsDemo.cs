@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Interface.CutScene;
 using VikingEngine.HUD.RichBox;
-using VikingEngine.ToGG.MoonFall;
+
 
 namespace VikingEngine.DSSWars.Event
 {
@@ -45,11 +46,11 @@ namespace VikingEngine.DSSWars.Event
                 var enemy = DssRef.state.LocalHost().getPin("enemy");
                 if (enemy != null)
                 {
-                    Faction attacker = DssRef.world.tileGrid.Get(enemy.maptilePos).pcity.Faction();
+                    Faction attacker = DssRef.world.sumtileGrid.Get(enemy.maptilePos).pcity.Faction();
                     attacker.addGold_factionWide(100000);
 
                     var defend = DssRef.state.LocalHost().getPin("defend");
-                    defendingCity = DssRef.world.tileGrid.Get(defend.maptilePos).pcity.City();
+                    defendingCity = DssRef.world.sumtileGrid.Get(defend.maptilePos).pcity.City();
 
                     //1. Send one army
                     new Timer.TimedAction0ArgTrigger_InGame(() =>

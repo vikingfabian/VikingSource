@@ -14,17 +14,17 @@ namespace VikingEngine.Tests
             int idx1 = array.Add("Item1");
             int idx2 = array.Add("Item2");
 
-            Assert.Equal(64, array.Array.Length);
+            Assert.Equal(64, array.array.Length);
             Assert.Equal(3, array.Count);
             Assert.Equal(3, array.SpottedLength);
 
             bool trimmed = array.TrimExcess();
 
             Assert.True(trimmed);
-            Assert.True(array.Array.Length < 64);
-            Assert.Equal("Item0", array.Array[idx0]);
-            Assert.Equal("Item1", array.Array[idx1]);
-            Assert.Equal("Item2", array.Array[idx2]);
+            Assert.True(array.array.Length < 64);
+            Assert.Equal("Item0", array.array[idx0]);
+            Assert.Equal("Item1", array.array[idx1]);
+            Assert.Equal("Item2", array.array[idx2]);
             Assert.Equal(3, array.Count);
             Assert.Equal(3, array.SpottedLength);
         }
@@ -47,10 +47,10 @@ namespace VikingEngine.Tests
             bool trimmed = array.TrimExcess();
 
             Assert.True(trimmed);
-            Assert.Equal("Item0", array.Array[idx0]);
-            Assert.Null(array.Array[idx1]);
-            Assert.Equal("Item2", array.Array[idx2]);
-            Assert.Equal("Item3", array.Array[idx3]);
+            Assert.Equal("Item0", array.array[idx0]);
+            Assert.Null(array.array[idx1]);
+            Assert.Equal("Item2", array.array[idx2]);
+            Assert.Equal("Item3", array.array[idx3]);
             Assert.Equal(3, array.Count);
             Assert.Equal(4, array.SpottedLength);
         }
@@ -64,11 +64,11 @@ namespace VikingEngine.Tests
                 array.Add($"Item{i}");
             }
 
-            Assert.Equal(8, array.Array.Length);
+            Assert.Equal(8, array.array.Length);
             bool trimmed = array.TrimExcess();
 
             Assert.False(trimmed);
-            Assert.Equal(8, array.Array.Length);
+            Assert.Equal(8, array.array.Length);
         }
 
         [Fact]
@@ -78,14 +78,14 @@ namespace VikingEngine.Tests
             array.Add("A");
             array.Add("B");
 
-            Assert.Equal(128, array.Array.Length);
+            Assert.Equal(128, array.array.Length);
 
             bool trimmed = array.TrimExcessExact(8);
 
             Assert.True(trimmed);
-            Assert.Equal(8, array.Array.Length);
-            Assert.Equal("A", array.Array[0]);
-            Assert.Equal("B", array.Array[1]);
+            Assert.Equal(8, array.array.Length);
+            Assert.Equal("A", array.array[0]);
+            Assert.Equal("B", array.array[1]);
         }
 
         [Fact]
@@ -102,7 +102,7 @@ namespace VikingEngine.Tests
             }
 
             Assert.True(legacy.Array.Length >= 128);
-            Assert.True(modern.Array.Length >= 128);
+            Assert.True(modern.array.Length >= 128);
 
             // Remove 95 items (now only 5 items left)
             for (int i = 5; i < 100; i++)
@@ -120,7 +120,7 @@ namespace VikingEngine.Tests
             // Modern reclaims unused buffer
             bool trimmed = modern.TrimExcess();
             Assert.True(trimmed);
-            Assert.True(modern.Array.Length <= 16);
+            Assert.True(modern.array.Length <= 16);
             Assert.Equal(5, modern.Count);
         }
     }

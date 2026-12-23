@@ -31,7 +31,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void addDefenceBuilding_async(IntVector2 subPos, bool tower)
         {   
-            lock (defenceBuildings.Array)
+            lock (defenceBuildings.array)
             {
                 DefenceStatus newDefence = new DefenceStatus();
                 newDefence.init(subPos, tower);
@@ -39,7 +39,7 @@ namespace VikingEngine.DSSWars.GameObject
 
                 for (int i = 0; i < defenceBuildings.Count; ++i)
                 {
-                    if (!defenceBuildings.Array[i].active)
+                    if (!defenceBuildings.array[i].active)
                     {
                         defenceBuildings[i] = newDefence;
                         return;
@@ -53,13 +53,13 @@ namespace VikingEngine.DSSWars.GameObject
         public void destroyDefenceBuilding_async(IntVector2 subPos)
         {
             int id = conv.IntVector2ToInt(subPos);
-            lock (defenceBuildings.Array)
+            lock (defenceBuildings.array)
             {
                 for (int i = 0; i < defenceBuildings.Count; ++i)
                 {
-                    if (defenceBuildings.Array[i].idAndPosition == id)
+                    if (defenceBuildings.array[i].idAndPosition == id)
                     {
-                        var soldiers = defenceBuildings.Array[i].soldierGroupId;
+                        var soldiers = defenceBuildings.array[i].soldierGroupId;
                         if (soldiers != DefenceStatus.NoSoldiers)
                         {
                             var group = groups.GetIndex_Safe(soldiers);
@@ -82,14 +82,14 @@ namespace VikingEngine.DSSWars.GameObject
                 int closestIx = -1;
                 float closestDist = float.MaxValue;
 
-                    lock (defenceBuildings.Array)
+                    lock (defenceBuildings.array)
                     {
                         for (int i = 0; i < defenceBuildings.Count; ++i)
                         {
-                            var defence = defenceBuildings.Array[i];
+                            var defence = defenceBuildings.array[i];
                             if (defence.checkSoldierAssignment(this))
                             {
-                                defenceBuildings.Array[i] = defence;
+                                defenceBuildings.array[i] = defence;
                             }
 
                             if (defence.AvailableForAutoAssign())
@@ -105,7 +105,7 @@ namespace VikingEngine.DSSWars.GameObject
 
                         if (closestIx >= 0)
                         {
-                            var defence = defenceBuildings.Array[closestIx];
+                            var defence = defenceBuildings.array[closestIx];
                             if (inRender_detailLayer)
                             {
                                 new MoveCommand(group, defence.WorldPos(), float.MinValue, false);
@@ -137,7 +137,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         public int defenceIxFromPosId(int idAndPosition)
         {
-            lock (defenceBuildings.Array)
+            lock (defenceBuildings.array)
             {
                 for (int i = 0; i < defenceBuildings.Count; ++i)
                 {
@@ -154,7 +154,7 @@ namespace VikingEngine.DSSWars.GameObject
         public bool tryGetDefence(IntVector2 position, out DefenceStatus defence)
         {
             int idAndPosition = conv.IntVector2ToInt(position);
-            lock (defenceBuildings.Array)
+            lock (defenceBuildings.array)
             {
                 for (int i = 0; i < defenceBuildings.Count; ++i)
                 {
@@ -177,11 +177,11 @@ namespace VikingEngine.DSSWars.GameObject
                 try
                 {
                     int count = 0;
-                    lock (defenceBuildings.Array)
+                    lock (defenceBuildings.array)
                     {                        
                         for (int i = 0; i < defenceBuildings.Count; ++i)
                         {
-                            ref var defence = ref defenceBuildings.Array[i];
+                            ref var defence = ref defenceBuildings.array[i];
                             if (!towersOnly || defence.tower)
                             {
                                 if (defence.autoAssign != toValue)
@@ -211,9 +211,9 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void defence_assignGuard_toIndex(GuardGroup guard, int index)
         {
-            lock (defenceBuildings.Array)
+            lock (defenceBuildings.array)
             {
-                if (arraylib.InBound(defenceBuildings.Array, index))
+                if (arraylib.InBound(defenceBuildings.array, index))
                 {
                     var defence = defenceBuildings[index];
                     guard.onEnterGuard(this, defence.idAndPosition);

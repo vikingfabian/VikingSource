@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Battle;
 using VikingEngine.DSSWars.Conscript;
@@ -19,8 +21,8 @@ using VikingEngine.EngineSpace.Graphics.In3D;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.LootFest.GO.Gadgets;
 using VikingEngine.PJ.Strategy;
-using VikingEngine.ToGG.MoonFall;
-using VikingEngine.ToGG.MoonFall.GO;
+
+
 
 namespace VikingEngine.DSSWars.GameObject
 {
@@ -1533,33 +1535,38 @@ namespace VikingEngine.DSSWars.GameObject
         void attack_applyAbilities(AbsSoldierUnit target, bool isMelee, float blockReduce, ref int damage)
         {
             float defenderParry = target.soldierData.parry * blockReduce;
-            
-            if (group != null)
+
+
+            if (target.soldierData.unitFilter.Contains(UnitFilterType.Animal))
             {
-                if (group.soldierConscript.conscript.specialization == SpecializationType.AntiCavalry &&
-                   target.soldierData.unitFilter.Contains(UnitFilterType.Animal))
+                if (group != null && group.soldierConscript.conscript.specialization == SpecializationType.AntiCavalry)
                 {
                     damage = MathExt.MultiplyInt(DssConst.AntiCavalryBonusMultiply, damage);
                 }
-                
-                if (soldierData.abilities.Get((int)SoldierAbility.AntiPlateArmor) && target.bPlateArmor())
+                if (soldierData.abilities.Get((int)SoldierAbility.AntiCavalry))
                 {
-                    damage = MathExt.MultiplyInt(4, damage);
-                    defenderParry -= 25;
+                    damage = MathExt.MultiplyInt(DssConst.AntiCavalryBonusMultiply, damage);
+                    defenderParry -= 2;
+                }
+                if (soldierData.abilities.Get((int)SoldierAbility.SlaughterCavalry))
+                {
+                    damage = MathExt.MultiplyInt(DssConst.SlaughterCavalryBonusMultiply, damage);
+                    defenderParry -= 5;
                 }
             }
 
+            if (soldierData.abilities.Get((int)SoldierAbility.AntiPlateArmor) && target.bPlateArmor())
+            {
+                damage = MathExt.MultiplyInt(4, damage);
+                defenderParry -= 25;
+            }
+            
             if (isMelee)
             {
                 if (target.soldierData.abilities.Get((int)SoldierAbility.AntiSpear) && bSpear())
                 {
                     defenderParry += 50;
                 }
-
-                //if (soldierData.abilities.Get((int)SoldierAbility.DefenceBreak))
-                //{
-                //    target.battleData?.BreakBlocking();
-                //}
 
                 const float MaxishParry = 75;
                 const float MaxParryChance = 0.8f;

@@ -5,6 +5,7 @@ using System.Text;
 using VikingEngine.HUD;
 using Microsoft.Xna.Framework;
 using VikingEngine.Engine;
+using VikingEngine.Core.DSSWars.Data.Sound;
 
 namespace VikingEngine.DSSWars.Interface
 {

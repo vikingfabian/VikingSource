@@ -21,7 +21,7 @@ namespace VikingEngine.LootFest.Effects
             :base(true)
         {
             this.hero = hero;
-            sound = SoundLib.CoinSound;
+            sound = LfSoundLib.CoinSound;
             sound.volume *= 0.6f;
         }
 

@@ -1,79 +1,200 @@
-﻿using System;
+﻿using Microsoft.Xna.Framework.Graphics;
+using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Data;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DataStream;
+using VikingEngine.DebugExtensions;
+using VikingEngine.DSSWars.Data;
+using VikingEngine.DSSWars.Map.Map2;
+using VikingEngine.DSSWars.UserGeneratedContent;
+using VikingEngine.Graphics;
+using VikingEngine.PJ;
 using VikingEngine.PJ.SpaceWar.SpaceShip;
+using VikingEngine.SteamWrapping;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using static VikingEngine.PJ.Bagatelle.BagatellePlayState;
 
 namespace VikingEngine.DSSWars.Players.Profile
 {
+
+    struct FlagMetaData
+    {
+        public static readonly FlagMetaData Empty = new FlagMetaData() { id = Guid_8char.Empty, pathArea = FilePathArea.Storage };
+
+        public Guid_8char id;
+        public string name => "flag " + id;
+        public FilePathArea pathArea;
+
+        public FlagMetaData()
+        {
+            id = Guid_8char.NewId();
+            //name = "flag " + id;
+            pathArea = FilePathArea.Storage;
+        }
+    }
+
     class FlagStorage
     {
-        public List<FlagAndColor> flagDesigns;
+        //new
+        public const string MapSavesRoot = "Flag designs";
+        public const string FileEnd = ".flg";
+        
+        public List2<FlagAndColor> defaultFlagDesigns;
 
-        public int selectedIx;
-
+        public FlagAndColor selected;
         public FlagStorage()
         {
             const int StartCount = 8;
-            flagDesigns = new List2<FlagAndColor>(StartCount);
+            defaultFlagDesigns = new List2<FlagAndColor>(StartCount);
 
             for (int i = 0; i < StartCount; ++i)
             {
-                flagDesigns.Add(new FlagAndColor(FactionType.Player, i, null));
+                defaultFlagDesigns.Add(new FlagAndColor(FactionType.Player, i));
             }
+
+            selected = defaultFlagDesigns[0];
         }
-
-        public FlagAndColor Selected()
+        public FilePath SavePath2(FlagMetaData? metaData, out FilePath path, out FilePath iconPath)
         {
-            return flagDesigns[selectedIx];
-        }
-
-        public void Load()
-        {
-            var filePath = path(-1);
-
-            string[] files = FileToDiskManager.SearchFilesInStorageDir(filePath, true);
-            
-            foreach (string file in files)
+            string saveFileName;
+            if (metaData.HasValue)
             {
-                var num = file.Split('_')[1];
-                int index = Convert.ToInt32(num) -1;
+                saveFileName = metaData.Value.name;
+            }
+            else
+            {
+                saveFileName = string.Empty;
+            }
+            path = new FilePath(MapSavesRoot + FilePath.Dir + UGClib.WorkshopSavesLocalFolder + FilePath.Dir + saveFileName, saveFileName, FileEnd, FilePathArea.Storage, false);
+            iconPath = new FilePath(path.LocalDirectoryPath, "icon", ".png", FilePathArea.Storage, false);
+            return path;
+        }
 
-                filePath.FileName = file;
+        public SteamWrapping.WorkshopItem WorkshopItemSetup(FlagMetaData metaData)
+        {
+            SavePath2(metaData, out DataStream.FilePath path, out DataStream.FilePath iconPath);
 
-                while (index >= flagDesigns.Count)
+            var result = new SteamWrapping.WorkshopItem()
+            {
+                title = metaData.name,
+                folderPath = path,
+                iconpath = iconPath,
+                tags = new List<string>() { DssWorkshop.Flag_Tag },
+                description =
+                    $"Flag design. {string.Format(HudLib.EngineVersionString, Engine.LoadContent.EngineVersion)}.",
+            };
+
+            return result;
+        }
+
+        public void save2(FlagAndColor data, Texture2D texture, IStreamIOCallback callbackObj)
+        {
+            FilePath path, iconPath;
+            SavePath2(data.metaData, out path, out iconPath);
+
+            var iconTexture = texture;//Ref.draw.ShrinkTexture(texture, 256, 256);
+            new Timer.AsynchActionTrigger(() =>
+            {
+                try
                 {
-                    flagDesigns.Add(new FlagAndColor(FactionType.Player, flagDesigns.Count, null));
-                }
+                    System.IO.Directory.CreateDirectory(path.CompleteDirectory);
 
-                FileToDiskManager.TryReadBinaryIO(filePath, flagDesigns[index].read);
+                    StreamLib.saveTextureAsPNG(iconTexture, iconPath);
+
+                    DataStream.BeginReadWrite.BinaryIO(true, path, data.write, null, callbackObj, false);
+
+                    Ref.update.AddSyncAction(() => { callbackObj?.SaveComplete(true, 0, true, null); });
+                }
+                catch (Exception ex)
+                {
+                    BlueScreen.ThreadException = ex;
+                    callbackObj?.SaveComplete(true, 0, false, null);
+                }
+                finally
+                {
+                    if (!ReferenceEquals(iconTexture, texture))
+                    {
+                        GpuResourceSync.Release(iconTexture);
+                    }
+                }
+            }, true);
+        }
+
+        
+    }
+
+    class FlagStorageList
+    {
+        public List2<FlagAndColor> userFlagDesigns;
+        public List2<FlagAndColor> workshopFlagDesigns;
+
+        MainMenuState callback;
+        LocalPlayerStorage playerData;
+        int listFlags_0Player_1Editor_2CFaction;
+        public void Load2(MainMenuState callback, LocalPlayerStorage playerData, int _listFlags_0Player_1Editor_2CFaction)
+        {
+            this.callback = callback;
+            this.playerData = playerData;
+            this.listFlags_0Player_1Editor_2CFaction = _listFlags_0Player_1Editor_2CFaction;
+
+            new Timer.AsynchActionTrigger(listSaves_async, true);
+        }
+
+        void listSaves_async()
+        {
+            DssRef.storage.flagStorage.SavePath2(null, out var folderpath, out _);
+            var list = FilePath.ListFilesInStorageDir2(folderpath);
+
+            userFlagDesigns = new List2<FlagAndColor>(list.Count);
+            for (int i = 0; i < list.Count; ++i)
+            {
+                var filePath = list[i];
+                filePath.FindWorkshopFile(FlagStorage.FileEnd);
+
+                var flag = new FlagAndColor();
+                DataStream.BeginReadWrite.BinaryIO(false, filePath, null, flag.read, null, false);
+                
+                userFlagDesigns.Add(flag);
+            }
+
+            Ref.update.AddSyncAction(listSaves_complete);
+        }
+
+        void listSaves_complete()
+        {
+            if (Ref.steam.isInitialized)
+            {
+                Ref.steam.QuerySubscribedItems(OnSubscribedItemsLoaded, DssWorkshop.Flag_Tag, null);
+            }
+            else
+            {
+                callback.loadFlagsCallback(playerData, listFlags_0Player_1Editor_2CFaction);
             }
         }
-
-        public void Save(int index)
+        void OnSubscribedItemsLoaded(bool success, List<SubscribedWorkshopItem> items, int totalPages)
         {
-            var filePath = path(index);
-            System.IO.Directory.CreateDirectory(filePath.CompleteDirectory);
-            BeginReadWrite.BinaryIO(true, filePath, flagDesigns[index].write, null, null, true);
+            
+            workshopFlagDesigns = new List2<FlagAndColor>(items.Count);
+            for (int i = 0; i < items.Count; ++i)
+            {
+                var filePath = items[i].item.folderPath;
+                filePath.FindWorkshopFile(FlagStorage.FileEnd);
+
+                var flag = new FlagAndColor();
+                DataStream.BeginReadWrite.BinaryIO(false, filePath, null, flag.read, null, false);
+                flag.metaData.pathArea = FilePathArea.DirectPath;
+                workshopFlagDesigns.Add(flag);
+            }
+
+            callback.loadFlagsCallback(playerData, listFlags_0Player_1Editor_2CFaction);
         }
-
-        //public void old_read(System.IO.BinaryReader r)
-        //{
-        //    for (int i = 0; i < 16; ++i)
-        //    {
-        //        flagDesigns[i].read_old(r);
-        //    }
-        //}
-
-        FilePath path(int index)
-        {
-            string num = index >= 0? (index + 1).ToString() : string.Empty;
-            return new FilePath(Ref.steam.UserCloudPath + System.IO.Path.AltDirectorySeparatorChar + 
-               "FlagSave", "flag_" + num, ".sav");
-        }
-
     }
 }

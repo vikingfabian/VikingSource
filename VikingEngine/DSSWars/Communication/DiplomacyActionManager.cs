@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Players;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.LootFest.Players;
 
 namespace VikingEngine.DSSWars.Communication
@@ -35,7 +36,7 @@ namespace VikingEngine.DSSWars.Communication
             //{
             //    return result;
             //}
-            againstDark = botFaction.WantToAllyAgainstDark() && player.pfaction.GetFaction().diplomaticSide == DiplomaticSide.Light;
+            againstDark = botFaction.WantToAllyAgainstDark() && player.pfaction.GetFaction().player.profile.flag.moralSide == MoralSide.Light;
 
             if (selectedRelation.SpeakTerms > SpeakTerms.SpeakTermsN2_None)
             {

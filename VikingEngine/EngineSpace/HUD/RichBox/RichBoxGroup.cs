@@ -185,6 +185,15 @@ namespace VikingEngine.HUD.RichBox
             prepLine();
         }
 
+        public void newLine_AddHeight(float height)
+        {
+            completeLine();
+
+            carriage.position.Y += height;
+
+            prepLine();
+        }
+
         public void storeCarriage()
         {
             storedCarriage = carriage;

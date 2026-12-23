@@ -8,6 +8,8 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.DSSWars.Battle;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Defence;
@@ -111,7 +113,7 @@ namespace VikingEngine.DSSWars.GameObject
         {
             int groupIndex = 0;
             int packetIndex = 0;
-            while (groupIndex < groups.Array.Length)
+            while (groupIndex < groups.array.Length)
             {
                 var w = Ref.netSession.BeginWritingPacket_Asynch(IsArmy() ? Network.PacketType.DssSoldierGroupStatus_Army : Network.PacketType.DssSoldierGroupStatus_City, reliability, out var packet);
                 {
@@ -428,7 +430,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         
 
-        abstract public bool IdleObjetive();
+        abstract public bool IdleObjective();
 
        
 

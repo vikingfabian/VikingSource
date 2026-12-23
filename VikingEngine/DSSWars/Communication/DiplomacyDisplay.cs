@@ -2,9 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.DSSWars.Communication;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Players;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
@@ -49,7 +51,7 @@ namespace VikingEngine.DSSWars.Interface
             }
 
             selectedRelation = DssRef.world.diplomacy.GetRelation(player.pfaction, botFaction.pfaction);
-            againstDark = botFaction.WantToAllyAgainstDark() && player.pfaction.GetFaction().diplomaticSide == DiplomaticSide.Light;
+            againstDark = botFaction.WantToAllyAgainstDark() && player.pfaction.GetFaction().player.profile.flag.moralSide == MoralSide.Light;
            
 
             FactionRelationDisplay(botFaction, selectedRelation.Relation, content, viewFactionInfo);
@@ -110,7 +112,7 @@ namespace VikingEngine.DSSWars.Interface
 
             }
 
-            if (DssRef.storage.ruleset_instance.centralGold)
+            if (DssRef.storage.ruleset_instance.module_physicalGold)
             {
                 content.Add(new RbSeperationLine());
                 content.newParagraph();

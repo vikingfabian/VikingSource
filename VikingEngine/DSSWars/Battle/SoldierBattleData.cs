@@ -7,8 +7,8 @@ using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.Physics;
-using VikingEngine.ToGG.MoonFall;
-using VikingEngine.ToGG.MoonFall.GO;
+
+
 using static VikingEngine.PJ.Bagatelle.BagatellePlayState;
 
 namespace VikingEngine.DSSWars.Battle
@@ -208,7 +208,7 @@ namespace VikingEngine.DSSWars.Battle
 
         public bool InQueue(AbsSoldierUnit parent)
         {
-            if (lastBlockTime.secPassed(parent.soldierData.blocksRefillTimeSec))
+            if (lastBlockTime.hasSecPassed(parent.soldierData.blocksRefillTimeSec))
             {
                 lastBlockTime.setNow();
                 if (blocks < maxBlock)

@@ -7,6 +7,8 @@ using System.Runtime;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Event;
 using VikingEngine.DSSWars.Interface;
@@ -16,6 +18,7 @@ using VikingEngine.DSSWars.Map.Generate;
 using VikingEngine.DSSWars.Map.MapLayer;
 using VikingEngine.DSSWars.Map.MapModels;
 using VikingEngine.DSSWars.Map.Path;
+using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.XP;
@@ -32,12 +35,12 @@ namespace VikingEngine.DSSWars.GameState
         public bool isReady = false;
         public bool hasManorLords = false;
         public WorldResources resources = new WorldResources();
-        public MapLayer_Factions factionsMap;
-        public MapLayer_Overview overviewMap;
-        public MapLayer_Detail detailMap;
+        public MapLayer3_Far mapLayerFar;
+        public MapLayer2_Mid mapLayerMid;
+        public MapLayer1_Near mapLayerNear;
         public Culling culling;
 
-        public PathUpdateThread[] pathUpdates;
+        //public PathUpdateThread[] pathUpdates;
         protected ConcurrentStack<Graphics.VoxelModelInstance> voxelModelInstancesPool_detail = new ConcurrentStack<VoxelModelInstance>();
         protected ConcurrentStack<Graphics.VoxelModelInstance> voxelModelInstancesPool_overview = new ConcurrentStack<VoxelModelInstance>();
 
@@ -67,13 +70,15 @@ namespace VikingEngine.DSSWars.GameState
         protected bool bResourceMinuteUpdate = true;
         TimeStamp gameStartTime = TimeStamp.Now();
 
+        public float strongestArmy = 1f, strongestArmy_processing = 0;
+
         public AbsPlayState() 
             :base() 
         {
             
             remotePlayers = new SpottedArray<Players.RemotePlayer>();
             remotePlayersCounter = new SpottedArrayCounter<RemotePlayer>(remotePlayers);
-
+            InitBuildOptions.InitRuleSet();
             DssRef.state = this;
             
         }
@@ -86,6 +91,7 @@ namespace VikingEngine.DSSWars.GameState
 #else
             Input.Mouse.SetMenuMode(true);
 #endif
+            DssRef.world.RefreshPlayerFlags();
         }
 
         public bool resourceCheckTime()
@@ -114,6 +120,7 @@ namespace VikingEngine.DSSWars.GameState
         protected void startMapThreads()
         {
             new AsynchUpdateable_TryCatch(asynchMapGenerating, "DSS map gen", 57, System.Threading.ThreadPriority.Normal);
+            new AsynchUpdateable_TryCatch(asynchDetailLayerTiles, "DSS detail layer", 57, System.Threading.ThreadPriority.Normal);
             new AsynchUpdateable_TryCatch(asyncMapBorders, "DSS map borders update", 59, System.Threading.ThreadPriority.Lowest);
         }
 
@@ -131,9 +138,11 @@ namespace VikingEngine.DSSWars.GameState
 
             CrossHeightMap crossHeightMap = new CrossHeightMap();
 
-            factionsMap = new MapLayer_Factions(crossHeightMap);
-            overviewMap = new MapLayer_Overview(factionsMap, crossHeightMap);
-            detailMap = new MapLayer_Detail(crossHeightMap);
+            DssRef.world.fogTexture.initTexture();
+            mapLayerFar = new MapLayer3_Far(crossHeightMap);
+            mapLayerMid = new MapLayer2_Mid(mapLayerFar, crossHeightMap);
+            mapLayerNear = new MapLayer1_Near(crossHeightMap);
+           
 
             crossHeightMap.init();
 
@@ -282,25 +291,37 @@ namespace VikingEngine.DSSWars.GameState
             {
                 if (!host)
                 {
-                    overviewMap.refresh_async();
+                    mapLayerMid.refresh_async();
                 }
 
                 culling.asynch_update(time);
+                async_transportCullingUpdate();
+                //mapLayerNear.asynchUpdate();
+                mapLayerMid.unitsOnMap.asynchUpdate();
+                mapLayerFar.unitsOnMap.asynchUpdate();
 
-               
-                DssRef.state.detailMap.asynchUpdate();
-                overviewMap.unitMiniModels.asynchUpdate();
-
+                DssRef.world.async_fog_update();
 
             }
             return exitThreads;
         }
+        bool asynchDetailLayerTiles(int id, float time)
+        {
+            if (cutScene == null)
+            {   
+                mapLayerNear.asynchUpdate();
+            }
+            return exitThreads;
+        }
+
+        virtual protected void async_transportCullingUpdate() { }
+        virtual public void async_transportUnitsPathUpdate(Path3Thread thread) { }
 
         bool asyncMapBorders(int id, float time)
         {
             if (UpdateReady())
             {
-                overviewMap.runAsyncTask();
+                mapLayerMid.runAsyncTask();
             }
             return exitThreads;
         }
@@ -384,6 +405,10 @@ namespace VikingEngine.DSSWars.GameState
         {
             int count = PathThreadCount();
 
+            DssRef.world.initPaths(count);
+
+            /*
+            //OLD
             pathUpdates = new PathUpdateThread[count + 1];
             int startIx = 0;
             int factionLength = DssRef.world.factions.Count / count;
@@ -402,6 +427,8 @@ namespace VikingEngine.DSSWars.GameState
             pathUpdates[count] = new PathUpdateThread_Player(count);
             //pathUpdates[count].PreallocatePools(1, 1);
             DssRef.world.PreallocatePools(count, count);
+
+            */
         }
 
         public void updateMouseVisible()

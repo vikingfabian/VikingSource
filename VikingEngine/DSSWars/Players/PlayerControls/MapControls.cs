@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Net.NetworkInformation;
 using System.Reflection.Metadata.Ecma335;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Interface;
@@ -210,7 +211,7 @@ namespace VikingEngine.DSSWars.Players
         {
             if (onNewTile)
             {
-                var newCity = DssRef.world.tileGrid.Get(sumtilePosition).pcity.City();
+                var newCity = DssRef.world.sumtileGrid.Get(sumtilePosition).pcity.City();
 
                 //if (newCity == null && DssRef.state.GodPowers() && player.gameControls.map.selection.objectType() == GameObjectType.City)
                 //{
@@ -251,8 +252,6 @@ namespace VikingEngine.DSSWars.Players
             mousePanInput();
             zoomInput();
             rotateCameraInput();
-
-            
         }
 
         public void leftFocusUpdate()
@@ -312,7 +311,7 @@ namespace VikingEngine.DSSWars.Players
 
         void rectangleSelectUpdate()
         {
-            if (player.mapLayersManager.current.DrawFar)
+            if (player.mapLayersManager.current.DrawFarLayer)
             {
                 cancelRectangleSelect();
                 return;
@@ -360,12 +359,12 @@ namespace VikingEngine.DSSWars.Players
 
                     switch (player.mapLayersManager.current.type)
                     {
-                        case MapDetailLayerType.TerrainOverview2:
+                        case MapDetailLayerType.Layer2_Mid:
                             {
 
                                 if (rectangleBound.vectorRect.SideLength() > 1f)
                                 {
-                                    var nearMapObjects = DssRef.world.unitCollAreaGrid.MapControlsMultiselectMapObjects(WP.ToSumTilePos(topLeft), WP.ToSumTilePos(bottomRight), player.pfaction);
+                                    var nearMapObjects = DssRef.world.unitCollAreaGrid.MapControlsMultiselectMapObjects(WP.ToMapTilePos(topLeft), WP.ToMapTilePos(bottomRight), player.pfaction);
 
                                     if (Input.Keyboard.Ctrl)
                                     {
@@ -395,10 +394,10 @@ namespace VikingEngine.DSSWars.Players
                             }
                             break;
 
-                        case MapDetailLayerType.UnitDetail1:
+                        case MapDetailLayerType.Layer1_Near:
                             {
                                 var nearDetailUnits = DssRef.world.unitCollAreaGrid.MapControlsNearGroups_Rectangle(
-                                    WP.ToSumTilePos(topLeft), WP.ToSumTilePos(bottomRight), player.pfaction, rectangleBound);
+                                    WP.ToMapTilePos(topLeft), WP.ToMapTilePos(bottomRight), player.pfaction, rectangleBound);
 
                                 if (hover.obj == null || hover.obj.gameobjectType() != GameObjectType.DetailCollection)
                                 {
@@ -612,7 +611,7 @@ namespace VikingEngine.DSSWars.Players
 
         void subTileHoverUpdate()
         {
-            if (player.mapLayersManager.current.type == MapDetailLayerType.UnitDetail1)
+            if (player.mapLayersManager.current.type == MapDetailLayerType.Layer1_Near)
             {
                 hover.subTile.update(mapTilePosition, player);
             }
@@ -652,7 +651,7 @@ namespace VikingEngine.DSSWars.Players
         void mouseHoverUpdate()
         {
 
-            if (player.mapLayersManager.current.type == MapDetailLayerType.TerrainOverview2)
+            if (player.mapLayersManager.current.type == MapDetailLayerType.Layer2_Mid)
             {
                 AbsMapObject intersectObj = null;
 
@@ -694,7 +693,7 @@ namespace VikingEngine.DSSWars.Players
 
                 hover.obj = intersectObj;
             }
-            else if (player.mapLayersManager.current.type == MapDetailLayerType.UnitDetail1)
+            else if (player.mapLayersManager.current.type == MapDetailLayerType.Layer1_Near)
             {
                 detailHoverUpdate();
             }
@@ -750,7 +749,7 @@ namespace VikingEngine.DSSWars.Players
         
         void controllerHoverUpdate()
         {
-            if (player.mapLayersManager.current.type == MapDetailLayerType.TerrainOverview2)
+            if (player.mapLayersManager.current.type == MapDetailLayerType.Layer2_Mid)
             {
                 const float FriendlyPriorityDistAdd = 0.25f;
                 float maxDistance_enemy;
@@ -796,7 +795,7 @@ namespace VikingEngine.DSSWars.Players
                     hover.obj = closestObj;
                 }
             }
-            else if (player.mapLayersManager.current.type == MapDetailLayerType.UnitDetail1)
+            else if (player.mapLayersManager.current.type == MapDetailLayerType.Layer1_Near)
             {
                 //var nearDetailUnits = DssRef.world.unitCollAreaGrid.MapControlsNearDetailUnits(tilePosition);
 
@@ -838,7 +837,7 @@ namespace VikingEngine.DSSWars.Players
 
         void detailHoverUpdate()
         {
-            var nearDetailUnits = DssRef.world.unitCollAreaGrid.MapControlsNearDetailUnits(sumtilePosition);
+            var nearDetailUnits = DssRef.world.unitCollAreaGrid.MapControlsNearDetailUnits(mapTilePosition);
 
             BoundingSphere bound = new BoundingSphere(Vector3.Zero, 0f);
 
@@ -855,7 +854,7 @@ namespace VikingEngine.DSSWars.Players
             }
 
             bound.Radius = DssVar.Worker_StandardBoundRadius;
-            var nearMapObjects = DssRef.world.unitCollAreaGrid.MapControlsNearMapObjects_PlusWorkers(sumtilePosition, false);//DssRef.world.unitCollAreaGrid.MapControlsWorkerCities(tilePosition);
+            var nearMapObjects = DssRef.world.unitCollAreaGrid.MapControlsNearMapObjects_PlusWorkers(mapTilePosition, false);//DssRef.world.unitCollAreaGrid.MapControlsWorkerCities(tilePosition);
             foreach (var m in nearMapObjects)
             {
                 switch (m.gameobjectType())
@@ -938,22 +937,22 @@ namespace VikingEngine.DSSWars.Players
                     }
                     break;
 
-                case SelectTileResult.School:
-                    {
-                        player.cityTab = MenuTab.Progress;
-                        player.progressSubTab = ProgressSubTab.Schools;
-                        selectedSubTile.city.selectedSchool = selectedSubTile.city.SchoolIxFromSubTile(selectedSubTile.subTilePos);
-                    }
-                    break;
+                //case SelectTileResult.School:
+                //    {
+                //        player.cityTab = MenuTab.Progress;
+                //        player.progressSubTab = ProgressSubTab.Schools;
+                //        selectedSubTile.city.selectedSchool = selectedSubTile.city.SchoolIxFromSubTile(selectedSubTile.subTilePos);
+                //    }
+                //    break;
 
-                case SelectTileResult.ResearchCenter:
-                case SelectTileResult.BookPress:
-                    {
-                        player.cityTab = MenuTab.Progress;
-                        player.progressSubTab = ProgressSubTab.Research;
-                        selectedSubTile.city.selectedResearchBuilding = selectedSubTile.city.ResearchIxFromSubTile(selectedSubTile.subTilePos);
-                    }
-                    break;
+                //case SelectTileResult.ResearchCenter:
+                //case SelectTileResult.BookPress:
+                //    {
+                //        player.cityTab = MenuTab.Progress;
+                //        player.progressSubTab = ProgressSubTab.Research;
+                //        selectedSubTile.city.selectedResearchBuilding = selectedSubTile.city.ResearchIxFromSubTile(selectedSubTile.subTilePos);
+                //    }
+                //    break;
 
                 case SelectTileResult.CessPit:
                     {
@@ -1131,8 +1130,10 @@ namespace VikingEngine.DSSWars.Players
         public void SetTargetZoom(MapDetailLayerType layerType)
         {
             if (player.mapLayersManager.current.type != layerType)
-            {
+            {   
                 targetZoom = player.mapLayersManager.GetLayer(layerType).zoom.Center;
+                camera.CurrentZoom = targetZoom;
+                player.hud.miniMap.ZoomRefesh(player);
             }
         }
 
@@ -1405,9 +1406,9 @@ namespace VikingEngine.DSSWars.Players
             onPan();
         }
 
-        public void setCameraPos(IntVector2 tile)
+        public void setCameraPos(IntVector2 maptile)
         {
-            playerPointerPos = WP.ChunkToWorldPos(tile);
+            playerPointerPos = WP.MaptileToWorldPosXZ(maptile);
             camera.LookTarget = playerPointerPos;
             camera.clearGoalTarget();
             cameraFocus = null;

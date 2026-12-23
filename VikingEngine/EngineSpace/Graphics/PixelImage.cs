@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.IO;
+using System.Threading;
 
 namespace VikingEngine.Graphics
 {
@@ -25,7 +26,51 @@ namespace VikingEngine.Graphics
 
     class PixelTexture : Texture2D
     {
+        public bool updateFlag = false;
         Color[] pixels;
+        private string releaseSite;
+        private int invalidUseReported;
+        private long lastUploadFrame = -1;
+        private bool uploadPending;
+
+        internal static bool ShouldDeferUpload(bool syncEnabled, bool isMainThread, long currentFrame, long lastUploadFrame)
+        {
+            return syncEnabled && !isMainThread && currentFrame == lastUploadFrame;
+        }
+
+        internal void RecordReleaseSite(string reason, bool includeStack)
+        {
+            string threadName = Thread.CurrentThread.Name;
+            if (string.IsNullOrEmpty(threadName))
+            {
+                threadName = "Thread#" + Thread.CurrentThread.ManagedThreadId;
+            }
+            string site = reason + " on '" + threadName + "' at drawFrame " + GpuResourceSync.CurrentDrawFrame;
+            if (includeStack)
+            {
+                site += ":\n" + Environment.StackTrace;
+            }
+            Volatile.Write(ref releaseSite, site);
+        }
+
+        private void reportInvalidGpuAccess(string operation)
+        {
+            if (Interlocked.Exchange(ref invalidUseReported, 1) == 0)
+            {
+                string texName = string.IsNullOrEmpty(Name) ? "unnamed" : Name;
+                string threadName = Thread.CurrentThread.Name;
+                if (string.IsNullOrEmpty(threadName))
+                {
+                    threadName = "Thread#" + Thread.CurrentThread.ManagedThreadId;
+                }
+                string recordedRelease = Volatile.Read(ref releaseSite) ?? "unknown (not released through GpuResourceSync)";
+                Debug.LogError(
+                    "PixelTexture '" + texName + "' (" + Width + "x" + Height + ") invalid GPU access in " + operation +
+                    " (IsDisposed=" + IsDisposed + ", pixelsNull=" + (this.pixels == null) + ") on '" + threadName +
+                    "'.\nReleased at: " + recordedRelease +
+                    "\nUsed at:\n" + Environment.StackTrace);
+            }
+        }
 
         private PixelTexture(GpuResourceSync.Scope scope, GraphicsDevice gd, int width, int height)
             : base(gd, width, height)
@@ -128,15 +173,70 @@ namespace VikingEngine.Graphics
         {
             using (GpuResourceSync.Acquire())
             {
-                SetData(pixels);
+                if (IsDisposed || this.pixels == null)
+                {
+                    reportInvalidGpuAccess(nameof(ApplyPixelsToTexture));
+                    return;
+                }
+                long frame = GpuResourceSync.CurrentDrawFrame;
+                if (ShouldDeferUpload(GpuResourceSync.Enabled, GpuResourceSync.IsMainThread, frame, lastUploadFrame))
+                {
+                    Volatile.Write(ref uploadPending, true);
+                    return;
+                }
+                SetData(this.pixels);
+                lastUploadFrame = frame;
+                Volatile.Write(ref uploadPending, false);
             }
         }
         public void ApplyPixelsToTexture(Color[] pixels)
         {
-            this.pixels = pixels;
             using (GpuResourceSync.Acquire())
             {
-                base.SetData(pixels);
+                this.pixels = pixels;
+                if (IsDisposed || this.pixels == null)
+                {
+                    reportInvalidGpuAccess(nameof(ApplyPixelsToTexture));
+                    return;
+                }
+                long frame = GpuResourceSync.CurrentDrawFrame;
+                if (ShouldDeferUpload(GpuResourceSync.Enabled, GpuResourceSync.IsMainThread, frame, lastUploadFrame))
+                {
+                    Volatile.Write(ref uploadPending, true);
+                    return;
+                }
+                base.SetData(this.pixels);
+                lastUploadFrame = frame;
+                Volatile.Write(ref uploadPending, false);
+            }
+        }
+
+        public void FlushPendingUpload()
+        {
+            if (!Volatile.Read(ref uploadPending))
+            {
+                return;
+            }
+            using (GpuResourceSync.Acquire())
+            {
+                if (IsDisposed || this.pixels == null)
+                {
+                    Volatile.Write(ref uploadPending, false);
+                    reportInvalidGpuAccess(nameof(FlushPendingUpload));
+                    return;
+                }
+                if (!Volatile.Read(ref uploadPending))
+                {
+                    return;
+                }
+                long frame = GpuResourceSync.CurrentDrawFrame;
+                if (ShouldDeferUpload(GpuResourceSync.Enabled, GpuResourceSync.IsMainThread, frame, lastUploadFrame))
+                {
+                    return;
+                }
+                SetData(this.pixels);
+                lastUploadFrame = frame;
+                Volatile.Write(ref uploadPending, false);
             }
         }
 
@@ -144,16 +244,22 @@ namespace VikingEngine.Graphics
         {
             using (GpuResourceSync.Acquire())
             {
-                GetData(pixels);
+                if (IsDisposed || this.pixels == null)
+                {
+                    reportInvalidGpuAccess(nameof(PullPixelsFromTexture));
+                    return;
+                }
+                GetData(this.pixels);
             }
         }
 
         public void ClearPixelArray(Color color)
         {
-            for (int i = 0; i < pixels.Length; i++)
-            {
-                pixels[i] = color;
-            }
+            Array.Fill(pixels, color);
+        }
+        public void ClearPixelArray()
+        {
+            Array.Clear(pixels);
         }
 
         public void SaveAsPNG(string path)

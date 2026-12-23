@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Conscript2;
+using VikingEngine.Core.DSSWars.Transport;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Resource;
@@ -16,17 +19,21 @@ namespace VikingEngine.DSSWars
 {  
     partial class WorldData
     {
-        public EcsStaticIndexArray neighborCities;
+        //public EcsStaticIndexArray neighborCities;
         public GroupedResource[] cityResouces;
         public WorkPriority[] cityWork;
         public StorageSize[] cityStorage;
 
-        public TechTreeNodeProgress_City[] city_techNodes;
+        public ushort[] city_barracksCategoryUsage;
 
-        const int WorkerXpCOUNT = (int)WorkExperienceType.NUM_NONE;
+        public TechTreeNodeProgress_City[] city_techNodes;
+        public FieldResearch[] city_researchNode_inField;
+
+        const int WorkerXpCOUNT = (int)TechFieldType.NUM_NONE;
         int nextXpIndex = 0;
         bool[] WorkXpInUse;
         public StructList<WorkExperience> workerXp;
+        public SpottedStructList<TransportRouteNode> transportNodes = new SpottedStructList<TransportRouteNode>(256);
         
         public void InitCity(City city)
         {
@@ -34,14 +41,7 @@ namespace VikingEngine.DSSWars
            
         }
 
-        public TechTreeNodeProgress_City GetTech(int city, TechNodeType nodeType)
-        {
-            return city_techNodes[city * TechTreeNodeProgress_City.NodeCount + (int)nodeType];
-        }
-        public void SetTech(int city, TechNodeType nodeType, TechTreeNodeProgress_City value)
-        { 
-            city_techNodes[city * TechTreeNodeProgress_City.NodeCount + (int)nodeType] = value;
-        }
+        
 
         public void initWorkerXp(int cityCount)
         {
@@ -95,12 +95,12 @@ namespace VikingEngine.DSSWars
                 //Clear out!
                 for (int i = 0; i < WorkerXpCOUNT; ++i)
                 {
-                    workerXp.Array[i + start] = WorkExperience.Empty;
+                    workerXp.array[i + start] = WorkExperience.Empty;
                 }
             }
         }
 
-        public WorkExperience GetWorkXp(int index, WorkExperienceType type)
+        public WorkExperience GetWorkXp(int index, TechFieldType type)
         {
 #if DEBUG
             if (!workerXp.InBound_Array(index * WorkerXpCOUNT + (int)type))
@@ -111,12 +111,12 @@ namespace VikingEngine.DSSWars
             int arrayIx = index * WorkerXpCOUNT + (int)type;
             if (workerXp.InBound_Array(arrayIx))
             {
-                return workerXp.Array[arrayIx];
+                return workerXp.array[arrayIx];
             }
 
             return empty;
         }
-        public void SetWorkXp(int index, WorkExperienceType type, byte xp)
+        public void SetWorkXp(int index, TechFieldType type, byte xp)
         {
 #if DEBUG
             if (!workerXp.InBound_Array(index * WorkerXpCOUNT + (int)type))
@@ -124,11 +124,11 @@ namespace VikingEngine.DSSWars
                 throw new Exception();
             }
 #endif
-            workerXp.Array[index * WorkerXpCOUNT + (int)type].xp = xp;
+            workerXp.array[index * WorkerXpCOUNT + (int)type].xp = xp;
         }
 
         WorkExperience empty = new WorkExperience();
-        public ref WorkExperience GetRefWorkXp(int index, WorkExperienceType type)
+        public ref WorkExperience GetRefWorkXp(int index, TechFieldType type)
         {
             int arrayIx = index * WorkerXpCOUNT + (int)type;
 #if DEBUG
@@ -139,7 +139,7 @@ namespace VikingEngine.DSSWars
 #endif
             if (index >= 0)
             {
-                return ref workerXp.Array[arrayIx];
+                return ref workerXp.array[arrayIx];
             }
 
             return ref empty;
@@ -153,7 +153,7 @@ namespace VikingEngine.DSSWars
 
                 for (int i = 0; i < WorkerXpCOUNT; ++i)
                 {
-                    workerXp.Array[i + start].write(w);
+                    workerXp.array[i + start].write(w);
                 }
             }
             else
@@ -170,7 +170,7 @@ namespace VikingEngine.DSSWars
 
             for (int i = 0; i < WorkerXpCOUNT; ++i)
             {
-                workerXp.Array[i + start].read(r);
+                workerXp.array[i + start].read(r);
             }
         }
 
@@ -183,23 +183,23 @@ namespace VikingEngine.DSSWars
 
                 for (int i = 0; i < WorkerXpCOUNT; ++i)
                 {
-                    score += MathExt.Square(workerXp.Array[i + start].xp);
+                    score += MathExt.Square(workerXp.array[i + start].xp);
                 } 
             }
             return score;
         }
 
-        public List<(WorkExperience xp, WorkExperienceType type)> listWorkXp(int index)
+        public List<(WorkExperience xp, TechFieldType type)> listWorkXp(int index)
         {
-            var xpPairs = new List<(WorkExperience xp, WorkExperienceType type)>(8);
+            var xpPairs = new List<(WorkExperience xp, TechFieldType type)>(8);
 
             int start = index * WorkerXpCOUNT;
 
             for (int i = 0; i < WorkerXpCOUNT; ++i)
             {
-                if (workerXp.Array[i + start].xp >= DssConst.WorkXpToLevel)
+                if (workerXp.array[i + start].xp >= DssConst.WorkXpToLevel)
                 {
-                    xpPairs.Add(new (workerXp.Array[i + start], (WorkExperienceType)i));
+                    xpPairs.Add(new (workerXp.array[i + start], (TechFieldType)i));
                 }
             }
             
@@ -244,63 +244,15 @@ namespace VikingEngine.DSSWars
             initWorkerXp(cityCount); //Is dynamic
 
             cityResouces = Array.Empty<GroupedResource>();
-            neighborCities = new EcsStaticIndexArray(0, 0);
+            //neighborCities = new EcsStaticIndexArray(0, 0);
             cityWork = Array.Empty<WorkPriority>();
             cityStorage = Array.Empty<StorageSize>();
-            city_techNodes = new TechTreeNodeProgress_City[TechTreeNodeProgress_City.NodeCount * cityCount];
+            city_techNodes = Array.Empty<TechTreeNodeProgress_City>();//new TechTreeNodeProgress_City[TechTreeNodeProgress_City.NodeCount * cityCount];
+            city_researchNode_inField = Array.Empty<FieldResearch>();
+            city_barracksCategoryUsage= Array.Empty<ushort>();
 
             ExpandCityComponents(cityCount);
-            /*
-            int resourceStart = 0;
-            //int workStart = 0;
-
-            int startWood, startLinnen, startFood;
-            if (DssRef.storage.ruleset.factionStartSize == FactionStartSize.Settler)
-            {
-                startWood = 120;
-                startLinnen = 120;
-                startFood = 120;
-            }
-            else
-            {
-                startWood = 20;
-                startLinnen = 20;
-                startFood = 200;
-            }
-
-            for (int i = 0; i < cityWork.Length; i++)
-            {
-                cityWork[i] = new WorkPriority(0);
-            }
-
-            int resStartIndex = 0;
-            int startIndex = 0;
-            for (int cityIx = 0; cityIx < cityCount; cityIx++)
-            {
-                for (int resourceIx = 0; resourceIx < CityResourceIndex.COUNT; ++resourceIx)
-                {
-                    cityResouces[resourceStart + resourceIx] = new GroupedResource();
-                }
-
-                cityResouces[resStartIndex + CityResourceIndex.wood].amount = startWood;
-                cityResouces[resStartIndex + CityResourceIndex.fuel].amount = 100;
-                cityResouces[resStartIndex + CityResourceIndex.stone].amount = 20;
-                cityResouces[resStartIndex + CityResourceIndex.food].amount = startFood;
-                cityResouces[resStartIndex + CityResourceIndex.skinLinnen].amount = startLinnen;                
-                cityResouces[resStartIndex + CityResourceIndex.iron].amount = 20;
-
-                resourceStart += CityResourceIndex.COUNT;
-
-                WorkTemplate.InitComponents(cityWork, startIndex);
-
-                startIndex += WorkTemplate.COUNT;
-            }
-
-            for (int i = 0; i < cityStorage.Length; i++)
-            {
-                cityStorage[i] = new StorageSize();
-            }
-            */
+           
         }
         public int CurrentCityComponentCount()
         {
@@ -308,19 +260,13 @@ namespace VikingEngine.DSSWars
         }
         public void ExpandCityComponents(int cityCount)
         {
-            /*
-            cityResouces = new GroupedResource[CityResourceIndex.COUNT * cityCount];
-            neighborCities = new EcsStaticIndexArray(18, cityCount);
-            cityWork = new WorkPriority[WorkTemplate.COUNT * cityCount];
-            cityStorage = new StorageSize[StorageSize.COUNT * cityCount];
-            */
+            
             Array.Resize(ref cityResouces, CityResourceIndex.COUNT * cityCount);
-            neighborCities.Resize(18, cityCount);
             Array.Resize(ref cityWork, WorkTemplate.COUNT * cityCount);
             Array.Resize(ref cityStorage, StorageSize.COUNT * cityCount);
-
-            //int resourceStart = 0;
-            //int workStart = 0;
+            Array.Resize(ref city_techNodes, TechTreeNodeProgress_City.NodeCount * cityCount);
+            Array.Resize(ref city_researchNode_inField, (int)TechFieldType.NUM_NONE * cityCount);
+            Array.Resize(ref city_barracksCategoryUsage, ConscriptOrder.CategoryCOUNT * cityCount);
 
             int startWood, startLinnen, startFood;
             if (DssRef.storage.ruleset.factionStartSize == FactionStartSize.Settler)
@@ -369,21 +315,6 @@ namespace VikingEngine.DSSWars
                 cityStorage[i] = new StorageSize();
             }
 
-        }
-
-        public void writeComponents(System.IO.BinaryWriter w)
-        {
-            for (int i = 0; i < cityStorage.Length; i++)
-            {
-                cityStorage[i].write(w);
-            }
-        }
-        public void readComponents(System.IO.BinaryReader r, int subVersion) //TODO move to city read
-        {
-            for (int i = 0; i < cityStorage.Length; i++)
-            {
-                cityStorage[i].read(r, subVersion);
-            }
         }
 
         public void writeCityStorage(System.IO.BinaryWriter w, City city)

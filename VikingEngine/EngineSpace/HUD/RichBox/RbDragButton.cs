@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using VikingEngine.DSSWars;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.Engine;
 using VikingEngine.Graphics;
@@ -49,43 +49,43 @@ namespace VikingEngine.HUD.RichBox
         /// A drag button sourronded by + - buttons
         /// </summary>
         /// <param name="options">Positive values, low to high</param>
-        public static void RbDragButtonGroup(RichBoxContent content, List<float> options, DragButtonSettings settings, IntGetSetTag intValue, bool useSymbols, object tag = null)
+        public static void RbDragButtonGroup(RichBoxContent content, List<float> options, DragButtonSettings settings, IntGetSetTag intValue, bool useSymbols, AbsRbAction enter = null, object tag = null)
         {
-            var dragButton = new RbDragButton(settings, intValue);
+            var dragButton = new RbDragButton(settings, intValue, enter, tag);
             int value = intValue(tag, false, 0);
 
             for (int i = options.Count - 1; i >= 0; --i)
             {
-                content.Add(new RbDragOptionButton(dragButton, -options[i], useSymbols, value > settings.min));
+                content.Add(new RbDragOptionButton(dragButton, -options[i], useSymbols, value > settings.min, enter));
             }
 
             content.Add(dragButton);
 
             for (int i = 0; i < options.Count; ++i)
             {
-                content.Add(new RbDragOptionButton(dragButton, options[i], useSymbols, value < settings.max));
+                content.Add(new RbDragOptionButton(dragButton, options[i], useSymbols, value < settings.max, enter));
             }
         }
         public static void EqualToButton(RichBoxContent content,float setValue, FloatGetSetTag floatValue, object tag = null)
         { 
             content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText("=" + setValue.ToString()) }, new RbAction(() => { floatValue(tag, true, setValue); }), null));
         }
-        public static void RbDragButtonGroup(RichBoxContent content, List<float> options, DragButtonSettings settings, FloatGetSetTag floatValue, bool oneDecimal = true, object tag = null)
+        public static void RbDragButtonGroup(RichBoxContent content, List<float> options, DragButtonSettings settings, FloatGetSetTag floatValue, bool oneDecimal = true, AbsRbAction enter = null, object tag = null)
         {
             
-            var dragButton = new RbDragButton(settings, floatValue, oneDecimal, null, tag);
+            var dragButton = new RbDragButton(settings, floatValue, oneDecimal, enter, tag);
             float value = floatValue(tag, false, 0);
 
             for (int i = options.Count - 1; i >= 0; --i)
             {
-                content.Add(new RbDragOptionButton(dragButton, -options[i], false, value > settings.min));
+                content.Add(new RbDragOptionButton(dragButton, -options[i], false, value > settings.min, enter));
             }
 
             content.Add(dragButton);
 
             for (int i = 0; i < options.Count; ++i)
             {
-                content.Add(new RbDragOptionButton(dragButton, options[i], false, value < settings.max));
+                content.Add(new RbDragOptionButton(dragButton, options[i], false, value < settings.max, enter));
             }
         }
 
@@ -216,7 +216,7 @@ namespace VikingEngine.HUD.RichBox
                 if (hasChanged)
                 {
 #if DSS
-                    (change > 0 ? DSSWars.SoundLib.scroll_forward : DSSWars.SoundLib.scroll_back).Play();
+                    (change > 0 ? SoundLib.scroll_forward : SoundLib.scroll_back).Play();
 #endif
 #if PJ
                     (change > 0 ? PJ.SoundManager.scroll_forward : PJ.SoundManager.scroll_back).Play();
@@ -225,7 +225,7 @@ namespace VikingEngine.HUD.RichBox
                 else
                 {
 #if DSS
-                    DSSWars.SoundLib.soft_buzz_error.Play();
+                    SoundLib.soft_buzz_error.Play();
 #endif
 #if PJ
                     PJ.SoundManager.soft_buzz_error.Play();
@@ -284,27 +284,16 @@ namespace VikingEngine.HUD.RichBox
         RbDragButton parent;
         float add;
 
-        //public RbDragOptionButton(RbDragButton parent, float add)
-        //{
-        //    this.parent = parent;
-        //    this.buttonStyle = Artistic.RbButtonStyle.Primary;
-        //    this.add = add;
-
-        //    content = new List<AbsRichBoxMember> { new RbText(TextLib.PlusMinus(add)) };            
-        //}
-
-        public RbDragOptionButton(RbDragButton parent, float add, bool useSymbols, bool enabled)
+        public RbDragOptionButton(RbDragButton parent, float add, bool useSymbols, bool enabled, AbsRbAction enter)
         {
             this.parent = parent;
             this.buttonStyle = Artistic.RbButtonStyle.Primary;
-
-            
+            this.enter = enter;            
             this.add = add;
-
 
             if (useSymbols)
             {
-                content = new List<AbsRichBoxMember> { new RbText(LangLib.ValueSymbol((int)add)) };
+                content = new List<AbsRichBoxMember> { new RbText(LangLib.ValueSymbol((int)add, true)) };
                 enter = new RbTooltip_Text(Math.Abs(add) >= 1000? TextLib.LargeNumber((int)add) : TextLib.PlusMinus(add));
             }
             else

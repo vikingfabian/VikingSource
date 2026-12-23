@@ -7,7 +7,9 @@ using System.Linq;
 using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
-using VikingEngine.DSSWars.GameState.MapEditor;
+using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Map.Generate;
 using VikingEngine.DSSWars.Map.Map2;
@@ -27,9 +29,9 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
         MessageGroup_Editor messages;
         public MapEditor3_Tool tool;
         bool loadingState = false;
-        public Map2Generator generator = new Map2Generator();
+        public IconMapGenerator generator = new IconMapGenerator();
         
-        public GeneratorMap map;
+        public MapTextureDisplay map;
         //public bool iconState = true;
         public MapEditHistory editHistory = new MapEditHistory();
         public IconMapStorage storage = new IconMapStorage();
@@ -45,12 +47,12 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 
             display = new MapEditor2Display(this);
             tool = new MapEditor3_Tool(this);
-            map = new GeneratorMap(display.topRight);
+            map = new MapTextureDisplay(display.topRight);
             new Interface.EditorBackground();
 
             if (revertWorld != null)
             {
-                var mapBuilder = new Map2Builder();
+                var mapBuilder = new IconMapConverter();
                 generator.iconWorld = mapBuilder.ConvertBackToIcon(revertWorld);
                 generator.currentPass = Map2Pass.IconCities;
 
@@ -62,6 +64,8 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             controller = new List<InputMap>{
                 Ref.gamesett.keyboardMap,
             };
+
+            DssRef.stats.start_icon_map.addOne();
         }
 
         public override void Time_Update(float time)
@@ -88,8 +92,6 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 
                                 messages.Add(content);
 
-                                //--
-                                //display.onProcessComplete();
                                 endProcess();
                             }
                         }
@@ -276,7 +278,8 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
                 content.space();
                 content.Add(new RbText(DssRef.lang.Hud_SaveCompleted));
 
-                messages.Add(content);
+                Ref.update.AddSyncAction(new SyncAction1Arg<RichBoxContent>(messages.Add, content));
+                //messages.Add(content);
             }
 
             if (process == ProcessState.WorkshopUploadSave)
@@ -288,7 +291,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             else
             {
                 //display.onProcessComplete();
-                endProcess();
+                Ref.update.AddSyncAction(endProcess);
                 
             }
             //        break;
@@ -302,14 +305,14 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 
             var result = new SteamWrapping.WorkshopItem()
             {
-                itemName = iconMeta.name,
+                title = iconMeta.name,
                 //itemDescription = "none",
-                itempath = path,
+                folderPath = path,
                 iconpath = iconPath,
-                itemTags = new List<string>() { VikingEngine.DSSWars.Data.DssWorkshop.IconMap_Tag },
+                tags = new List<string>() { DssWorkshop.IconMap_Tag },
             };
 
-            result.itemDescription =
+            result.description =
                 $"{generator.generateSettings.mapScale.SizeString()}. {string.Format(HudLib.EngineVersionString, Engine.LoadContent.EngineVersion)}.";
 
             return result;

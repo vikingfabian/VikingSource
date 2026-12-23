@@ -263,6 +263,11 @@ namespace VikingEngine.DSSWars.Conscript
                 var animalProperties = Resource.ItemPropertyColl.Get(conscript.animal);
                 if (animalProperties.Filter_IsRidingAnimal)
                 {
+                    if (weaponProperties.soldierData.abilities.Get((int)SoldierAbility.MountedBonus))
+                    {
+                        soldierData.attackDamage *= 2;
+                    }
+                    
                     soldierData.modelData.riding = true;
                     if (conscript.weapon != ItemResourceType.SiegeCannonBronze)
                     {

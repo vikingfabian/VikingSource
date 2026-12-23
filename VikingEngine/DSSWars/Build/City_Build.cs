@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Delivery;
 using VikingEngine.DSSWars.Map.MapData;
@@ -20,12 +21,14 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 case TerrainMainType.Building:
                     {
-                        switch ((TerrainBuildingType)subType)
+                        var buildingType = (TerrainBuildingType)subType;
+                        switch (buildingType)
                         {
                             case TerrainBuildingType.Logistics:
                                 if (build)
                                 {
-                                    if (buildingStructure.buildingLevel_logistics > 0)
+                                    if (buildingStructure.buildingLevel_logistics > 0 ||
+                                        buildingStructure.tingshouse)
                                     {
                                         //Already built
                                         return false;
@@ -66,7 +69,7 @@ namespace VikingEngine.DSSWars.GameObject
                                 onWorkHutBuild(build, DssConst.HousingCount_WorkerHutLarge);
                                 break;
 
-                            case TerrainBuildingType.ServiceMenHouse_small:
+                            case TerrainBuildingType.ServiceMenHouse_Small:
                                 onServiceHouseBuild(build, false);
                                 break;
                             case TerrainBuildingType.ServiceMenHouse_Large:
@@ -161,98 +164,98 @@ namespace VikingEngine.DSSWars.GameObject
                                 }
                                 break;
 
-                            case TerrainBuildingType.Postal:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Resource));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.PostalLevel2:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Resource));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.PostalLevel3:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Resource));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
+                            //case TerrainBuildingType.LocalTransport:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Resource));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.PostalLevel2:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Resource));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.PostalLevel3:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Resource));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
 
-                            case TerrainBuildingType.Recruitment:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Men));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.RecruitmentLevel2:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Men));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.RecruitmentLevel3:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Men));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
+                            //case TerrainBuildingType.MerchantTransport:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Men));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.RecruitmentLevel2:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Men));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.RecruitmentLevel3:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Men));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
 
-                            case TerrainBuildingType.GoldDeliveryLevel1:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Gold));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.GoldDeliveryLevel2:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Gold));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.GoldDeliveryLevel3:
-                                if (build)
-                                {
-                                    Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Gold));
-                                }
-                                else
-                                {
-                                    destroyDelivery(subPos);
-                                }
-                                break;
+                            //case TerrainBuildingType.ArmedTransport:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 1, DeliveryStatus.DeliveryType_Gold));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.GoldDeliveryLevel2:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 2, DeliveryStatus.DeliveryType_Gold));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.GoldDeliveryLevel3:
+                            //    if (build)
+                            //    {
+                            //        Ref.update.AddSyncAction(new SyncAction3Arg<IntVector2, int, ItemResourceType>(addDelivery, subPos, 3, DeliveryStatus.DeliveryType_Gold));
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyDelivery(subPos);
+                            //    }
+                            //    break;
 
 
                             case TerrainBuildingType.School:
@@ -266,58 +269,28 @@ namespace VikingEngine.DSSWars.GameObject
                                 }
                                 break;
 
-                            case TerrainBuildingType.ResearchCenter:
-                                if (build)
-                                {
-                                    addResearchBuilding(subPos, true);
-                                }
-                                else
-                                {
-                                    destroyResearchBuilding(subPos);
-                                }
-                                break;
-                            case TerrainBuildingType.BookPress:
-                                if (build)
-                                {
-                                    addResearchBuilding(subPos, false);
-                                }
-                                else
-                                {
-                                    destroyResearchBuilding(subPos);
-                                }
-                                break;
+                            //case TerrainBuildingType.ResearchCenter:
+                            //    if (build)
+                            //    {
+                            //        addResearchBuilding(subPos, true);
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyResearchBuilding(subPos);
+                            //    }
+                            //    break;
+                            //case TerrainBuildingType.BookPress:
+                            //    if (build)
+                            //    {
+                            //        addResearchBuilding(subPos, false);
+                            //    }
+                            //    else
+                            //    {
+                            //        destroyResearchBuilding(subPos);
+                            //    }
+                            //    break;
 
-                            case TerrainBuildingType.HenPen:
-                            case TerrainBuildingType.PigPen:
-                            case TerrainBuildingType.OxenPen:
-                            case TerrainBuildingType.KineOxenPen:
-
-                            case TerrainBuildingType.DogCage:
-                            case TerrainBuildingType.HoundCage:
-
-                            case TerrainBuildingType.PonyPen:
-                            case TerrainBuildingType.HorsePen:
-                            case TerrainBuildingType.WarHorsePen:
-                            case TerrainBuildingType.DraftHorsePen:
-                            case TerrainBuildingType.WildPigPen:
-                            case TerrainBuildingType.WildHogPen:
-                            case TerrainBuildingType.WarHogPen:
-                            case TerrainBuildingType.StagHogPen:
-                            case TerrainBuildingType.WolfCage:
-                            case TerrainBuildingType.WargCage:
-                            case TerrainBuildingType.AlphaWargCage:
-                            case TerrainBuildingType.WildCatCage:
-                            case TerrainBuildingType.LionCage:
-                            case TerrainBuildingType.WarLionCage:
-                            case TerrainBuildingType.ElephantCage:
-                            case TerrainBuildingType.WarElephantCage:
-                            case TerrainBuildingType.OliphantCage:
-                                var upkeep = Build.BuildLib.Get(mainType, subType).upkeep;
-                                if (upkeep.type == ItemResourceType.RawFood_Group)
-                                {
-                                    PenFoodUpkeep_minute += lib.BoolToLeftRight(build) * upkeep.amount;
-                                }
-                                break;
+                            
 
                             case TerrainBuildingType.Cesspit:
                                 if (build)
@@ -329,8 +302,67 @@ namespace VikingEngine.DSSWars.GameObject
                                     destroyCesspit(subPos);
                                 }
                                 break;
-
+                            case TerrainBuildingType.ExpansionHall_Lvl1:
+                            case TerrainBuildingType.ExpansionHall_Lvl2:
+                            case TerrainBuildingType.ExpansionHall_Lvl3:
+                                if (build)
+                                {
+                                    Task.Factory.StartNew(() =>
+                                    {
+                                        try
+                                        {
+                                            Core.DSSWars.Map.MapProcess.CityMapClaim2.CityExpansionClaim(this, buildingType, subPos);
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            DebugExtensions.BlueScreen.ThreadException = ex;
+                                        }
+                                    });
+                                }
+                                break;
                         }
+                    }
+                    break;
+
+                case TerrainMainType.AnimalPen:
+                    switch ((TerrainSubAnimalPenType)subType)
+                    {
+                        case TerrainSubAnimalPenType.HenPen:
+                        case TerrainSubAnimalPenType.PigPen:
+                        case TerrainSubAnimalPenType.OxenPen:
+                        case TerrainSubAnimalPenType.KineOxenPen:
+
+                        case TerrainSubAnimalPenType.DogCage:
+                        case TerrainSubAnimalPenType.HoundCage:
+
+                        case TerrainSubAnimalPenType.PonyPen:
+                        case TerrainSubAnimalPenType.HorsePen:
+                        case TerrainSubAnimalPenType.WarHorsePen:
+                        case TerrainSubAnimalPenType.DraftHorsePen:
+                        case TerrainSubAnimalPenType.WildPigPen:
+                        case TerrainSubAnimalPenType.WildHogPen:
+                        case TerrainSubAnimalPenType.WarHogPen:
+                        case TerrainSubAnimalPenType.StagHogPen:
+                        case TerrainSubAnimalPenType.WolfCage:
+                        case TerrainSubAnimalPenType.WargCage:
+                        case TerrainSubAnimalPenType.AlphaWargCage:
+                        case TerrainSubAnimalPenType.WildCatCage:
+                        case TerrainSubAnimalPenType.LionCage:
+                        case TerrainSubAnimalPenType.WarLionCage:
+                        case TerrainSubAnimalPenType.ElephantCage:
+                        case TerrainSubAnimalPenType.WarElephantCage:
+                        case TerrainSubAnimalPenType.OliphantCage:
+                            var upkeep = Build.BuildLib.Get(mainType, subType).upkeep;
+                            if (upkeep.type == ItemResourceType.RawFood_G)
+                            {
+                                PenFoodUpkeep_minute.rawFood += lib.BoolToLeftRight(build) * upkeep.amount;
+                            }
+                            else if (upkeep.type == ItemResourceType.Meat)
+                            {
+                                PenFoodUpkeep_minute.meat += lib.BoolToLeftRight(build) * upkeep.amount;
+                            }
+
+                            break;
                     }
                     break;
 
@@ -367,8 +399,9 @@ namespace VikingEngine.DSSWars.GameObject
             }
 
             return true;
+
         }
-        public bool MayAutoBuildHere(IntVector2 subTilePos)
+        public bool MayAutoBuildHere(IntVector2 subTilePos, BuildingGroundRequirement groundRequirement, out GroundType? mustTerraform)
         {
             if (DssRef.world.subTileGrid.TryGet(subTilePos, out var subtile))
             {
@@ -376,11 +409,15 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     case TerrainMainType.Destroyed:
                     case TerrainMainType.DefaultLand:
-                        var tile = DssRef.world.tileGrid.Get(WP.MaptileToSumTile(subTilePos));
-                        return /*tile.MayBuild() &&*/ tile.pcity.cityIndex == myIndex;
-
+                        var tile = DssRef.world.sumtileGrid.Get(WP.MaptileToSumTile(subTilePos));
+                        if (tile.pcity.cityIndex == myIndex)
+                        {
+                            GroundPropertiesLib.MayBuild_GroundCheck(subtile.groundType, groundRequirement, out mustTerraform);
+                        }
+                        break;
                 }
             }
+            mustTerraform = null;
             return false;
         }
     }

@@ -7,8 +7,8 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
 using VikingEngine.DataStream;
-using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameState.MapEditor;
 using VikingEngine.DSSWars.Interface.MapObjMenu;
 using VikingEngine.DSSWars.Map.Generate;
@@ -121,7 +121,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Primary,
                        new List<AbsRichBoxMember> { new RbText("Generate all") }, 
-                       new RbAction2Arg<Map2Pass, Map2Pass>(state.generatePass, 0, Map2Pass.NUM)));
+                       new RbAction2Arg<Map2Pass, Map2Pass>(state.generatePass, 0, Map2Pass.IconCities)));
            
 
             content.newParagraph();
@@ -170,8 +170,27 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
                     break;
 
                 case Map2GeneratorTab.CityPlacements:
-                    content.Add(new ArtButton(RbButtonStyle.Primary,
-                       new List<AbsRichBoxMember> { new RbText(DssRef.lang.MapGenerator_GenerateAction) },
+
+
+                    HudLib.Label(content, "Space between");
+                    content.space();
+                    RbDragButton.RbDragButtonGroup(content, new List<float> { 4 }, new DragButtonSettings(4, 16, 1), state.generator.generateSettings.SpaceBetweenCitiesProperty, false);
+
+                    content.newLine();
+                    HudLib.Label(content, "Percentage fill");
+                    content.space();
+                    RbDragButton.RbDragButtonGroup(content, new List<float> { 20 }, new DragButtonSettings(5, 100, 5), state.generator.generateSettings.CityPlacementPercProperty, false);
+                    content.newLine();
+                    content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
+                        new RbImage(SpriteName.WarsHudIconReset),
+                        new RbSpace(0.5f),
+                        new RbText(DssRef.lang.Settings_ResetToDefault)
+                        }, new RbAction1Arg<Map2GeneratorTab>(state.generator.generateSettings.ResetToDefault, tab)));
+
+
+                    content.newParagraph();
+                    content.Add(new ArtButton(RbButtonStyle.SuperPrimary,
+                       new List<AbsRichBoxMember> { new RbText(DssRef.lang.MapGenerator_GenerateAction, HudLib.HeadBarTextColor_Beige) },
                        new RbAction2Arg<Map2Pass, Map2Pass>(state.generatePass, Map2Pass.IconCities, Map2Pass.IconCities), null, state.generator.currentPass < Map2Pass.ScaleUp));
                     break;
 
@@ -196,9 +215,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
                               new StartDetailEditor(new MapBackgroundLoading(state.generator));
                           }), null, state.generator.currentPass >= Map2Pass.Icon));
 
-                   content.newParagraph();
-                    content.Add(new ArtButton(RbButtonStyle.Primary,
-                        new List<AbsRichBoxMember> { new RbText(DssRef.lang.Lobby_ExitGame) }, new RbAction(exit)));
+                   
                     break;
             }
 
@@ -317,17 +334,30 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             {
                 content.h2("Workshop", HudLib.TitleColor_Head2);
                 content.newLine();
-                content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
-                new RbImage(SpriteName.WarsHudIconExport, 0.8f), new RbSpace(),
-                new RbText("Upload") }, new RbAction(state.uploadIconMap),
-                    null, state.generator.currentPass >= Map2Pass.Icon));
-
-                content.newLine();
+               
                 content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
                 new RbImage(SpriteName.SteamIcon, 0.8f), new RbSpace(),
                 new RbText("Browse") }, new RbAction1Arg<string>(Ref.steam.OpenWorkshopFilteredByTag, DssWorkshop.IconMap_Tag),
                     new RbTooltip_Text(DssRef.lang.Steam_OpenSteamOverlay), true));
+
+                content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.WarsHudIconImport, 0.8f), new RbSpace(),
+                new RbText("List subscriptions") }, new RbAction(beginListWorkshopItems),
+                   null));
+
+                content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.WarsHudIconExport, 0.8f), new RbSpace(),
+                new RbText("Upload") }, new RbAction(state.uploadIconMap),
+                   null, state.generator.currentPass >= Map2Pass.Icon));
+
+                content.newLine();
+                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Display upload") }, Ref.steam.DisplayAfterUploadProperty, null));
             }
+
+            content.newParagraph();
+            content.Add(new RbSeperationLine());
+            content.Add(new ArtButton(RbButtonStyle.Primary,
+                new List<AbsRichBoxMember> { new RbText(DssRef.lang.Lobby_ExitGame) }, new RbAction(exit)));
         }
         public void beginEditName()
         {
@@ -377,8 +407,12 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             {
                 case Map2GeneratorSubTab.Generate:
                     content.Add(new ArtButton(RbButtonStyle.Primary,
-                       new List<AbsRichBoxMember> { new RbText(DssRef.lang.MapGenerator_GenerateAction) },
+                       new List<AbsRichBoxMember> { new RbText(string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.lang.MapGenerator_GenerateAction, "Keep layout")) },
                        new RbAction2Arg<Map2Pass, Map2Pass>(state.generatePass, Map2Pass.Icon, Map2Pass.IconNoise), null, state.generator.currentPass < Map2Pass.ScaleUp));
+                    content.newLine();
+                    content.Add(new ArtButton(RbButtonStyle.Primary,
+                       new List<AbsRichBoxMember> { new RbText(string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.lang.MapGenerator_GenerateAction, "New layout")) },
+                       new RbAction2Arg<Map2Pass, Map2Pass>(state.generatePass, 0, Map2Pass.IconNoise), null, state.generator.currentPass < Map2Pass.ScaleUp));
                     break;
 
                 case Map2GeneratorSubTab.Paint:
@@ -529,6 +563,13 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             HudLib.Label(content, "Connect");
             content.Add(new RbTab(0.25f));
             RbDragButton.RbDragButtonGroup(content, new List<float> { 10 }, new DragButtonSettings(10, 90, 1), state.generator.generateSettings.nodeConnectPercProperty, false);
+
+            content.newLine();
+            content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.WarsHudIconReset),
+                new RbSpace(0.5f),
+                new RbText(DssRef.lang.Settings_ResetToDefault)
+                }, new RbAction1Arg<Map2GeneratorTab>(state.generator.generateSettings.ResetToDefault, tab)));
 
             content.newParagraph();
 
@@ -699,15 +740,62 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 
         void importHeightMap(string path)
         {
-            //SaveStateMeta meta = new SaveStateMeta();
-            //meta.import = name;
-            //meta.importedWorld = true;
-            //loadGame = meta;
-            //openPlayerSetupForMode(StartGameMode.Play);
-
             state.generator.addHeightMap(new HeightMapTexture(path));
             state.generateHeightMap();
+            DssRef.stats.import_heightmap.addOne();
 
+        }
+
+        void beginListWorkshopItems()
+        {
+            RichBoxContent content = new RichBoxContent();
+            HudLib.returnButton(content, menu, true, null);
+
+            state.process = ProcessState.Loading;
+            menu.Refresh(content);
+
+            Ref.steam.QuerySubscribedItems(OnWorkshopSubscribedItemsLoaded, DssWorkshop.IconMap_Tag);
+
+        }
+
+        void OnWorkshopSubscribedItemsLoaded(bool success, List<SubscribedWorkshopItem> items, int totalPages)
+        {
+            if (state.process != ProcessState.Loading)
+            {
+                return;
+            }
+            state.endProcess();
+            menu.menuStack.Add("listsubscribes");
+
+
+            RichBoxContent content = new RichBoxContent();
+            HudLib.returnButton(content, menu, true, null);
+
+
+            if (arraylib.HasMembers(items))
+            {
+                for (int i = 0; i < items.Count; ++i)
+                {
+                    //var save = items[i].item.FileName;
+                    var btn = new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                                new RbImage(SpriteName.WarsHudIconImport),
+                                new RbSpace(),
+                                new RbText(LoadContent.CheckCharsSafety( items[i].item.title, LoadedFont.Regular)),
+
+                            },
+                    new RbAction1Arg<FilePath>(load, items[i].item.folderPath));
+
+                    btn.fillWidth = true;
+                    content.Add(btn);
+
+                }
+            }
+            else
+            {
+                content.Add(new RbText(DssRef.lang.Hud_EmptyList, HudLib.InfoYellow_Light));
+            }
+
+            menu.Refresh(content);
         }
 
         void beginListSaves()
@@ -715,14 +803,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             RichBoxContent content = new RichBoxContent();
             HudLib.returnButton(content, menu, true, null);
 
-
-            //var saves = DssRef.storage.meta.listSaves();
             state.process = ProcessState.Loading;
-
-            //content.Add(new RbText(DssRef.lang.Hud_Loading, HudLib.InfoYellow_Light));
-
-            
-            //menu.Refresh(content);
             new Timer.AsynchActionTrigger(listSaves_async, true);
 
         }
@@ -774,8 +855,13 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             menu.Refresh(content);
         }
 
+
         void load(FilePath path)
         {
+            if (path.pathArea == FilePathArea.DirectPath)
+            {
+                path.FindWorkshopFile(IconMapStorage.FileEnd);  
+            }
             state.iconMeta.name = path.FileName;
 
             new Timer.Asynch2ArgTrigger<FilePath, Action<IconWorldData>>(state.storage.Load_Asynch,

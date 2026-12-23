@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Resource;
+using VikingEngine.DSSWars.XP;
 
 namespace VikingEngine.DSSWars.Conscript
 {
@@ -235,10 +237,10 @@ namespace VikingEngine.DSSWars.Conscript
             {
                 new UseResource(ItemResourceType.Men, 60),
                 new UseResource(ItemResourceType.Food_G, CraftSettlerFood),
-                new UseResource(ItemResourceType.Wood_Group, CraftSettlerWood),
-                new UseResource(ItemResourceType.SkinLinen_Group, CraftSettlerSkinLinen)
+                new UseResource(ItemResourceType.Wood_G, CraftSettlerWood),
+                new UseResource(ItemResourceType.SkinLinen_G, CraftSettlerSkinLinen)
             },
-            XP.WorkExperienceType.NUM_NONE,
+            TechFieldType.NUM_NONE,
             XP.ExperienceLevel.Beginner_1,
              BuildAndExpandType.NUM_NONE
         );
@@ -251,10 +253,10 @@ namespace VikingEngine.DSSWars.Conscript
             {
                 new UseResource(ItemResourceType.Men, 60),
                 new UseResource(ItemResourceType.Food_G, CraftSettlerFood /2),
-                new UseResource(ItemResourceType.Wood_Group, CraftSettlerWood /2),
-                new UseResource(ItemResourceType.SkinLinen_Group, CraftSettlerSkinLinen /2)
+                new UseResource(ItemResourceType.Wood_G, CraftSettlerWood /2),
+                new UseResource(ItemResourceType.SkinLinen_G, CraftSettlerSkinLinen /2)
             },
-            XP.WorkExperienceType.NUM_NONE,
+            TechFieldType.NUM_NONE,
             XP.ExperienceLevel.Beginner_1,
              BuildAndExpandType.NUM_NONE
         );

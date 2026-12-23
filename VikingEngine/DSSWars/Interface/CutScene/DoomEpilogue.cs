@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Engine;
 using VikingEngine.ToGG.HeroQuest.MapGen;
 
@@ -51,7 +52,7 @@ namespace VikingEngine.DSSWars.Interface.CutScene
 
             new Timer.AsynchActionTrigger(load_asynch, true);
             
-            Ref.music.PlaySong(Data.Music.DoomStory, false, false);
+            Ref.music.PlaySong(Music.DoomStory, false, false);
         }
 
         void load_asynch()

@@ -174,4 +174,9 @@ namespace VikingEngine.DSSWars
             DssRef.state.Text3DPool.Push(this);
         }
     }
+    enum ResourceEffectType
+    {
+        Add,
+        Deliver,
+    }
 }

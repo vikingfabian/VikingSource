@@ -25,12 +25,12 @@ namespace VikingEngine.DSSWars.Resource
         public int Add(ResourceChunk obj)
         {
             int placementIndex = NextAvailableIndex();
-            if (placementIndex >= array.Array.Length)
+            if (placementIndex >= array.array.Length)
             {
                 array.adjustLength();
             }
 
-            array.Array[placementIndex] = obj;
+            array.array[placementIndex] = obj;
             array.SpottedLength = lib.LargestValue(array.SpottedLength, placementIndex + 1);
 
             ++array.Count;
@@ -43,16 +43,16 @@ namespace VikingEngine.DSSWars.Resource
         {
             int result = array.mostLeftFreePosition;
 
-            if (result >= array.Array.Length)
-            { return array.Array.Length; }
+            if (result >= array.array.Length)
+            { return array.array.Length; }
             else
             {
-                while (array.Array[result].count > 0) //!= null)
+                while (array.array[result].resources.Count > 0) //!= null)
                 {
                     ++result;
-                    if (result >= array.Array.Length)
+                    if (result >= array.array.Length)
                     {
-                        return array.Array.Length;
+                        return array.array.Length;
                     }
                 }
             }
@@ -73,7 +73,7 @@ namespace VikingEngine.DSSWars.Resource
         {
             var safePointer1 = array.NextIteration(ref selIndex);
             sel = safePointer1;
-            return sel.count > 0;//sel != null;
+            return sel.resources.Count > 0;
         }
 
         public void RemoveAtCurrent()
@@ -82,7 +82,7 @@ namespace VikingEngine.DSSWars.Resource
         }
         public ResourceChunk GetFromIndex(int index)
         {
-            return array.Array[index];
+            return array.array[index];
         }
 
 

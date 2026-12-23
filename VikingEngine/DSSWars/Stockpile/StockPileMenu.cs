@@ -27,11 +27,21 @@ namespace VikingEngine.DSSWars.Resource
         RichBoxContent content;
         City city; 
         Faction faction;
+
+        //bool isCityProfile = false;
+
         public StockPileMenu(RichBoxContent content, City city, Faction faction)
         { 
             this.content = content;
             this.city = city;
             this.faction = faction;
+        }
+
+        public void cityProfileHud(ItemResourceType resourceType, int resourceIndex)
+        {
+            //isCityProfile = true;
+
+            stockpile(null, resourceType, resourceIndex);
         }
 
         public void toHud(LocalPlayer player, ResourceGroupType tab)
@@ -43,33 +53,35 @@ namespace VikingEngine.DSSWars.Resource
                 case ResourceGroupType.Resources:
                     //content.h2(DssRef.lang.Resource_Tab_Stockpile, HudLib.TitleColor_Head);
                     groupType = ResourceGroupType.Resources;
-                    stockpile(player, ItemResourceType.Wood_Group);
+                    stockpile(player, ItemResourceType.Water_G);
+                    stockpile(player, ItemResourceType.Wood_G);
+                    stockpile(player, ItemResourceType.FineWood_G);
+                    stockpile(player, ItemResourceType.Fuel_G);
                     stockpile(player, ItemResourceType.Stone_G);
                     stockpile(player, ItemResourceType.Clay);
                     stockpile(player, ItemResourceType.Brick);
-                    stockpile(player, ItemResourceType.RawFood_Group);
+                    stockpile(player, ItemResourceType.SkinLinen_G);
+                    stockpile(player, ItemResourceType.Meat);
+                    stockpile(player, ItemResourceType.RawFood_G);
                     stockpile(player, ItemResourceType.Salt);
-                    stockpile(player, ItemResourceType.SkinLinen_Group);
-                    content.newParagraph();
-
-                    stockpile(player, ItemResourceType.Food_G);
-                    stockpile(player, ItemResourceType.ConservedFood);
-                    stockpile(player, ItemResourceType.Fuel_G);
-                    stockpile(player, ItemResourceType.Beer);
-                    stockpile(player, ItemResourceType.CoolingFluid);
-                    content.newParagraph();
-
+                    
+                    //content.newParagraph();
+                    if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                    {
+                        stockpile(player, ItemResourceType.Food_G);
+                        stockpile(player, ItemResourceType.ConservedFood);
+                        stockpile(player, ItemResourceType.Beer);
+                        stockpile(player, ItemResourceType.CoolingFluid);
+                    }
                     stockpile(player, ItemResourceType.Container);
-                    stockpile(player, ItemResourceType.Palisade);
-                    stockpile(player, ItemResourceType.Toolkit);
-                    stockpile(player, ItemResourceType.Wagon2Wheel);
-                    stockpile(player, ItemResourceType.Wagon4Wheel);
-                    stockpile(player, ItemResourceType.WagonClosed);
-                    stockpile(player, ItemResourceType.WagonIron);
-                    stockpile(player, ItemResourceType.WagonSteel);
-                    stockpile(player, ItemResourceType.BlackPowder);
-                    stockpile(player, ItemResourceType.GunPowder);
-                    stockpile(player, ItemResourceType.LedBullet);
+                    content.newParagraph();
+                    stockpile(player, ItemResourceType.TechScroll_Build);
+                    stockpile(player, ItemResourceType.TechScroll_Farm);
+                    stockpile(player, ItemResourceType.TechScroll_Casting);
+                    stockpile(player, ItemResourceType.TechScroll_MetalWork);
+                    stockpile(player, ItemResourceType.TechScroll_Wood);
+                    stockpile(player, ItemResourceType.TechScroll_Chemistry);
+
 
                     break;
 
@@ -100,6 +112,20 @@ namespace VikingEngine.DSSWars.Resource
                     stockpile(player, ItemResourceType.Mithril);
 
                     break;
+
+                case ResourceGroupType.Equipment:
+                    stockpile(player, ItemResourceType.Palisade);
+                    stockpile(player, ItemResourceType.Toolkit);
+                    stockpile(player, ItemResourceType.Wagon2Wheel);
+                    stockpile(player, ItemResourceType.Wagon4Wheel);
+                    stockpile(player, ItemResourceType.WagonClosed);
+                    stockpile(player, ItemResourceType.WagonIron);
+                    stockpile(player, ItemResourceType.WagonSteel);
+                    stockpile(player, ItemResourceType.BlackPowder);
+                    stockpile(player, ItemResourceType.GunPowder);
+                    stockpile(player, ItemResourceType.LedBullet);
+                    break;
+
                 case ResourceGroupType.Weapons:
                     //content.h2(DssRef.lang.Resource_Tab_Stockpile, HudLib.TitleColor_Head);
                     groupType = ResourceGroupType.Weapons;
@@ -302,7 +328,6 @@ namespace VikingEngine.DSSWars.Resource
                 }
                 else
                 {
-
                     content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
                         new RbImage(SpriteName.WarsHudIconExport) ,
                         new RbSpace(),
@@ -321,95 +346,120 @@ namespace VikingEngine.DSSWars.Resource
 
         }
 
-        void stockpile(LocalPlayer player, ItemResourceType item)
+        void stockpile(LocalPlayer player, ItemResourceType item, int? profileResourceIndex = null)
         {
             //GroupedResource res;
-            IconName.Item(item, out SpriteName itemIcon, out string itemName);
-
-            content.newLine();
-
-            GroupedResource groupedResource;
-            BoolGetSet_Tag useLimitProperty;
-            if (city != null)
+            //ItemPropertyColl.Blueprint(item, out var bp1, out var bp2);
+            //if (bp1.techRequirement == Core.DSSWars.XP.TechTree.TechNodeType.NUM_NONE ||
+            //    city.GetProgress(bp1.techRequirement).points_bUnlocked_non_bComplete.Flag3)
             {
-                groupedResource = city.GetGroupedResource(item);
 
-                useLimitProperty = (object tag, bool set, bool value) =>
+                IconName.Item(item, out SpriteName itemIcon, out string itemName);
+
+                if (profileResourceIndex == null)
                 {
-                    var res = city.GetGroupedResource(item);
-                    if (set)
+                    content.newLine();
+                }
+                GroupedResource groupedResource;
+                BoolGetSet_Tag useLimitProperty;
+
+                if (profileResourceIndex.HasValue)
+                {
+                    var resProfile = DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.array[profileResourceIndex.Value];
+                    groupedResource = resProfile.resource;
+                    useLimitProperty = (object tag, bool set, bool value) =>
                     {
-                        res.useStockLimit = !res.useStockLimit;
-                        
-                        city.SetGroupedResource(item, res);
-                    }
-                    return res.useStockLimit;
-                };
-            }
-            else
-            {
-                groupedResource = faction.GetRefResourceOverview(item);
+                        if (set)
+                        {
+                            resProfile.resource.useStockLimit = !resProfile.resource.useStockLimit;
+                            DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.array[profileResourceIndex.Value] = resProfile;
+                        }
+                        return resProfile.resource.useStockLimit;
+                    };
 
-                useLimitProperty = (object tag, bool set, bool value) =>
+                }
+                else if (city != null)
                 {
-                    ref var res = ref faction.GetRefResourceOverview(item);
-                    if (set)
+                    groupedResource = city.GetGroupedResource(item);
+
+                    useLimitProperty = (object tag, bool set, bool value) =>
                     {
-                        res.useStockLimit = !res.useStockLimit;
-                        //todo set all cities
-                    }
+                        var res = city.GetGroupedResource(item);
+                        if (set)
+                        {
+                            res.useStockLimit = !res.useStockLimit;
 
-                    return res.useStockLimit;
-                };
-            }
-
-            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { 
-                new RbImage(itemIcon),
-                new RbSpace(0.5f),
-                new RbImage(SpriteName.WarsStockpileLimit) },
-                useLimitProperty, new RbTooltip((RichBoxContent content, object tag)=> {
-                    content.h1(DssRef.lang.StockPile_LimitTitle, HudLib.TitleColor_Head);
-                    content.text(DssRef.lang.Resource_StockPile_Info);
-                    content.text(DssRef.lang.StockPile_ItemsAreNotLost, HudLib.InfoYellow_Light);
-
-                    content.newParagraph();
-                    content.Add(new RbSeperationLine());
-                    ResourceLib.FullResourceInfo(faction, city, item, content);
-                })));
-
-            if (groupedResource.useStockLimit)
-            {
-                stockPileEdit(content, item, groupedResource);
-            }
-            else
-            {
-                List<AbsRichBoxMember> buttonContent = new List<AbsRichBoxMember>(2);
-                IconName.Storage(ItemPropertyColl.Get(item).storageType, out SpriteName storageIcon, out string storageName);
-                buttonContent.Add(new RbImage(storageIcon));
-                buttonContent.Add(new RbSpace());
-                if (city == null)
-                {
-                    buttonContent.Add(new RbText(DssRef.lang.Hud_Maximum));
+                            city.SetGroupedResource(item, res);
+                        }
+                        return res.useStockLimit;
+                    };
                 }
                 else
                 {
-                    buttonContent.Add(new RbText(groupedResource.capacity.ToString()));
+                    groupedResource = faction.GetRefResourceOverview(item);
+
+                    useLimitProperty = (object tag, bool set, bool value) =>
+                    {
+                        ref var res = ref faction.GetRefResourceOverview(item);
+                        if (set)
+                        {
+                            res.useStockLimit = !res.useStockLimit;
+                            //todo set all cities
+                        }
+
+                        return res.useStockLimit;
+                    };
                 }
-                content.Add(new ArtButton(RbButtonStyle.HoverArea, buttonContent, null, new RbTooltip_Text(storageName)));
-            }
-                
+
+                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
+                new RbImage(itemIcon),
+                new RbSpace(0.5f),
+                new RbImage(SpriteName.WarsStockpileLimit) },
+                    useLimitProperty, new RbTooltip((RichBoxContent content, object tag) =>
+                    {
+                        content.h1(DssRef.lang.StockPile_LimitTitle, HudLib.TitleColor_Head);
+                        content.text(DssRef.lang.Resource_StockPile_Info);
+                        content.text(DssRef.lang.StockPile_ItemsAreNotLost, HudLib.InfoYellow_Light);
+
+                        content.newLine();
+                        content.Add(new RbSeperationLine());
+                        ResourceLib.FullResourceInfo(faction, city, item, content);
+                    })));
+
+                if (groupedResource.useStockLimit)
+                {
+                    stockPileEdit(content, item, groupedResource, profileResourceIndex);
+                }
+                else
+                {
+                    List<AbsRichBoxMember> buttonContent = new List<AbsRichBoxMember>(2);
+                    IconName.Storage(ItemPropertyColl.Get(item).storageType, out SpriteName storageIcon, out string storageName);
+                    buttonContent.Add(new RbImage(storageIcon));
+                    buttonContent.Add(new RbSpace());
+                    if (city == null)
+                    {
+                        buttonContent.Add(new RbText(DssRef.lang.Hud_Maximum));
+                    }
+                    else
+                    {
+                        buttonContent.Add(new RbText(groupedResource.capacity.ToString()));
+                    }
+                    content.Add(new ArtButton(RbButtonStyle.HoverArea, buttonContent, null, new RbTooltip_Text(storageName)));
+                }
 
 
-            if (groupedResource.hasCesspit)
-            {
-                content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+
+                if (groupedResource.hasCesspit)
+                {
+                    content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
                     new RbImage(SpriteName.KeyDelete)},
-                    new RbAction2Arg<LocalPlayer, ItemResourceType>(city.itemCesspitClick, player, item),
-                    new RbTooltip_Text(DssRef.lang.BuildingType_Cesspit))
-                { AddXRadius = -2 });
-                
+                        new RbAction2Arg<LocalPlayer, ItemResourceType>(city.itemCesspitClick, player, item),
+                        new RbTooltip_Text(DssRef.lang.BuildingType_Cesspit))
+                    { AddXRadius = -2 });
+
+                }
+
             }
-            
         }
 
         struct LimitTooltipArgs
@@ -419,11 +469,26 @@ namespace VikingEngine.DSSWars.Resource
             public GroupedResource res;
         }
 
-        void stockPileEdit(RichBoxContent content, ItemResourceType item, GroupedResource res)
+        void stockPileEdit(RichBoxContent content, ItemResourceType item, GroupedResource res, int? profileResourceIndex)
         {
             IntGetSetTag property;
             int max;
-            if (city != null)
+
+            if (profileResourceIndex.HasValue)
+            {
+                var resProfile = DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.array[profileResourceIndex.Value];
+                max = DssConst.StockPileMaxBound;
+                property = (object tag, bool set, int value) =>
+                {
+                    if (set)
+                    {
+                        resProfile.resource.stockPileLimit = (ushort)value;
+                        DssRef.storage.cityProfileStorage.profiles.SelRef().resourceProfiles.array[profileResourceIndex.Value] = resProfile;
+                    }
+                    return resProfile.resource.stockPileLimit;
+                };
+            }
+            else if (city != null)
             {
                 max = city.GetGroupedResource(item).capacity;
                 property = (object tag, bool set, int value) =>

@@ -2,9 +2,11 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
-using VikingEngine.DSSWars.Build;
+using System.Net.Security;
+using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Map.MapData;
+using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Map.Settings;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Presentation;
@@ -12,7 +14,7 @@ using VikingEngine.DSSWars.Resource;
 using VikingEngine.Graphics;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
-using VikingEngine.ToGG.MoonFall;
+
 
 namespace VikingEngine.DSSWars.Map.MapModels
 {
@@ -21,7 +23,8 @@ namespace VikingEngine.DSSWars.Map.MapModels
     { 
         FactionCols,
         Terrain,
-        Minimap,
+        Minimap_blackwhite,
+        Minimap_terrain,
         PopulationHeatmap,
         StrengthHeatmap,
         ResourceHeatmap,
@@ -32,6 +35,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
     abstract class AbsMapPixelTexture
     {
         protected const int TilesPerPixelScale = 4;
+        protected const float OneTilePercentage = 1f / (TilesPerPixelScale * TilesPerPixelScale);
         int lastCheckVersion = 0;
         public int version = 0;
         protected int playerIx;
@@ -46,6 +50,8 @@ namespace VikingEngine.DSSWars.Map.MapModels
         {
             var previousTexture = texture;
             texture = new Graphics.PixelTexture(PixelTextureScale());
+            texture.Name = GetType().Name + "_p" + playerIx;
+            texture.ClearPixelArray(Color.Black);
             Graphics.GpuResourceSync.Release(previousTexture);
         }
 
@@ -70,18 +76,28 @@ namespace VikingEngine.DSSWars.Map.MapModels
 
         float max = 1;
         public FactionMapFilter filter;
-        public ItemResourceType resourceFilter = ItemResourceType.Wood_Group;
+        public ItemResourceType resourceFilter = ItemResourceType.Wood_G;
 
         public bool overview = false;
         public FactionPixelTexture(int playerIx, bool init, FactionMapFilter filter)
             : base(playerIx)
         {
             this.filter = filter;
+            if (filter == FactionMapFilter.Minimap_blackwhite)
+            {
+                refreshMiniMapFilter();
+            }
+
             if (init)
             {
                 initTexture();
                 refreshWorld();
             }
+        }
+
+        public void refreshMiniMapFilter()
+        {
+            this.filter = DssRef.storage.minimapOptions.blackAndWhite ? FactionMapFilter.Minimap_blackwhite : FactionMapFilter.Minimap_terrain;
         }
 
         public bool HeatMap()
@@ -165,7 +181,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     SpriteName collectIcon;
                     switch (res)
                     { 
-                        case ItemResourceType.Wood_Group:
+                        case ItemResourceType.Wood_G:
                         case ItemResourceType.Stone_G:
                         case ItemResourceType.BogIron:
                         case ItemResourceType.Clay:
@@ -187,7 +203,7 @@ namespace VikingEngine.DSSWars.Map.MapModels
                         },
                         new RbAction1Arg<ItemResourceType>((ItemResourceType resource) => { 
                             resourceFilter = resource;
-                            DssRef.world.BordersUpdated = true;
+                            DssRef.world.CrossMapTextureNeedsUpdate = true;
                         },
                         res)));
 
@@ -215,27 +231,115 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     while (loop.Next())
                     {
                         var tile = DssRef.world.GetCombinedTileAndLean(loop.Position, out int leanY);
-                        texture.SetPixel(loop.Position / TilesPerPixelScale, TileColor.FactionAndTerrainColor(tile, leanY)/*t.MinimapColor_Faction(loop.Position)*/);
+                        if (tile.sumTile.fogExploreLevel == WorldData.FogOfWarView_None && DssRef.storage.ruleset.module_fogOfWar)
+                        {
+                            texture.SetPixel(loop.Position / TilesPerPixelScale, DssLib.FogColor);
+                        }
+                        else
+                        {
+                            Color color = TileColor.FactionAndTerrainColor(tile, leanY);
+
+                            if (tile.sumTile.fogExploreLevel > WorldData.FogOfWarView_TerrainOnly)
+                            {
+                                texture.SetPixel(loop.Position / TilesPerPixelScale, color);
+                            }
+                            else
+                            {
+                                texture.SetPixel(loop.Position / TilesPerPixelScale, ColorExt.ChangeBrighness(color, -70));
+                            }
+                        }
                     }
 
                     AddCityIcons();
                     break;
 
+                case FactionMapFilter.Minimap_terrain:
+                    while (loop.Next())
+                    {
+                        //midu
+                        var tile = DssRef.world.GetCombinedTileAndLean(loop.Position, out int leanY);
+                        if (tile.sumTile.fogExploreLevel == WorldData.FogOfWarView_None && DssRef.storage.ruleset.module_fogOfWar)
+                        {
+                            texture.SetPixel(loop.Position / TilesPerPixelScale, DssLib.FogColor);
+                        }
+                        else
+                        {
+                            Color color;
+                            if (tile.mapTile.IsLand())
+                            {
+                                color = TileColor.BorderAndTerrainColor(tile, leanY, out var groundColor);
+                                if (groundColor)
+                                {
+                                    addTerrainAndBuildingColor(loop.Position, ref color);
+                                }
+                            }
+                            else
+                            {
+                                color = TileColor.WaterColor(tile.mapTile.heightValue);
+                            }
+
+                            if (tile.sumTile.fogExploreLevel > WorldData.FogOfWarView_TerrainOnly)
+                            {
+                                texture.SetPixel(loop.Position / TilesPerPixelScale, color);
+                            }
+                            else
+                            {
+                                texture.SetPixel(loop.Position / TilesPerPixelScale, ColorExt.ChangeBrighness(color, -70));
+                            }
+                        }
+                    }
+                    break;
+
                 case FactionMapFilter.Terrain:
                     while (loop.Next())
                     {
-                        //t = DssRef.world.tileGrid.Get(loop.Position);
-                        //texture.SetPixel(loop.Position, t.MinimapColor_Terrain(loop.Position));
+                        //midu
                         var tile = DssRef.world.GetCombinedTileAndLean(loop.Position, out int leanY);
-                        texture.SetPixel(loop.Position / TilesPerPixelScale, TileColor.BorderAndTerrainColor(tile, leanY));
+                        if (tile.sumTile.fogExploreLevel == WorldData.FogOfWarView_None && DssRef.storage.ruleset.module_fogOfWar)
+                        {
+                            texture.SetPixel(loop.Position / TilesPerPixelScale, DssLib.FogColor);
+                        }
+                        else
+                        {
+                            Color color = TileColor.BorderAndTerrainColor(tile, leanY, out var groundColor);
+                            if (groundColor)
+                            {
+                                addTerrainAndBuildingColor(loop.Position, ref color);
+                            }
+                            if (tile.sumTile.fogExploreLevel > WorldData.FogOfWarView_TerrainOnly)
+                            {
+                                texture.SetPixel(loop.Position / TilesPerPixelScale, color);
+                            }
+                            else
+                            {
+                                texture.SetPixel(loop.Position / TilesPerPixelScale, ColorExt.ChangeBrighness(color, -70));
+                            }
+                        }
                     }
                     break;
-                case FactionMapFilter.Minimap:
+                case FactionMapFilter.Minimap_blackwhite:
                     Faction playerFaction = DssRef.state.localPlayers[playerIx].pfaction.GetFaction();
                     while (loop.Next())
                     {
                         var tile = DssRef.world.GetCombinedTileAndLean(loop.Position, out int leanY);
-                        texture.SetPixel(loop.Position / TilesPerPixelScale, TileColor.MinimapColor(tile, leanY));
+                        if (DssRef.storage.ruleset.module_fogOfWar)
+                        {
+                            if (tile.sumTile.fogExploreLevel != WorldData.FogOfWarView_None)
+                            {
+                                if (tile.sumTile.fogExploreLevel > WorldData.FogOfWarView_TerrainOnly)
+                                {
+                                    texture.SetPixel(loop.Position / TilesPerPixelScale, TileColor.MinimapColor(tile, leanY, playerFaction));
+                                }
+                                else
+                                {
+                                    texture.SetPixel(loop.Position / TilesPerPixelScale, ColorExt.ChangeBrighness(TileColor.MinimapColor(tile, leanY, playerFaction), -70));
+                                }
+                            }
+                        }
+                        else
+                        {
+                            texture.SetPixel(loop.Position / TilesPerPixelScale, TileColor.MinimapColor(tile, leanY, playerFaction));
+                        } 
                     }
                     AddCityIcons();
                     break;
@@ -345,24 +449,87 @@ namespace VikingEngine.DSSWars.Map.MapModels
             var citiesC = DssRef.world.cities.counter();
             while (citiesC.Next()) //foreach (var city in DssRef.world.cities)
             {
-                TileColor.cityColor(citiesC.sel, out Color centerCol, out Color outline, out Color factionCol);
-                IntVector2 center = (citiesC.sel.maptilePos + (TilesPerPixelScale / 2))/ TilesPerPixelScale;
-                texture.SetPixel(center, centerCol);
-                Rectangle2 cityArea = Rectangle2.FromCenterTileAndRadius(center, 1);
-                ForXYEdgeLoop edgeLoop = new ForXYEdgeLoop(cityArea);
-                while (edgeLoop.Next())
+                if (citiesC.sel.fogExplored)
                 {
-                    texture.TrySetPixel(edgeLoop.Position, outline);
-                }
+                    TileColor.cityColor(citiesC.sel, out Color centerCol, out Color outline, out Color factionCol);
+                    IntVector2 center = (citiesC.sel.maptilePos + (TilesPerPixelScale / 2)) / TilesPerPixelScale;
+                    texture.SetPixel(center, centerCol);
+                    Rectangle2 cityArea = Rectangle2.FromCenterTileAndRadius(center, 1);
+                    ForXYEdgeLoop edgeLoop = new ForXYEdgeLoop(cityArea);
+                    while (edgeLoop.Next())
+                    {
+                        texture.TrySetPixel(edgeLoop.Position, outline);
+                    }
 
-                cityArea.AddRadius(1);
-                edgeLoop = new ForXYEdgeLoop(cityArea);
-                while (edgeLoop.Next())
-                {
-                    texture.TrySetPixel(edgeLoop.Position, factionCol);
+                    cityArea.AddRadius(1);
+                    edgeLoop = new ForXYEdgeLoop(cityArea);
+                    while (edgeLoop.Next())
+                    {
+                        texture.TrySetPixel(edgeLoop.Position, factionCol);
+                    }
                 }
-
             }
+        }
+
+        void addTerrainAndBuildingColor(IntVector2 topLeftMapTile, ref Color groundcolor)
+        {
+            int building = 0;
+            int wall = 0;
+            float tree = 0;
+            int road = 0;
+
+            ForXYLoop loop = new ForXYLoop(new Rectangle2(topLeftMapTile, new IntVector2(TilesPerPixelScale)));
+            while (loop.Next())
+            {
+                var tile = DssRef.world.subTileGrid.Get(loop.Position);
+                switch (tile.mainTerrain)
+                {
+                    case MapLib.TerrainMainType.Building:
+                        building++;
+                        break;
+                    case MapLib.TerrainMainType.Wall:
+                        wall++;
+                        break;
+                    case MapLib.TerrainMainType.Road:
+                        road++;
+                        break;
+                    case TerrainMainType.AnimalPen:
+                    case TerrainMainType.Farm:
+                        tree += 0.5f;
+                        break;
+                    case MapLib.TerrainMainType.Foil:
+                        switch ((TerrainSubFoilType)tile.subTerrain)
+                        {
+                            case TerrainSubFoilType.TreeSoft:
+                            case TerrainSubFoilType.TreeHard:
+                                tree += 1;
+                                break;
+                            case TerrainSubFoilType.Bush:
+                                tree += 0.5f;
+                                break;
+                         }
+                        break;
+                }
+            }
+
+            if (building > 2)
+            {
+                groundcolor = ColorExt.Mix(Color.DarkGray, groundcolor, building * OneTilePercentage);
+            }
+            if (wall > 2)
+            {
+                groundcolor = ColorExt.Mix(Color.LightPink, groundcolor, wall * OneTilePercentage);
+            }
+            if (road > 2)
+            {
+                groundcolor = ColorExt.Mix(Color.Yellow, groundcolor, road * OneTilePercentage);
+            }
+            if (tree > 2)
+            {
+                groundcolor = ColorExt.Mix(Color.DarkGreen, groundcolor, tree * OneTilePercentage * 0.5f);
+            }
+
+
         }
     }
 }

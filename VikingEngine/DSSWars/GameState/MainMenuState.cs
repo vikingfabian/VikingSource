@@ -6,7 +6,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-
+using System.Net.NetworkInformation;
+using VikingEngine.Core.DSSWars.Data.GameClient;
+using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.UserGeneratedContent;
+using VikingEngine.Core.DSSWars.UserGeneratedContent.CustomPlayerProfile;
 using VikingEngine.DataStream;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Data;
@@ -43,7 +47,7 @@ namespace VikingEngine.DSSWars
     class MainMenuState : AbsDssState
     {
         static bool FirstTimeLoad = true;
-        Interface.MenuSystem menuSystem;
+        //Interface.MenuSystem menuSystem;
         LeaderboardMenu leaderboardMenu;
         MapBackgroundLoading mapBackgroundLoading;
         //NetworkLobby netLobby = new NetworkLobby();
@@ -85,12 +89,16 @@ namespace VikingEngine.DSSWars
         const string UnderMenu_GameOverResults_View = "gameresults_view";
         const string UnderMenu_leaderboards = "leaderboard";
 
-
-        
+        const string UnderMenu_ListFlags = "list_flags";
+        public const string UnderMenu_ListFlags_CustomFaction = "list_flags_CustomFaction";
+        const string UnderMenu_EditFlagsOptions = "selectFlagEditOptions";
         SaveStateMeta loadGame = null;
         MessageGroup_Editor messages;
 
         bool viewLobbyTutorial = false;
+        FlagStorageList flagStorageList = null;
+
+        CustomFactionMenu customFactionMenu = null;
 
         public MainMenuState(Texture2D bgTex, bool startLoadingMap = true)
             : base()
@@ -117,7 +125,7 @@ namespace VikingEngine.DSSWars
 
             Ref.draw.ClrColor = new Color(2, 9, 12);
 
-            menuSystem = new Interface.MenuSystem(new InputMap(Engine.XGuide.LocalHostIndex), Interface.MenuType.Lobby);
+            //menuSystem = new Interface.MenuSystem(new InputMap(Engine.XGuide.LocalHostIndex), Interface.MenuType.Lobby);
             DssRef.storage.checkConnected();
            
             Graphics.TextG version = new Graphics.TextG(LoadedFont.Console, Screen.SafeArea.RightBottom,
@@ -160,10 +168,10 @@ namespace VikingEngine.DSSWars
             }
 
 #if DEBUG
-            for (int i = 0; i < 20; ++i)
-            {
-                StreamLib.TestGrowingWriter_UShort(Ref.rnd.Int(1000000000));
-            }
+            //for (int i = 0; i < 20; ++i)
+            //{
+            //    StreamLib.TestGrowingWriter_UShort(Ref.rnd.Int(1000000000));
+            //}
             //SpottedArray<TestClass> list = new SpottedArray<TestClass>();
 
             //for (int i = 0; i < 10; i++)
@@ -249,7 +257,11 @@ namespace VikingEngine.DSSWars
             //}
 
 #endif
-
+            var saves = DssRef.storage.meta.listSaves(false, out _);
+            if (arraylib.HasMembers(saves))
+            {
+                saves.First().BeginLoadIcon();
+            }
             FirstTimeLoad = false;
         }
 
@@ -276,25 +288,60 @@ namespace VikingEngine.DSSWars
             }
         }
 
+        public void RefreshMenuCall()
+        {
+            if (underMenu != null)
+            {
+                underMenu.needRefresh = true;
+            }
+        }
+
+        public void CloseCustomFactionEditor()
+        {
+            if (customFactionMenu != null)
+            {
+                customFactionMenu = null;
+                if (DssRef.storage.customPlayerStorage.needsSave)
+                {
+                    DssRef.storage.customPlayerStorage.Save();
+                }
+                underMenu.needRefresh = true;
+            }
+        }
+
         void refreshUnderMenu()
         {
+            if (customFactionMenu != null)
+            {
+                switch (underMenu.menuStack.LastOrDefault())
+                {
+                    case UnderMenu_ListFlags_CustomFaction:
+                    case UnderMenu_EditFlagsOptions:
+                        lib.DoNothing();
+                        break;
+                    default:
+                        RichBoxContent content = new RichBoxContent();
+                        customFactionMenu.ToHud(underMenu, content);
+                        underMenu.Refresh(content);
+                        return;
+                }
+            }
+
             switch (underMenu.menuStack.LastOrDefault())
             {
                 case UnderMenu_NewGame:
                     loadGame = null;
-                    newGameSettings2();
+                    newGameSettings();
                     break;
 
                 case UnderMenu_Options:
                     optionsMenu();
                     break;
-                
-
 
                 case GameMenuSystem.UnderMenu_Options_Mouse:
                 case GameMenuSystem.UnderMenu_Options_Keyboard:
                 case GameMenuSystem.UnderMenu_Options_Keyboard_Key:
-                    GameMenuSystem.refreshPage(underMenu, true, out _);
+                    new GameMenuSystem().refreshPage(underMenu, true, out _);
                     break;
 
                 case UnderMenu_GameOverResults:
@@ -323,11 +370,11 @@ namespace VikingEngine.DSSWars
                     break;
 
                 case UnderMenu_ListSaves:
-                    listSaves2();
+                    listSaves();
                     break;
-                case UnderMenu_ListSavesForExport:
-                    exportSave_listsaves2();
-                    break;
+                //case UnderMenu_ListSavesForExport:
+                //    exportSave_listsaves2();
+                //    break;
 
                 case UnderMenu_DemoModes:
                     demoModesPage();
@@ -336,34 +383,7 @@ namespace VikingEngine.DSSWars
 
                 case UnderMenu_ListEditors:
                     {
-                        var playerData = DssRef.storage.localPlayers.First();
-
-                        RichBoxContent content = new RichBoxContent();
-
-                        content.h1(DssRef.lang.Lobby_Category_Editor, HudLib.TitleColor_Head);
-
-                        content.newLine();
-                        content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(new List<AbsRichBoxMember>() {
-                            new RbImage(SpriteName.WarsMapIcon, 0.9f),
-                            new RbSpace(),
-                            new RbText(DssRef.lang.Lobby_Editor_MapEditor) }),
-                            new RbAction(mapIconEditor), null, !PlatformSettings.STEAM_DEMO));
-
-                        content.newLine();
-                        content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(new List<AbsRichBoxMember>() {
-                            new RbImage(SpriteName.VoxelEditorColorCube, 0.9f),
-                            new RbSpace(),
-                            new RbText(DssRef.lang.Lobby_Editor_VoxelEditor) }),
-                            new RbAction(voxeleditor), new RbTooltip_Text(DssRef.lang.VoxelEditor_Description), !PlatformSettings.STEAM_DEMO));
-
-                        content.newParagraph();
-
-                        listAndEditFlag(content, playerData, true);
-
-                        content.newLine();
-                        listAndEditCharacter(content, DssRef.storage.profileStorage.selectedIx, true);
-
-                        underMenu.Refresh(content);
+                        EditorsToMenu();
                     }
                     break;
 
@@ -454,8 +474,8 @@ namespace VikingEngine.DSSWars
                                 {
                                     title.text = PlatformSettings.STEAM_DEMO ? DssRef.lang.LobbyDemoMode_Demo : DssRef.lang.Settings_NewGame;
 
-                                    var start = new ArtButton(RbButtonStyle.Primary,
-                                      new List<AbsRichBoxMember> { new RbBeginTitle(), new RbImage(SpriteName.WarsHudIconStart), new RbSpace(), new RbText(DssRef.lang.Lobby_Start) },
+                                    var start = new ArtButton(RbButtonStyle.SuperPrimary,
+                                      new List<AbsRichBoxMember> { new RbBeginTitle(), new RbImage(SpriteName.WarsHudIconStart), new RbSpace(), new RbText(DssRef.lang.Lobby_Start, HudLib.Color_SuperPrimary) },
                                       new RbAction(startGame), null, startAvailable);
                                     content.Add(start);
 
@@ -473,8 +493,8 @@ namespace VikingEngine.DSSWars
                                 {
                                     title.text = DssRef.lang.Lobby_Tutorial;
 
-                                    var startlong = new ArtButton(RbButtonStyle.Primary,
-                                      new List<AbsRichBoxMember> { new RbBeginTitle(), new RbImage(SpriteName.WarsHudIconStart), new RbSpace(), new RbText(DssRef.lang.Lobby_Tutorial) },
+                                    var startlong = new ArtButton(RbButtonStyle.SuperPrimary,
+                                      new List<AbsRichBoxMember> { new RbBeginTitle(), new RbImage(SpriteName.WarsHudIconStart), new RbSpace(), new RbText(DssRef.lang.Lobby_Tutorial, HudLib.Color_SuperPrimary) },
                                       new RbAction(startTutorial), null, startAvailable);
                                     content.Add(startlong);
                                     
@@ -539,7 +559,7 @@ namespace VikingEngine.DSSWars
                 case UnderMenu_PlayerProfile:
                     {
                         var profile = DssRef.storage.profileStorage.Selected();
-                        DssRef.storage.flagStorage.selectedIx = profile.flag.StorageIndex;
+                        //DssRef.storage.flagStorage.selectedIx = profile.flag.StorageIndex;
                         DssRef.storage.characterStorage.selectedIx = profile.character.StorageIndex;
 
                         RichBoxContent content = new RichBoxContent();
@@ -559,7 +579,7 @@ namespace VikingEngine.DSSWars
                         
                         content.newParagraph();
 
-                        listAndEditFlag(content, DssRef.storage.localPlayers[DssRef.storage.selectedPlayer], false);
+                        listAndEditFlag(/*content,*/ DssRef.storage.localPlayers[DssRef.storage.selectedPlayer], 0);
 
                         listAndEditCharacter(content, DssRef.storage.profileStorage.selectedIx, false);
 
@@ -606,6 +626,15 @@ namespace VikingEngine.DSSWars
                     }
                     break;
 
+                case UnderMenu_ListFlags:
+                    listAndEditFlag(DssRef.storage.localPlayers.First(), listFlags_0Player_1Editor_2CFaction);
+                    break;
+                case UnderMenu_ListFlags_CustomFaction:
+                    listAndEditFlag(DssRef.storage.localPlayers.First(), 2);
+                    break;
+                //case UnderMenu_EditFlagsOptions:
+
+                //    break;
                 default:
                     networkSettingsMenu.refresh();
                     break;
@@ -616,6 +645,55 @@ namespace VikingEngine.DSSWars
                 Ref.netsett.settingsHasChanged = false;
                 DssRef.storage.Save(null);
             }
+        }
+
+        private void EditorsToMenu()
+        {
+            var playerData = DssRef.storage.localPlayers.First();
+
+            RichBoxContent content = new RichBoxContent();
+
+            content.h1(DssRef.lang.Lobby_Category_Editor, HudLib.TitleColor_Head);
+
+            content.newLine();
+            //content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(new List<AbsRichBoxMember>() {
+            //                new RbImage(SpriteName.WarsMapIcon, 0.9f),
+            //                new RbSpace(),
+            //                new RbText(DssRef.lang.Lobby_Editor_MapEditor) }),
+            //    new RbAction(mapIconEditor), null, !PlatformSettings.STEAM_DEMO));
+            content.Button("Map editor - icon", new RbAction(mapIconEditor), null, true);
+            content.Button("Map editor - detail", new RbAction(startMapEditorDetail), null, true);
+
+            content.newLine();
+            content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(new List<AbsRichBoxMember>() {
+                            new RbImage(SpriteName.VoxelEditorColorCube, 0.9f),
+                            new RbSpace(),
+                            new RbText(DssRef.lang.Lobby_Editor_VoxelEditor) }),
+                new RbAction(voxeleditor), new RbTooltip_Text(DssRef.lang.VoxelEditor_Description), !PlatformSettings.STEAM_DEMO));
+
+            content.newParagraph();
+
+            content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(
+                HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember>() {
+                            new RbTexture(DssRef.storage.flagStorage.selected.flagDesign.CreateTexture(DssRef.storage.flagStorage.selected)),//new RbImage(SpriteName.VoxelEditorColorCube, 0.9f),
+                            new RbSpace(),
+                            new RbText(".Browse flags")}, false)) ,
+                new RbAction2Arg<LocalPlayerStorage, int>(listAndEditFlag, playerData, 1), new RbTooltip_Text(DssRef.lang.FlagEditor_Description), !PlatformSettings.STEAM_DEMO){ fillWidth = false });
+
+            content.newLine();
+            listAndEditCharacter(content, DssRef.storage.profileStorage.selectedIx, true);
+
+            content.newParagraph();
+
+            content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(
+                HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember>() {
+                            new RbText(".Custom factions")}, false)) ,
+                new RbAction(()=> {
+                    customFactionMenu = new CustomFactionMenu();
+                }), new RbTooltip_Text("Design your opponents"), !PlatformSettings.STEAM_DEMO){ fillWidth = false });
+
+                
+            underMenu.Refresh(content);
         }
 
         void beginEditPlayerName()
@@ -951,20 +1029,20 @@ namespace VikingEngine.DSSWars
 
         void createUpdateBackground(VectorRect bgArea)
         { 
-            Graphics.Image updateIcon = new Image( SpriteName.warsArmyTag_GoldShield, bgArea.PercentToPosition(new Vector2(0.03f)),
-                Screen.IconSizeV2 * 1.0f, ImageLayers.Background4 );
-            updateIcon.Rotation = 0.05f;
-            updateIcon.Color = Color.LightGray;
+            Graphics.Image updateIcon = new Image( SpriteName.warsWorkerPromoMap2, bgArea.PercentToPosition(new Vector2(0.03f)),
+                Screen.IconSizeV2 * new Vector2(2, 1), ImageLayers.Background4 );
+            //updateIcon.Rotation = 0.05f;
+            //updateIcon.Color = Color.LightGray;
             updateIcon.Opacity = 0.7f;
 
-            Graphics.Image updateIcon2 = (Graphics.Image)updateIcon.CloneMe();
-            updateIcon2.position += updateIcon2.size * 0.3f;
-            updateIcon2.LayerBelow(updateIcon);
+            //Graphics.Image updateIcon2 = (Graphics.Image)updateIcon.CloneMe();
+            //updateIcon2.position += updateIcon2.size * 0.3f;
+            //updateIcon2.LayerBelow(updateIcon);
         }
 
         void createBanners(VectorRect bgArea)
         {
-            float rightPos = bgArea.PercentToPosition(new Vector2(0.12f)).X;
+            float rightPos = bgArea.PercentToPosition(new Vector2(0.15f)).X;
             banner(SpriteName.SupportDlcBanner, DssRef.DlcSupporter.owned);
             banner(SpriteName.GooBanner, DssRef.FromGloryToGoo.owned);
 
@@ -994,7 +1072,7 @@ namespace VikingEngine.DSSWars
         {
             if (Ref.music != null)
             {
-                Ref.music.PlaySong(Data.Music.Intro, false);
+                Ref.music.PlaySong(Music.Intro, false);
             }
         }
 
@@ -1010,6 +1088,7 @@ namespace VikingEngine.DSSWars
            
             
             RichBoxContent content = new RichBoxContent();
+            content.text("Prototype version - the Ai players don't work!", HudLib.NotAvailableColor);
 #if DEBUG
 
             if (StartupSettings.CheatActive)
@@ -1019,9 +1098,9 @@ namespace VikingEngine.DSSWars
             content.Button("start", new RbAction(startGame), null, true);
             //content.Button("map editor", new RbAction(op), null, true);
             content.Button("map editor icon", new RbAction(mapIconEditor), null, true);
-            content.Button("map editor detail", new RbAction(startBattleLab), null, true);
+            content.Button("map editor detail", new RbAction(startMapEditorDetail), null, true);
 
-            content.Button("battle lab", new RbAction(startBattleLab), null, true);
+            content.Button("battle lab", new RbAction(startMapEditorDetail), null, true);
             content.Button("trial", new RbAction(startTrial), null, true);
             content.Button("crash reports", new RbAction(Ref.steam.downloadCrashReports), null, true);
             if (Ref.steam.isInitialized)
@@ -1144,19 +1223,19 @@ namespace VikingEngine.DSSWars
             //    content.Add(btn);
             //}
 #else
-            var saves = DssRef.storage.meta.listSaves();
+            var saves = DssRef.storage.meta.listSaves(false,out _);
             if (arraylib.HasMembers(saves))
             {
                 content.newLine();
 
-                var btn = new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                var btn = new ArtButton(RbButtonStyle.SuperPrimary, new List<AbsRichBoxMember> {
                     new RbBeginTitle(),
                     new RbImage(SpriteName.WarsHudIconOpen),
                     new RbTab(ButtonTextTabbing),
-                    new RbText(DssRef.lang.GameMenu_ContinueFromSave/*, new Color(165, 144, 82)*/),
+                    new RbText(DssRef.lang.GameMenu_ContinueFromSave, HudLib.Color_SuperPrimary/*, new Color(165, 144, 82)*/),
                     //new RbTab(MoreArrowTabbing),
                 },
-                new RbAction1Arg<SaveStateMeta>(continueFromSave, saves[0]), new RbTooltip_Text(saves[0].InfoString()));
+                new RbAction1Arg<SaveStateMeta>(continueFromSave, saves[0]), new RbTooltip(saves[0].toolTip));
                 btn.fillWidth = true;
                 content.Add(btn);
             }
@@ -1166,13 +1245,13 @@ namespace VikingEngine.DSSWars
                 //var moreArrow = new RbImage(moreOptArrow, MoreArrowScale);
                 //moreArrow.color = HudLib.MenuMoreOptionsArrowCol;
 
-                var btn = new ArtButton(arraylib.HasMembers(saves)  ? RbButtonStyle.Secondary: RbButtonStyle.Primary,
+                var btn = new ArtButton(arraylib.HasMembers(saves)  ? RbButtonStyle.Secondary: RbButtonStyle.SuperPrimary,
                     HudLib.AddMoreArrowToButton(
                     new List<AbsRichBoxMember> { 
                     new RbBeginTitle(), 
                     new RbImage(SpriteName.WarsHudIconAdd), 
                     new RbTab(ButtonTextTabbing), 
-                    new RbText(DssRef.lang.Settings_NewGame),
+                    new RbText(DssRef.lang.Settings_NewGame, arraylib.HasMembers(saves) ? null : HudLib.Color_SuperPrimary),
                     //new RbTab(MoreArrowTabbing),
                     //moreArrow,
                 }),
@@ -1189,14 +1268,28 @@ namespace VikingEngine.DSSWars
                 btn.fillWidth = true;
                 content.Add(btn);
             }
-            {
-                content.newLine();
 
-                var btn = new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
-                    /*new RbImage(SpriteName.LFIconMap), new RbTab(ButtonTextTabbing), */new RbText("Map editor 2.0 - alpha"),
-                }, new RbAction(mapIconEditor), new RbTooltip_Text("Warning! High chance of the save files to be unusable in later versions"));
-                btn.fillWidth = true;
-                content.Add(btn);
+            if (DssRef.DlcSupporter.owned)
+            {
+                content.newParagraph();
+                content.text("Supporter bonus: Advisor sound", HudLib.TitleColor_Label);
+                DropDownBuilder advisorDropdown = new DropDownBuilder("advisor_sound");
+                {
+                    for (int i = 0; i < (int)AdvisorSoundType.NUM; i++)
+                    {
+                        AdvisorSoundType type = (AdvisorSoundType)i;
+                        bool isSelected = DssRef.storage.advisorSoundType == (AdvisorSoundType)type;
+                        advisorDropdown.AddOption(type.ToString(), isSelected, false, new RbAction1Arg<AdvisorSoundType>((AdvisorSoundType selected) =>
+                        {
+                            DssRef.storage.advisorSoundType = selected;
+                            SoundLib.LoadAdvisorSounds(true);
+                            topMenu.CloseDropDown();
+                        }, type), null);
+
+                    }
+                }
+                advisorDropdown.Build(content, SpriteName.NO_IMAGE, "Sound", topMenu);
+
             }
 
 #endif
@@ -1376,7 +1469,7 @@ namespace VikingEngine.DSSWars
         //    new MapEditor_GeneratorScene();
         //}
 
-        void startBattleLab()
+        void startMapEditorDetail()
         {
             //mapBackgroundLoading?.Abort();
             new StartDetailEditor(mapBackgroundLoading);
@@ -1386,97 +1479,11 @@ namespace VikingEngine.DSSWars
             mapBackgroundLoading?.Abort();
             new StartBattleLab();
         }
-        //        void mainMenu()
-        //        {
-        //            controllerStartGameUpdate = false;
-        //            menuSystem.openMenu();
-        //            menuSystem.menu.PopAllLayouts();
-
-        //            var saves = DssRef.storage.meta.listSaves();
-
-        //            GuiLayout layout = new GuiLayout(string.Empty, menuSystem.menu);
-        //            {
-        //                if (StartupSettings.CheatActive)
-        //                {
-        //                    new GuiLabel("! debug cheats !", layout);
-        //                }
-        //#if DEBUG
-        //                new GuiLargeTextButton(DssRef.lang.Lobby_Start, null, new GuiAction(startGame), false, layout);
-        //#endif
-
-        //                if (arraylib.HasMembers(saves))
-        //                {
-        //                    new GuiTextButton(DssRef.lang.GameMenu_ContinueFromSave, saves[0].InfoString(), new GuiAction1Arg<SaveStateMeta>(continueFromSave, saves[0]), false, layout);
-        //                }
-
-        //                new GuiLargeTextButton(DssRef.lang.Settings_NewGame, null, new GuiAction(newGameSettings) /*new GuiAction(startGame)*/, true, layout);
-
-        //                if (arraylib.HasMembers(saves))
-        //                {
-        //                    new GuiTextButton(DssRef.lang.GameMenu_LoadState, null, listSaves, true, layout);
-        //                }
-
-        //                new GuiTextButton(string.Format(DssRef.lang.Lobby_LocalMultiplayerEdit, DssRef.storage.playerCount),
-        //                    null, localMultiplayerMenu, true, layout);
-
-        //                for (int playerNum = 1; playerNum <= DssRef.storage.playerCount; ++playerNum)
-        //                {
-        //                    var playerData = DssRef.storage.localPlayers[playerNum - 1];
-        //                    if (DssRef.storage.playerCount > 1)
-        //                    {
-        //                        new GuiLabel(string.Format(DssRef.lang.Player_DefaultName, playerNum), layout);
-        //                        new GuiTextButton(DssRef.lang.Lobby_NextScreen, null, new GuiAction1Arg<int>(nextScreenIndex, playerNum), false, layout);
-        //                    }
-        //                    DssRef.storage.flagStorage.flagDesigns[playerData.flagDesignIndex].Button(layout, new GuiAction1Arg<int>(listProfiles, playerNum), true);
-        //                    new GuiTextButton(DssRef.lang.Lobby_FlagEdit, null, new GuiAction1Arg<int>(openProfileEditor, playerData.flagDesignIndex), false, layout);
-
-        //                    if (DssRef.storage.playerCount > 1)
-        //                    {
-        //                        new GuiTextButton(string.Format(Ref.langOpt.InputSelect, playerData.inputSource.ToString()), null, new GuiAction3Arg<int, bool, SaveStateMeta>(selectInputMenu, playerNum, false, null), true, layout);
-        //                    }
-
-        //                    new GuiSectionSeparator(layout);
-        //                }
-        //                if (DssRef.storage.playerCount > 1)
-        //                {
-        //                    new GuiCheckbox(Ref.langOpt.VerticalSplitScreen, null, verticalSplitProperty, layout);
-        //                    //menuSystem.multiplayerGameSpeedToMenu(layout);
-        //                }
-
-
-        //                new GuiSectionSeparator(layout);
-        //                //new GuiIconTextButton(SpriteName.AutomationGearIcon, Ref.langOpt.Options_title, null, new GuiAction(optionsMenu), true, layout);
-        //                //new GuiTextButton("*Crash game*", null, crashTest, false, layout); 
-
-        //                new GuiTextButton("Play Commander", "A small tactical board game", new GuiAction(extra_PlayCommanderVersus), false, layout);
-
-        //                if (PlatformSettings.DevBuild)
-        //                {
-        //                    new GuiTextButton("Map file generator", "Creates maps to play on. Takes about 10 minutes.", mapFileGenerator, false, layout);
-
-        //                    //new GuiLargeTextButton("Test sound", null, new GuiAction(testsound), false, layout);
-        //                    new GuiTextButton("Load mod", null, loadMod, false, layout);
-
-        //                    if (Ref.steam.statsInitialized)
-        //                    {
-        //                        new GuiTextButton("Initialize steam stats", null, Ref.steam.stats.initializeAllStatsOnSteam, false, layout);
-        //                        new GuiTextButton("Load global steam stats", null, Ref.steam.stats.beginRequestGlobalStats, false, layout);
-        //                    }
-
-        //                    new GuiTextButton("Text Input", null, new Action(() =>
-        //                    {
-        //                        new TextInput("test", null, null);
-        //                    }), true, layout);
-        //                }
-        //                new GuiTextButton("Credits", null, credits, true, layout);
-
-        //                //new GuiTextButton("Voxel Editor", "Tool to create the voxel models. Xbox controller required!", voxeleditor, false, layout);
-        //                new GuiSectionSeparator(layout);
-        //                new GuiTextButton(DssRef.lang.Lobby_ExitGame, null, exitGame, false, layout);
-        //            } layout.End();
-
-
-        //        }
+        void startBattleLab()
+        {
+            mapBackgroundLoading?.Abort();
+            new StartBattleLab();
+        }
 
         void loadMod()
         {
@@ -1485,60 +1492,55 @@ namespace VikingEngine.DSSWars
             Data.Constants.ModLoader loader = new Data.Constants.ModLoader(dir);
         }
 
-        //void testsound()
+        //public void credits()
         //{
-        //    Ref.music.stop(true);
-        //    Ref.music.PlaySong(Data.Music.IAmYourDoom, false);
+        //    GuiLayout layout = new GuiLayout("Credits", menuSystem.menu);
+        //    layout.scrollOnly = true;
+        //    {
+        //        //var oldFormat = menu.style.textFormat;
+        //        //menu.style.textFormat.Font = LoadedFont.Console;
+        //        //menu.style.textFormat.size *= 1.6f;
+
+        //        new GuiLabel("DSS war party", layout);
+
+        //        new GuiLabel("Art, Design & Programming:" + Environment.NewLine +
+        //            "Fabian \"Viking\" Jakobsson", layout);
+
+        //        new GuiLabel("Music:" + Environment.NewLine +
+        //            "Diva Production Music / Melody Loops" + Environment.NewLine +
+        //            "EdRecords / Melody Loops" + Environment.NewLine +
+        //            "Jon Wright / Melody Loops" + Environment.NewLine +
+        //            "Erick McNereney / Melody Loops" + Environment.NewLine +
+        //            "Soundroll / Melody Loops", layout);
+
+        //        new GuiLabel("Main playtesters:" + Environment.NewLine +
+        //            "Pontus Bengtsson" + Environment.NewLine +
+        //            "Craig \"Total Miner\" Martin" + Environment.NewLine +
+        //            "Rocky Johnsson" + Environment.NewLine +
+        //            "blumpo" + Environment.NewLine +
+        //            "Staticwombat"
+        //            , layout);
+
+        //        //new GuiLabel("Winner of the Creative Coast \"Game Concept Challenge\" 2018 Award", layout);
+
+        //        new GuiSectionSeparator(layout);
+
+        //        new GuiLabel("vikingfabian games", layout);
+        //    }
+        //    layout.End();
         //}
-        public void credits()
-        {
-            GuiLayout layout = new GuiLayout("Credits", menuSystem.menu);
-            layout.scrollOnly = true;
-            {
-                //var oldFormat = menu.style.textFormat;
-                //menu.style.textFormat.Font = LoadedFont.Console;
-                //menu.style.textFormat.size *= 1.6f;
-
-                new GuiLabel("DSS war party", layout);
-
-                new GuiLabel("Art, Design & Programming:" + Environment.NewLine +
-                    "Fabian \"Viking\" Jakobsson", layout);
-
-                new GuiLabel("Music:" + Environment.NewLine +
-                    "Diva Production Music / Melody Loops" + Environment.NewLine +
-                    "EdRecords / Melody Loops" + Environment.NewLine +
-                    "Jon Wright / Melody Loops" + Environment.NewLine +
-                    "Erick McNereney / Melody Loops" + Environment.NewLine +
-                    "Soundroll / Melody Loops", layout);
-
-                new GuiLabel("Main playtesters:" + Environment.NewLine +
-                    "Pontus Bengtsson" + Environment.NewLine +
-                    "Craig \"Total Miner\" Martin" + Environment.NewLine +
-                    "Rocky Johnsson" + Environment.NewLine +
-                    "blumpo" + Environment.NewLine +
-                    "Staticwombat"
-                    , layout);
-
-                //new GuiLabel("Winner of the Creative Coast \"Game Concept Challenge\" 2018 Award", layout);
-
-                new GuiSectionSeparator(layout);
-
-                new GuiLabel("vikingfabian games", layout);
-            }
-            layout.End();
-        }
         //void settingsGui(GuiLayout layout)
         //{
 
-        void keyMappingMenu()
-        {
-            GuiLayout layout = new GuiLayout(DssRef.lang.Settings_ButtonMapping, menuSystem.menu);
-            {
-                new GuiTextButton(HudLib.InputName(InputSourceType.Keyboard), null, new GuiAction1Arg<bool>(keyMappingMenu_InputSource, true), true, layout);
-                //new GuiTextButton(HudLib.InputName(InputSourceType.XController), null, new GuiAction1Arg<bool>(keyMappingMenu_InputSource, false), true, layout);
-            }
-            layout.End();
-        }
+        //void keyMappingMenu()
+        //{
+        //    GuiLayout layout = new GuiLayout(DssRef.lang.Settings_ButtonMapping, menuSystem.menu);
+        //    {
+        //        new GuiTextButton(HudLib.InputName(InputSourceType.Keyboard), null, new GuiAction1Arg<bool>(keyMappingMenu_InputSource, true), true, layout);
+        //        //new GuiTextButton(HudLib.InputName(InputSourceType.XController), null, new GuiAction1Arg<bool>(keyMappingMenu_InputSource, false), true, layout);
+        //    }
+        //    layout.End();
+        //}
 
         void keyMappingMenu_InputSource(bool keyboard)
         {
@@ -1595,16 +1597,16 @@ namespace VikingEngine.DSSWars
         //    inKeyMapsMenu = false;
         //}
 
-        void listMapOptions_keyboardlink(Keys key)
-        {
-            IButtonMap buttonMap = new KeyboardButtonMap(key);
-            Ref.gamesett.keyboardMap.getset(mappingFor, ref buttonMap, true);
+        //void listMapOptions_keyboardlink(Keys key)
+        //{
+        //    IButtonMap buttonMap = new KeyboardButtonMap(key);
+        //    Ref.gamesett.keyboardMap.getset(mappingFor, ref buttonMap, true);
 
-            menuSystem.menu.PopLayout();
-            menuSystem.menu.PopLayout();
-            keyMappingMenu_InputSource(true);
+        //    menuSystem.menu.PopLayout();
+        //    menuSystem.menu.PopLayout();
+        //    keyMappingMenu_InputSource(true);
 
-        }
+        //}
         void listMapOptions_controllerlink(InputActionType input, IButtonMap buttonmap)
         {
 
@@ -1668,23 +1670,19 @@ namespace VikingEngine.DSSWars
             //newGameSettings();
         }
 
-        void newGameSettings2()
+        void newGameSettings()
         {
 
             RichBoxContent content = new RichBoxContent();
             {
                 content.newLine();
 
-                //var moreArrow = new RbImage(moreOptArrow, MoreArrowScale);
-                //moreArrow.color = HudLib.MenuMoreOptionsArrowCol;
-
-                var btn = new ArtButton(RbButtonStyle.Primary, HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember> {
+                var btn = new ArtButton(RbButtonStyle.SuperPrimary, HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember> {
                                     new RbBeginTitle(),
                                     new RbImage(SpriteName.WarsHudIconAdd),
                                     new RbSpace(),
-                                    new RbText(DssRef.lang.Hud_Next),
-                                    //new RbTab(MoreArrowTabbing),
-                                    //moreArrow,
+                                    new RbText(string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.lang.Settings_NewGame, DssRef.lang.Hud_Next), 
+                                        HudLib.Color_SuperPrimary),
                                 }),
                     new RbAction1Arg<StartGameMode>(openPlayerSetupForMode, StartGameMode.Play), null);
 
@@ -1695,10 +1693,9 @@ namespace VikingEngine.DSSWars
             content.newParagraph();
             content.h1(DssRef.lang.Lobby_GameSetup, HudLib.TitleColor_Head);
 
-            GameStorage defaultOptions = new GameStorage();
+            GameStorage defaultOptions = new GameStorage(false);
 
-            //var loadingMeta = mapBackgroundLoading.WorldData()?.metaData;
-            WorldData customWorld = mapBackgroundLoading.WorldData();//mapBackgroundLoading?.dataGenerate?.world;
+            WorldData customWorld = mapBackgroundLoading?.WorldData();
 
             bool continueCustomMap = customWorld !=null && customWorld.metaData.customEditorMap;
             if (continueCustomMap)
@@ -1715,19 +1712,23 @@ namespace VikingEngine.DSSWars
                 {
                     for (MapSizeCategory sz = 0; sz < MapSizeCategory.Epic; ++sz)
                     {
-                       var dropOpt =  mapSzOptions.AddOption(new MapScale( sz).SizeString(), DssRef.storage.ruleset.mapSize.sizeCategory == sz, defaultOptions.ruleset.mapSize.sizeCategory == sz,
-                            new RbAction1Arg<MapSizeCategory>(setMapSize, sz), null);
+                        var dropOpt = mapSzOptions.AddOption(new MapScale(sz).SizeString(), DssRef.storage.ruleset.mapSize.sizeCategory == sz, defaultOptions.ruleset.mapSize.sizeCategory == sz,
+                             new RbAction1Arg<MapSizeCategory>(setMapSize, sz), null);
                         switch (sz)
                         {
                             case 0:
                                 dropOpt.iconAfter = SpriteName.MenuIconPerformanceCold;
                                 break;
-                            case MapSizeCategory.Epic -1:
+                            case MapSizeCategory.Epic - 1:
                                 dropOpt.iconAfter = SpriteName.MenuIconPerformanceHot;
                                 break;
                         }
                     }
                     mapSzOptions.Build(content, SpriteName.NO_IMAGE, DssRef.lang.Lobby_MapSizeTitle, underMenu);
+                    if (DssRef.storage.ruleset.mapSize.sizeCategory == MapSizeCategory.Tiny)
+                    {
+                        difficultyLabel(Difficulty.TinyMapSize_DifficultyAdd);
+                    }
                 }
             }
 
@@ -1746,6 +1747,8 @@ namespace VikingEngine.DSSWars
                         new RbAction1Arg<GameModeMainType>(gameModeClick, mode), new RbTooltip_Text(desc));
                 }
                 modeOptions.Build(content, SpriteName.NO_IMAGE, DssRef.lang.Settings_GameMode, underMenu);
+
+                difficultyLabel(DssRef.difficulty.gameModeDifficulty(DssRef.difficulty.PercDifficulty));
             }
 
             switch (DssRef.difficulty.setting_gameMode)
@@ -1777,19 +1780,7 @@ namespace VikingEngine.DSSWars
 
                     break;
             }
-            //if (DssRef.difficulty.setting_gameMode == GameModeMainType.QuickMatch)
-            //{
-            //    content.newLine();
-            //    content.Add(new RbImage(SpriteName.birdPlayerCount));
-            //    content.space();
-            //    content.Add(new RbText(DssRef.lang.Lobby_PlayerCount, HudLib.TitleColor_Label));
-            //    content.space();
-            //    content.Add(new RbDragButton(new DragButtonSettings(2, 8, 1), quickPlayerCountProperty));
-
-            //    content.newLine();
-            //    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Lobby_TwoTeams) }, bQuickTwoTeamProperty));
-            //}
-
+            
             DropDownBuilder factionSizeOptions = new DropDownBuilder("faction sz");
             {
                 for (FactionStartSize sz = 0; sz < FactionStartSize.NUM; sz++)
@@ -1816,38 +1807,57 @@ namespace VikingEngine.DSSWars
             }
 
             content.newParagraph();
-            content.h2(DssRef.lang.Settings_AdvancedGameSettings, HudLib.TitleColor_Head);
-
+           
             if (Difficulty.ModeSupportsTutorial(DssRef.difficulty.setting_gameMode, DssRef.storage.ruleset.factionStartSize))//DssRef.difficulty.setting_gameMode != GameModeMainType.Spectator)
             {
                 content.newLine();
                 content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Tutorial_MenuOption) }, tutorialProperty));
             }
 
-            if (!continueCustomMap)
-            {
-                //content.newLine();
-                //content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.MapType_GenerateNewMap) }, generateNewMapsProperty, null));
+            content.newParagraph();
+            content.h2(DssRef.todoLang.Modules_Label, HudLib.TitleColor_Head2);
 
-                if (DssRef.storage.generateNewMaps)
+            ModuleButton(SpriteName.birdCannonBallSmoke1, DssRef.todoLang.Module_FogOfWar, SpriteName.birdCannonBallSmoke1,
+                fogOfWarProperty, Difficulty.ModulePerc_FogOfWar);
+            
+            ModuleButton(SpriteName.WarsResource_Water, DssRef.todoLang.Module_FoodUpkeep, SpriteName.WarsResource_FoodEmpty,
+              foodAndWaterProperty, Difficulty.ModulePerc_FoodUpkeep);
+            
+            ModuleButton(SpriteName.rtsUpkeep, DssRef.todoLang.Module_LossOfUnits, SpriteName.unitEmoteAngry,
+               deptAndDesertersProperty, Difficulty.ModulePerc_LossOfUnits);
+            
+            ModuleButton(SpriteName.WarsBuild_Bank, DssRef.todoLang.Module_LocalGold, SpriteName.WarsBuild_GoldDeliver,
+               physicalGoldProperty, Difficulty.ModulePerc_LocalGold);
+            
+            ModuleButton(SpriteName.cmdIconTimeOut, DssRef.todoLang.Module_NoPause, SpriteName.cmdIconTimeOut,
+               noPauseProperty, Difficulty.ModulePerc_NoPause);
+            
+            void ModuleButton(SpriteName icon1, string title, SpriteName icon2, BoolGetSet_Tag property, int difficulty)
+            {
+                content.newLine();
+                content.Add(new ArtButton(RbButtonStyle.Module, new List<AbsRichBoxMember> {
+
+                    new RbImage(property(null, false, false)?  SpriteName.WarsHudModuleCheckYes : SpriteName.WarsHudModuleCheckNo),
+                    new RbSpace(),
+                     new RbImage(icon1),
+                     new RbSpace(0.5f),
+                    new RbText(title, ColorExt.MultiplyRGB( Color.BlueViolet, 0.3f), LoadedFont.Bold),
+                    new RbSpace(0.5f),
+                    new RbImage(icon2),
+                    new RbNewLine(),
+
+                    new RbSpace(5),
+                    new RbImage(SpriteName.DoomSkull),
+                    new RbSpace(0.5f),
+                     new RbText(string.Format(DssRef.todoLang.Language_AddXDifficultyPercentage, difficulty), HudLib.NotAvailableColor_Dark_Grayed),
+                }, 
+                new RbAction1Arg<BoolGetSet_Tag>((BoolGetSet_Tag property) =>
                 {
-                    content.newLine();
-                    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Map_CustomSeed) }, bCustomSeedProperty, null));
-                    if (DssRef.storage.mapSettings.customSeed)
-                    {
-                        RbDragButton.RbDragButtonGroup(content, new List<float> { 1f }, new DragButtonSettings(ushort.MinValue, ushort.MaxValue, 1),
-                            SeedProperty, false);
-                    }
-                }
+                    bool value = !property.Invoke(null, false, false);
+                    property.Invoke(null, true, value);
+                }, property)));
             }
             
-            content.newLine();
-            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Settings_AllowPause) }, allowPauseProperty));
-            content.newLine();
-            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Settings_CentralGold) }, centralGoldProperty,
-                new RbTooltip_Text(DssRef.lang.Settings_CentralGold_Description)));
-
-
             if (DssRef.storage.metaProgression.unlockedDangerousSettings || DssRef.difficulty.setting_gameMode == GameModeMainType.QuickMatch)
             {
                 content.newLine();
@@ -1892,7 +1902,10 @@ namespace VikingEngine.DSSWars
             }
 
             content.newParagraph();
-            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.Settings_ResetToDefault) }, new RbAction(resetToDefault)));
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { 
+                new RbImage(SpriteName.WarsHudIconReset),
+                new RbSpace(0.5f),
+                new RbText(DssRef.lang.Settings_ResetToDefault) }, new RbAction(resetToDefault)));
 
             underMenu.Refresh(content);
 
@@ -1910,42 +1923,6 @@ namespace VikingEngine.DSSWars
                     DssRef.storage.Save(null);
                 }
                 return DssRef.storage.runTutorial;
-            }
-
-            //bool generateNewMapsProperty(int index, bool set, bool value)
-            //{
-            //    if (set && DssRef.storage.generateNewMaps != value)
-            //    {
-            //        DssRef.storage.generateNewMaps = value;
-            //        DssRef.storage.Save(null);
-            //        restartBackgroundLoading();
-            //    }
-            //    return DssRef.storage.generateNewMaps;
-            //}
-
-            bool bCustomSeedProperty(object tag, bool set, bool value)
-            {
-                if (set)
-                {
-                    DssRef.storage.mapSettings.customSeed = value;
-
-                    restartBackgroundLoading();
-                    DssRef.storage.Save(null);
-                }
-                return DssRef.storage.mapSettings.customSeed;
-            }
-
-            int SeedProperty(object tag, bool set, int value)
-            {
-
-                if (set)
-                {
-                    DssRef.storage.mapSettings.seed = (ushort)value;
-
-                    restartBackgroundLoading();
-                    DssRef.storage.Save(null);
-                }
-                return DssRef.storage.mapSettings.seed;
             }
 
             int quickPlayerCountProperty(object tag, bool set, int value)
@@ -1967,6 +1944,14 @@ namespace VikingEngine.DSSWars
                     DssRef.storage.Save(null);
                 }
                 return DssRef.difficulty.setting_QuickMatch_TwoTeams;
+            }
+
+            void difficultyLabel(int add)
+            {
+                if (add != 0)
+                {
+                    content.Add(new RbText(TextLib.PercentAddTextInt(add), HudLib.NotAvailableColor_Dark));
+                }
             }
         }
                
@@ -2158,6 +2143,16 @@ namespace VikingEngine.DSSWars
                                 };
                 options.Build(content, SpriteName.NO_IMAGE, null, underMenu);
             }
+
+            content.newLine();
+            var flag = DssRef.storage.profileStorage.profiles[playerData.profileIndex].flag;
+            content.Add(new ArtButton(RbButtonStyle.Primary, 
+                HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember>() {
+                            new RbTexture(flag.flagDesign.CreateTexture(flag)),//new RbImage(SpriteName.VoxelEditorColorCube, 0.9f),
+                            new RbSpace(),
+                            new RbText(".Browse flags")}, false),
+                new RbAction2Arg<LocalPlayerStorage, int>(listAndEditFlag, playerData, 0), new RbTooltip_Text(DssRef.lang.FlagEditor_Description), !PlatformSettings.STEAM_DEMO)
+            { fillWidth = false });
         }
         void selectProfileLink(int playerNumber, int profile)
         {
@@ -2189,9 +2184,9 @@ namespace VikingEngine.DSSWars
             {
                 for (int i = 0; i < DssRef.storage.characterStorage.profiles.Count; ++i)
                 {
-                    flagOptions.AddSubOption(DssRef.storage.characterStorage.profiles[i].RbButton(DssRef.storage.flagStorage.selectedIx, true), i == profile.character.StorageIndex, false, new RbAction1Arg<int>(selectCharacterLink, i), null);
+                    flagOptions.AddSubOption(DssRef.storage.characterStorage.profiles[i].RbButton(/*DssRef.storage.flagStorage.selectedIx,*/ true), i == profile.character.StorageIndex, false, new RbAction1Arg<int>(selectCharacterLink, i), null);
                 }
-                flagOptions.menuCaption = DssRef.storage.profileStorage.profiles[profileIx].character.RbButton(DssRef.storage.flagStorage.selectedIx, true);
+                flagOptions.menuCaption = DssRef.storage.profileStorage.profiles[profileIx].character.RbButton(/*DssRef.storage.flagStorage.selectedIx,*/ true);
                 flagOptions.injectAfter = new List<AbsRichBoxMember>() {
                                     new ArtButton(editor? RbButtonStyle.Primary : RbButtonStyle.Secondary,
                                      HudLib.AddLockOnDemo(new List<AbsRichBoxMember> {
@@ -2215,6 +2210,7 @@ namespace VikingEngine.DSSWars
                 profile.character = DssRef.storage.characterStorage.profiles[charIx];
                 DssRef.storage.characterStorage.selectedIx = charIx;
             }
+            //DssRef.storage.flagStorage.selected = profile.flag;
             DssRef.storage.profileStorage.SetSelected(profile);
             DssRef.storage.profileStorage.SaveSelected();
             //DssRef.storage.Save(null);
@@ -2226,62 +2222,246 @@ namespace VikingEngine.DSSWars
         {
             storeMenuStack();
 
-            DssRef.storage.flagStorage.selectedIx = DssRef.storage.profileStorage.Selected().flag.StorageIndex;
-            new StartEditor(-1, false, EditorType.Character);
+            //DssRef.storage.flagStorage.selectedIx = DssRef.storage.profileStorage.Selected().flag.StorageIndex;
+            new StartEditor(null, false, EditorType.Character);
         }
 
         void shaderLab()
         {
-            new StartEditor(-1, false, EditorType.Shader);
+            new StartEditor(null, false, EditorType.Shader);
         }
 
-        void listAndEditFlag(RichBoxContent content, LocalPlayerStorage playerData, bool editor)
+
+        int listFlags_0Player_1Editor_2CFaction = 1;
+        void listAndEditFlag(LocalPlayerStorage playerData, int _listFlags_0Player_1Editor_2CFaction)
         {
-            DropDownBuilder flagOptions = new DropDownBuilder("listflags");
+            DssRef.storage.selectedPlayer = playerData.index;
+
+            listFlags_0Player_1Editor_2CFaction = _listFlags_0Player_1Editor_2CFaction;
+            if (underMenu.menuStack.LastOrDefault() != UnderMenu_ListFlags &&
+                underMenu.menuStack.LastOrDefault() != UnderMenu_ListFlags_CustomFaction)
             {
-                for (int i = 0; i < DssRef.storage.flagStorage.flagDesigns.Count; ++i)
+                underMenu.menuStack.Add(UnderMenu_ListFlags);
+            }
+            RichBoxContent content = new RichBoxContent();
+            HudLib.returnButton(content, underMenu, true, null);
+
+            content.h2(".Retail", HudLib.TitleColor_Label2);
+           
+            listFlags(DssRef.storage.flagStorage.defaultFlagDesigns);
+
+            content.h2(".User", HudLib.TitleColor_Label2);
+            
+
+            if (flagStorageList == null)
+            {
+                content.text(DssRef.lang.Hud_Loading, HudLib.InfoYellow_Light);
+            }
+            else
+            {
+                listFlags(flagStorageList.userFlagDesigns);                
+            }
+            content.newLine();
+                content.Add(new ArtButton(RbButtonStyle.Primary,
+                new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.WarsHudIconAdd),
+                new RbSpace(0.5f),
+                new RbImage(SpriteName.WarsHudIconEditor),
+                new RbSpace(0.5f),
+                new RbText("Create new") }, new RbAction2Arg<FlagAndColor, bool>(openFlagEditor, null, false)));
+
+            if (flagStorageList != null && Ref.steam.isInitialized)
+            {
+                content.h2(".Workshop", HudLib.TitleColor_Label2);
+                listFlags(flagStorageList.workshopFlagDesigns);
+
+                Ref.steam.browseToHud(content, DssWorkshop.Flag_Tag);
+               
+                content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember>{
+                    new RbImage(SpriteName.WarsHudIconReset),
+                    new RbSpace(0.5f),
+                    new RbText("Reload")},
+                    new RbAction(() =>
+                    {
+                        flagStorageList.Load2(this, playerData, listFlags_0Player_1Editor_2CFaction);
+                    })));
+            }
+
+            underMenu.Refresh(content);
+
+            if (flagStorageList == null)
+            {
+                flagStorageList = new FlagStorageList();
+                flagStorageList.Load2(this, playerData, listFlags_0Player_1Editor_2CFaction);
+            }
+            
+            void listFlags(List2<FlagAndColor> flags)
+            {
+                if (flags.Count == 0)
                 {
-                    flagOptions.AddSubOption(DssRef.storage.flagStorage.flagDesigns[i].RbButton(), i == DssRef.storage.flagStorage.selectedIx/*playerData.Flag().StorageIndex*/, false, new RbAction2Arg<int,bool>(selectFlagLink, i, editor), null);
+                    content.text(DssRef.lang.Hud_EmptyList, HudLib.InfoYellow_Light);
                 }
-                flagOptions.menuCaption = (editor? DssRef.storage.flagStorage.Selected() : playerData.Flag()).RbButton();
-                flagOptions.injectAfter = new List<AbsRichBoxMember>() {
-                                    new ArtButton(editor? RbButtonStyle.Primary : RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
-                                        new RbImage(SpriteName.EditorToolPencil) }, new RbAction1Arg<int>(openFlagEditor, DssRef.storage.flagStorage.selectedIx/*playerData.Flag().StorageIndex*/), new RbTooltip_Text(DssRef.lang.Lobby_FlagEdit))
-                                };
-                flagOptions.Build(content, SpriteName.NO_IMAGE, null, underMenu);
+                else
+                {
+                    content.newLine();
+                    content.Add(new RichBoxScale(1.4f));
+                    for (int i = 0; i < flags.Count; ++i)
+                    {
+                        var texture = flags[i].flagDesign.CreateTexture(flags[i]);
+                        AbsRbAction clickAction;
+                        clickAction = new RbAction1Arg<FlagAndColor>(selectFlagEditOptions, flags[i]);
+                       
+                        content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbTexture(texture) }, clickAction, null));
+                    }
+                    content.Add(new RichBoxScale());
+                }
+                content.newParagraph();
             }
         }
+
+        public void loadFlagsCallback(LocalPlayerStorage playerData, int listFlags_0Player_1Editor_2CFaction)
+        {
+            if (underMenu.menuStack.LastOrDefault() == UnderMenu_ListFlags)
+            {
+                listAndEditFlag(playerData, listFlags_0Player_1Editor_2CFaction);
+            }
+            
+        }
+        void selectFlagEditOptions(FlagAndColor flag)
+        {
+
+            underMenu.menuStack.Add(UnderMenu_EditFlagsOptions);
+
+            RichBoxContent content = new RichBoxContent();
+            HudLib.returnButton(content, underMenu, true, null);
+
+
+            var texture = flag.flagDesign.CreateTexture(flag);
+
+            content.Add(new RbBeginTitle(1));
+            content.Add(new RbTexture(texture));
+            content.hspace();
+            content.Add(new RbText("Edit options", HudLib.TitleColor_Head));
+            content.text(flag.metaData.id.ToString(), HudLib.SecondaryTextColor);
+
+            content.newParagraph();
+            bool mayEdit = flag.metaData.pathArea == FilePathArea.Content;
+
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.Lobby_FlagSelectTitle) }, 
+                new RbAction(()=>
+                {
+                    if (listFlags_0Player_1Editor_2CFaction == 2)
+                    {
+                        DssRef.storage.customPlayerStorage.profiles.SelRef().flag = flag;
+                        underMenu.menuBack();
+                        underMenu.menuBack();
+                        underMenu.menuBack();
+                    }
+                    else
+                    {
+                        DssRef.storage.flagStorage.selected = flag;
+                        var playerData = DssRef.storage.localPlayers[DssRef.storage.selectedPlayer];
+                        DssRef.storage.profileStorage.selectedIx = playerData.profileIndex;
+
+                        PlayerProfile profile = DssRef.storage.profileStorage.Selected();
+                        profile.flag = flag;
+                        DssRef.storage.profileStorage.SetSelected(profile);
+                        DssRef.storage.profileStorage.SaveSelected();
+
+                        underMenu.menuBack();
+                        underMenu.menuBack();
+                    }
+                }), null));
+            content.newLine();
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.WarsHudIconEditor),
+                new RbSpace(0.5f),
+                new RbText(DssRef.lang.Lobby_FlagEdit) }, new RbAction2Arg<FlagAndColor, bool>(openFlagEditor, flag, false), null, flag.metaData.pathArea == FilePathArea.Storage));
+            content.newLine();
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.WarsHudIconCopy),
+                new RbSpace(0.5f),
+                new RbImage(SpriteName.WarsHudIconEditor),
+                new RbSpace(0.5f),
+                new RbText("Edit as copy") }, new RbAction2Arg<FlagAndColor, bool>(openFlagEditor, flag, true), null));
+            content.newLine();
+            content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.EditorRemoveCross),
+                new RbSpace(0.5f),new RbText(DssRef.lang.Hud_Delete) }, new RbAction(() => {
+
+                    for (int i = 0; i < flagStorageList.userFlagDesigns.Count; i++)
+                    {
+                        if (flagStorageList.userFlagDesigns[i] == flag)
+                        {
+                            flagStorageList.userFlagDesigns.RemoveAt(i);
+                            break;
+                        }
+                    }
+                    DssRef.storage.flagStorage.SavePath2(flag.metaData, out var path, out _);
+                    Directory.Delete(path.CompleteDirectory, true);
+
+                    underMenu.menuBack();
+               }), null, flag.metaData.pathArea == FilePathArea.Storage));
+
+            if (Ref.steam.isInitialized)
+            {
+                content.newParagraph();
+                content.h2("Steam Workshop", HudLib.TitleColor_Head2);
+                content.newLine();
+                content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
+                    new RbImage(SpriteName.WarsHudIconExport),
+                    new RbSpace(0.5f),new RbText("Upload") },
+                new RbAction(() =>
+                {
+                    arraylib.RemoveLast(underMenu.menuStack);
+                    Ref.steam.BeginUpload(DssRef.storage.flagStorage.WorkshopItemSetup(flag.metaData));
+
+                }), null, flag.metaData.pathArea == FilePathArea.Storage));
+                //content.newLine();
+                //content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Display upload") }, Ref.steam.DisplayAfterUploadProperty, null) { enabled = flag.metaData.pathArea == FilePathArea.Storage });
+                Ref.steam.optionsToHud(content, false);
+            }
+
+            underMenu.Refresh(content);
+        }
+
+        
         void selectFlagLink(int flagIx, bool editorMode)
         {
-            //LocalPlayerStorage playerData = DssRef.storage.localPlayers[ix];
-
-            //TODO
-            //playerData.flagDesignIndex = profile;
-
-            //DssRef.storage.checkPlayerDoublettes(ix);
+           /*
 
             var profile = DssRef.storage.profileStorage.profiles[DssRef.storage.profileStorage.selectedIx];
             {
                 DssRef.storage.flagStorage.selectedIx = flagIx;
                 if (!editorMode)
                 {
-                    profile.flag = DssRef.storage.flagStorage.flagDesigns[flagIx];
+                    profile.flag = DssRef.storage.flagStorage.defaultFlagDesigns[flagIx];
                 }
             }
             DssRef.storage.profileStorage.profiles[DssRef.storage.profileStorage.selectedIx] = profile;
             DssRef.storage.profileStorage.SaveSelected();
+           */
             //DssRef.storage.Save(null);
             refreshSplitScreen();
 
             underMenu.CloseDropDown();
         }
-        void openFlagEditor(int flagIx)
+        void openFlagEditor(FlagAndColor flag, bool asCopy)
         {
+            if (flag == null)
+            {
+                flag = new FlagAndColor( FactionType.Player, -1);
+            }
+            else if (asCopy)
+            {
+                flag = flag.Clone();
+            }
+            arraylib.RemoveLast(underMenu.menuStack);
             storeMenuStack();
 
             int p = -1;
             bool bController = Input.XInput.KeyIsDown(Buttons.A, ref p) || Input.XInput.KeyIsDown(Buttons.X, ref p);
-            new StartEditor(flagIx, bController, 0);
+            new StartEditor(flag, bController, EditorType.Flag);
         }
 
         void storeMenuStack()
@@ -2394,14 +2574,14 @@ namespace VikingEngine.DSSWars
         //    layout.End();
         //}
 
-        void selectDifficultyMenu()
-        {
-            GuiLayout layout = new GuiLayout(string.Empty, menuSystem.menu);
-            {
-                Difficulty.OptionsGui(layout, difficultyOptionsLink);
-            }
-            layout.End();
-        }
+        //void selectDifficultyMenu()
+        //{
+        //    GuiLayout layout = new GuiLayout(string.Empty, menuSystem.menu);
+        //    {
+        //        Difficulty.OptionsGui(layout, difficultyOptionsLink);
+        //    }
+        //    layout.End();
+        //}
 
 
         void difficultyOptionsLink(int difficulty)
@@ -2420,7 +2600,7 @@ namespace VikingEngine.DSSWars
         {
 
             DssRef.difficulty = new Difficulty();
-            DssRef.storage.ruleset.defaultGameSettings();
+            DssRef.storage.ruleset = new GameRuleset();//.defaultGameSettings();
             DssRef.storage.Save(null);
             //mainMenu();
             //newGameSettings();
@@ -2442,28 +2622,52 @@ namespace VikingEngine.DSSWars
         }
 
 
-        public bool allowPauseProperty(object tag, bool set, bool value)
+        public bool noPauseProperty(object tag, bool set, bool value)
         {
             if (set)
             {
-                DssRef.difficulty.setting_allowPauseCommand = value;
+                DssRef.storage.ruleset.module_noPauseCommand = value;
                 DssRef.storage.Save(null);
-                //refreshDifficultyLevel();
             }
-            return DssRef.difficulty.setting_allowPauseCommand;
+            return DssRef.storage.ruleset.module_noPauseCommand;
         }
-
-        public bool centralGoldProperty(object tag, bool set, bool value)
+       
+        public bool fogOfWarProperty(object tag, bool set, bool value)
         {
             if (set)
             {
-                DssRef.storage.ruleset.centralGold = value;
+                DssRef.storage.ruleset.module_fogOfWar = value;
                 DssRef.storage.Save(null);
-                //refreshDifficultyLevel();
             }
-            return DssRef.storage.ruleset.centralGold;
+            return DssRef.storage.ruleset.module_fogOfWar;
         }
-
+        public bool foodAndWaterProperty(object tag, bool set, bool value)
+        {
+            if (set)
+            {
+                DssRef.storage.ruleset.module_foodAndWater = value;
+                DssRef.storage.Save(null);
+            }
+            return DssRef.storage.ruleset.module_foodAndWater;
+        }
+        public bool deptAndDesertersProperty(object tag, bool set, bool value)
+        {
+            if (set)
+            {
+                DssRef.storage.ruleset.module_deptAndDeserters = value;
+                DssRef.storage.Save(null);
+            }
+            return DssRef.storage.ruleset.module_deptAndDeserters;
+        }
+        public bool physicalGoldProperty(object tag, bool set, bool value)
+        {
+            if (set)
+            {
+                DssRef.storage.ruleset.module_physicalGold = value;
+                DssRef.storage.Save(null);
+            }
+            return DssRef.storage.ruleset.module_physicalGold;
+        }
         public bool bossProperty(object tag, bool set, bool value)
         {
             if (set)
@@ -2606,7 +2810,13 @@ namespace VikingEngine.DSSWars
         //    return DssRef.storage.runTutorial;
         //}
 
-        
+        //public void refreshUnderMenu()
+        //{
+        //    if (underMenu != null)
+        //    {
+        //        underMenu.Refresh();
+        //    }
+        //}
 
         void refreshSplitScreen()
         {
@@ -2673,18 +2883,18 @@ namespace VikingEngine.DSSWars
             }
         }
 
-        void localMultiplayerMenu()
-        {
-            GuiLayout layout = new GuiLayout(DssRef.lang.Lobby_LocalMultiplayerTitle, menuSystem.menu);
-            {
-                new GuiLabel(DssRef.lang.Lobby_LocalMultiplayerControllerRequired, layout);
-                for (int i = 1; i <= GameStorage.MaxLocalPlayerCount; ++i)
-                {
-                    new GuiTextButton(i.ToString(), null, new GuiAction2Arg<int, bool>(setPlayerCount, i, true), false, layout);
-                }
-            }
-            layout.End();
-        }
+        //void localMultiplayerMenu()
+        //{
+        //    GuiLayout layout = new GuiLayout(DssRef.lang.Lobby_LocalMultiplayerTitle, menuSystem.menu);
+        //    {
+        //        new GuiLabel(DssRef.lang.Lobby_LocalMultiplayerControllerRequired, layout);
+        //        for (int i = 1; i <= GameStorage.MaxLocalPlayerCount; ++i)
+        //        {
+        //            new GuiTextButton(i.ToString(), null, new GuiAction2Arg<int, bool>(setPlayerCount, i, true), false, layout);
+        //        }
+        //    }
+        //    layout.End();
+        //}
 
         void setPlayerCount(int count, bool menuReturn)
         {
@@ -2699,17 +2909,17 @@ namespace VikingEngine.DSSWars
             Ref.update.exitApplication = true;
         }
 
-        void listProfiles(int playerNumber)
-        {
-            GuiLayout layout = new GuiLayout(DssRef.lang.Lobby_FlagSelectTitle, menuSystem.menu);
-            {
-                for (int i = 0; i < DssRef.storage.flagStorage.flagDesigns.Count; ++i)
-                {
-                    DssRef.storage.flagStorage.flagDesigns[i].Button(layout, new GuiAction2Arg<int, int>(selectProfileLink, playerNumber, i), false);
-                }
-            }
-            layout.End();
-        }
+        //void listProfiles(int playerNumber)
+        //{
+        //    GuiLayout layout = new GuiLayout(DssRef.lang.Lobby_FlagSelectTitle, menuSystem.menu);
+        //    {
+        //        for (int i = 0; i < DssRef.storage.flagStorage.defaultFlagDesigns.Count; ++i)
+        //        {
+        //            DssRef.storage.flagStorage.defaultFlagDesigns[i].Button(layout, new GuiAction2Arg<int, int>(selectProfileLink, playerNumber, i), false);
+        //        }
+        //    }
+        //    layout.End();
+        //}
         void optionsMenu()
         { 
             RichBoxContent content = new RichBoxContent();
@@ -2791,16 +3001,17 @@ namespace VikingEngine.DSSWars
 
         void voxeleditor()
         {
+            mapBackgroundLoading?.Abort();
             storeMenuStack();
 
-            new StartEditor(0, true,  EditorType.Voxel);
+            new StartEditor(null, true,  EditorType.Voxel);
         }
 
         void fileLab()
         {
             storeMenuStack();
 
-            new StartEditor(0, true, EditorType.Files);
+            new StartEditor(null, true, EditorType.Files);
         }
 
         void mapIconEditor()
@@ -2832,16 +3043,29 @@ namespace VikingEngine.DSSWars
 
 
 
-            menuSystem.menu?.Update();
+            //menuSystem?.menu?.Update();
 
             topMenu.updateMouseInput(ref mouseOver);
             if (underMenu != null)
             {
                 underMenu.updateMouseInput(ref mouseOver);
-                if (underMenu.needRefresh)
+
+                if (Ref.steam.InWorkshopUploadProgress())
+                {
+                    RichBoxContent content = new RichBoxContent();
+                    Ref.steam.WorkshopUploadToHud(content);
+                    underMenu.Refresh(content);
+                    underMenu.needRefresh = true;
+                }
+                else if (underMenu.needRefresh)
                 {
                     refreshUnderMenu();
                 }
+            }
+
+            if (topMenu.needRefresh)
+            {
+                mainMenu();
             }
 
             if (networkMenu != null)
@@ -3068,17 +3292,18 @@ namespace VikingEngine.DSSWars
             underMenu.OpenMenu(content, UnderMenu_GameOverResults_View);
         }
 
-        void listSaves2()
+        void listSaves()
         {
-            var saves = DssRef.storage.meta.listSaves();
+            var saves = DssRef.storage.meta.listSaves(true, out var workshopItems);
 
             RichBoxContent content = new RichBoxContent();
             //HudLib.returnButton(content, underMenu, true, null);
+            content.h1(/*SpriteName.WarsHudIconOpen, */DssRef.lang.GameMenu_LoadState, HudLib.TitleColor_Head);
 
             for (int i = 0; i < saves.Count; ++i)
             {
-                var save = saves[i];
-
+                var savemeta = saves[i];
+                savemeta.BeginLoadIcon();
                 content.newLine();
 
                 //var moreArrow = new RbImage(moreOptArrow, MoreArrowScale);
@@ -3087,28 +3312,93 @@ namespace VikingEngine.DSSWars
                 var btn = new ArtButton(RbButtonStyle.Primary, HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember> {
                         new RbImage(SpriteName.WarsHudIconOpen),
                         new RbSpace(),
-                        new RbText(save.TitleString()),
+                        new RbText(savemeta.TitleString()),
+                        new RbSpace()
                         //new RbTab(MoreArrowTabbing),
                         //moreArrow,
-                    }),
-                    new RbAction1Arg<SaveStateMeta>(loadFileClick, save), 
-                    new RbTooltip_Text(save.InfoString()));
+                    }, false),
+                    new RbAction1Arg<SaveStateMeta>(loadFileClick, savemeta),
+                    new RbTooltip(savemeta.toolTip));
 
-                btn.fillWidth = true;
+                //btn.fillWidth = true;
                 content.Add(btn);
+
+                content.space();
+                if (Ref.steam.isInitialized)
+                {
+                    content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember>{
+                        new RbImage(SpriteName.SteamIcon),
+                        new RbSpace(0.5f),
+                        new RbImage(SpriteName.WarsHudIconExport),                        
+                    }, new RbAction(savemeta.uploadSteamWorkshop), new RbTooltip_Text("Upload to Steam workshop")));
+                }
+
+                content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember>{
+                            new RbImage(SpriteName.EditorRemoveCross),
+                    }, new RbAction(DssRef.storage.meta.RefreshSaveMeta)));
             }
+            if (Ref.steam.isInitialized)
+            {
+                content.newParagraph();                
+                Ref.steam.optionsToHud(content, true);
 
+
+                content.newParagraph();
+                content.h2("Steam workshop", HudLib.TitleColor_Head2);
+                Ref.steam.browseToHud(content, DssWorkshop.Save_Tag);
+
+                if (arraylib.HasMembers(workshopItems))
+                {
+                    //content.newParagraph();
+                    foreach (var item in workshopItems)
+                    {
+                        item.BeginLoadIcon();
+
+                        content.newLine();
+                        var btn = new ArtButton(RbButtonStyle.Primary, HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember> {
+                        new RbImage(SpriteName.SteamIcon),
+                        new RbSpace(0.5f),
+                        new RbImage(SpriteName.WarsHudIconOpen),
+                        new RbSpace(),
+                        new RbText(item.TitleString()),
+                        new RbSpace()
+                        //new RbTab(MoreArrowTabbing),
+                        //moreArrow,
+                    }, true),
+                        new RbAction1Arg<SaveStateMeta>(loadFileClick, item),
+                        new RbTooltip(item.toolTip));
+                        btn.fillWidth = true;
+                        content.Add(btn);
+                    }
+                }
+                else if (Ref.steam.isInitialized && workshopItems == null)
+                {
+                    content.text(DssRef.lang.Hud_Loading, HudLib.InfoYellow_Light);
+                }
+            }
             content.newParagraph();
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember>{
+                    new RbImage(SpriteName.WarsHudIconReset),
+                    new RbSpace(0.5f),
+                    new RbText("Reload")},
+                   new RbAction(DssRef.storage.meta.RefreshSaveMeta)));
 
-            SaveStateMeta exportPath = new SaveStateMeta();
-            exportPath.import = " ";
-            var tooltip = new RbTooltip_Text(string.Format(DssRef.lang.ExportImportDescription, exportPath.Path.CompleteDirectory));
-
-            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconExport), new RbSpace() ,new RbText(DssRef.lang.Lobby_ExportSave) },
-                new RbAction2Arg<string, StackOption>(openUnderMenu, UnderMenu_ListSavesForExport, StackOption.Stack), tooltip));
             
-            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconImport), new RbSpace(), new RbText(DssRef.lang.Lobby_ImportSave) },
-                new RbAction(importSaves2), tooltip));
+            //content.newLine();
+            //content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { 
+            //    new RbImage(SpriteName.SteamIcon), new RbSpace(), new RbText("Display upload") }, 
+            //    Ref.steam.DisplayAfterUploadProperty, null) { enabled = true });
+
+
+            //SaveStateMeta exportPath = new SaveStateMeta();
+            //exportPath.import = " ";
+            //var tooltip = new RbTooltip_Text(string.Format(DssRef.lang.ExportImportDescription, exportPath.Path.CompleteDirectory));
+
+            //content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconExport), new RbSpace() ,new RbText(DssRef.lang.Lobby_ExportSave) },
+            //    new RbAction2Arg<string, StackOption>(openUnderMenu, UnderMenu_ListSavesForExport, StackOption.Stack), tooltip));
+
+            //content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsHudIconImport), new RbSpace(), new RbText(DssRef.lang.Lobby_ImportSave) },
+            //    new RbAction(importSaves2), tooltip));
 
             //new GuiSectionSeparator(layout);
             //new GuiTextButton(DssRef.lang.Lobby_ExportSave, string.Format(DssRef.lang.Lobby_ExportSave_Description, SaveMeta.ImportSaveFolder), exportSave_listsaves, true, layout);
@@ -3152,32 +3442,33 @@ namespace VikingEngine.DSSWars
         //    }
         //    layout.End();
         //}
-        void exportSave_listsaves2()
-        {
-            RichBoxContent content = new RichBoxContent();
-            HudLib.returnButton(content, underMenu, true, null);
-            var saves = DssRef.storage.meta.listSaves();
+        //void exportSave_listsaves2()
+        //{
+        //    RichBoxContent content = new RichBoxContent();
+        //    HudLib.returnButton(content, underMenu, true, null);
+        //    var saves = DssRef.storage.meta.listSaves();
 
-            for (int i = 0; i < saves.Count; ++i)
-            {
-                var save = saves[i];
-                var btn = new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
-                    new RbImage(SpriteName.WarsHudIconExport),
-                    new RbSpace(),
-                    new RbText(save.TitleString()),
-                    },
-                    new RbAction1Arg<SaveStateMeta>(exportSaveSelected, save),
-                    new RbTooltip_Text(save.InfoString()));
+        //    for (int i = 0; i < saves.Count; ++i)
+        //    {
+        //        var save = saves[i];
+        //        var btn = new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+        //            new RbImage(SpriteName.WarsHudIconExport),
+        //            new RbSpace(),
+        //            new RbText(save.TitleString()),
+        //            },
+        //            new RbAction1Arg<SaveStateMeta>(exportSaveSelected, save),
+        //            new RbTooltip(save.toolTip));
 
-                btn.fillWidth = true;
-                content.Add(btn);
-            }
+        //        //btn.fillWidth = true;
+        //        content.Add(btn);
+        //    }
             
-            underMenu.Refresh(content);
-        }
+        //    underMenu.Refresh(content);
+        //}
 
         void exportSaveSelected(SaveStateMeta saveMeta)
         {
+            /*
             SaveStateMeta exportPath = new SaveStateMeta();
             //exportPath.storageSetup();
             exportPath.import = saveMeta.ExportString();
@@ -3192,6 +3483,7 @@ namespace VikingEngine.DSSWars
             content.Add(new RbText(exportPath.Path.CompletePath(true), HudLib.InfoYellow_Light));
             messages.Add(content);
             //mainMenu2();
+            */
         }
 
         bool importSavesMenu = false;
@@ -3227,9 +3519,9 @@ namespace VikingEngine.DSSWars
 
         void loadSaveImportsList_async2()
         {
-            var list = DssRef.storage.meta.ListSaveImports();
+            //var list = DssRef.storage.meta.ListSaveImports();
 
-            new Timer.Action1ArgTrigger<List<FilePath>>(listImports2, list);
+            //new Timer.Action1ArgTrigger<List<FilePath>>(listImports2, list);
         }
 
         

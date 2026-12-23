@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Xml.Linq;
+using VikingEngine.Core.DSSWars.Data.GameSetup;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Communication;
@@ -9,8 +11,8 @@ using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Map.MapData;
-using VikingEngine.DSSWars.Map.MapProcess;
 using VikingEngine.DSSWars.Players.Command;
+using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.XP;
 using VikingEngine.LootFest.Players;
@@ -63,9 +65,8 @@ namespace VikingEngine.DSSWars.Players
         {
             base.writeGameState(w, isNetClient);
 
-           //w.Write(IsPlayerNeighbor);
             w.Write((byte)aggressionLevel);
-            //w.Write(protectedPlayer);  
+
             var bools = new EightBit(IsPlayerNeighbor, protectedFromBotAttacks, personality_loner, protectedFromDelete, mayAttackPlayer);
             bools.write(w);
 
@@ -139,30 +140,49 @@ namespace VikingEngine.DSSWars.Players
         public AiPlayer(Faction faction, bool newGame)
             : base(faction, newGame)
         {
-            SetProfile(new Profile.PlayerProfile(faction.factiontype, DssRef.world.metaData, faction.myIndex));
-       
+            if (faction.factiontype == FactionType.CustomFaction)
+            {
+                var profile = DssRef.storage.customPlayerStorage.profiles.array[faction.factionTypeIndex];
+                SetProfile(profile);
+                name = profile.DisplayName();
+            }
+            else
+            {
+                SetProfile(new Profile.PlayerProfile(faction.factiontype, DssRef.world.metaData, faction.myIndex));
+#if DEBUG
+                if (profile.flag.moralSide == MoralSide.Random)
+                {
+                    throw new Exception();
+                }
+#endif
+            }
             switch (faction.factiontype)
             {
+                case FactionType.CustomFaction:
+                    defaultSetup();
+                    techSetup();
+                    if (profile.flag.moralSide == MoralSide.Random)
+                    {
+                        profile.flag.moralSide = MoralSide.Neutral;
+                    }
+                    break;
                 case FactionType.Ellium:
                     defaultSetup();
                     techSetup();
                     name = DssRef.lang.FactionName_Ellium;
                     aggressionLevel = AggressionLevel1_RevengeOnly;
-                    faction.diplomaticSide = DiplomaticSide.Light;
                     break;
                 case FactionType.GrakPushdug:
                     defaultSetup();
                     techSetup();
                     name = DssRef.lang.FactionName_GrakPushdug;
                     aggressionLevel = AggressionLevel2_RandomAttacks;
-                    faction.diplomaticSide = DiplomaticSide.Dark;
                     break;
                 case FactionType.Draugost:
                     defaultSetup();
                     techSetup();
                     name = DssRef.lang.FactionName_Draugost;
                     aggressionLevel = AggressionLevel1_RevengeOnly;
-                    faction.diplomaticSide = DiplomaticSide.None;
                     break;
 
                 case FactionType.AerimAngren:
@@ -170,7 +190,6 @@ namespace VikingEngine.DSSWars.Players
                     techSetup();
                     name = DssRef.lang.FactionName_AerimAngren;
                     aggressionLevel = AggressionLevel1_RevengeOnly;
-                    faction.diplomaticSide = DiplomaticSide.Light;
                     break;
 
                 case FactionType.DragonGem:
@@ -679,7 +698,6 @@ namespace VikingEngine.DSSWars.Players
 
                 case FactionType.DarkLord:
                     aiConscript = AiConscript.Orcs;
-                    faction.diplomaticSide = DiplomaticSide.Dark;
                     aggressionLevel = AggressionLevel3_FocusedAttacks;
                     faction.growthMultiplier = 1.5f;
                     name = DssRef.lang.FactionName_DarkLord;
@@ -704,12 +722,11 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {
-                        faction.diplomaticSide = DiplomaticSide.Dark;
                         aggressionLevel = AggressionLevel3_FocusedAttacks;
                         faction.growthMultiplier = 1.5f;
                         faction.viewOnLargeMap = true;
                         faction.storyProtectedFaction = true;
-                        faction.addGold_factionWide(DssConst.HeadCityStartMaxWorkForce * 10);
+                        faction.addGold_factionWide(CityHallSetup.HeadCityStartMaxWorkForce * 10);
                         techSetup();
                         faction.technology.blackPowder.points = TechnologyTemplate.FactionUnlock;
                     }
@@ -719,7 +736,6 @@ namespace VikingEngine.DSSWars.Players
 
                 case FactionType.Barbarians:
                     aiConscript = AiConscript.Orcs;
-                    faction.diplomaticSide = DiplomaticSide.Dark;
 
                     DssRef.settings.Faction_Barbarian = faction.pfaction;
                     protectedFromDelete = true;
@@ -739,7 +755,6 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {
-                        faction.diplomaticSide = DiplomaticSide.Dark;
                         DssRef.settings.Faction_UnitedKingdom = faction.pfaction;
                         aggressionLevel = AggressionLevel1_RevengeOnly;
                         
@@ -760,7 +775,6 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {
-                        faction.diplomaticSide = DiplomaticSide.Light;
 
                         personality_loner = true;
                         aggressionLevel = AggressionLevel1_RevengeOnly;
@@ -794,7 +808,6 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {   
-                        faction.diplomaticSide = DiplomaticSide.Light;
                         aggressionLevel = AggressionLevel3_FocusedAttacks;
                      
                         techSetup();
@@ -845,7 +858,6 @@ namespace VikingEngine.DSSWars.Players
 
                 case FactionType.SouthHara:
                     aiConscript = AiConscript.Orcs;
-                    faction.diplomaticSide = DiplomaticSide.Dark;
                     DssRef.settings.Faction_SouthHara = faction.pfaction;
                     protectedFromDelete = true;
 
@@ -855,7 +867,7 @@ namespace VikingEngine.DSSWars.Players
                     name = DssRef.lang.FactionName_SouthHara;
                     faction.viewOnLargeMap = true;
                     faction.storyProtectedFaction = true;
-                    faction.addGold_factionWide(DssConst.HeadCityStartMaxWorkForce * 5);
+                    faction.addGold_factionWide(CityHallSetup.HeadCityStartMaxWorkForce * 5);
 
                     techSetup();
                     faction.technology.catapult.points = TechnologyTemplate.FactionUnlock;
@@ -867,28 +879,26 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {
-                        faction.diplomaticSide = DiplomaticSide.Dark;
                         DssRef.settings.Faction_DyingMonger = faction.pfaction;
 
                         aggressionLevel = AggressionLevel1_RevengeOnly;
                         faction.growthMultiplier = 4f;
                         faction.hasDeserters = false;
                         
-                        faction.addGold_factionWide(DssConst.HeadCityStartMaxWorkForce * 1000);
+                        faction.addGold_factionWide(CityHallSetup.HeadCityStartMaxWorkForce * 1000);
 
                         techSetup();
                     }
                     break;
 
                 case FactionType.DyingHate:
-                    faction.diplomaticSide = DiplomaticSide.Dark;
                     DssRef.settings.Faction_DyingHate = faction.pfaction;
 
                     aggressionLevel = AggressionLevel1_RevengeOnly;
                     faction.growthMultiplier = 4f;
                     faction.hasDeserters = false;
                     name = DssRef.lang.FactionName_Hatu;
-                    faction.addGold_factionWide(DssConst.HeadCityStartMaxWorkForce * 1000);
+                    faction.addGold_factionWide(CityHallSetup.HeadCityStartMaxWorkForce * 1000);
                     techSetup();
                     break;
 
@@ -897,14 +907,13 @@ namespace VikingEngine.DSSWars.Players
 
                     if (!quickMatchSetup())
                     {
-                        faction.diplomaticSide = DiplomaticSide.Dark;
                         DssRef.settings.Faction_DyingDestru = faction.pfaction;
 
                         aggressionLevel = AggressionLevel1_RevengeOnly;
                         faction.growthMultiplier = 4f;
                         faction.hasDeserters = false;
                         
-                        faction.addGold_factionWide(DssConst.HeadCityStartMaxWorkForce * 1000);
+                        faction.addGold_factionWide(CityHallSetup.HeadCityStartMaxWorkForce * 1000);
                         techSetup();
                     }
                     break;
@@ -914,7 +923,6 @@ namespace VikingEngine.DSSWars.Players
                     techSetup();
                     name = DssRef.lang.FactionName_BramblebrookHill;
                     aggressionLevel = AggressionLevel0_Passive;
-                    faction.diplomaticSide = DiplomaticSide.Light;
                     mayAttackPlayer = false;
                     break;
                 case FactionType.Tumblehill:
@@ -922,7 +930,6 @@ namespace VikingEngine.DSSWars.Players
                     techSetup();
                     name = DssRef.lang.FactionName_Tumblehill;
                     aggressionLevel = AggressionLevel0_Passive;
-                    faction.diplomaticSide = DiplomaticSide.Light;
                     mayAttackPlayer = false;
                     break;
 
@@ -942,7 +949,7 @@ namespace VikingEngine.DSSWars.Players
                     defaultSetup();
                     techSetup();
                     aggressionLevel = AggressionLevel3_FocusedAttacks;
-                    faction.addGold_factionWide(DssConst.HeadCityStartMaxWorkForce * 10);
+                    faction.addGold_factionWide(CityHallSetup.HeadCityStartMaxWorkForce * 10);
                     return true;
                 }
 
@@ -961,30 +968,35 @@ namespace VikingEngine.DSSWars.Players
                     chance *= 0.75f;
                 }
 
-                if (chance < 0.08)
+                if (profile.customProfile)
                 {
-                    aggressionLevel = AggressionLevel3_FocusedAttacks;
-                }
-                else if (chance < 0.25)
-                {
-                    aggressionLevel = AggressionLevel2_RandomAttacks;
-                }
-                else if (chance < 0.4)
-                {
-                    aggressionLevel = AggressionLevel1_RevengeOnly;
+                    aggressionLevel = profile.flag.defaultAggressionLevel;
                 }
                 else
                 {
-                    aggressionLevel = AggressionLevel0_Passive;
+                    if (chance < 0.08)
+                    {
+                        aggressionLevel = AggressionLevel3_FocusedAttacks;
+                    }
+                    else if (chance < 0.25)
+                    {
+                        aggressionLevel = AggressionLevel2_RandomAttacks;
+                    }
+                    else if (chance < 0.4)
+                    {
+                        aggressionLevel = AggressionLevel1_RevengeOnly;
+                    }
+                    else
+                    {
+                        aggressionLevel = AggressionLevel0_Passive;
+                    }
                 }
-
                 if (faction.mainCity != null)
                 {
                     switch (profile.flag.factionFlavorType)
                     {
 
                         case FactionFlavorType.Forest:
-                            faction.diplomaticSide = DiplomaticSide.Light;
                             aggressionLevel = AggressionLevel1_RevengeOnly;
                             personality_loner = true;
                             faction.growthMultiplier = 0.75f;
@@ -992,7 +1004,6 @@ namespace VikingEngine.DSSWars.Players
                             break;
 
                         case FactionFlavorType.Mystical:
-                            faction.diplomaticSide = DiplomaticSide.Dark;
                             faction.growthMultiplier = 1.2f;
                             break;
 
@@ -1006,7 +1017,9 @@ namespace VikingEngine.DSSWars.Players
 
             void techSetup()
             {
+
                 // Initialize techs with appropriate unlocks
+                /*
                 faction.technology.advancedBuilding.points = TechnologyTemplate.SetRandom(
                     faction.technology.advancedBuilding.points, XpLib.Unlock.AdvancedBuildingUnlock);
                 faction.technology.advancedFarming.points = TechnologyTemplate.SetRandom(
@@ -1069,7 +1082,7 @@ namespace VikingEngine.DSSWars.Players
                     }
                 }
 
-                if (faction.diplomaticSide == DiplomaticSide.Dark)
+                if (faction.player.profile.flag.moralSide == MoralSide.Dark)
                 {
                     if (Ref.rnd.Chance(0.6))
                     {
@@ -1101,7 +1114,8 @@ namespace VikingEngine.DSSWars.Players
                     faction.technology.advancedFarming.points = 0;
                 }
             }
-
+*/
+            }
         }
 
         public override void createStartUnits(double unitCountMulti, bool settlerGuard)
@@ -1356,18 +1370,137 @@ namespace VikingEngine.DSSWars.Players
         public override void onGameStart(bool newGame)
         {
             base.onGameStart(newGame);
-            
-            switch (profile.flag.factionFlavorType)
+
+            if (newGame)
             {
-                case FactionFlavorType.Mountain:
-                    var faction = pfaction.GetFaction();
-                    if (faction.mainCity != null)
-                    {
-                        faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.iron, 100, false);
-                        faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.shortsword, 60, false);
-                        faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.heavyMailArmor, 60, false);
-                    }
-                    break;
+                if (profile.flag.factionFlavorType != FactionFlavorType.People)
+                {
+                    completeTech(Core.DSSWars.XP.TechTree.TechNodeType.ironProduction);
+                }
+                switch (profile.flag.factionFlavorType)
+                {
+                    case FactionFlavorType.City:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.Logistics);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.CityHall_village);
+                            }
+                        }
+                        break;
+
+                    case FactionFlavorType.Desert:
+                        completeTech(Core.DSSWars.XP.TechTree.TechNodeType.CastCopper);
+                        break;
+
+                    case FactionFlavorType.Forest:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.woodBase);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.javelin);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.shortBow);
+                            }
+                        }
+                        break;
+
+                    case FactionFlavorType.Horse:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.Trapper);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.PenTier1);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.AnimalTrainer);
+                            }
+                        }
+                        break;
+                       
+                    case FactionFlavorType.Mountain:
+                        var faction = pfaction.GetFaction();
+                        if (faction.mainCity != null)
+                        {
+                            faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.iron, 100, false);
+                            faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.shortsword, 60, false);
+                            faction.mainCity.AddGroupedResource(EntityComponent.CityResourceIndex.heavyMailArmor, 60, false);
+                        }
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.ironCraft_base);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.shortsword);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.lightIronArmor);
+                            }
+                        }
+                        break;
+                    case FactionFlavorType.Mystical:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.CastSilverGold);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.ImmigrantTent);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.coalPit);
+                            }
+                        }
+                        break;
+                    case FactionFlavorType.Noble:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.Logistics);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.NobelHouse);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.Stakes);
+                            }
+                        }
+                        break;
+                    case FactionFlavorType.People:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.coalPit);
+                                if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                                {
+                                    citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.beer);
+                                    citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.foodConservation);
+                                }
+                            }
+                        }
+                        break;
+                    case FactionFlavorType.Sea:
+                        {
+                            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                            var f = pfaction.GetFaction();
+                            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                            {
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.ImmigrantTent);
+                                citySel.CompleteTechNode(Core.DSSWars.XP.TechTree.TechNodeType.Delivery);
+                            }
+                        }
+                        break;
+                }
+            }
+
+            void completeTech(Core.DSSWars.XP.TechTree.TechNodeType node)
+            {
+                SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+                var f = pfaction.GetFaction();
+                while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+                {
+                    citySel.CompleteTechNode(node);
+                }
             }
         }
 
@@ -1797,7 +1930,7 @@ namespace VikingEngine.DSSWars.Players
                         for (int i = 0; i < Trials; i++)
                         {
                             var army = faction.armies.GetRandomUnsafe(Ref.rnd);
-                            if (army != null && army.IdleObjetive() && army.groups.Count >= 5)
+                            if (army != null && army.IdleObjective() && army.groups.Count >= 5)
                             {
                                 mainArmy = army;
                                 mainArmyState = MainArmyState_CollectSupport;
@@ -1882,7 +2015,7 @@ namespace VikingEngine.DSSWars.Players
                             nextDecisionTimer.MilliSeconds += 4000;
                             if (city.distanceTo(mainArmy) > 2)
                             {
-                                mainArmy.Ai_Order_MoveTo(city.maptilePos);
+                                mainArmy.Order_MoveTo(city.maptilePos);
                             }
                         }
                         else
@@ -1925,7 +2058,7 @@ namespace VikingEngine.DSSWars.Players
                 else if (mainArmyState == MainArmyState_Attack ||
                     mainArmyState == MainArmyState_Defend)
                 {
-                    if (mainArmy.IdleObjetive())
+                    if (mainArmy.IdleObjective())
                     {
                         mainArmyState = MainArmyState_CollectSupport;
                     }
@@ -1938,10 +2071,10 @@ namespace VikingEngine.DSSWars.Players
                     }
                     else
                     {
-                        if (DssRef.world.tileGrid.TryGet(WP.MaptileToSumTile(mainArmy.maptilePos), out SumTile4_4 tile))
+                        if (DssRef.world.sumtileGrid.TryGet(WP.MaptileToSumTile(mainArmy.maptilePos), out SumTile4_4 tile) && tile.pcity.HasValue())
                         {
                             var city = tile.pcity.City();
-                            if (city.pfaction == pfaction)
+                            if (city != null && city.pfaction == pfaction)
                             {
                                 if (city.distanceTo(mainArmy) <= 2)
                                 {
@@ -1953,7 +2086,7 @@ namespace VikingEngine.DSSWars.Players
                                 }
                                 else
                                 {
-                                    mainArmy.Ai_Order_MoveTo(city.maptilePos);
+                                    mainArmy.Order_MoveTo(city.maptilePos);
                                 }
                             }
                         }
@@ -2001,7 +2134,7 @@ namespace VikingEngine.DSSWars.Players
             }
             if (mainArmyState == MainArmyState_Attack || mainArmyState == MainArmyState_Defend)
             {
-                return !mainArmy.IdleObjetive();
+                return !mainArmy.IdleObjective();
             }
             return false;
         }
@@ -2056,7 +2189,7 @@ namespace VikingEngine.DSSWars.Players
                 double chance = army.objective == ArmyObjective.None ? 0.8 : 0.1;
                 if (a != mainArmy && Ref.rnd.Chance(chance))
                 {
-                    army.Ai_Order_MoveTo(toPos);
+                    army.Order_MoveTo(toPos);
                 }
             }
         }
@@ -2070,23 +2203,29 @@ namespace VikingEngine.DSSWars.Players
 
             City city = null;
 
-            EcsStaticArrayCounter neighbors = inDanger.CityNeighbors();
-            while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (int m in inDanger.neighborCities)
+            CityCollection ncoll = inDanger.Neighbors();
             {
+                //EcsStaticArrayCounter neighbors = inDanger.CityNeighbors();
+                //while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (int m in inDanger.neighborCities)
+                //{
                 //City c = DssRef.world.cities[m];
-                if (nCity.pfaction == pfaction)
+                foreach (var pnCity in ncoll.list)
                 {
-                    if (city == null)
+                    City nCity = pnCity.City();
+                    if (nCity.pfaction == pfaction)
                     {
-                        city = nCity;
-                    }
-                    else if (nCity.workForce.amount > city.workForce.amount)
-                    {
-                        city = nCity;
+                        if (city == null)
+                        {
+                            city = nCity;
+                        }
+                        else if (nCity.workForce.amount > city.workForce.amount)
+                        {
+                            city = nCity;
+                        }
                     }
                 }
             }
-
+            City.ReturnToPool(ncoll);
             return city;
         }
 
@@ -2159,35 +2298,42 @@ namespace VikingEngine.DSSWars.Players
 
         public bool IsWarBorderCity(City city, bool inWarOnly)
         {
-            EcsStaticArrayCounter neighbors = city.CityNeighbors();
-            while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (var nIx in city.neighborCities)
+            CityCollection ncoll = city.Neighbors();
             {
+                //EcsStaticArrayCounter neighbors = city.CityNeighbors();
+                //while (neighbors.Next(DssRef.world.cities, out City nCity))//foreach (var nIx in city.neighborCities)
+                //{
                 //var nCity = DssRef.world.cities[nIx];
-                if (nCity.pfaction != pfaction
-                    && nCity.pfaction.TryGetFaction(out _))
+                foreach (var pnCity in ncoll.list)
                 {
-                    //if (nCity.pfaction != faction.myIndex)
-                    //{
+                    City nCity = pnCity.City();
+                    if (nCity.pfaction != pfaction
+                        && nCity.pfaction.TryGetFaction(out _))
+                    {
+                        //if (nCity.pfaction != faction.myIndex)
+                        //{
                         var relation = DssRef.world.diplomacy.GetRelation(nCity.pfaction, pfaction);
-                    if (relation.Relation <= RelationType.RelationTypeN1_Enemies)
-                    {
-                        return true;
-                    }
-                    else
-                    {
-
-                        if (!inWarOnly &&
-                            relation.Relation <= RelationType.RelationType0_Neutral &&
-                            nCity.pfaction.TryGetFaction(out var nf) && 
-                            pfaction.TryGetFaction(out var f) &&
-                            nf.militaryStrength > f.militaryStrength * 2)
+                        if (relation.Relation <= RelationType.RelationTypeN1_Enemies)
                         {
                             return true;
                         }
+                        else
+                        {
+
+                            if (!inWarOnly &&
+                                relation.Relation <= RelationType.RelationType0_Neutral &&
+                                nCity.pfaction.TryGetFaction(out var nf) &&
+                                pfaction.TryGetFaction(out var f) &&
+                                nf.militaryStrength > f.militaryStrength * 2)
+                            {
+                                return true;
+                            }
+                        }
+                        //}
                     }
-                    //}
                 }
             }
+            City.ReturnToPool(ncoll);
 
             return false;
         }
@@ -2249,31 +2395,37 @@ namespace VikingEngine.DSSWars.Players
                 {
                     return null;
                 }
-
-                EcsStaticArrayCounter neighbors = myCity.CityNeighbors();
-                while (neighbors.Next(DssRef.world.cities, out City nCity))
+                CityCollection ncoll = myCity.Neighbors();
                 {
-                    var cityFaction = nCity.pfaction.GetFaction();
-                    if (cityFaction != null && cityFaction != faction && cityFaction != weakestOpponent)
+                    //    EcsStaticArrayCounter neighbors = myCity.CityNeighbors();
+                    //while (neighbors.Next(DssRef.world.cities, out City nCity))
+                    //{
+                    foreach (var pnCity in ncoll.list)
                     {
-                        if (DssRef.difficulty.aiAggressivity >= AiAggressivity.Medium &&
-                            cityFaction.player.IsLocalPlayer())
+                        City nCity = pnCity.City();
+                        var cityFaction = nCity.pfaction.GetFaction();
+                        if (cityFaction != null && cityFaction != faction && cityFaction != weakestOpponent)
                         {
-                            return myCity;
-                        }
+                            if (DssRef.difficulty.aiAggressivity >= AiAggressivity.Medium &&
+                                cityFaction.player.IsLocalPlayer())
+                            {
+                                return myCity;
+                            }
 
-                        if (weakestOpponent == null)
-                        {
-                            city = myCity;
-                            weakestOpponent = cityFaction;
-                        }
-                        else if (cityFaction.militaryStrength < weakestOpponent.militaryStrength)
-                        {
-                            city = myCity;
-                            weakestOpponent = cityFaction;
+                            if (weakestOpponent == null)
+                            {
+                                city = myCity;
+                                weakestOpponent = cityFaction;
+                            }
+                            else if (cityFaction.militaryStrength < weakestOpponent.militaryStrength)
+                            {
+                                city = myCity;
+                                weakestOpponent = cityFaction;
+                            }
                         }
                     }
                 }
+                City.ReturnToPool(ncoll);
             }
 
             return city;
@@ -2393,7 +2545,7 @@ namespace VikingEngine.DSSWars.Players
             for (int i = 0; i < 3; i++)
             {
                 var army2 = faction.armies.GetRandomUnsafe(Ref.rnd);
-                if (army2 != null && army2.IdleObjetive())
+                if (army2 != null && army2.IdleObjective())
                 {
                     if (army == null ||
                         army2.strengthValue > army.strengthValue)
@@ -2516,15 +2668,20 @@ namespace VikingEngine.DSSWars.Players
                 var faction = pfaction.GetFaction();
                 var otherFaction = otherPFaction.GetFaction();
 
+                if (faction == null || otherFaction == null)
+                {
+                    return;
+                }
+
                 if (otherFaction.factiontype == FactionType.Player &&
                     DssRef.difficulty.aiAggressivity == AiAggressivity.High)
                 {
                     protectedFromBotAttacks = true;
                 }
                 else if (otherFaction.factiontype == FactionType.DarkLord &&
-                    faction.diplomaticSide == DiplomaticSide.None)
+                    faction.diplomaticSide == MoralSide.Neutral)
                 {
-                    faction.diplomaticSide = DiplomaticSide.Light;
+                    faction.player.profile.flag.moralSide = MoralSide.Light;
                 }
             }
         }

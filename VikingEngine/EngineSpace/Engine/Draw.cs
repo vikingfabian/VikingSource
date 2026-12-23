@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using VikingEngine.Core.BlackBolts.Data;
 using VikingEngine.Graphics;
 using VikingEngine.Input;
 using VikingEngine.LootFest;
@@ -199,15 +200,15 @@ namespace VikingEngine.Engine
         //    //}
         //    //Input.Mouse.RefreshMouseVisible();// = !Ref.gamesett.customMouse;
         //}
-        public Texture2D ShrinkTexture(Texture2D originalTexture, int maxWidth, int maxHeight)
+        public Texture2D ShrinkTexture(Color clearColor, Texture2D originalTexture, int maxWidth, int maxHeight, Texture2D topTexture = null)
         {
             // 1. Calculate the new dimensions while preserving aspect ratio
             float widthRatio = (float)maxWidth / originalTexture.Width;
             float heightRatio = (float)maxHeight / originalTexture.Height;
             float scale = Math.Min(1f, Math.Min(widthRatio, heightRatio));
 
-            // If the texture is already smaller than the max bounds, return it as-is to save memory
-            if (scale >= 1f)
+            // Only skip rendering if no scaling is needed AND there is no top texture to composite
+            if (scale >= 1f && topTexture == null)
             {
                 return originalTexture;
             }
@@ -233,12 +234,17 @@ namespace VikingEngine.Engine
 
                 // 4. Bind the new render target and clear it
                 graphicsDeviceManager.GraphicsDevice.SetRenderTarget(renderTarget);
-                graphicsDeviceManager.GraphicsDevice.Clear(Color.Transparent);
+                graphicsDeviceManager.GraphicsDevice.Clear(clearColor);
 
-                // 5. Draw the original texture scaled down
-                // SamplerState.LinearClamp is critical here for smooth downsampling
+                // 5. Draw the base texture, then the optional top texture above it
+                // SpriteSortMode.Deferred preserves exact Draw() call order
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone);
-                spriteBatch.Draw(originalTexture, new Rectangle(0, 0, newWidth, newHeight), Color.White);
+                Rectangle destRect = new Rectangle(0, 0, newWidth, newHeight);
+                spriteBatch.Draw(originalTexture, destRect, Color.White);
+                if (topTexture != null)
+                {
+                    spriteBatch.Draw(topTexture, destRect, Color.White);
+                }
                 spriteBatch.End();
 
                 // 6. Restore the original render targets back to the graphics device
@@ -422,7 +428,7 @@ namespace VikingEngine.Engine
             }
 #endif
 
-            spriteBatch.Begin(SpriteSortMode.BackToFront, BlendState.AlphaBlend, null, null, null, null, renderList[layer].TransformMatrix);
+            spriteBatch.Begin(SpriteSortMode.BackToFront, BlendState.AlphaBlend, SamplerState.LinearClamp, null, null, null, renderList[layer].TransformMatrix);
 
             KeepDraw2D(layer);
 
@@ -431,7 +437,7 @@ namespace VikingEngine.Engine
 
         public void Draw2d(int layer, BlendState blendState)
         {
-            spriteBatch.Begin(SpriteSortMode.BackToFront, blendState, null, null, null, null, renderList[layer].TransformMatrix);
+            spriteBatch.Begin(SpriteSortMode.BackToFront, blendState, SamplerState.LinearClamp, null, null, null, renderList[layer].TransformMatrix);
 
             KeepDraw2D(layer);
 
@@ -532,6 +538,7 @@ namespace VikingEngine.Engine
                 drawInContainersEvent();
 
                 graphicsDeviceManager.GraphicsDevice.SetRenderTarget(MainRenderTarget);
+                //Engine.Draw.TextureEffects?[(int)Graphics.TextureEffectType.Flat]?.flushBuffer();
                 drawEvent();
 
                 var frameRenderTimeInMs = (float)Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds;

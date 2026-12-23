@@ -2,13 +2,22 @@
 using Microsoft.Xna.Framework;
 using Steamworks;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Net.Http.Headers;
 using System.Reflection.Metadata;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameSetup;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.Core.DSSWars.Map.MapProcess;
+using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
+using VikingEngine.Core.DSSWars.Transport;
+using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
+using VikingEngine.Core.DSSWars.XP.TechTree;
+using VikingEngine.Core.EngineSpace.Engine.Extensions.Struct;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Conscript;
@@ -30,13 +39,17 @@ using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.Stockpile;
 using VikingEngine.DSSWars.Work;
+using VikingEngine.DSSWars.XP;
 using VikingEngine.EngineSpace.DataStream;
 using VikingEngine.Graphics;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
+using VikingEngine.HUD.RichMenu;
 using VikingEngine.LootFest;
+using VikingEngine.LootFest.Map;
 using VikingEngine.Network;
 using VikingEngine.SteamWrapping;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxTokenParser;
 
 namespace VikingEngine.DSSWars.GameObject
 {
@@ -46,7 +59,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         public int areaSize = 0;
         public CityType cityType;
-        public int neighborCitiesCount = 0;
+        //public int neighborCitiesCount = 0;
 
         Graphics.AbsVoxelObj overviewModel;
         BoundingBox bound;
@@ -55,21 +68,21 @@ namespace VikingEngine.DSSWars.GameObject
         public int childrenAge1 = 0;
 
         //public IntVector2 cityHallSubtilePos;
-        IntVector2 armySpawnTilePos = IntVector2.Zero;
+        IntVector2 armySpawnMapTilePos = IntVector2.Zero;
         public GroupedResource workForce = new GroupedResource();
         bool needServiceMenRefresh = true;
         public GroupedResource freeServiceMen = new GroupedResource();
         public int workingAndFreeServiceMen = 0;
 
         public int HousingCount_Workers = 0;
-        public int WorkersMaxLimit;
+        public EndlessInt WorkersMaxLimit;
         public int HousingCount_Guard = 0;
 
         public GroupedResource freeNobelMen = new GroupedResource();
         public int HousingCount_NobelMen = 0;
 
         public bool PenUpkeep_IsPayed = true;
-        public int PenFoodUpkeep_minute = 0;
+        public AnimalPenUpkeep PenFoodUpkeep_minute = new AnimalPenUpkeep();
 
         public int AvailableGuardHousing()
         {
@@ -87,6 +100,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         Intvector2MinMax guardCullingMinMax;
         public Rectangle2 citySumTileArea;
+        public int buildOutsideRegionRadius;
         public CityCulture cityCulture = CityCulture.NUM_NONE;
         public CityBiome cityBiome = CityBiome.Default_Fields;
 
@@ -101,8 +115,18 @@ namespace VikingEngine.DSSWars.GameObject
 
         public int distanceFromPlayer = -1;
 
+        public bool primaryCity = false;
+        public FlatArray_Three<int> naturalExpansion = new FlatArray_Three<int>();
+
+        public bool fogExplored = false;
+
         public bool CanBuildLogistics(int toLevel)
         {
+            if (buildingStructure.tingshouse)
+            {
+                return false;
+            }
+
             if (toLevel == 1)
             {
                 return resourceAmount(CityResourceIndex.food)/*res_food.amount*/ >= DssConst.Logistics1FoodStorage;
@@ -115,6 +139,22 @@ namespace VikingEngine.DSSWars.GameObject
             return false;
         }
 
+        public bool CanBuildSoldierQuarters(out int count, out int maxCount)
+        {
+            count = buildingStructure.SoldiersQuarter_Small_count + buildingStructure.SoldiersQuarter_Large_count;
+            var maxSoldierQuarters = HallSetup().maxSoldierQuarters;
+            maxCount = maxSoldierQuarters.Value;
+            if (maxSoldierQuarters.HasLimit)
+            {
+                bool canBuild = count < maxSoldierQuarters.Value;
+                return canBuild;
+            }
+            else
+            {
+                return true;
+            }
+        }
+
         public int MaxBuildPrio()
         { 
             return LevelToMaxBuildPrio(buildingStructure.buildingLevel_logistics);
@@ -122,27 +162,28 @@ namespace VikingEngine.DSSWars.GameObject
 
         public IntVector2 ArmySpawnTilePos()
         {
-            /*
-            if (armySpawnTilePos.HasValue())
+            
+            if (armySpawnMapTilePos.HasValue())
             {
-                return armySpawnTilePos;
+                return armySpawnMapTilePos;
             }
 
-            for (int radius = 2; radius >= 1; --radius)
+            IntVector2 citySumPos = WP.MaptileToSumTile(maptilePos);
+            for (int radius = 2; radius < 4; ++radius)
             {
-                ForXYEdgeLoop loop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(tilePos, radius));
+                ForXYEdgeLoop loop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(citySumPos, radius));
                 while (loop.Next())
                 {
-                    SumTile4_4 t = DssRef.world.tileGrid.Get(loop.Position);
-                    if (t.IsLand())
+                    SumTile4_4 t = DssRef.world.sumtileGrid.Get(loop.Position);
+                    if (t.IsFullTile)
                     {
-                        armySpawnTilePos = loop.Position;
-                        return loop.Position;
+                        armySpawnMapTilePos = WP.SumTileToMaptile(loop.Position);
+                        return armySpawnMapTilePos;
                     }
                 }
             }
-            */
-            Debug.LogError("GetFreeTile" + maptilePos.ToString());
+            
+            //Debug.LogError("GetFreeTile" + maptilePos.ToString());
             return maptilePos;
         }
 
@@ -167,7 +208,7 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 try
                 {
-                    if (CityStructure.Find(this, TerrainMainType.Building, (int)TerrainBuildingType.Logistics, out IntVector2 position))
+                    if (CityStructureProcess.Find(this, TerrainMainType.Building, (int)TerrainBuildingType.Logistics, out IntVector2 position))
                     {
                         CraftBuildingLib.CraftLogisticsLevel2.payResources(this);
 
@@ -204,7 +245,7 @@ namespace VikingEngine.DSSWars.GameObject
                             //var player =  GetFaction().player.GetLocalPlayer();
                             if (pfaction.TryGetLocalPlayer(out var player))
                             {
-                                player.orders.addOrder(player.playerData.localPlayerIndex, new BuildOrder(WorkTemplate.MaxPrio, true, this, freeSubTile, Build.BuildAndExpandType.Logistics, false), ActionOnConflict.Cancel, ToolAddType.NUM_NONE);
+                                player.orders.addOrder(player.playerData.localPlayerIndex, new BuildOrder(WorkTemplate.MaxPrio, true, this, freeSubTile, null, Build.BuildAndExpandType.Logistics, false), ActionOnConflict.Cancel, ToolAddType.NUM_NONE);
                             }
                         }
                         return true;
@@ -317,7 +358,28 @@ namespace VikingEngine.DSSWars.GameObject
             position = WP.SubtileToWorldPosXZgroundY_Centered(maptilePos);
         }
 
-        
+        public void NewCitySetup(WorldData world, CityCultureCollection cityCultureCollection)
+        {
+            if (world.CurrentCityComponentCount() <= world.cities.Count)
+            {
+                world.ExpandCityComponents(world.cities.Count * 2);
+            }
+            world.unitCollAreaGrid.add(this);
+            Task.Factory.StartNew(() =>
+            {
+                try
+                {
+                    CityMapClaim2.CityClaim(this);
+                }
+                catch (Exception ex)
+                {
+                    BlueScreen.ThreadException = ex;
+                }
+            });
+
+            generateCultureAndEconomy(world, world.storyPlacementScale, cityCultureCollection);
+            
+        }
 
         public void generateCultureAndEconomy(WorldData world, float storyPlacementScale, CityCultureCollection cityCultureCollection)
         {
@@ -349,40 +411,43 @@ namespace VikingEngine.DSSWars.GameObject
                 cityBiome = CityBiome.Mountain;
             }
 
-            if (areaCulture.percForest >= 0.7 && cityType == CityType.Capital)
+            if (cityCultureCollection != null)
             {
-                cityCultureCollection.LargeGreen.Add(this);
-            }
-            else if (areaCulture.percDry >= 0.7 && areaCulture.worldPerc.X >= 0.75)
-            {
-                cityCultureCollection.DryEast.Add(this);
-            }
-            else if (areaCulture.percWater >= 0.25 && areaCulture.worldPerc.Y <= 0.25)
-            {
-                cityCultureCollection.NorthSea.Add(this);
+                if (areaCulture.percForest >= 0.7 && cityType == CityType.Capital)
+                {
+                    cityCultureCollection.LargeGreen.Add(this);
+                }
+                else if (areaCulture.percDry >= 0.7 && areaCulture.worldPerc.X >= 0.75)
+                {
+                    cityCultureCollection.DryEast.Add(this);
+                }
+                else if (areaCulture.percWater >= 0.25 && areaCulture.worldPerc.Y <= 0.25)
+                {
+                    cityCultureCollection.NorthSea.Add(this);
+                }
+
+                Vector2 percCentered = areaCulture.worldPerc - VectorExt.V2Half;
+                percCentered /= storyPlacementScale;
+                if (percCentered.Y > 0.5f &&
+                    percCentered.Y < 0.9f)
+                {
+                    if (percCentered.X < 0.3f)
+                    {
+                        if (percCentered.X > 0.1f)
+                        {
+                            cityCultureCollection.WestKingdom.Add(this);
+                        }
+                    }
+                    else
+                    {
+                        if (percCentered.X < 0.7f)
+                        {
+                            cityCultureCollection.DarkLands.Add(this);
+                        }
+                    }
+                }
             }
 
-            Vector2 percCentered = areaCulture.worldPerc - VectorExt.V2Half;
-            percCentered /= storyPlacementScale;
-            if (percCentered.Y > 0.5f &&
-                percCentered.Y < 0.9f)
-            {
-                if (percCentered.X < 0.3f)
-                {
-                    if (percCentered.X > 0.1f)
-                    {
-                        cityCultureCollection.WestKingdom.Add(this);
-                    }
-                }
-                else
-                {
-                    if (percCentered.X < 0.7f)
-                    {
-                        cityCultureCollection.DarkLands.Add(this);
-                    }
-                }
-            }
-            
             if (world.rnd.Chance(0.3))
             {
                 //Area specific culture
@@ -405,7 +470,7 @@ namespace VikingEngine.DSSWars.GameObject
                 else if (areaCulture.dryBiom <= 1)
                 {
                     cityCulture = CityCulture.DeepWell;
-                    waterAddPerSec += DssConst.WaterAdd_HeadCity;
+                    //waterAddPerSec += CityHallSetup.WaterAdd_HeadCity;
                 }
                 else if (areaCulture.percForest >= 0.1)
                 {
@@ -520,12 +585,12 @@ namespace VikingEngine.DSSWars.GameObject
 
             w.Write(Debug.Byte_OrCrash(workHutStyle));
 
-            w.Write(Debug.Byte_OrCrash(neighborCitiesCount));
-            EcsStaticArrayCounter neighbors = CityNeighbors();
-            while (neighbors.Next(out int nCityIx))
-            {
-                w.Write(Debug.Ushort_OrCrash(nCityIx));
-            }
+            //w.Write(Debug.Byte_OrCrash(neighborCitiesCount));
+            //EcsStaticArrayCounter neighbors = CityNeighbors();
+            //while (neighbors.Next(out int nCityIx))
+            //{
+            //    w.Write(Debug.Ushort_OrCrash(nCityIx));
+            //}
 
             w.Write(Debug.Byte_OrCrash((int)cityCulture));
             w.Write(Debug.Byte_OrCrash((int)cityBiome));
@@ -551,20 +616,18 @@ namespace VikingEngine.DSSWars.GameObject
 
             workHutStyle = r.ReadByte();
 
-            neighborCitiesCount = 0;
-            int readNeighborCities = r.ReadByte();
-            for (int i = 0; i < readNeighborCities; i++)
-            {
-                int cityIx = r.ReadUInt16();
-                world.neighborCities.Add(myIndex, ref neighborCitiesCount, cityIx);
-            }
+            //neighborCitiesCount = 0;
+            //int readNeighborCities = r.ReadByte();
+            //for (int i = 0; i < readNeighborCities; i++)
+            //{
+            //    int cityIx = r.ReadUInt16();
+            //    world.neighborCities.Add(myIndex, ref neighborCitiesCount, cityIx);
+            //}
             
 
             cityCulture = (CityCulture)r.ReadByte();
-            if (saveMapVersion >= 11)
-            {
-                cityBiome = (CityBiome)r.ReadByte();
-            }
+            cityBiome = (CityBiome)r.ReadByte();
+            
             //workerCullingMinMax = new Intvector2MinMax(tilePos);
             //guardCullingMinMax = workerCullingMinMax;
 
@@ -584,7 +647,8 @@ namespace VikingEngine.DSSWars.GameObject
 
             w.Write(Bound.UShort(HousingCount_NobelMen));
             w.Write(Bound.Short(freeNobelMen.amount));
-            w.Write(Bound.UShort(PenFoodUpkeep_minute));
+            w.Write(Bound.UShort(PenFoodUpkeep_minute.rawFood));
+            w.Write(Bound.UShort(PenFoodUpkeep_minute.meat));
 
             WP.writeSubTilePos(w, maptilePos);
             WP.writeSubTilePos(w, citySquareSubtilePos);
@@ -599,8 +663,8 @@ namespace VikingEngine.DSSWars.GameObject
 
             immigrants.write16bit(w);
 
-            w.Write(Bound.Byte(maxWaterBase));
-            w.Write(waterAddPerSec);
+            //w.Write(Bound.Byte(maxWaterBase));
+            //w.Write(waterAddPerSec);
 
             Debug.WriteCheck(w);
         }
@@ -619,7 +683,8 @@ namespace VikingEngine.DSSWars.GameObject
 
             HousingCount_NobelMen = r.ReadUInt16();
             freeNobelMen.amount = r.ReadInt16();
-            PenFoodUpkeep_minute = r.ReadUInt16();
+            PenFoodUpkeep_minute.rawFood = r.ReadUInt16();
+            PenFoodUpkeep_minute.meat = r.ReadUInt16();
 
 
             maptilePos = WP.readSubTilePos(r);
@@ -632,9 +697,9 @@ namespace VikingEngine.DSSWars.GameObject
 
             immigrants.read16bit(r);
 
-            maxWaterBase = r.ReadByte();
-            maxWaterTotal = maxWaterBase;
-            waterAddPerSec = r.ReadSingle();
+            //maxWaterBase = r.ReadByte();
+            //maxWaterTotal = maxWaterBase;
+            //waterAddPerSec = r.ReadSingle();
 
             Debug.ReadCheck(r);
         }
@@ -700,6 +765,8 @@ namespace VikingEngine.DSSWars.GameObject
 
                 writeResources(w);
 
+                DssRef.world.writeCityStorage(w, this);
+
                 writeWorkerStatuses(w, false, -1);
 
                 lock (conscriptBuildings)
@@ -728,21 +795,21 @@ namespace VikingEngine.DSSWars.GameObject
                 }
 
 
-                if (arraylib.HasMembers(researchBuildings))
-                {
-                    lock (researchBuildings)
-                    {
-                        w.Write((ushort)researchBuildings.Count);
-                        foreach (var research in researchBuildings)
-                        {
-                            research.writeGameState(w);
-                        }
-                    }
-                }
-                else
-                {
-                    w.Write(ushort.MinValue);
-                }
+                //if (arraylib.HasMembers(researchBuildings))
+                //{
+                //    lock (researchBuildings)
+                //    {
+                //        w.Write((ushort)researchBuildings.Count);
+                //        foreach (var research in researchBuildings)
+                //        {
+                //            research.writeGameState(w);
+                //        }
+                //    }
+                //}
+                //else
+                //{
+                //    w.Write(ushort.MinValue);
+                //}
 
                 w.Write((byte)experenceOrDistance);
 
@@ -752,11 +819,11 @@ namespace VikingEngine.DSSWars.GameObject
                 w.Write((ushort)defenceBuildingsCount);
                 if (defenceBuildingsCount > 0)
                 {
-                    lock (defenceBuildings.Array)
+                    lock (defenceBuildings.array)
                     {
                         for (int i = 0; i < defenceBuildingsCount; ++i)
                         {
-                            defenceBuildings.Array[i].writeGameState(w);
+                            defenceBuildings.array[i].writeGameState(w);
                         }
                     }
                 }
@@ -765,21 +832,22 @@ namespace VikingEngine.DSSWars.GameObject
                 w.Write((ushort)cesspitsCount);
                 if (cesspitsCount > 0)
                 {
-                    lock (cesspits.Array)
+                    lock (cesspits.array)
                     {
 
                         for (int i = 0; i < cesspitsCount; ++i)
                         {
-                            cesspits.Array[i].writeGameState(w);
+                            cesspits.array[i].writeGameState(w);
                         }
                     }
                 }
 
                 writeAutomation(w);
 
+
                 Tag.write(w);
 
-                w.Write(res_food_safeguard);
+                w.Write(generalizedResearch);
 
                 technology.writeGameState(w, false);
                 money.write(w);
@@ -797,6 +865,14 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     w.Write(true);
                     casualProgress.writeGameState(w);
+                }
+
+                Debug.WriteCheck(w);
+
+                w.Write((ushort)transportRoutes.Count);
+                for (int i = 0; i < transportRoutes.Count; i++)
+                {
+                    transportRoutes.array[i].write(w);
                 }
 
                 Debug.WriteCheck(w);
@@ -822,6 +898,8 @@ namespace VikingEngine.DSSWars.GameObject
             Debug.ReadCheck(r);
 
             readResources(r, subversion);
+
+            DssRef.world.readCityStorage(r, this);
             
             readWorkerStatuses(r, false, -1, subversion);
 
@@ -858,26 +936,25 @@ namespace VikingEngine.DSSWars.GameObject
                 status.readGameState(r, subversion);
                 schoolBuildings.Add(status);
             }
-            if (subversion >= 65)
-            {
-                researchBuildings = null;
-                int researchBuildingsCount = r.ReadUInt16();
-                if (researchBuildingsCount > 0)
-                {
-                    researchBuildings = new List<XP.ResearchBuilding>(8);
-                    for (int i = 0; i < researchBuildingsCount; i++)
-                    {
-                        var building = new XP.ResearchBuilding();
-                        building.readGameState(r, subversion);
-                        researchBuildings.Add(building);
-                    }
-                }
-            }
+            //if (subversion >= 65)
+            //{
+            //    researchBuildings = null;
+            //    int researchBuildingsCount = r.ReadUInt16();
+            //    if (researchBuildingsCount > 0)
+            //    {
+            //        researchBuildings = new List<XP.ResearchBuilding>(8);
+            //        for (int i = 0; i < researchBuildingsCount; i++)
+            //        {
+            //            var building = new XP.ResearchBuilding();
+            //            building.readGameState(r, subversion);
+            //            researchBuildings.Add(building);
+            //        }
+            //    }
+            //}
 
-            if (subversion >= 85)
-            {
-                experenceOrDistance = (XP.ExperienceOrDistancePrio)r.ReadByte();
-            }
+           
+            experenceOrDistance = (XP.ExperienceOrDistancePrio)r.ReadByte();
+            
 
             readSoldierGroups(r, subversion, pointers);
      
@@ -905,34 +982,25 @@ namespace VikingEngine.DSSWars.GameObject
                 }
             }
 
-            if (subversion < 133)
-            {
-                autoBuild_Work = r.ReadBoolean();
-                autoBuild_Farm = r.ReadBoolean();
-                autoExpandFarmType = (Build.BuildAndExpandType)r.ReadByte();
-            }
-            else
-            {
-                readAutomation(r);
-            }
+           readAutomation(r);
 
-            Tag.read(r, subversion);
+            Tag.read(r);
             
-            res_food_safeguard = r.ReadBoolean();
+            generalizedResearch = r.ReadBoolean();
 
             technology.readGameState(r, subversion, false);
 
 
             money.read(r);
 
-            if (subversion < 133)
-            {
-                automateCity = r.ReadBoolean();
-                automationFocus = (AutomationFocus)r.ReadByte();
+            //if (subversion < 133)
+            //{
+            //    automateCity = r.ReadBoolean();
+            //    automationFocus = (AutomationFocus)r.ReadByte();
 
-                warAutoQuality = (WarAutoQuality)r.ReadByte();
-                warAutoWeaponType = (WarAutoWeaponType)r.ReadByte();
-            }
+            //    warAutoQuality = (WarAutoQuality)r.ReadByte();
+            //    warAutoWeaponType = (WarAutoWeaponType)r.ReadByte();
+            //}
             name.read(r, subversion);
 
             
@@ -943,6 +1011,16 @@ namespace VikingEngine.DSSWars.GameObject
                 //casualCityProfile.refreshTech(casualProgress);
             }
             
+            Debug.ReadCheck(r);
+
+            int transportRoutesCount = r.ReadUInt16();
+            transportRoutes.EnsureCapacity(transportRoutesCount);
+            for (int i = 0; i < transportRoutesCount; ++i)
+            {
+                TransportRoute route = new TransportRoute();
+                route.read(r, subversion);
+                transportRoutes.Add(route);
+            }
             Debug.ReadCheck(r);
         }
                 
@@ -1060,7 +1138,9 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void writeResources(System.IO.BinaryWriter w)
         {
-            w.Write((short)res_water.amount);
+            w.Write((ushort)waterDepthLevel.Int());
+            w.Write(groundWaterRefillPerMinute);
+            //w.Write((short)res_water.amount);
 
             BoolRegister boolRegister = new BoolRegister(CityResourceIndex.COUNT * 2);
             {
@@ -1074,7 +1154,9 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void readResources(System.IO.BinaryReader r, int subversion)
         {
-            res_water.amount = r.ReadInt16();
+            //res_water.amount = r.ReadInt16();
+            waterDepthLevel.value = r.ReadUInt16();
+            groundWaterRefillPerMinute = r.ReadSingle();
 
             BoolRegister boolRegister = new BoolRegister(r);
             for (int i = 0; i < CityResourceIndex.COUNT; ++i)
@@ -1085,7 +1167,8 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void writeClientResources(System.IO.BinaryWriter w)
         {
-            w.Write((short)res_water.amount);
+            w.Write((ushort)waterDepthLevel.Int());
+            //w.Write((short)res_water.amount);
 
             BoolRegister boolRegister = new BoolRegister(CityResourceIndex.COUNT * 2);
             {
@@ -1099,7 +1182,8 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void readClientResources(System.IO.BinaryReader r, int subversion)
         {
-            res_water.amount = r.ReadInt16();
+            //res_water.amount = r.ReadInt16();
+            waterDepthLevel.value = r.ReadUInt16();
 
             BoolRegister boolRegister = new BoolRegister(r);
             for (int i = 0; i < CityResourceIndex.COUNT; ++i)
@@ -1267,14 +1351,14 @@ namespace VikingEngine.DSSWars.GameObject
         public void refreshWorkerSubtiles()
         {
            
-            int goalDisplayCount = WorkersToModelsCount(HousingCount_Workers);
+            int goalDisplayCount = WorkersToModelsCount(HallSetup().startWorkForceHousing);
             if (goalDisplayCount > totalWorkerHutAndLevelCount)
             {
                 Task.Factory.StartNew(() =>
                 {
                     try
                     {
-                        ForXYEdgeLoop edgeLoop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(maptilePos, 1));
+                        ForXYEdgeLoop edgeLoop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(WP.MaptileToSumTile(maptilePos), 2));
                         edgeLoop.RandomPosition(true);
 
                         int maxLoops = 10000;
@@ -1284,20 +1368,17 @@ namespace VikingEngine.DSSWars.GameObject
                             if (edgeLoop.Next())
                             {
 
-                                if (DssRef.world.tileGrid.TryGet(edgeLoop.Position, out SumTile4_4 t) &&
+                                if (DssRef.world.sumtileGrid.TryGet(edgeLoop.Position, out SumTile4_4 t) &&
                                         /*t.MayBuild() &&*/ t.pcity.cityIndex == myIndex)
                                 {
                                     const int SubStartTrialCount = 4;
-                                    IntVector2 topLeft = edgeLoop.Position;
+                                    IntVector2 topLeft = WP.SumTileToMaptile(edgeLoop.Position);
 
                                     for (int trialIx = 0; trialIx < SubStartTrialCount; ++trialIx)
                                     {
                                         IntVector2 subPos = topLeft;
-                                        subPos.X += Ref.peRnd.Int(1, Map.MapData.MapTile1_1.ModelScale_Inv - 1);
-                                        subPos.Y += Ref.peRnd.Int(1, Map.MapData.MapTile1_1.ModelScale_Inv - 1);
-
-
-                                        //var faction = GetFaction();
+                                        subPos.X += Ref.peRnd.Int(Map.MapData.MapTile1_1.ModelScale_Inv);
+                                        subPos.Y += Ref.peRnd.Int(Map.MapData.MapTile1_1.ModelScale_Inv);
 
                                         if (Build.BuildLib.TryAutoBuild(pfaction, subPos, TerrainMainType.Building, (int)TerrainBuildingType.WorkerHut, 1))
                                         {
@@ -1318,47 +1399,11 @@ namespace VikingEngine.DSSWars.GameObject
                                                     TerrainMainType terrain;
                                                     int sub;
                                                     int maxAmount;
-                                                    //if (Ref.peRnd.Chance(0.75))
-                                                    //{
-                                                    //    terrain = TerrainMainType.Foil;
-                                                    //    sub = (int)TerrainSubFoilType.WheatFarm;
-                                                    //    maxAmount = TerrainContent.FarmCulture_MaxSize;
-                                                    //}
-                                                    //else
-                                                    //{
-                                                    //    terrain = TerrainMainType.Building;
-                                                    //    //if (Ref.peRnd.Chance(0.4))
-                                                    //    //{
-                                                    //    //    sub = (int)TerrainBuildingType.PigPen;
-                                                    //    //    maxAmount = TerrainContent.PigMaxSize;
-                                                    //    //}
-                                                    //    //else
-                                                    //    //{
-                                                    //        sub = (int)TerrainBuildingType.HenPen;
-                                                    //        maxAmount = TerrainContent.HenGrowth.maxSize;
-                                                    //    //}
-                                                    //}
-                                                    terrain = TerrainMainType.Foil;
-                                                    sub = (int)TerrainSubFoilType.TreeApple;
+                                                    
+                                                    terrain = TerrainMainType.Farm;
+                                                    sub = (int)TerrainSubFarmType.TreeApple;
                                                     maxAmount = TerrainContent.OrchardReady;
-                                                        //sub = (int)TerrainSubFoilType.WheatFarm;
-                                                        //maxAmount = TerrainContent.FarmCulture_MaxSize;
-                                                    //}
-                                                    //else
-                                                    //{
-                                                    //    terrain = TerrainMainType.Building;
-                                                    //    if (Ref.peRnd.Chance(0.4))
-                                                    //    {
-                                                    //        sub = (int)TerrainBuildingType.PigPen;
-                                                    //        maxAmount = TerrainContent.PigMaxSize;
-                                                    //    }
-                                                    //    else
-                                                    //    {
-                                                    //        sub = (int)TerrainBuildingType.HenPen;
-                                                    //        maxAmount = TerrainContent.HenMaxSize;
-                                                    //    }
-                                                    //}
-
+                                                    
                                                     if (Build.BuildLib.TryAutoBuild(pfaction, farmLoop.Position, terrain, sub, Ref.peRnd.Int(1, maxAmount)))
                                                     {
                                                         ++cultureCount;
@@ -1475,7 +1520,15 @@ namespace VikingEngine.DSSWars.GameObject
         {
             return HousingCount_Workers * 0.75;
         }
-
+        public void onEditorStart()
+        {
+            refreshPos();
+            refreshCitySize();
+            if (!name.custom)
+            {
+                name.name = Data.NameGenerator.CityName(maptilePos);
+            }
+        }
         public void onGameStart(bool newGame)
         {            
             groupRadius = 0.6f;
@@ -1490,11 +1543,12 @@ namespace VikingEngine.DSSWars.GameObject
             armyGoalRotation = rotation.radians;
 
             //position = new Vector3(tilePos.X, Tile().ModelGroundY(), tilePos.Y);
+            refreshPos();
             refreshCitySize();
                         
             //if (newGame && cityType > CityType.UnClaimed)
             {
-                refreshWorkerSubtiles();
+               
                 int maxGuards = Bound.Max(HousingCount_Guard, 6);
                 
                 for (int i = 0;i <defenceBuildings.Count;i++) 
@@ -1519,16 +1573,44 @@ namespace VikingEngine.DSSWars.GameObject
             }
             setTimeOnAllWorkers();
 
-            //setTimeOnAllWorkers();
-        }
+            fogExplored |= DssRef.storage.ruleset_instance.module_fogOfWar == false;
 
-        public void onEditorStart()
-        {
-            refreshPos();
-            refreshCitySize();
-            if (!name.custom)
+            if (newGame)
             {
-                name.name = Data.NameGenerator.CityName(maptilePos);
+                for (TechFieldType fieldType = 0; fieldType < TechFieldType.NUM_NONE; fieldType++)
+                {
+                    autoSelectNextProgressNode(fieldType);
+                }
+                onCommitCulture();
+            }
+        }
+        void onCommitCulture()
+        {
+            switch (cityCulture)
+            {
+                case CityCulture.Research_Build:
+                    autoProgressInField(TechFieldType.Build, Culture.ResearchBonus);
+                    break;
+                case CityCulture.Research_Casting:
+                    autoProgressInField(TechFieldType.Casting, Culture.ResearchBonus);
+                    break;
+                case CityCulture.Research_Chemistry:
+                    autoProgressInField(TechFieldType.Chemistry, Culture.ResearchBonus);
+                    break;
+                case CityCulture.Research_Farm:
+                    autoProgressInField(TechFieldType.Farm, Culture.ResearchBonus);
+                    break;
+                case CityCulture.Research_MetalWork:
+                    autoProgressInField(TechFieldType.MetalWork, Culture.ResearchBonus);
+                    break;
+                case CityCulture.Research_Wood:
+                    autoProgressInField(TechFieldType.Wood, Culture.ResearchBonus);
+                    break;
+
+                case CityCulture.DeepWell:
+                    groundWaterRefillPerMinute *= 2;
+                    break;
+
             }
         }
 
@@ -1540,43 +1622,50 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 money.AddCopper(500);
 
-                switch (cityType)
-                {
-                    case CityType.Campsite:
-                        HousingCount_Workers = DssConst.CampsiteCityStartMaxWorkForce;
-                        waterAddPerSec = Ref.rnd.Float(DssConst.WaterAdd_SmallCity, DssConst.WaterAdd_HeadCity);
-                        HousingCount_Guard += DssConst.CampHall_GuardHousing;
-                        break;
-                    case CityType.Village:
-                        HousingCount_Workers = DssConst.SmallCityStartMaxWorkForce;
-                        waterAddPerSec = DssConst.WaterAdd_SmallCity;
-                        HousingCount_Guard += DssConst.VillageHall_GuardHousing;
-                        break;
-                    case CityType.Town:
-                        HousingCount_Workers = DssConst.LargeCityStartMaxWorkForce;
-                        waterAddPerSec = DssConst.WaterAdd_LargeCity;
-                        HousingCount_Guard += DssConst.TownHall_GuardHousing;
-                        break;
-                    default:
-                        HousingCount_Workers = DssConst.HeadCityStartMaxWorkForce;
-                        waterAddPerSec = DssConst.WaterAdd_HeadCity;
-                        HousingCount_Guard += DssConst.CapitalHall_GuardHousing;
-                        break;
-                }
+                //switch (cityType)
+                //{
+                //    case CityType.Campsite:
+                //        HousingCount_Workers = DssConst.CampsiteCityStartMaxWorkForce;
+                //        waterAddPerSec = Ref.rnd.Float(DssConst.WaterAdd_SmallCity, DssConst.WaterAdd_HeadCity);
+                //        HousingCount_Guard += DssConst.CampHall_GuardHousing;
+                //        break;
+                //    case CityType.Village:
+                //        HousingCount_Workers = DssConst.SmallCityStartMaxWorkForce;
+                //        waterAddPerSec = DssConst.WaterAdd_SmallCity;
+                //        HousingCount_Guard += DssConst.VillageHall_GuardHousing;
+                //        break;
+                //    case CityType.Town:
+                //        HousingCount_Workers = DssConst.LargeCityStartMaxWorkForce;
+                //        waterAddPerSec = DssConst.WaterAdd_LargeCity;
+                //        HousingCount_Guard += DssConst.TownHall_GuardHousing;
+                //        break;
+                //    default:
+                //        HousingCount_Workers = DssConst.HeadCityStartMaxWorkForce;
+                //        waterAddPerSec = DssConst.WaterAdd_HeadCity;
+                //        HousingCount_Guard += DssConst.CapitalHall_GuardHousing;
+                //        break;
+                //}
+                var setup = HallSetup();
+                HousingCount_Workers = setup.startWorkForceHousing;
                 workForce.amount = (int)(HousingCount_Workers * 0.75);
-                waterAddPerSec += Ref.rnd.Float(DssConst.WaterAdd_RandomAdd);
+                //waterAddPerSec += Ref.rnd.Float(DssConst.WaterAdd_RandomAdd);
+                //waterAddPerSec = setup.waterAdd.GetRandom();
+                HousingCount_Guard += setup.defaultGuardHousing;
 
-                waterAddPerSec *= DssRef.storage.ruleset_instance.setting_waterMulti;
-                maxWaterBase = Convert.ToInt32( DssConst.Maxwater * DssRef.storage.ruleset_instance.setting_waterMulti);
-                maxWaterTotal = maxWaterBase;
-                casualCityProfile.maxHuts = MathExt.MultiplyInt(maxWaterTotal, 0.66);
+                //waterAddPerSec *= DssRef.storage.ruleset_instance.setting_waterMulti;
+                //maxWaterBase = Convert.ToInt32( DssConst.Maxwater * DssRef.storage.ruleset_instance.setting_waterMulti);
+                //maxWaterTotal = maxWaterBase;
+                casualCityProfile.maxHuts = MathExt.MultiplyInt(groundWaterRefillPerMinute, 2.5);
 
                 defaultResourceBuffer(world);
             }            
         }        
 
-        public bool claimCity(Faction faction, IntVector2 subtile)
+        public void onFoundCity(/*Faction faction, IntVector2 subtile*/)
         {
+            workForce.amount = DssConst.HousingCount_WorkerTent;
+            HousingCount_Workers = DssConst.HousingCount_WorkerTent;
+            HousingCount_Guard = CityHallSetup.CampHall_GuardHousing;
             /*
             if (cityType == CityType.UnClaimed && faction != null)
             {
@@ -1669,37 +1758,38 @@ namespace VikingEngine.DSSWars.GameObject
 
 
 
-            return false;
+            //return false;
 
 
         }
 
         public static void NetReadClaim(System.IO.BinaryReader r)
         {
-            var city = Net.ObjectId.ReadCity(r);
-            PFaction faction = new PFaction(r);
-            IntVector2 subtile = IntVector2.FromRead(r);
+            //var city = Net.ObjectId.ReadCity(r);
+            //PFaction faction = new PFaction(r);
+            //IntVector2 subtile = IntVector2.FromRead(r);
 
-            city.claimCity(faction.GetFaction(), subtile);           
+            //city.claimCity(faction.GetFaction(), subtile);           
         }
 
         void refreshCitySize()
         {
-            switch (cityType)
-            {
-                case CityType.Campsite:
-                    WorkersMaxLimit = DssConst.CampHall_MaxWorkForce;
-                    break;
-                case CityType.Village:
-                    WorkersMaxLimit = DssConst.VillageHall_MaxWorkForce;
-                    break;
-                case CityType.Town:
-                    WorkersMaxLimit = DssConst.TownHall_MaxWorkForce;
-                    break;
-                default:
-                    WorkersMaxLimit = int.MaxValue;
-                    break;
-            }
+            //switch (cityType)
+            //{
+            //    case CityType.Campsite:
+            //        WorkersMaxLimit = DssConst.CampHall_MaxWorkForce;
+            //        break;
+            //    case CityType.Village:
+            //        WorkersMaxLimit = DssConst.VillageHall_MaxWorkForce;
+            //        break;
+            //    case CityType.Town:
+            //        WorkersMaxLimit = DssConst.TownHall_MaxWorkForce;
+            //        break;
+            //    default:
+            //        WorkersMaxLimit = int.MaxValue;
+            //        break;
+            //}
+            WorkersMaxLimit = HallSetup().maxWorkForce;
 
             float iconScale = IconScale();
 
@@ -1808,7 +1898,7 @@ namespace VikingEngine.DSSWars.GameObject
         //    }
         //}
 
-        public int income_oneSecUpdate(double incomeMultiplier)
+        public int income_oneMinUpdate(double incomeMultiplier)
         {
             CityEconomyData cityEconomy = new CityEconomyData(this);
             
@@ -1832,13 +1922,16 @@ namespace VikingEngine.DSSWars.GameObject
 
         public override void asynchCullingUpdate(float time, bool bStateA)
         {
-            Intvector2MinMax minMax = (citySumTileArea * SumTile4_4.TileWidth).MinMax;//workerCullingMinMax;
-            minMax.Combine(guardCullingMinMax);
-           
-            DssRef.state.culling.InRender_Asynch(ref enterRender_overviewLayer_async, ref enterRender_detailLayer_async, bStateA, ref minMax.min, ref minMax.max);
+            if (fogExplored)
+            {
+                Intvector2MinMax minMax = (citySumTileArea * SumTile4_4.TileWidth).MinMax;//workerCullingMinMax;
+                minMax.Combine(guardCullingMinMax);
+
+                DssRef.state.culling.InRender_Asynch(ref enterRender_overviewLayer_async, ref enterRender_detailLayer_async, bStateA, ref minMax.min, ref minMax.max);
+            }
         }
 
-        public double childAddPerSec()
+        public double childAddPerMin()
         {
             bool requirements = !inBattle;
 
@@ -1854,7 +1947,7 @@ namespace VikingEngine.DSSWars.GameObject
 
             if (requirements)
             {
-                var result = Bound.Min( workForce.amount / 600.0 * pfaction.GetFaction().growthMultiplier, 0.1);
+                var result = Bound.Min( workForce.amount / 10.0 * pfaction.GetFaction().growthMultiplier, 5);
                 if (cityCulture == CityCulture.LargeFamilies)
                 {
                     result *= 2;
@@ -1876,7 +1969,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         public int workersMax()
         {
-            return Bound.Max( HousingCount_Workers, WorkersMaxLimit);
+            return Bound.Max( HousingCount_Workers, WorkersMaxLimit.Value);
         }
 
         public int homeUsers()
@@ -1891,41 +1984,11 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void oneSecUpdate(bool minute)
         {
-            const int MinWorkforce = 8;
+            
 
-            int addWorkers = 0;
-            childrenAge0.value += childAddPerSec();
-
-            if (DssRef.time.oneMinute)
-            {
-                addWorkers = childrenAge1;
-                childrenAge1 = childrenAge0.pull();
-
-                if (workForce.amount < MinWorkforce)
-                {
-                    addWorkers += MinWorkforce - workForce.amount;
-                }
-            }
-
-            if (!inBattle)
-            {
-                if (immigrants.HasValue())
-                {
-                    if (workForce.amount + addWorkers < HousingCount_Workers)
-                    {
-                        var immigrantsToWork = immigrants.pull(DssConst.ImmigrantsTransfereSpeed + DssConst.ImmigrantionTent_TransfereSpeedBonus * buildingStructure.ImmigrationTent_count);
-                        addWorkers += immigrantsToWork;
-                    }
-
-                    immigrants.reduceTowardsMinValue(DssConst.ImmigrantsRemovePerSec, DssConst.ImmigrantionTent_Capacity * buildingStructure.ImmigrationTent_count);
-                }
-            }
-
-            workForce.amount = Bound.Max(workForce.amount + addWorkers, HousingCount_Workers);
-
-            nextWater.value += waterAddPerSec;
-            maxWaterTotal = maxWaterBase + buildingStructure.WaterResovoir_count * DssConst.WaterResovoirWaterAdd;
-            res_water.amount = Math.Min(res_water.amount + nextWater.pull(), maxWaterTotal);
+            //nextWater.value += waterAddPerSec;
+            //maxWaterTotal = maxWaterBase + buildingStructure.WaterResovoir_count * DssConst.WaterResovoirWaterAdd;
+            //res_water.amount = Math.Min(res_water.amount + nextWater.pull(), maxWaterTotal);
 
             if (starving)
             {
@@ -1954,10 +2017,46 @@ namespace VikingEngine.DSSWars.GameObject
 
             if (minute)
             {
+                const int MinWorkforce = 8;
+
+                int addWorkers = 0;
+                childrenAge0.value += childAddPerMin();
+
+                //if (DssRef.time.oneMinute)
+                //{
+                    addWorkers = childrenAge1;
+                    childrenAge1 = childrenAge0.pull();
+
+                    if (workForce.amount < MinWorkforce)
+                    {
+                        addWorkers += MinWorkforce - workForce.amount;
+                    }
+                //}
+
+                if (!inBattle)
+                {
+                    if (immigrants.HasValue())
+                    {
+                        if (workForce.amount + addWorkers < HousingCount_Workers)
+                        {
+                            var immigrantsToWork = immigrants.pull(DssConst.ImmigrantsTransfereSpeed + DssConst.ImmigrantionTent_TransfereSpeedBonus * buildingStructure.ImmigrationTent_count);
+                            addWorkers += immigrantsToWork;
+                        }
+
+                        immigrants.reduceTowardsMinValue(DssConst.ImmigrantsRemovePerMin, DssConst.ImmigrantionTent_Capacity * buildingStructure.ImmigrationTent_count);
+                    }
+                }
+
+                workForce.amount = Bound.Max(workForce.amount + addWorkers, HousingCount_Workers);
+
+
                 float addNobel = HousingCount_NobelMen * DssConst.NobelHouseMenAddSpeed_PerManHouse;
                 freeNobelMen.amount = Bound.Max(freeNobelMen.amount + Convert.ToInt32(addNobel), HousingCount_NobelMen);
 
-                PenUpkeep_IsPayed = PenFoodUpkeep_minute <= 0 || payResource(CityResourceIndex.rawFood, PenFoodUpkeep_minute, false);
+                PenUpkeep_IsPayed = PenFoodUpkeep_minute.rawFood <= 0 || payResource(CityResourceIndex.rawFood, PenFoodUpkeep_minute.rawFood, false);
+                PenUpkeep_IsPayed &= PenFoodUpkeep_minute.meat <= 0 || payResource(CityResourceIndex.Meat, PenFoodUpkeep_minute.meat, false);
+
+                waterDepthLevel.reduceTowardsZero(groundWaterRefillPerMinute);
             }
         }
 
@@ -2412,7 +2511,7 @@ namespace VikingEngine.DSSWars.GameObject
         public override void TypeIcon(RichBoxContent content)
         {
             content.Add(new RbImage( SpriteName.WarsCityHall));
-            tagToHud(content);
+            Tag.tagToHud(content);
         }
 
         public void CityPresentationHud(ObjectHudArgs args, bool tooltip)
@@ -2435,7 +2534,7 @@ namespace VikingEngine.DSSWars.GameObject
                 nameToHud(args.content, !tooltip);
 
                 args.content.Add(new RbBeginTitle(tooltip ? 2 : 1));
-                if (!tagToHud(args.content))
+                if (!Tag.tagToHud(args.content))
                 {
                     args.content.Add(faction.FlagTextureToHud());
                 }
@@ -2475,23 +2574,24 @@ namespace VikingEngine.DSSWars.GameObject
                 args.content.newLine();
                 HudLib.CityResource(args.content, this, ItemResourceType.Food_G);
 
-                if (resourceAmount(CityResourceIndex.food)/*res_food.amount*/ <= LowAmount)
+                if (DssRef.storage.ruleset_instance.module_foodAndWater)
                 {
-                    if (res_water.amount <= 2)
+                    if (resourceAmount(CityResourceIndex.food) <= LowAmount)
                     {
-                        HudLib.CityResource(args.content, this, ItemResourceType.Water_G);
-                    }
-                    if (resourceAmount(CityResourceIndex.rawFood)/*res_rawFood.amount*/ <= LowAmount)
-                    {
-                        HudLib.CityResource(args.content, this, ItemResourceType.RawFood_Group);
-                    }
-                    if (resourceAmount(CityResourceIndex.fuel)/*res_fuel.amount*/ <= LowAmount)
-                    {
-                        HudLib.CityResource(args.content, this, ItemResourceType.Fuel_G);
+                        if (resourceAmount(CityResourceIndex.water) <= 2)
+                        {
+                            HudLib.CityResource(args.content, this, ItemResourceType.Water_G);
+                        }
+                        if (resourceAmount(CityResourceIndex.rawFood) <= LowAmount)
+                        {
+                            HudLib.CityResource(args.content, this, ItemResourceType.RawFood_G);
+                        }
+                        if (resourceAmount(CityResourceIndex.fuel) <= LowAmount)
+                        {
+                            HudLib.CityResource(args.content, this, ItemResourceType.Fuel_G);
+                        }
                     }
                 }
-
-                
             }
         }
 
@@ -2508,12 +2608,12 @@ namespace VikingEngine.DSSWars.GameObject
                    if (pfaction == args.player.pfaction ||
                     DssRef.state.GodPowers())
                 {
-                        CityDetailsHud(true, args.player, args.content);
-                        new MapObjMenu(args.player, this, args.content, out secondMenuContent);
+                        CityDetailsHud(true, args.player, args.menu, args.content);
+                        new MapObjMenu(args.player, this, args.menu, args.content, out secondMenuContent);
                     }
                     else
                     {
-                        CityDetailsHud(false, args.player, args.content);
+                        CityDetailsHud(false, args.player, args.menu, args.content);
                     }
                 }
             //}
@@ -2521,48 +2621,68 @@ namespace VikingEngine.DSSWars.GameObject
 
         public void waterToHud(RichBoxContent content, bool canInteract)
         {
-            content.Add(new RbImage(SpriteName.WarsResource_Water));
-            content.space();
-            content.Add(new RbText(TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Water) + ": " + string.Format(DssRef.lang.Language_CollectProgress, res_water.amount, maxWaterTotal)));
-            content.Add(new RbTab(0.4f));
-            content.Add(new RbImage(SpriteName.WarsResource_WaterAdd));
-            content.Add(new RbText(TextLib.OneDecimal(waterAddPerSec)));
-            content.space();
-            if (DssRef.difficulty.GodPowers())
-            {
-                content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbText("= 0", HudLib.GodPower_Color) },
-                   new RbAction(() => { waterAddPerSec = 0; }),
-                   null, true));
+            //content.Add(new RbImage(SpriteName.WarsResource_Water));
+            //content.space();
+            //content.Add(new RbText(TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Water) + ": " + string.Format(DssRef.lang.Language_CollectProgress, resourceAmount(CityResourceIndex.water), maxWaterTotal)));
+            //content.Add(new RbTab(0.4f));
+            content.Add(new RbImage(SpriteName.WarsBuild_WaterWell));
+            content.Add(new RbText(waterDepthLevel.Int().ToString()));
+            //content.space();
+            //if (DssRef.difficulty.GodPowers())
+            //{
+            //    content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbText("= 0", HudLib.GodPower_Color) },
+            //       new RbAction(() => { waterAddPerSec = 0; }),
+            //       null, true));
 
-                content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbText("+0.1", HudLib.GodPower_Color) },
-                    new RbAction(() => { waterAddPerSec += 0.1f; }),
-                    null, true));
-            }
+            //    content.Add(new ArtButton(RbButtonStyle.GodPower, new List<AbsRichBoxMember> { new RbText("+0.1", HudLib.GodPower_Color) },
+            //        new RbAction(() => { waterAddPerSec += 0.1f; }),
+            //        null, true));
+            //}
 
             if (canInteract)
             {
+                content.hspace();
                 HudLib.InfoButton(content,
                    new RbTooltip((RichBoxContent content, object tag) =>
                    {
                        //RichBoxContent content = new RichBoxContent();
-                       content.h2(TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Water)).overrideColor = HudLib.TitleColor_Label;
+                       content.h2(TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Water), HudLib.TitleColor_Head2);
                        content.newLine();
-                       content.Add(new RbImage(SpriteName.WarsResource_Water));
-                       content.Add(new RbText(string.Format(DssRef.lang.Resource_CurrentAmount, res_water.amount)));
-
-                       content.text(string.Format(DssRef.lang.Resource_MaxAmount, maxWaterTotal));
-
-                       content.newLine();
-                       content.Add(new RbImage(SpriteName.WarsResource_WaterAdd));
-                       content.Add(new RbText(string.Format(DssRef.lang.Resource_AddPerSec, TextLib.OneDecimal(waterAddPerSec))));
-
+                       HudLib.BulletPoint(content);
+                       content.Add(new RbText(DssRef.todoLang.Work_DiminishingReturns, HudLib.InfoYellow_Light));
                        content.newParagraph();
-                       HudLib.BulletPoint(content);
-                       content.Add(new RbText(DssRef.lang.Resource_WaterReason, HudLib.InfoYellow_Light));
-                       content.newLine();
-                       HudLib.BulletPoint(content);
-                       content.Add(new RbText(DssRef.lang.Resource_WaterAddLimit, HudLib.InfoYellow_Light));
-                       HudLib.Description(content, DssRef.lang.Resource_WaterAddLimit);
+                       //content.newLine();
+                       //content.Add(new RbImage(SpriteName.WarsResource_Water));
+                       //content.Add(new RbText(string.Format(DssRef.lang.Resource_CurrentAmount, resourceAmount(CityResourceIndex.water))));
+
+                       //content.text(string.Format(DssRef.lang.Resource_MaxAmount, maxWaterTotal));
+
+                       //content.newLine();
+                       //content.Add(new RbImage(SpriteName.WarsResource_WaterAdd));
+                       //content.Add(new RbText(string.Format(DssRef.lang.Resource_AddPerSec, TextLib.OneDecimal(groundWaterRefillPerMinute))));
+
+                       //content.newLine();
+                       //content.Add(new RbImage(SpriteName.WarsBuild_WaterWell));
+                       //content.Add(new RbText(string.Format(DssRef.lang.Resource_AddPerSec, waterDepthLevel.Int())));
+                       HudLib.LabelAndText(content, SpriteName.WarsBuild_WaterWell, ".Water depth level", waterDepthLevel.Int().ToString());
+                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, string.Format(DssRef.lang.Language_CatergoryDashUndercategory, ".Depth per collect", DssRef.todoLang.BuildingType_WaterWell), TextLib.PlusMinusOneDecimal(DssConst.GroundWaterDepthAddPerCollect));
+                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, string.Format(DssRef.lang.Language_CatergoryDashUndercategory, ".Depth per collect", DssRef.todoLang.TerrainType_NaturalSpring), TextLib.PlusMinusOneDecimal(DssConst.GroundWaterDepthAddPerCollect_Spring));
+
+                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, ".Collect time per depth", TextLib.PlusMinus(DssConst.GroundWaterCollectTimePerDepthSec));
+                       content.space();
+                       content.Add(new RbText(DssRef.todoLang.Info_SecondsDisplay, HudLib.InfoYellow_Light));
+
+                       HudLib.LabelAndText(content, SpriteName.WarsBuild_WaterWell, ".Depth refill speed", TextLib.OneDecimal(groundWaterRefillPerMinute));
+                       content.space();
+                       content.Add(new RbText(DssRef.lang.Hud_Time_ValuePerMinute, HudLib.InfoYellow_Light));
+
+                       //content.newParagraph();
+                       //HudLib.BulletPoint(content);
+                       //content.Add(new RbText(DssRef.lang.Resource_WaterReason, HudLib.InfoYellow_Light));
+                       //content.newLine();
+                       //HudLib.BulletPoint(content);
+                       //content.Add(new RbText(DssRef.lang.Resource_WaterAddLimit, HudLib.InfoYellow_Light));
+                       //HudLib.Description(content, DssRef.lang.Resource_WaterAddLimit);
 
                        //player.hud.tooltip.create(player, content, true);
                    }));
@@ -2589,7 +2709,7 @@ namespace VikingEngine.DSSWars.GameObject
             return workingAndFreeServiceMen;
         }
 
-        public void CityDetailsHud(bool minimal, LocalPlayer player, RichBoxContent content)
+        public void CityDetailsHud(bool minimal, LocalPlayer player, RichMenu menu, RichBoxContent content)
         {
             Faction faction = pfaction.GetFaction();
             bool interactive = player.pfaction == pfaction;
@@ -2672,12 +2792,15 @@ namespace VikingEngine.DSSWars.GameObject
 
                     content.Add(new RbLockLine(true));
                     {
-                        lowResource(ItemResourceType.Water_G, 1);
-                        lowResource(ItemResourceType.Food_G);
-
-                        lowResource(ItemResourceType.Wood_Group);
+                        if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                        {
+                            lowResource(ItemResourceType.Water_G, 1);
+                            lowResource(ItemResourceType.Food_G);
+                        }
+                        lowResource(ItemResourceType.Wood_G);
+                        lowResource(ItemResourceType.FineWood_G);
                         lowResource(ItemResourceType.Stone_G);
-                        lowResource(ItemResourceType.SkinLinen_Group);
+                        lowResource(ItemResourceType.SkinLinen_G);
                         lowResource(ItemResourceType.Fuel_G);
                         lowResource(ItemResourceType.Iron_G);
                         lowResource(ItemResourceType.ServiceMen, 5);
@@ -2716,11 +2839,13 @@ namespace VikingEngine.DSSWars.GameObject
 
                     if (automateCity || player.tutorial == null || player.tutorial.AdvisorMode())
                     {
-                        content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
-                            new RbImage(SpriteName.AutomationGearIcon),
+                        content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                            new RbImage(SpriteName.WarsHudIconCityProfile),
                                new RbSpace(0.5f),
-                            new RbText(DssRef.lang.Automation_AutomateCity)
-                            }, AutomateCityProperty));
+                            new RbText("City profile")
+                            }, new RbAction2Arg<string, StackOption>(menu.OpenMenu, CityProfileMenu.ProfilesMenu, StackOption.Stack),
+
+                            new RbTooltip_Text("Premade city settings")));
                     }
 
                     if (automateCity)
@@ -2815,21 +2940,6 @@ namespace VikingEngine.DSSWars.GameObject
                                 break;
                             case AutomationFocus.Military:
                                 content.newParagraph();
-
-
-                                //content.Add(new ArtOption(,
-                                //        new List<AbsRichBoxMember> {
-                                //        new RbImage(SpriteName.WarsArmy),
-                                //        new RbSpace(),
-                                //        new RbText(DssRef.lang.Conscript_Soldiers_ArmyType) },
-                                //                    new RbAction1Arg<bool>(guardTabClick, false, RbSoundType.Option), new RbTooltip_Text(DssRef.lang.Conscript_Soldiers_ArmyType_Description)));
-
-                                //content.Add(new ArtOption(,
-                                //        new List<AbsRichBoxMember> {
-                                //        new RbImage(SpriteName.WarsGuard),
-                                //        new RbSpace(),
-                                //        new RbText(DssRef.lang.Conscript_Soldiers_GuardType) },
-                                //                    new RbAction1Arg<bool>(guardTabClick, true, RbSoundType.Option), new RbTooltip_Text(DssRef.lang.Conscript_Soldiers_GuardType_Description)));
 
                                 armyTypeOption(SpriteName.WarsSoldierMan, DssRef.lang.Hud_Mixed, ArmyType.Mix);
                                 armyTypeOption(SpriteName.WarsArmy, DssRef.lang.Conscript_Soldiers_ArmyType, ArmyType.ArmyMen);
@@ -2941,9 +3051,6 @@ namespace VikingEngine.DSSWars.GameObject
                     }
 
                     HudLib.LabelAndText(content, SpriteName.WarsUnitIcon_Immigrant, DssRef.lang.Hud_Immigrants, immigrants.Int().ToString());
-                    //content.Add(new RbImage(SpriteName.WarsUnitIcon_Immigrant));
-                    //content.space();
-                    //content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, DssRef.lang.Hud_Immigrants, immigrants.Int())));
                     content.Add(new RbTab(0.4f));
                     content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
                     content.space();
@@ -2958,10 +3065,6 @@ namespace VikingEngine.DSSWars.GameObject
                 }
 
                 HudLib.LabelAndText(content, SpriteName.WarsWorker, DssRef.lang.ResourceType_Workers, workForce.amount.ToString());
-                //content.newLine();
-                //content.Add(new RbImage(SpriteName.WarsWorker));
-                //content.space();
-                //content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, DssRef.lang.ResourceType_Workers, workForce.amount)));
                 content.Add(new RbTab(0.4f));
                 content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
                 content.space();
@@ -2973,10 +3076,6 @@ namespace VikingEngine.DSSWars.GameObject
 
 
                 HudLib.LabelAndText(content, SpriteName.WarsGuard, DssRef.lang.Hud_GuardCount, soldiersCount.ToString());
-                //content.newLine();
-                //content.Add(new RbImage(SpriteName.WarsGuard));
-                //content.space();
-                //content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, DssRef.lang.Hud_GuardCount, soldiersCount)));
 
                 if (!player.profile.casualControls)
                 {
@@ -2991,10 +3090,6 @@ namespace VikingEngine.DSSWars.GameObject
                 if (!player.profile.casualControls)
                 {
                     HudLib.LabelAndText(content, SpriteName.WarsServiceMen, DssRef.lang.ResourceType_ServiceMen, freeServiceMen.amount.ToString());
-                    //content.newLine();
-                    //content.Add(new RbImage(SpriteName.WarsServiceMen));
-                    //content.space();
-                    //content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, DssRef.lang.ResourceType_ServiceMen, freeServiceMen.amount)));
                     content.Add(new RbTab(0.4f));
                     content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
                     content.space();
@@ -3004,10 +3099,6 @@ namespace VikingEngine.DSSWars.GameObject
 
 
                     HudLib.LabelAndText(content, SpriteName.WarsNobelman, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_NobelMen), freeNobelMen.amount.ToString());
-                    //content.newLine();
-                    //content.Add(new RbImage(SpriteName.WarsNobelman));
-                    //content.space();
-                    //content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_NobelMen), freeNobelMen.amount)));
                     content.Add(new RbTab(0.4f));
                     content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
                     content.space();
@@ -3015,15 +3106,8 @@ namespace VikingEngine.DSSWars.GameObject
                     content.space();
                     content.Add(new RbText(HousingCount_NobelMen.ToString()));
                 }
-                //HudLib.ItemCount(content, SpriteName.WarsWorker, DssRef.lang.ResourceType_Workers, TextLib.Divition_Large(workForce.amount, homesTotal()));
-                //HudLib.ItemCount(content, SpriteName.WarsGuard, DssRef.lang.Hud_GuardCount, TextLib.Divition_Large(guardCount, maxGuardSize));
-
-
-                
 
                 CityEconomyData cityEconomy = new CityEconomyData(this);
-
-                //content.icontext(SpriteName.WarsStrengthIcon, string.Format(DssRef.lang.Hud_StrengthRating, TextLib.OneDecimal(strengthValue)));
                 HudLib.LabelAndText(content, SpriteName.WarsStrengthIcon, DssRef.lang.Hud_StrengthRating, TextLib.OneDecimal(strengthValue));
 
 
@@ -3033,8 +3117,13 @@ namespace VikingEngine.DSSWars.GameObject
                     ResourceLib.ResourceIconCountDisplay(this, ItemResourceType.Food_G, content);
 
                 }
-
-                content.icontext(SpriteName.rtsIncomeTime, string.Format(DssRef.lang.Hud_TotalIncome, Money.CopperToGoldString_Large(cityEconomy.IncomeAndUpkeep_Total())));
+                content.newLine();
+                content.Add(new RbImage(SpriteName.rtsIncomeTime));
+                content.space();
+                content.Add(new RbText(DssRef.todoLang.Hud_TotalIncomePerMinute + ":", HudLib.TitleColor_Label));
+                content.hspace();
+                content.Add(new RbText(Money.CopperToGoldString_Large(cityEconomy.IncomeAndUpkeep_Total())));
+                //content.icontext(SpriteName.rtsIncomeTime, string.Format(DssRef.lang.Hud_TotalIncomePerSecond, Money.CopperToGoldString_Large(cityEconomy.IncomeAndUpkeep_Total())));
                 //content.icontext(SpriteName.rtsUpkeepTime, string.Format(DssRef.lang.Hud_Upkeep, GuardUpkeep(maxGuardSize)));
 
                 {
@@ -3043,8 +3132,10 @@ namespace VikingEngine.DSSWars.GameObject
                     content.space();
                     content.Add(new RbImage(SpriteName.WarsWorker));
                     content.space();
-                    var textCont = new RbText(string.Format(DssRef.lang.Language_LabelAndText_Colon, DssRef.lang.Economy_TaxIncome, Money.CopperToGoldString_Large(cityEconomy.taxIncome_copp)));
-                    content.Add(textCont);
+                    content.Add(new RbText(DssRef.lang.Economy_TaxIncome + ":", HudLib.TitleColor_Label));
+                    content.hspace();
+                    content.Add(new RbText(Money.CopperToGoldString_Large(cityEconomy.taxIncome_copp)));
+                    
                     if (interactive)
                     {
                         content.space();
@@ -3058,8 +3149,10 @@ namespace VikingEngine.DSSWars.GameObject
                     content.space();
                     content.Add(new RbImage(SpriteName.WarsServiceMen));
                     content.space();
-                    var textCont = new RbText(string.Format(DssRef.lang.Economy_ServicemenUpkeep, Money.CopperToGoldString_Dynamic(cityEconomy.servicemenUpkeep_copp)));
-                    content.Add(textCont);
+                    content.Add(new RbText(DssRef.lang.Economy_ServicemenUpkeep + ":", HudLib.TitleColor_Label));
+                    content.hspace();
+                    content.Add(new RbText(Money.CopperToGoldString_Dynamic(cityEconomy.servicemenUpkeep_copp)));
+                    
                     if (interactive)
                     {
                         content.space();
@@ -3072,8 +3165,11 @@ namespace VikingEngine.DSSWars.GameObject
                     content.space();
                     content.Add(new RbImage(SpriteName.WarsGuard));
                     content.space();
-                    var textCont = new RbText(string.Format(DssRef.lang.Economy_GuardUpkeep, Money.CopperToGoldString_Dynamic(cityEconomy.cityGuardUpkeep_copp)));
-                    content.Add(textCont);
+                    content.Add(new RbText(DssRef.lang.Economy_GuardUpkeep + ":", HudLib.TitleColor_Label));
+                    content.hspace();
+                    content.Add(new RbText(Money.CopperToGoldString_Dynamic(cityEconomy.cityGuardUpkeep_copp)));
+                    //var textCont = new RbText(string.Format(DssRef.lang.Economy_GuardUpkeep, Money.CopperToGoldString_Dynamic(cityEconomy.cityGuardUpkeep_copp)));
+                    //content.Add(textCont);
                     if (interactive)
                     {
                         content.space();
@@ -3088,7 +3184,17 @@ namespace VikingEngine.DSSWars.GameObject
                     content.space();                    
                     content.Add(new RbImage(SpriteName.WarsBuild_PigPen));
                     content.space();
-                    content.Add(new RbText(string.Format(DssRef.lang.Economy_AnimalPenUpkeep, TextLib.TwoDecimal(cityEconomy.animalPenUpkeep))));
+                    content.Add(new RbText(DssRef.lang.Economy_AnimalPenUpkeep + ":", HudLib.TitleColor_Label));
+
+                    HudLib.BulletSeperationPoint(content);
+                    content.Add(new RbImage(SpriteName.WarsResource_RawFood));
+                    content.hspace();
+                    content.Add(new RbText(cityEconomy.animalPenUpkeep.rawFood.ToString()));
+
+                    HudLib.BulletSeperationPoint(content);
+                    content.Add(new RbImage(SpriteName.WarsResource_RawMeat));
+                    content.hspace();
+                    content.Add(new RbText(cityEconomy.animalPenUpkeep.meat.ToString()));
 
                     if (!PenUpkeep_IsPayed)
                     {
@@ -3099,7 +3205,11 @@ namespace VikingEngine.DSSWars.GameObject
                                 content.text(DssRef.lang.Animals_ProductionStop);
 
                                 content.Add(new RbSeperationLine() { thick = true });
-                                ResourceLib.FullResourceInfo(pfaction.GetFaction(), this, ItemResourceType.RawFood_Group, content);
+                                content.newParagraph();
+                                ResourceLib.FullResourceInfo(pfaction.GetFaction(), this, ItemResourceType.RawFood_G, content);
+                                content.Add(new RbSeperationLine() { thick = true });
+                                content.newParagraph();
+                                ResourceLib.FullResourceInfo(pfaction.GetFaction(), this, ItemResourceType.Meat, content);
                             })));
                     }
                 }
@@ -3108,7 +3218,7 @@ namespace VikingEngine.DSSWars.GameObject
                     content.newLine();
                     content.Add(new RbImage(SpriteName.WarsHammerAdd));
                     content.space();
-                    content.Add(new RbText(DssRef.lang.WorkQueue_Title + ":"));
+                    content.Add(new RbText(DssRef.lang.WorkQueue_Title + ":", HudLib.TitleColor_Label));
                     content.hspace();
                     content.Add(new RbText(WorkerStats_WorkQueueLength.ToString()));
 
@@ -3127,20 +3237,15 @@ namespace VikingEngine.DSSWars.GameObject
                     HudLib.InfoButton(content, new RbTooltip(workQueueInfo));
                 }
 
-                if (!player.profile.casualControls)
+                if (!player.profile.casualControls && cityType > CityType.Campsite)
                 {
                     cultureToHud(player, content, interactive);
                     Data.Biome.biomeToHud(cityBiome, player, content, interactive);
                 }
-                //if (immigrants.HasValue())
-                //{
-                //    content.icontext(SpriteName.WarsWorkerAdd, string.Format(DssRef.lang.Hud_Immigrants, immigrants.Int()));
-                //}
 
                 if (!player.profile.casualControls)
                 {
                     terrainStructure.miningOverviewHud(player, content);
-                    //new XP.TechnologyHud().technologyOverviewHud(content, player, this, faction);
                     new XP.TechnologyHud(player, this).technologyOverviewHud(content, faction);
                 }
 
@@ -3207,29 +3312,7 @@ namespace VikingEngine.DSSWars.GameObject
                         content.Add(new RbImage(SpriteName.WarsBuild_Postal));
                         content.space();
                         content.Add(new RbText(DssRef.lang.BuildingType_Postal));
-                        //
-                        //content.newLine();
-                        //HudLib.BulletPoint(content);
-                        //content.space();
-                        //content.Add(new RbImage(SpriteName.WarsResource_Wood));
-                        //content.space();
-                        //content.Add(new RbText(DssRef.lang.Resource_TypeName_Wood));
-                        ////
-                        //content.newLine();
-                        //HudLib.BulletPoint(content);
-                        //content.space();
-                        //content.Add(new RbImage(SpriteName.WarsResource_Stone));
-                        //content.space();
-                        //content.Add(new RbText(DssRef.lang.Resource_TypeName_Stone));
-                        ////
-                        //content.newLine();
-                        //HudLib.BulletPoint(content);
-                        //content.space();
-                        //content.Add(new RbImage(SpriteName.));
-                        //content.space();
-                        //content.Add(new RbText(DssRef.lang.BuildingType_Postal));
-
-
+                        
                         break;
 
                     case AutomationFocus.Military:
@@ -3425,594 +3508,7 @@ namespace VikingEngine.DSSWars.GameObject
 
             Resource.ResourceLib.FullResourceInfo(pfaction.GetFaction(), this, ItemResourceType.Men, content);
         }
-        //        public void CityDetailsHud(bool minimal, LocalPlayer player, RichBoxContent content)
-        //        {
-        //            Faction faction = GetFaction();
-
-        //            //if (minimal)
-        //            //{
-        //            //    content.Add(new RbImage(SpriteName.WarsWorker));
-        //            //    content.space(0.5f);
-        //            //    content.Add(new RbText(TextLib.LargeNumber(workForce.amount)));
-        //            //    //content.space();
-        //            //    HudLib.BulletSeperationPoint(content);
-        //            //    //content.space();
-        //            //    content.Add(new RbImage(SpriteName.WarsStrengthIcon));
-        //            //    content.space(0.5f);
-        //            //    content.Add(new RbText(TextLib.OneDecimal(strengthValue)));
-        //            //}
-        //            if (faction == null)
-        //            {
-        //                //Unclaimed view
-
-        //                if (!player.profile.casualControls)
-        //                {
-        //                    waterToHud(content, false);
-        //                    terrainStructure.miningOverviewHud(player, content);
-        //                }
-        //            }
-        //            else
-        //            {
-        //                bool interactive = player.faction == faction;
-
-        //                if (interactive && !player.profile.casualControls)
-        //                {
-        //                    if (automateCity)
-        //                    {
-        //                        content.newParagraph();
-        //                    }
-        //                    else
-        //                    {
-        //                        content.newLine();
-        //                    }
-
-        //                    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> {
-        //                        new RbText(DssRef.lang.Automation_AutomateCity)
-        //                    }, AutomateCityProperty));
-
-        //                    if (automateCity)
-        //                    {
-        //                        content.newLine();
-        //                        HudLib.Label(content, DssRef.lang.Automation_AutomationFocus);
-
-        //                        content.newLine();
-        //                        foreach (var focus in CityMenu.AvailableAutomationFocuses)
-        //                        {
-        //                            string caption = null;
-        //                            switch (focus)
-        //                            {
-        //                                case AutomationFocus.NoFocus:
-        //                                    caption = DssRef.lang.Hud_None;
-        //                                    break;
-        //                                case AutomationFocus.Food:
-        //                                    caption = TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Food);
-        //                                    break;
-        //                                case AutomationFocus.Grow:
-        //                                    caption = DssRef.lang.Automation_AutomationFocus_Grow;
-        //                                    break;
-        //                                case AutomationFocus.Export:
-        //                                    caption = DssRef.lang.Automation_AutomationFocus_Export;
-        //                                    break;
-        //                                case AutomationFocus.Military:
-        //                                    caption = DssRef.lang.Automation_AutomationFocus_War;
-        //                                    break;
-        //                            }
-
-        //                            var button = new ArtOption(automationFocus == focus,
-        //                                new List<AbsRichBoxMember>
-        //                                {
-        //                                    new RbText(caption),
-        //                                },
-        //                                new RbAction(() =>
-        //                                {
-        //                                    automationFocus = focus;
-        //                                    nextAutoConscriptTime.setTimeFromNow(DssConst.TrainingTimeSec_Basic);
-        //                                }, RbSoundType.Option),
-        //                                new RbTooltip(automationToolTip, focus));
-
-        //                            content.Add(button);
-        //                        }
-
-        //                        switch (automationFocus)
-        //                        {
-        //                            case AutomationFocus.Export:
-        //                                content.newParagraph();
-        //                                HudLib.Label(content, DssRef.lang.Automation_AutomationFocus_Export);
-        //                                content.newLine();
-        //                                for (ExportAutoType type = 0; type < ExportAutoType.NUM; type++)
-        //                                {
-
-        //                                    var optionContent = new List<AbsRichBoxMember>(4);
-        //                                    if (type == ExportAutoType.Resources)
-        //                                    {
-        //                                        optionContent.Add(new RbImage(SpriteName.WarsResource_RawFood));
-        //                                        optionContent.Add(new RbImage(SpriteName.WarsResource_Wood));
-        //                                        optionContent.Add(new RbImage(SpriteName.WarsResource_Stone));
-        //                                        optionContent.Add(new RbSpace());
-        //                                        optionContent.Add(new RbText(DssRef.lang.WarsResourceGroup_Resources, HudLib.SubOptionTextColor));
-        //                                    }
-        //                                    else
-        //                                    {
-        //                                        optionContent.Add(new RbImage(SpriteName.WarsResource_Bow));
-        //                                        optionContent.Add(new RbImage(SpriteName.WarsResource_Sword));
-        //                                        optionContent.Add(new RbImage(SpriteName.WarsResource_PaddedArmor));
-        //                                        optionContent.Add(new RbSpace());
-        //                                        optionContent.Add(new RbText(DssRef.lang.WarsResourceGroup_Weapons, HudLib.SubOptionTextColor));
-        //                                    }
-
-        //                                    var button = new ArtOption(type == exportAutoType,
-        //                                       optionContent,
-        //                                       new RbAction1Arg<ExportAutoType>((ExportAutoType type) =>
-        //                                       {
-        //                                           exportAutoType = type;
-        //                                       }, type, RbSoundType.Option), null);
-
-        //                                    content.Add(button);
-        //                                }
-        //                                break;
-        //                            case AutomationFocus.Military:
-        //                                content.newParagraph();
-        //                                HudLib.Label(content, DssRef.lang.CityAutomation_SoldierQuality);
-        //                                content.newLine();
-        //                                for (WarAutoQuality quality = 0; quality < WarAutoQuality.NUM; quality++)
-        //                                {
-        //                                    string caption;
-        //                                    switch (quality)
-        //                                    {
-        //                                        default:
-        //                                            caption = DssRef.lang.Hud_Low;
-        //                                            break;
-        //                                        case WarAutoQuality.Medium:
-        //                                            caption = DssRef.lang.Hud_Medium;
-        //                                            break;
-        //                                        case WarAutoQuality.High:
-        //                                            caption = DssRef.lang.Hud_High;
-        //                                            break;
-        //                                    }
-
-        //                                    var button = new ArtOption(quality == warAutoQuality,
-        //                                       new List<AbsRichBoxMember>
-        //                                       {
-        //                                            new RbText(caption, HudLib.SubOptionTextColor),
-        //                                       },
-        //                                       new RbAction1Arg<WarAutoQuality>((WarAutoQuality quality) =>
-        //                                       {
-        //                                           warAutoQuality = quality;
-        //                                       }, quality, RbSoundType.Option), new RbTooltip(AutoConscriptLib.autoWarQualityToolTip, quality));
-
-        //                                    content.Add(button);
-        //                                }
-        //                                content.newParagraph();
-        //                                HudLib.Label(content, DssRef.lang.CityAutomation_SoldierWeaponType);
-        //                                content.newLine();
-        //                                for (WarAutoWeaponType weaponType = 0; weaponType < WarAutoWeaponType.NUM; weaponType++)
-        //                                {
-        //                                    string caption;
-        //                                    SpriteName icon;
-        //                                    switch (weaponType)
-        //                                    {
-        //                                        default:
-        //                                            icon = SpriteName.NO_IMAGE;
-        //                                            caption = DssRef.lang.WarsResourceGroup_AllWeaponTypes;
-        //                                            break;
-        //                                        case WarAutoWeaponType.Melee:
-        //                                            icon = SpriteName.WarsResource_Sword;
-        //                                            caption = DssRef.lang.WarsResourceGroup_MeleeHandWeapons;
-        //                                            break;
-        //                                        case WarAutoWeaponType.Ranged:
-        //                                            icon = SpriteName.WarsResource_Bow;
-        //                                            caption = DssRef.lang.WarsResourceGroup_RangedHandWeapons;
-        //                                            break;
-        //                                        case WarAutoWeaponType.Warmachine:
-        //                                            icon = SpriteName.WarsResource_Ballista;
-        //                                            caption = DssRef.lang.WarsResourceGroup_Warmachines;
-        //                                            break;
-        //                                    }
-
-        //                                    List<AbsRichBoxMember> buttonContent = new List<AbsRichBoxMember>(3);
-        //                                    if (icon != SpriteName.NO_IMAGE)
-        //                                    {
-        //                                        buttonContent.Add(new RbImage(icon));
-        //                                        buttonContent.Add(new RbSpace());
-        //                                    }
-        //                                    buttonContent.Add(new RbText(caption, HudLib.SubOptionTextColor));
-
-        //                                    var button = new ArtOption(weaponType == warAutoWeaponType,
-        //                                       buttonContent,
-        //                                       new RbAction1Arg<WarAutoWeaponType>((WarAutoWeaponType weaponType) =>
-        //                                       {
-        //                                           warAutoWeaponType = weaponType;
-        //                                       }, weaponType, RbSoundType.Option));
-
-        //                                    content.Add(button);
-        //                                }
-
-        //                                break;
-        //                        }
-
-        //                        content.Add(new RbSeperationLine());
-
-        //                    }
-        //                }
-
-
-        //                //if (!player.profile.casualControls)
-        //                //{
-        //                //    terrainStructure.miningOverviewHud(player, content);
-        //                //    new XP.TechnologyHud(player, this).technologyOverviewHud(content, faction);
-        //                //}
-        //                //technologyOverviewHud(content, player);
-        //#if DEBUG
-        //                //technologyHud(content, player);
-        //#endif
-        //                //if (!player.inTutorialMode)
-        //                //{
-        //                //    //Properties
-        //                //    //if (nobelHouse)
-        //                //    //{
-        //                //    //    content.newLine();
-        //                //    //    HudLib.BulletPoint(content);
-        //                //    //    content.Add(new RichBoxText(DssRef.lang.Building_NobleHouse));
-        //                //    //}
-
-
-        //                HudLib.ItemCount(content, SpriteName.WarsWorkerAdd, DssRef.lang.ResourceType_Children, children().ToString());
-        //                        content.space();
-        //                        if (interactive)
-        //                        {
-        //                            HudLib.InfoButton(content, new RbTooltip(childrenTooltip, this));
-        //                        }
-
-        //                        content.newLine();
-        //                        content.Add(new RbImage(SpriteName.WarsUnitIcon_Immigrant));
-        //                        content.space();
-        //                        content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, DssRef.lang.Hud_Immigrants, immigrants.Int())));
-        //                        content.Add(new RbTab(0.4f));
-        //                        content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsBuild_Tent));
-        //                        content.space();
-        //                        content.Add(new RbText(buildingStructure.ImmigrationTent_count.ToString()));
-        //                        content.space();
-        //                        if (interactive)
-        //                        {
-        //                            HudLib.InfoButton(content, new RbTooltip(immigrantsTooltip, this));
-        //                        }
-
-        //                        content.newLine();
-        //                        content.Add(new RbImage(SpriteName.WarsWorker));
-        //                        content.space();
-        //                        content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, DssRef.lang.ResourceType_Workers, workForce.amount)));
-        //                        content.Add(new RbTab(0.4f));
-        //                        content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsBuild_WorkerHuts));
-        //                        content.space();
-        //                        content.Add(new RbText(HousingCount_Workers.ToString()));
-
-        //                        content.newLine();
-        //                        content.Add(new RbImage(SpriteName.WarsGuard));
-        //                        content.space();
-        //                        content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, DssRef.lang.Hud_GuardCount, soldiersCount)));
-
-        //                        if (!player.profile.casualControls)
-        //                        {
-        //                            content.Add(new RbTab(0.4f));
-        //                            content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
-        //                            content.space();
-        //                            content.Add(new RbImage(SpriteName.WarsBuild_GuardOffice));
-        //                            content.space();
-        //                            content.Add(new RbText(HousingCount_Guard.ToString()));
-        //                        }
-
-        //                        if (!player.profile.casualControls)
-        //                        {
-        //                            content.newLine();
-        //                            content.Add(new RbImage(SpriteName.WarsServiceMen));
-        //                            content.space();
-        //                            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, DssRef.lang.ResourceType_ServiceMen, freeServiceMen.amount)));
-        //                            content.Add(new RbTab(0.4f));
-        //                            content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
-        //                            content.space();
-        //                            content.Add(new RbImage(SpriteName.WarsServiceMenTotal));
-        //                            content.space();
-        //                            content.Add(new RbText(TotalServiceMen().ToString()));
-        //                        }
-        //                        //HudLib.ItemCount(content, SpriteName.WarsWorker, DssRef.lang.ResourceType_Workers, TextLib.Divition_Large(workForce.amount, homesTotal()));
-        //                        //HudLib.ItemCount(content, SpriteName.WarsGuard, DssRef.lang.Hud_GuardCount, TextLib.Divition_Large(guardCount, maxGuardSize));
-
-        //                        CityEconomyData cityEconomy = new CityEconomyData(this);
-
-        //                        content.icontext(SpriteName.WarsStrengthIcon, string.Format(DssRef.lang.Hud_StrengthRating, TextLib.OneDecimal(strengthValue)));
-        //                        content.icontext(SpriteName.rtsIncomeTime, string.Format(DssRef.lang.Hud_TotalIncome, Money.CopperToGoldString_Large(cityEconomy.IncomeAndUpkeep_Total())));
-        //                        //content.icontext(SpriteName.rtsUpkeepTime, string.Format(DssRef.lang.Hud_Upkeep, GuardUpkeep(maxGuardSize)));
-
-        //                        {
-        //                            content.newLine();
-        //                            content.Add(new RbImage(SpriteName.rtsIncomeTime));
-        //                            content.space();
-        //                            content.Add(new RbImage(SpriteName.WarsWorker));
-        //                            content.space();
-        //                            var textCont = new RbText(string.Format(DssRef.lang.Economy_TaxIncome, Money.CopperToGoldString_Large(cityEconomy.taxIncome_copp)));
-        //                            content.Add(textCont);
-        //                            if (interactive)
-        //                            {
-        //                                content.space();
-        //                                HudLib.InfoButton(content, new RbTooltip(HudLib.taxInfo, this));
-        //                            }
-        //                        }
-        //                        if (!player.profile.casualControls)
-        //                        {
-        //                            content.newLine();
-        //                            content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-        //                            content.space();
-        //                            content.Add(new RbImage(SpriteName.WarsServiceMen));
-        //                            content.space();
-        //                            var textCont = new RbText(string.Format(DssRef.lang.Economy_ServicemenUpkeep, Money.CopperToGoldString_Dynamic(cityEconomy.servicemenUpkeep_copp)));
-        //                            content.Add(textCont);
-        //                            if (interactive)
-        //                            {
-        //                                content.space();
-        //                                HudLib.InfoButton(content, new RbTooltip(HudLib.servicemenUpkeepInfo));
-        //                            }
-        //                        }
-        //                        {
-        //                            content.newLine();
-        //                            content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-        //                            content.space();
-        //                            content.Add(new RbImage(SpriteName.WarsGuard));
-        //                            content.space();
-        //                            var textCont = new RbText(string.Format(DssRef.lang.Economy_GuardUpkeep, Money.CopperToGoldString_Dynamic(cityEconomy.cityGuardUpkeep_copp)));
-        //                            content.Add(textCont);
-        //                            if (interactive)
-        //                            {
-        //                                content.space();
-        //                                HudLib.InfoButton(content, new RbTooltip(HudLib.guardUpkeepInfo));
-        //                            }
-        //                        }
-
-        //                        if (!player.profile.casualControls)
-        //                        {
-        //                            cultureToHud(player, content, interactive);
-        //                        }
-        //                        if (immigrants.HasValue())
-        //                        {
-        //                            content.icontext(SpriteName.WarsWorkerAdd, string.Format(DssRef.lang.Hud_Immigrants, immigrants.Int()));
-        //                        }
-
-        //                        if (!player.profile.casualControls)
-        //                        {
-        //                            terrainStructure.miningOverviewHud(player, content);
-        //                            new XP.TechnologyHud(player, this).technologyOverviewHud(content, faction);
-
-        //                        }
-
-        //                    }
-
-
-
-        //                    void automationToolTip(RichBoxContent content, object tag)
-        //                    {
-        //                        AutomationFocus focus = (AutomationFocus)tag;
-        //                switch (focus)
-        //                {
-        //                    case AutomationFocus.NoFocus:
-        //                        content.Add(new RbText(DssRef.lang.Automation_AutomationFocus_NoFocus_Description, HudLib.InfoYellow_Light));
-        //                        break;
-
-        //                    case AutomationFocus.Food:
-        //                        content.Add(new RbText(DssRef.lang.Automation_AutomationFocus_WillProduce, HudLib.TitleColor_Label));
-
-        //                        //
-        //                        content.newLine();
-        //                        HudLib.BulletPoint(content);
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsBuild_WheatFarms));
-        //                        content.space();
-        //                        content.Add(new RbText(string.Format(DssRef.lang.BuildingType_ResourceFarm, DssRef.lang.Resource_TypeName_Wheat)));
-        //                        //
-        //                        content.newLine();
-        //                        HudLib.BulletPoint(content);
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsBuild_Cook));
-        //                        content.space();
-        //                        content.Add(new RbText(DssRef.lang.BuildingType_Cook));
-        //                        //
-        //                        content.newLine();
-        //                        HudLib.BulletPoint(content);
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsBuild_CoalPit));
-        //                        content.space();
-        //                        content.Add(new RbText(DssRef.lang.BuildingType_CoalPit));
-        //                        //
-        //                        content.newLine();
-        //                        HudLib.BulletPoint(content);
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsResource_Food));
-        //                        content.space();
-        //                        content.Add(new RbText(DssRef.lang.Resource_TypeName_Food));
-        //                        //
-        //                        content.newLine();
-        //                        HudLib.BulletPoint(content);
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsBuild_Postal));
-        //                        content.space();
-        //                        content.Add(new RbText(DssRef.lang.BuildingType_Postal));
-        //                        break;
-
-        //                    case AutomationFocus.Export:
-        //                        content.Add(new RbText(DssRef.lang.Automation_AutomationFocus_WillProduce, HudLib.TitleColor_Label));
-
-        //                        //
-        //                        content.newLine();
-        //                        HudLib.BulletPoint(content);
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsBuild_Postal));
-        //                        content.space();
-        //                        content.Add(new RbText(DssRef.lang.BuildingType_Postal));
-        //                        //
-        //                        //content.newLine();
-        //                        //HudLib.BulletPoint(content);
-        //                        //content.space();
-        //                        //content.Add(new RbImage(SpriteName.WarsResource_Wood));
-        //                        //content.space();
-        //                        //content.Add(new RbText(DssRef.lang.Resource_TypeName_Wood));
-        //                        ////
-        //                        //content.newLine();
-        //                        //HudLib.BulletPoint(content);
-        //                        //content.space();
-        //                        //content.Add(new RbImage(SpriteName.WarsResource_Stone));
-        //                        //content.space();
-        //                        //content.Add(new RbText(DssRef.lang.Resource_TypeName_Stone));
-        //                        ////
-        //                        //content.newLine();
-        //                        //HudLib.BulletPoint(content);
-        //                        //content.space();
-        //                        //content.Add(new RbImage(SpriteName.));
-        //                        //content.space();
-        //                        //content.Add(new RbText(DssRef.lang.BuildingType_Postal));
-
-
-        //                        break;
-
-        //                    case AutomationFocus.Military:
-        //                        content.Add(new RbText(DssRef.lang.Automation_AutomationFocus_WillProduce, HudLib.TitleColor_Label));
-
-        //                        //
-        //                        content.newLine();
-        //                        HudLib.BulletPoint(content);
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsBuild_SoldierBarracks));
-        //                        content.space();
-        //                        content.Add(new RbText(DssRef.lang.BuildingType_SoldierBarracks));
-
-        //                        //
-        //                        content.newLine();
-        //                        HudLib.BulletPoint(content);
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsSoldierIcon));
-        //                        content.space();
-        //                        content.Add(new RbText(DssRef.lang.UnitType_Soldier));
-
-        //                        break;
-
-        //                    case AutomationFocus.Grow:
-        //                        content.Add(new RbText(DssRef.lang.Automation_AutomationFocus_WillProduce, HudLib.TitleColor_Label));
-
-        //                        //
-        //                        content.newLine();
-        //                        HudLib.BulletPoint(content);
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsBuild_WorkerHuts));
-        //                        content.space();
-        //                        content.Add(new RbText(DssRef.lang.BuildingType_WorkerHut));
-
-        //                        //
-        //                        content.newLine();
-        //                        HudLib.BulletPoint(content);
-        //                        content.space();
-        //                        content.Add(new RbImage(SpriteName.WarsBuild_WheatFarms));
-        //                        content.space();
-        //                        content.Add(new RbText(DssRef.lang.Resource_TypeName_Wheat));
-
-        //                        break;
-        //                }
-        //            }
-        //        }
-
-
-        //public void immigrantsTooltip(RichBoxContent content, object tag)
-        //{
-        //    content.h2(DssRef.lang.Hud_Immigrants, HudLib.TitleColor_Head);
-
-        //    content.newLine();
-        //    HudLib.BulletPoint(content);
-        //    content.space();
-        //    content.Add(new RbImage(SpriteName.WarsUnitIcon_Soldier));
-        //    content.space();
-        //    content.Add(new RbText(DssRef.lang.Immigrants_DisbandedSoldiers));
-
-        //    content.newLine();
-        //    HudLib.BulletPoint(content);
-        //    content.space();
-        //    content.Add(new RbImage(SpriteName.WarsWorkerAdd));
-        //    content.space();
-        //    content.Add(new RbText(DssRef.lang.Immigrants_RefillWorkers));
-
-        //    content.newLine();
-        //    HudLib.BulletPoint(content);
-        //    content.space();
-        //    content.Add(new RbImage(SpriteName.WarsUnitIcon_Immigrant_RemoveTime));
-        //    content.space();
-        //    content.Add(new RbText(DssRef.lang.Immigrants_UnhousedAreLost));
-
-        //    content.newParagraph();
-        //    content.Add(new RbImage(SpriteName.WarsBuild_Tent));
-        //    content.space();
-        //    content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, DssRef.lang.BuildingType_ImmigrationTent, buildingStructure.ImmigrationTent_count), HudLib.TitleColor_TypeName));
-        //    content.newLine();
-        //    content.Add(new RbText(string.Format( DssRef.lang.BuildingType_ImmigrationTent_Description, DssConst.ImmigrantionTent_Capacity), HudLib.InfoYellow_Light));
-
-        //}
-        //public void childrenTooltip(RichBoxContent content, object tag)
-        //{
-        //    City city = (City)tag;
-        //    content.text(string.Format(DssRef.lang.WorkForce_ChildToManTime, 2));
-
-        //    content.newParagraph();
-        //    content.h2(DssRef.lang.WorkForce_ChildBirthRequirements, HudLib.TitleColor_Head);
-
-        //    {
-        //        bool available = inBattle == false;
-        //        content.newLine();
-        //        HudLib.BulletPoint(content);
-        //        content.Add(new RbImage(available ? HudLib.AvailableIcon : HudLib.NotAvailableIcon));
-        //        content.hspace();
-        //        content.Add(new RbImage(SpriteName.WarsRelationPeace));
-        //        content.hspace();
-        //        content.Add(new RbText(DssRef.lang.WorkForce_Peace, HudLib.ResourceCostColor(available)));
-
-        //    }
-        //    {
-        //        bool available = city.homesUnused() > 0;
-        //        content.newLine();
-        //        HudLib.BulletPoint(content);
-        //        content.Add(new RbImage(available ? HudLib.AvailableIcon : HudLib.NotAvailableIcon));
-        //        content.hspace();
-        //        content.Add(new RbImage(SpriteName.WarsBuild_WorkerHuts));
-        //        content.hspace();
-        //        content.Add(new RbText(string.Format(DssRef.lang.WorkForce_AvailableHomes, city.homesUnused()), HudLib.ResourceCostColor(available)));
-
-        //    }
-
-        //    if (!city.GetCasual())
-        //    {
-
-        //        {
-        //            bool available = city.resourceAmount(CityResoureIndex.food) /*.res_food.amount*/ > 0;
-        //            content.newLine();
-        //            HudLib.BulletPoint(content);
-        //            content.Add(new RbImage(available ? HudLib.AvailableIcon : HudLib.NotAvailableIcon));
-        //            content.hspace();
-        //            content.Add(new RbImage(SpriteName.WarsResource_Food));
-        //            content.hspace();
-        //            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCountPresentation, DssRef.lang.Resource_TypeName_Food, city.resourceAmount(CityResoureIndex.food)/*city.res_food.amount*/), HudLib.ResourceCostColor(available)));
-        //            //HudLib.ItemCount(content, DssRef.lang.Resource_TypeName_Food, city.res_food.amount.ToString()).overrideColor = HudLib.ResourceCostColor(city.res_food.amount > 0);
-        //        }
-        //        if (cityType < CityType.Capital)
-        //        {
-        //            bool available = homeUsers() < WorkersMaxLimit;
-        //            content.newLine();
-        //            HudLib.BulletPoint(content);
-        //            content.Add(new RbImage(available ? HudLib.AvailableIcon : HudLib.NotAvailableIcon));
-        //            content.hspace();
-        //            content.Add(new RbImage(SpriteName.WarsCityHall));
-        //            content.hspace();
-        //            content.Add(new RbText(string.Format(DssRef.lang.CityHall_MaxSupportedWorkers, WorkersMaxLimit), HudLib.ResourceCostColor(available)));
-        //        }
-
-        //    }
-        //}
+       
         public void cultureToHud(LocalPlayer player, RichBoxContent content, bool interactive)
         {
             IconName.CityCulture(cityCulture, out string title, out string description);
@@ -4035,54 +3531,85 @@ namespace VikingEngine.DSSWars.GameObject
         {
             Data.Culture.CultureToolTip(content, cityCulture);
         }
-
-        public void AddNeighborCity(WorldData world, int nCityIndex)
-        {
-            if (nCityIndex >= 0)
-            {
-                world.neighborCities.Add(myIndex, ref neighborCitiesCount, nCityIndex, true); 
-            }
-        }
-       
+                     
         public static City Get(int index)
         {
             return DssRef.world.cities[index];
         }
 
+        static ConcurrentStack<CityCollection> CityCollection_Pool = new ConcurrentStack<CityCollection>();
+
+        /// <remarks>
+        /// Remember return to pool!
+        /// </remarks>
+        public CityCollection Neighbors()
+        {
+            CityCollection result;
+            if (!CityCollection_Pool.TryPop(out result))
+            {
+                result = new CityCollection();
+            }
+            DssRef.world.unitCollAreaGrid.CollectNeighborCities(this, result);
+            return result;
+        }
+
+        public static void ReturnToPool(CityCollection cityCollection)
+        {
+            if (CityCollection_Pool.Count < 4)
+            {
+                CityCollection_Pool.Push(cityCollection);
+            }
+        }
+
+
         public void SetNeighborToPlayer()
         {
             //Faction faction = pfaction.GetFaction();
 
-            EcsStaticArrayCounter neighbors = CityNeighbors();
-            while (neighbors.Next(DssRef.world.cities, out City nCity))//
+            //EcsStaticArrayCounter neighbors = CityNeighbors();
+            //while (neighbors.Next(DssRef.world.cities, out City nCity))//
+            //{
+            CityCollection ncoll = Neighbors();
             {
-                //var cFaction = nCity.GetFaction();
-                if (pfaction != nCity.pfaction && nCity.pfaction.TryGetAiPlayer(out var ncPlayer))// cFaction.player is Players.AiPlayer)
+                foreach (var pnCity in ncoll.list)
                 {
-                    ncPlayer.IsPlayerNeighbor = true;
+                    City nCity = pnCity.City();
+                    //var cFaction = nCity.GetFaction();
+                    if (pfaction != nCity.pfaction && nCity.pfaction.TryGetAiPlayer(out var ncPlayer))// cFaction.player is Players.AiPlayer)
+                    {
+                        ncPlayer.IsPlayerNeighbor = true;
+                    }
                 }
             }
+            ReturnToPool(ncoll);
         }
 
-        public EcsStaticArrayCounter CityNeighbors()
-        { 
-            return new EcsStaticArrayCounter(DssRef.world.neighborCities, myIndex, neighborCitiesCount);
-        }
+        //public EcsStaticArrayCounter CityNeighbors()
+        //{ 
+        //    return new EcsStaticArrayCounter(DssRef.world.neighborCities, myIndex, neighborCitiesCount);
+        //}
 
         public bool HasPlayerNeighbor()
         {
-            Faction faction = pfaction.GetFaction();
+            //Faction faction = pfaction.GetFaction();
 
-            EcsStaticArrayCounter neighbors = CityNeighbors();
+            //EcsStaticArrayCounter neighbors = CityNeighbors();
 
-            while(neighbors.Next(DssRef.world.cities, out City nCity))
+            //while(neighbors.Next(DssRef.world.cities, out City nCity))
+            CityCollection ncoll = Neighbors();
+
+            foreach (var pnCity in ncoll.list)
             {
-                var cFaction = nCity.pfaction.GetFaction();
-                if (cFaction != null && cFaction != faction && cFaction.player.IsPlayerNeighbor)
+                City nCity = pnCity.City();
+                //var cFaction = nCity.pfaction.GetFaction();
+                if (nCity.pfaction != pfaction && nCity.pfaction.TryGetHumanPlayer(out _))
                 {
+                    ReturnToPool(ncoll);
                     return true;
                 }
             }
+
+            ReturnToPool(ncoll);
             return false;
         }
 
@@ -4167,7 +3694,7 @@ namespace VikingEngine.DSSWars.GameObject
 
             if (DssRef.world != null)
             {
-                DssRef.world.BordersUpdated = true;
+                DssRef.world.CrossMapTextureNeedsUpdate = true;
 
                 if (!convert)
                 {
@@ -4244,39 +3771,27 @@ namespace VikingEngine.DSSWars.GameObject
             string supportedWorkersString;
             int addGuardHousing;
             CityType toSize = cityType + 1;
-            switch (toSize)
-            {
-                case CityType.Village:
-                    supportedWorkersString = DssConst.VillageHall_MaxWorkForce.ToString();
-                    addGuardHousing = DssConst.VillageHall_GuardHousing - DssConst.CampHall_GuardHousing;
-                    break;
-                case CityType.Town:
-                    supportedWorkersString = DssConst.TownHall_MaxWorkForce.ToString();
-                    addGuardHousing = DssConst.TownHall_GuardHousing - DssConst.VillageHall_GuardHousing;
-                    break;
-                default:
-                case CityType.Capital:
-                    supportedWorkersString = DssRef.lang.Hud_NoLimit;
-                    addGuardHousing = DssConst.CapitalHall_GuardHousing - DssConst.TownHall_GuardHousing;
-                    break;
 
-            }
-            //if (toSize == CityType.Town)
-            //{
-            //    supportedWorkersString = DssConst.TownHall_MaxWorkForce.ToString();
-            //    addGuardHousing = DssConst.TownHall_GuardHousing - DssConst.VillageHall_GuardHousing;
-            //}
-            //else
-            //{
-            //    supportedWorkersString = DssRef.lang.Hud_NoLimit;
-            //    addGuardHousing = DssConst.CapitalHall_GuardHousing - DssConst.TownHall_GuardHousing;
-            //}
+            CityHallSetup currentSetup = DssRef.world.CitySizeSetup[(int)cityType];
+            CityHallSetup nextSetup = DssRef.world.CitySizeSetup[(int)toSize];
+
+            supportedWorkersString = nextSetup.maxWorkForce.ValueString(false, false, DssRef.lang.Hud_NoLimit, null);
+            addGuardHousing = nextSetup.defaultGuardHousing - currentSetup.defaultGuardHousing;
+            //var addSoldierQuarters = nextSetup.maxSoldierQuarters/* - currentSetup.maxSoldierQuarters*/;
+           
             HudLib.BulletPoint(content);
             content.Add(new RbText(string.Format(DssRef.lang.CityHall_MaxSupportedWorkers, supportedWorkersString)));
+            content.newLine();
+            HudLib.BulletPoint(content);
+            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, ".Lords seat limit", nextSetup.maxExpansions)));
+            content.newLine();
+            HudLib.BulletPoint(content);
+            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, ".Soldier quarters limit", nextSetup.maxSoldierQuarters.ValueString(false, false, null, DssRef.lang.Hud_NoLimit))));
 
             content.newLine();
             HudLib.BulletPoint(content);
             content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.GuardHousingCount, TextLib.PlusMinus(addGuardHousing))));
+            
 
             content.newParagraph();
 
@@ -4289,41 +3804,53 @@ namespace VikingEngine.DSSWars.GameObject
             return canUpgradeCityHall(out _, out _, out _, out _);
         }
 
+        public CityHallSetup HallSetup()
+        {
+            return DssRef.world.CitySizeSetup[(int)cityType];
+        }
+
         bool canUpgradeCityHall(out CraftBlueprint blueprint, out int currentStaff, out int serviceHouses_required, out int serviceHouses_available)
         {
             CityType toSize = cityType + 1;
+
+            CityHallSetup currentSetup = DssRef.world.CitySizeSetup[(int)cityType];
+            CityHallSetup nextSetup = DssRef.world.CitySizeSetup[(int)toSize];
+
+            currentStaff = currentSetup.requiredStaff;
+            serviceHouses_available = freeServiceMen.amount + currentSetup.requiredStaff;
+            serviceHouses_required = nextSetup.requiredStaff - currentSetup.requiredStaff;
 
             switch (toSize)
             {
                 case CityType.Campsite:
                     blueprint = null;
-                    currentStaff = -1;
-                    serviceHouses_required = -1;
-                    serviceHouses_available = -1;
+                    //currentStaff = -1;
+                    //serviceHouses_required = -1;
+                    //serviceHouses_available = -1;
                     return false;
 
                 case CityType.Village:
                     blueprint = CraftBuildingLib.CityHall_Village;
-                    serviceHouses_required = DssConst.VillageHall_RequiredStaff;
-                    currentStaff = 0;
+                    //serviceHouses_required = DssConst.VillageHall_RequiredStaff;
+                    //currentStaff = 0;
                     break;
                 
                 case CityType.Town:
                     blueprint = CraftBuildingLib.CityHall_Town;
-                    serviceHouses_required = DssConst.TownHall_RequiredStaff - DssConst.VillageHall_RequiredStaff;
-                    currentStaff = DssConst.VillageHall_RequiredStaff;
+                    //serviceHouses_required = DssConst.TownHall_RequiredStaff - DssConst.VillageHall_RequiredStaff;
+                    //currentStaff = DssConst.VillageHall_RequiredStaff;
                     break;
                 
                 case CityType.Capital:
                     blueprint = CraftBuildingLib.CityHall_Capital;
-                    serviceHouses_required = DssConst.CapitalHall_RequiredStaff - DssConst.TownHall_RequiredStaff;
-                    currentStaff = DssConst.TownHall_RequiredStaff;
+                    //serviceHouses_required = DssConst.CapitalHall_RequiredStaff - DssConst.TownHall_RequiredStaff;
+                    //currentStaff = DssConst.TownHall_RequiredStaff;
                     break;
 
                 default:
                     throw new ArgumentOutOfRangeException("canUpgradeCityHall " + toSize);
             }
-            serviceHouses_available = freeServiceMen.amount + currentStaff;
+            
 
             return serviceHouses_available >= serviceHouses_required &&
                 blueprint.available(this);
@@ -4342,6 +3869,7 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     default:
                     case CityType.Village:
+                        onCommitCulture();
                         hall = TerrainBuildingType.CityHall_Village;
                         break;
                     case CityType.Town:
@@ -4355,7 +3883,7 @@ namespace VikingEngine.DSSWars.GameObject
 
                 MapTile1_1 subTile = new MapTile1_1();
                 subTile.SetType(TerrainMainType.Building, (int)hall, 1);
-                new EditSubTile(pfaction, true, maptilePos, subTile, true, false, false).Submit();
+                new EditSubTile(pfaction, true, maptilePos, subTile, true, false, false, false, false).Submit();
 
                 refreshCitySize();
             }
@@ -4451,7 +3979,7 @@ namespace VikingEngine.DSSWars.GameObject
     enum CityType
     {
         //UnClaimed,
-        SiegeCamp,
+        MilitaryCamp,
         Campsite,
         Village,
         Town,

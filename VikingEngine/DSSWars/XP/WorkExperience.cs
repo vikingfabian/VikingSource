@@ -37,23 +37,23 @@ namespace VikingEngine.DSSWars.XP
             return xp >= xpRequired && xp < maxXp;
         }
     }
-    enum WorkExperienceType
-    {        
-        Farm,
-        AnimalCare,
-        HouseBuilding,
-        WoodWork,
-        StoneCutter,
-        Mining,
-        Transport,
-        Cook,
-        Fletcher,
-        Smelting,
-        CastMetal,
-        CraftMetal,
-        CraftArmor,
-        CraftFuel,
-        Chemistry,
-        NUM_NONE,
-    }
+    //enum WorkExperienceType
+    //{        
+    //    Farm,
+    //    AnimalCare,
+    //    HouseBuilding,
+    //    WoodWork,
+    //    StoneCutter,
+    //    Mining,
+    //    Transport,
+    //    Cook,
+    //    Fletcher,
+    //    Smelting,
+    //    CastMetal,
+    //    CraftMetal,
+    //    CraftArmor,
+    //    CraftFuel,
+    //    Chemistry,
+    //    NUM_NONE,
+    //}
 }

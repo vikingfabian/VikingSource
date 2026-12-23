@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameSetup;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Defence;
 using VikingEngine.DSSWars.Map.Generate;
@@ -10,6 +12,7 @@ using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Map.MapProcess;
 using VikingEngine.LootFest.GO.Characters;
+using VikingEngine.LootFest.Map;
 using VikingEngine.PJ.Moba.GO;
 using VikingEngine.ToGG.Commander.UnitsData;
 
@@ -39,25 +42,25 @@ namespace VikingEngine.DSSWars.GameObject
                     tower = (int)TerrainWallType.DirtTower;
                     wall = (int)TerrainWallType.DirtWall;
                     lowWall = (int)TerrainWallType.DirtWall;
-                    servicehouse = (int)TerrainBuildingType.ServiceMenHouse_small;
+                    servicehouse = (int)TerrainBuildingType.ServiceMenHouse_Small;
                     largeServiceHouse = false;
-                    road = (int)TerrainDecorType.CobbleStones;
+                    road = (int)TerrainRoadType.CobblestoneRoad;
                     centerHall = (int)TerrainBuildingType.CityHall_Village;
                     percBuilding = 0.15;
                     percWallGuard = 0;
-                    cityServiceCount = DssConst.VillageHall_RequiredStaff;
+                    cityServiceCount = CityHallSetup.VillageHall_RequiredStaff;
                     break;
                 case CityType.Town:
                     tower = (int)TerrainWallType.WoodTower;
                     wall = (int)TerrainWallType.WoodWall;
                     lowWall = (int)TerrainWallType.DirtWall;
-                    servicehouse = (int)TerrainBuildingType.ServiceMenHouse_small;
+                    servicehouse = (int)TerrainBuildingType.ServiceMenHouse_Small;
                     largeServiceHouse = false;
-                    road = (int)TerrainDecorType.Square;
+                    road = (int)TerrainRoadType.Square;
                     centerHall = (int)TerrainBuildingType.CityHall_Town;
                     percBuilding = 0.15;
                     percWallGuard = 0.1;
-                    cityServiceCount = DssConst.TownHall_RequiredStaff;
+                    cityServiceCount = CityHallSetup.TownHall_RequiredStaff;
                     break;
                 default:
                     large = true;
@@ -66,11 +69,11 @@ namespace VikingEngine.DSSWars.GameObject
                     lowWall = (int)TerrainWallType.WoodWall;
                     servicehouse = (int)TerrainBuildingType.ServiceMenHouse_Large;
                     largeServiceHouse = true;
-                    road = (int)TerrainDecorType.Square;
+                    road = (int)TerrainRoadType.Square;
                     centerHall = (int)TerrainBuildingType.CityHall_Capital;
                     percBuilding = 0.15;
                     percWallGuard = 0.25;
-                    cityServiceCount = DssConst.CapitalHall_RequiredStaff;
+                    cityServiceCount = CityHallSetup.CapitalHall_RequiredStaff;
                     break;
 
             }
@@ -86,7 +89,7 @@ namespace VikingEngine.DSSWars.GameObject
         {
             maptilePos = subtilepos;
             var localPlayer = pfaction.TryGetPlayer(out var p) && p.IsLocalPlayer();
-            EditSubTile edit = new EditSubTile(true, localPlayer, subtilepos, new MapTile1_1(TerrainMainType.Building, (int)TerrainBuildingType.CityHall_Tent), true, true, false) { netShare = true };
+            EditSubTile edit = new EditSubTile(true, localPlayer, subtilepos, new MapTile1_1(TerrainMainType.Building, (int)TerrainBuildingType.CityHall_Tent), true, false, true, false, false) { netShare = true };
            
             edit.SubmitOrExecute();
 
@@ -100,7 +103,7 @@ namespace VikingEngine.DSSWars.GameObject
                     if (!tile.IsWater())
                     {
                         citySquareSubtilePos = pos;
-                        new EditSubTile(true, localPlayer, pos, Build.BuildLib.BuildOptions[(int)BuildAndExpandType.CitySquare].terrainType, true, true, false) { netShare = true }.SubmitOrExecute();
+                        new EditSubTile(true, localPlayer, pos, Build.BuildLib.BuildOptions[(int)BuildAndExpandType.CitySquare].terrainType, true, false, true, false, false) { netShare = true }.SubmitOrExecute();
                         break;
                     }
                 }
@@ -113,7 +116,7 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     if (!tile.IsWater())
                     {
-                        new EditSubTile(true, localPlayer, pos, Build.BuildLib.BuildOptions[(int)BuildAndExpandType.WorkerTent].terrainType, true, true, false) { netShare = true }.SubmitOrExecute();
+                        new EditSubTile(true, localPlayer, pos, Build.BuildLib.BuildOptions[(int)BuildAndExpandType.WorkerTent].terrainType, true, false, true, false, false) { netShare = true }.SubmitOrExecute();
                         break;
                     }
                 }
@@ -127,13 +130,13 @@ namespace VikingEngine.DSSWars.GameObject
 
             {
                 EditSubTile hallTile = new EditSubTile(IsNetHosted, false, maptilePos,
-                    new MapTile1_1(TerrainMainType.Building, setup.centerHall), true, false, false);
+                    new MapTile1_1(TerrainMainType.Building, setup.centerHall), true, false, false, false, false);
                 hallTile.SubmitOrExecute();
             }
             {
                 citySquareSubtilePos = VectorExt.AddY(maptilePos, 1);
                 EditSubTile squareTile = new EditSubTile(IsNetHosted, false, citySquareSubtilePos,
-                    new MapTile1_1(TerrainMainType.Decor, (int)TerrainDecorType.Square), true, false, false);
+                    new MapTile1_1(TerrainMainType.Road, (int)TerrainRoadType.Square), true, false, false, false, false);
                 squareTile.SubmitOrExecute();
             }
         }
@@ -163,19 +166,25 @@ namespace VikingEngine.DSSWars.GameObject
                 PcgRandom rnd = new PcgRandom(world.metaData.worldId.seed * myIndex);
 
                 List<IntVector2> emptyGeneral = new List<IntVector2>();
-                Grid2D<CityTemplateCellType> template = templateCollection.getTemplate(this, world, out IntVector2 startSubTilePos);
-
-                IntVector2 topleft = maptilePos + startSubTilePos;
+                Grid2D<CityTemplateCellType> template = templateCollection.getTemplate(this, world, maptilePos, out IntVector2 topleft);
 
                 CityTypeSetup setup = new CityTypeSetup(this.cityType);
-              
-            List<TerrainBuildingType> craftStations = new List<TerrainBuildingType>
+
+                //Span<TerrainBuildingType> test = stackalloc TerrainBuildingType[4];
+                //new List2(test);
+
+                List2 <BuildAndExpandType> craftStations = new List2<BuildAndExpandType>(4)
             {
-                (setup.large? TerrainBuildingType.GuardHouse_Large: TerrainBuildingType.GuardHouse_Small),
-                TerrainBuildingType.Work_Bench,
+                (setup.large? BuildAndExpandType.GuardHouse_Large: BuildAndExpandType.GuardHouse_Small),
+                (setup.large? BuildAndExpandType.SoldiersQuarter_Large: BuildAndExpandType.SoldiersQuarter_Small),
+                BuildAndExpandType.WorkBench,
+                BuildAndExpandType.WaterWell,
                 //TerrainBuildingType.Work_Cook,
             };
-
+                //if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                //{
+                //    craftStations.Add(TerrainBuildingType.WaterWell);
+                //}
                 //IntVector2 templatePos = IntVector2.Zero;
                 var templateLoop = template.LoopInstance();
                 while (templateLoop.Next())
@@ -196,7 +205,7 @@ namespace VikingEngine.DSSWars.GameObject
                                 }
                                 else
                                 {
-                                    main = TerrainMainType.Decor;
+                                    main = TerrainMainType.Road;
                                     sub = setup.road;
                                     emptyGeneral.Add(pos);
                                 }
@@ -236,33 +245,38 @@ namespace VikingEngine.DSSWars.GameObject
                                 break;
                             case CityTemplateCellType.Gate:
                                 {
-                                    main = TerrainMainType.Decor;
+                                    main = TerrainMainType.Road;
                                     sub = setup.road;
                                 }
                                 break;
                             case CityTemplateCellType.Road:
-                                main = TerrainMainType.Decor;
+                                main = TerrainMainType.Road;
                                 sub = setup.road;
                                 break;
 
                             case CityTemplateCellType.CraftArea:
                                 if (craftStations.Count > 0)
                                 {
-                                    var building = arraylib.RandomListMemberPop(craftStations, rnd);
-                                    sub = (int)building;
+
+                                    var building = craftStations.PullRandom_SwapBack(); //arraylib.RandomListMemberPop(craftStations, rnd);
+                                    //sub = (int)building;
+                                    var opt = BuildLib.Get(building);
+                                    main = opt.terrainType.mainTerrain;
+                                    sub = opt.terrainType.subTerrain;
+
                                     switch (building)
                                     {
-                                        case TerrainBuildingType.GuardHouse_Small:
+                                        case BuildAndExpandType.GuardHouse_Small:
                                             onGuardHouseBuild(true, false);
                                             break;
-                                        case TerrainBuildingType.GuardHouse_Large:
+                                        case BuildAndExpandType.GuardHouse_Large:
                                             onGuardHouseBuild(true, true);
                                             break;
                                     }
                                 }
                                 else
                                 {
-                                    main = TerrainMainType.Decor;
+                                    main = TerrainMainType.Road;
                                     sub = setup.road;
                                     barracksReservedSpot = pos;
                                 }
@@ -272,8 +286,8 @@ namespace VikingEngine.DSSWars.GameObject
                                 maptilePos = pos;
                                 break;
                             case CityTemplateCellType.CityCenterSquare:
-                                main = TerrainMainType.Decor;
-                                sub = (int)TerrainDecorType.Square;
+                                main = TerrainMainType.Road;
+                                sub = (int)TerrainRoadType.Square;
                                 citySquareSubtilePos = pos;
                                 break;
                         }
@@ -302,5 +316,27 @@ namespace VikingEngine.DSSWars.GameObject
             }
         }
 
+
+        public void cleanOutCityTerrain()
+        {
+            const int Radius = 20;
+            const int CleanRadius = Radius - 8;
+            var area = Rectangle2.FromCenterTileAndRadius(maptilePos, Radius);
+            area.SetBounds(DssRef.world.maptileBounds);
+            ForXYLoop loop = new ForXYLoop(area);
+            while (loop.Next())
+            {
+                float r = (maptilePos - loop.Position).Length();
+                if (r < CleanRadius || (r < Radius && Ref.rnd.Chance(0.6)))
+                {
+                    ref var tile = ref DssRef.world.subTileGrid.GetRef(loop.Position);
+                    if (tile.mainTerrain == TerrainMainType.Foil)
+                    {
+                        tile.SetType(TerrainMainType.Destroyed, 0, 1);
+                    }
+                }
+
+            }
+        }
     }
 }

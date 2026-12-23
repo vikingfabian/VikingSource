@@ -68,7 +68,7 @@ namespace VikingEngine.DSSWars.Players.Profile
         FilePath path(int index)
         {
             string num = index >= 0 ? (index + 1).ToString() : string.Empty;
-            return new FilePath(Ref.steam.UserCloudPath + System.IO.Path.AltDirectorySeparatorChar +
+            return new FilePath(Ref.steam.UserCloudPath + FilePath.Dir +
                "ProfileSave", "profile_" + num, ".prs");
         }
 
@@ -123,11 +123,18 @@ namespace VikingEngine.DSSWars.Players.Profile
 
         public void read(System.IO.BinaryReader r)
         {
-            DssRef.storage.profileStorage.profiles[index] = new PlayerProfile(index, r);
+            try
+            {
+                DssRef.storage.profileStorage.profiles[index] = new PlayerProfile(index, r);
 #if DEBUG
-            if (DssRef.storage.profileStorage.profiles[index].StorageIndex < 0)
-                throw new Exception();
+                if (DssRef.storage.profileStorage.profiles[index].StorageIndex < 0)
+                    throw new Exception();
 #endif
+            }
+            catch
+            {
+                return;
+            }
         }
     }
 

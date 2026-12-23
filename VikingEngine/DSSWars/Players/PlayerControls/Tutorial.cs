@@ -9,6 +9,9 @@ using System.Reflection.Metadata;
 using System.Security.AccessControl;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
+using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Communication;
 using VikingEngine.DSSWars.Conscript;
@@ -18,10 +21,10 @@ using VikingEngine.DSSWars.Event;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Interface.HudPinUi;
 using VikingEngine.DSSWars.Interface.MapObjMenu;
-using VikingEngine.DSSWars.Map.MapProcess;
 using VikingEngine.DSSWars.Players.Orders;
 using VikingEngine.DSSWars.Presentation;
 using VikingEngine.DSSWars.Resource;
+using VikingEngine.DSSWars.XP;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.Input;
@@ -84,7 +87,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
             //ItemResourceType.Stone_G, ItemResourceType.Wood_Group, ItemResourceType.SkinLinen_Group, ItemResourceType.IronOre_G };
 
         int tutorialLength = -1;
-        List2<TutorialMission> missions;
+        List2_old<TutorialMission> missions;
 
         const int CollectWoodStoneAmount = 30;
         const int CollectLinenAmount = 15;
@@ -321,7 +324,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
         {
             if (player.profile.casualControls)
             {
-                missions = new List2<TutorialMission>
+                missions = new List2_old<TutorialMission>
                 {
                     TutorialMission.CasualBuildBarracks,
                     TutorialMission.CasualRecruitSoldier,
@@ -333,7 +336,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
             }
             else
             {
-                missions = new List2<TutorialMission>
+                missions = new List2_old<TutorialMission>
                 {
                     TutorialMission.CollectResources,
                     TutorialMission.OpenManual,
@@ -405,7 +408,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                 citySel.resourceAmountSet(EntityComponent.CityResourceIndex.sharpstick, CollectWeaponArmorAmount - 6);
                 citySel.resourceAmountSet(EntityComponent.CityResourceIndex.paddedArmor, CollectWeaponArmorAmount - 6);
 
-                CityStructure.WorkInstance.setupTutorialMap(citySel);
+                CityStructureProcess.WorkInstance.setupTutorialMap(citySel);
 
                 if (cityarea.X == 0)
                 {
@@ -725,7 +728,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                     ////SendFood,
                     //TwoBools sendFood_buildPostal = TwoBools.False;
                     //content.iconicontext(HudLib.CheckImage(sendFood_buildPostal.Value1), SpriteName.WarsBuild_Postal, string.Format(DssRef.lang.Tutorial_PlaceBuildOrder, Build.BuildLib.BuildOptions[(int)Build.BuildAndExpandType.Postal].Label()));
-                    buildOrder(sendFood_buildPostal.Value1, BuildAndExpandType.Postal);
+                    buildOrder(sendFood_buildPostal.Value1, BuildAndExpandType.LocalTransport);
                     //TwoBools sendFood_selectTab = TwoBools.False;
                     content.iconicontext(HudLib.CheckImage(sendFood_selectTab.Value1), SpriteName.WarsHudTabSelected, string.Format(DssRef.lang.Tutorial_SelectTabX, DssRef.lang.MenuTab_Delivery));
                     //TwoBools sendFood_postalQueue = TwoBools.False;
@@ -778,78 +781,78 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
 
                 case TutorialMission.FletcherPracticeWait:
                     {
-                        content.newLine();
-                        HudLib.BulletPoint(content);
-                        content.Add(new RbOverlapImage(new RbImage(SpriteName.warsFolder_carton), SpriteName.WarsResource_Bow, Vector2.Zero));
-                        content.Add(new RbText(DssRef.lang.UnitType_City));
-                        ////FletcherPracticeWait
-                        //TwoBools fletcherPracticeWait_experienceTab_sound = TwoBools.False;
-                        content.iconicontext(HudLib.CheckImage(fletcherPracticeWait_experienceTab_sound.Value1), SpriteName.WarsHudTabSelected, string.Format(DssRef.lang.Tutorial_SelectTabX, DssRef.lang.MenuTab_Progress));
-                        //TwoBools fletcherPracticeWait_progressToHud_sound = TwoBools.False;
-                        LangLib.Technology(XP.TechnologyTreeType.catapult, out SpriteName catapultIcon, out string catapultCaption);
-                        content.iconicontext(HudLib.CheckImage(fletcherPracticeWait_progressToHud_sound.Value1), SpriteName.HudPinIcon, DssRef.lang.Tutorial_AddPin);
-                        content.space();
-                        content.Add(new RbText(DssRef.lang.Technology_Title));
-                        HudLib.BulletSeperationPoint(content);
-                        content.Add(new RbImage(catapultIcon));
-                        content.Add(new RbText(catapultCaption));
-                        //TwoBools fletcherPracticeWait_skillToHud_sound = TwoBools.False;
+                        //content.newLine();
+                        //HudLib.BulletPoint(content);
+                        //content.Add(new RbOverlapImage(new RbImage(SpriteName.warsFolder_carton), SpriteName.WarsResource_Bow, Vector2.Zero));
+                        //content.Add(new RbText(DssRef.lang.UnitType_City));
+                        //////FletcherPracticeWait
+                        ////TwoBools fletcherPracticeWait_experienceTab_sound = TwoBools.False;
+                        //content.iconicontext(HudLib.CheckImage(fletcherPracticeWait_experienceTab_sound.Value1), SpriteName.WarsHudTabSelected, string.Format(DssRef.lang.Tutorial_SelectTabX, DssRef.lang.MenuTab_Progress));
+                        ////TwoBools fletcherPracticeWait_progressToHud_sound = TwoBools.False;
+                        //LangLib.Technology(XP.TechnologyTreeType.catapult, out SpriteName catapultIcon, out string catapultCaption);
+                        //content.iconicontext(HudLib.CheckImage(fletcherPracticeWait_progressToHud_sound.Value1), SpriteName.HudPinIcon, DssRef.lang.Tutorial_AddPin);
+                        //content.space();
+                        //content.Add(new RbText(DssRef.lang.Technology_Title));
+                        //HudLib.BulletSeperationPoint(content);
+                        //content.Add(new RbImage(catapultIcon));
+                        //content.Add(new RbText(catapultCaption));
+                        ////TwoBools fletcherPracticeWait_skillToHud_sound = TwoBools.False;
 
-                        LangLib.ExperienceType(XP.WorkExperienceType.Fletcher, out string fletcherCaption, out SpriteName fletcherIcon);
-                        content.iconicontext(HudLib.CheckImage(fletcherPracticeWait_skillToHud_sound.Value1), SpriteName.HudPinIcon, DssRef.lang.Tutorial_AddPin);
-                        content.space();
-                        content.Add(new RbText(DssRef.lang.Experience_Title));
-                        HudLib.BulletSeperationPoint(content);
-                        content.Add(new RbImage(fletcherIcon));
-                        content.Add(new RbText(fletcherCaption));
+                        //LangLib.ExperienceType(TechFieldType.Wood, out string fletcherCaption, out SpriteName fletcherIcon);
+                        //content.iconicontext(HudLib.CheckImage(fletcherPracticeWait_skillToHud_sound.Value1), SpriteName.HudPinIcon, DssRef.lang.Tutorial_AddPin);
+                        //content.space();
+                        //content.Add(new RbText(DssRef.lang.Experience_Title));
+                        //HudLib.BulletSeperationPoint(content);
+                        //content.Add(new RbImage(fletcherIcon));
+                        //content.Add(new RbText(fletcherCaption));
 
-                        //TwoBools fletcherPracticeWait_fletcherLevel2_sound = TwoBools.False;
-                        content.newLine();
-                        content.Add(new RbImage(HudLib.CheckImage(fletcherPracticeWait_fletcherLevel2_sound.Value1)));
-                        content.space();
-                        content.Add(new RbText(DssRef.lang.Tutorial_WaitForWorkerLevel));
-                        content.Add(new RbImage(SpriteName.WarsUnitLevelBasic));
-                        content.Add(new RbText(LangLib.ExperienceLevel(XP.ExperienceLevel.Practitioner_2)));
-                        HudLib.BulletSeperationPoint(content);
-                        content.Add(new RbImage(fletcherIcon));
-                        content.Add(new RbText(fletcherCaption));
+                        ////TwoBools fletcherPracticeWait_fletcherLevel2_sound = TwoBools.False;
+                        //content.newLine();
+                        //content.Add(new RbImage(HudLib.CheckImage(fletcherPracticeWait_fletcherLevel2_sound.Value1)));
+                        //content.space();
+                        //content.Add(new RbText(DssRef.lang.Tutorial_WaitForWorkerLevel));
+                        //content.Add(new RbImage(SpriteName.WarsUnitLevelBasic));
+                        //content.Add(new RbText(LangLib.ExperienceLevel(XP.ExperienceLevel.Practitioner_2)));
+                        //HudLib.BulletSeperationPoint(content);
+                        //content.Add(new RbImage(fletcherIcon));
+                        //content.Add(new RbText(fletcherCaption));
 
-                        content.newLine();
-                        HudLib.BulletPoint(content);
-                        content.Add(new RbText(DssRef.lang.Tutorial_WillTakeAWhile, HudLib.InfoYellow_VeryLight));
+                        //content.newLine();
+                        //HudLib.BulletPoint(content);
+                        //content.Add(new RbText(DssRef.lang.Tutorial_WillTakeAWhile, HudLib.InfoYellow_VeryLight));
 
-                        content.newParagraph();
-                        City city = player.gameControls.map.selection.obj as City;
-                        content.Add(new RbImage(SpriteName.WarsBluePrint));
-                        content.space();
-                        CraftResourceLib.Slingshot.toMenu(content, city, false, false, city != null, false);
+                        //content.newParagraph();
+                        //City city = player.gameControls.map.selection.obj as City;
+                        //content.Add(new RbImage(SpriteName.WarsBluePrint));
+                        //content.space();
+                        //CraftResourceLib.Slingshot.toMenu(content, city, false, false, city != null, false);
 
-                        if (city != null)
-                        {
-                            var sligshot = city.GetGroupedResource(ItemResourceType.SlingShot);
-                            bool reachedBuffer = sligshot.reachedBuffer();
-                            content.newLine();
-                            if (reachedBuffer)
-                            {
-                                content.Add(new RbImage(SpriteName.cmdWarningTriangle));
-                                content.hspace();
-                            }
-                            content.Add(new RbImage(SpriteName.WarsResource_Slingshot));
-                            content.space();
-                            content.Add(new RbImage(sligshot.amount >= sligshot.MaxLimit() ? SpriteName.WarsStockpileStop : SpriteName.WarsStockpileAdd));
-                            content.hspace();
-                            content.Add(new RbText(DssRef.lang.Resource_Tab_Stockpile + ":"));
-                            content.space();
+                        //if (city != null)
+                        //{
+                        //    var sligshot = city.GetGroupedResource(ItemResourceType.SlingShot);
+                        //    bool reachedBuffer = sligshot.reachedBuffer();
+                        //    content.newLine();
+                        //    if (reachedBuffer)
+                        //    {
+                        //        content.Add(new RbImage(SpriteName.cmdWarningTriangle));
+                        //        content.hspace();
+                        //    }
+                        //    content.Add(new RbImage(SpriteName.WarsResource_Slingshot));
+                        //    content.space();
+                        //    content.Add(new RbImage(sligshot.amount >= sligshot.MaxLimit() ? SpriteName.WarsStockpileStop : SpriteName.WarsStockpileAdd));
+                        //    content.hspace();
+                        //    content.Add(new RbText(DssRef.lang.Resource_Tab_Stockpile + ":"));
+                        //    content.space();
 
                            
                             
-                            content.Add(new RbText(string.Format("{0}/{1}", sligshot.amount, sligshot.MaxLimit()), reachedBuffer? HudLib.NotAvailableColor : HudLib.InfoYellow_VeryLight));
-                            if (reachedBuffer)
-                            {
-                                content.hspace();
-                                content.Add(new RbImage(SpriteName.cmdWarningTriangle));
-                            }
-                        }
+                        //    content.Add(new RbText(string.Format("{0}/{1}", sligshot.amount, sligshot.MaxLimit()), reachedBuffer? HudLib.NotAvailableColor : HudLib.InfoYellow_VeryLight));
+                        //    if (reachedBuffer)
+                        //    {
+                        //        content.hspace();
+                        //        content.Add(new RbImage(SpriteName.cmdWarningTriangle));
+                        //    }
+                        //}
                     }
                     break;
                 case TutorialMission.ProduceBow:
@@ -957,7 +960,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
 
                     content.iconicontext(HudLib.CheckImage(educateBurner_educateFuel.completed), SpriteName.WarsBuild_School, DssRef.lang.Hud_Produce);
                     content.space();
-                    LangLib.ExperienceType(XP.WorkExperienceType.CraftFuel, out var xpName, out var xpIcon);
+                    LangLib.ExperienceType(TechFieldType.Chemistry, out var xpName, out var xpIcon);
                     content.Add(new RbImage(xpIcon));
                     content.Add(new RbText(xpName));
                     HudLib.BulletSeperationPoint(content);
@@ -978,7 +981,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
 
                     buildOrder(produceSword_buildSmith_sound.Value1, BuildAndExpandType.Smith);
 
-                    LangLib.ExperienceType(XP.WorkExperienceType.CraftMetal, out string smithCaption, out SpriteName smithIcon);
+                    LangLib.ExperienceType(TechFieldType.MetalWork, out string smithCaption, out SpriteName smithIcon);
                     content.newLine();
                     content.Add(new RbImage(HudLib.CheckImage(produceSword_level2smith_sound.Value1)));
                     content.space();
@@ -1013,7 +1016,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                     content.Add(new RbText(DssRef.lang.UnitType_City));
 
 
-                    LangLib.ExperienceType(XP.WorkExperienceType.CraftArmor, out string armorerCaption, out SpriteName armorerIcon);
+                    LangLib.ExperienceType(TechFieldType.MetalWork, out string armorerCaption, out SpriteName armorerIcon);
                     content.newLine();
                     content.Add(new RbImage(HudLib.CheckImage(produceMail_level2Armorer_sound.Value1)));
                     content.space();
@@ -1061,7 +1064,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
             {
                 var option = Build.BuildLib.BuildOptions[(int)build];
                 IconName.BuildCategory(option.buildCategory, out SpriteName tabIcon, out string category);
-                content.iconiconicontext(HudLib.CheckImage(complete), tabIcon, option.sprite, string.Format(DssRef.lang.Tutorial_PlaceBuildOrder, option.Label()));
+                content.iconiconicontext(HudLib.CheckImage(complete), tabIcon, option.icon, string.Format(DssRef.lang.Tutorial_PlaceBuildOrder, option.Label()));
             }
             //content.newParagraph();
             //content.icontext(player.gameControls.input.mouseSelect.Icon, DssRef.lang.Tutorial_SelectInput);            
@@ -1186,7 +1189,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                         }
                     }
 
-                    if (player.mapLayersManager.current.DrawDetailLayer)
+                    if (player.mapLayersManager.current.DrawNearLayer)
                     {
                         if (!collectResources_zoomIn)
                         {
@@ -1228,7 +1231,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                     {
                         if (player.gameControls.map.selection.obj is City)
                         {
-                            if (player.gameControls.map.selection.obj.GetCity().GetGroupedResource(ItemResourceType.Wood_Group).amount >= CollectWoodStoneAmount)
+                            if (player.gameControls.map.selection.obj.GetCity().GetGroupedResource(ItemResourceType.Wood_G).amount >= CollectWoodStoneAmount)
                             {
                                 //player.faction.workTemplate.move.value = 2;
                                 //player.faction.workTemplate.wood.value = 2;
@@ -1294,7 +1297,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                     {
                         if (player.gameControls.map.selection.obj is City)
                         {
-                            if (player.gameControls.map.selection.obj.GetCity().GetGroupedResource(ItemResourceType.SkinLinen_Group).amount >= CollectLinenAmount)
+                            if (player.gameControls.map.selection.obj.GetCity().GetGroupedResource(ItemResourceType.SkinLinen_G).amount >= CollectLinenAmount)
                             {
                                 linen_collect = true;
                                 onPartSuccess();
@@ -1436,7 +1439,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
               
                 case TutorialMission.MoveArmy:
 
-                    if (player.mapLayersManager.current.DrawMid)
+                    if (player.mapLayersManager.current.DrawMidLayer)
                     {
                         if (!moveArmy_ZoomOut)
                         {
@@ -1486,7 +1489,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
 
                 case TutorialMission.Diplomatics:
 
-                    if (player.mapLayersManager.current.DrawFar)
+                    if (player.mapLayersManager.current.DrawFarLayer)
                     {
                         if (!diplomatics_ZoomOut)
                         {
@@ -1713,31 +1716,29 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                         {
                             check(ref educateBurner_buildLogistics, city.buildingStructure.buildingLevel_logistics > 0 || hasBuildOrder(BuildAndExpandType.Logistics));
 
-                            ////EducateBurner,
-                            //TwoBools educateBurner_buildSchool = TwoBools.False;
                             if (!educateBurner_buildSchool.Value1 && hasBuildOrder(BuildAndExpandType.School))
                             {
-                                educateBurner_level2Count = city.cityExperienceLevels.levels_CraftFuel.Practitioner_2_count;
+                                educateBurner_level2Count = city.cityExperienceLevels.levels_Chemistry.Practitioner_2_count;
                                 educateBurner_buildSchool.Value1 = true;
                                 onPartSuccess();
                             }
-                            //TwoBools educateBurner_buildCoalPit = TwoBools.False;
+
                             if (!educateBurner_buildCoalPit.Value1 && hasBuildOrder(BuildAndExpandType.CoalPit))
                             {
                                 educateBurner_buildCoalPit.Value1 = true;
                                 onPartSuccess();
                             }
-                            //TwoBools educateBurner_schoolTab = TwoBools.False;
-                            if (player.cityTab == MenuTab.Progress && player.progressSubTab == ProgressSubTab.Schools)
-                            {
-                                if (!educateBurner_schoolTab.Value1)
-                                {
-                                    educateBurner_schoolTab.Value1 = true;
-                                    onPartSuccess(educateBurner_schoolTab.Value2);
-                                    educateBurner_schoolTab.Value2 = true;
-                                }
-                            }
-                            else
+                            
+                            //if (player.cityTab == MenuTab.Progress && player.progressSubTab == ProgressSubTab.Schools)
+                            //{
+                            //    if (!educateBurner_schoolTab.Value1)
+                            //    {
+                            //        educateBurner_schoolTab.Value1 = true;
+                            //        onPartSuccess(educateBurner_schoolTab.Value2);
+                            //        educateBurner_schoolTab.Value2 = true;
+                            //    }
+                            //}
+                            //else
                             {
                                 if (educateBurner_schoolTab.Value1)
                                 {
@@ -1747,16 +1748,9 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                             }
 
                             check(ref educateBurner_educateFuel,
-                                city.cityExperienceLevels.levels_CraftFuel.Max() >= XP.ExperienceLevel.Practitioner_2 &&
-                                city.cityExperienceLevels.levels_CraftFuel.Practitioner_2_count > educateBurner_level2Count);
-                            //TwoBools educateBurner_educateFuel = TwoBools.False;
-                            //if (!educateBurner_educateFuel.Value1 &&
-                            //    //city.cityExperienceLevels.levels_CraftFuel.Max() >= XP.ExperienceLevel.Practitioner_2 &&
-                            //    city.cityExperienceLevels.levels_CraftFuel.Practitioner_2_count > educateBurner_level2Count)
-                            //{
-                            //    educateBurner_educateFuel.Value1 = true;
-                            //    onPartSuccess();
-                            //}
+                                city.cityExperienceLevels.levels_Chemistry.Max() >= XP.ExperienceLevel.Practitioner_2 &&
+                                city.cityExperienceLevels.levels_Chemistry.Practitioner_2_count > educateBurner_level2Count);
+                           
                         }
                     }
                     break;
@@ -1770,7 +1764,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                         {
                             //TwoBools sendFood_buildPostal = TwoBools.False;
                             if (!sendFood_buildPostal.Value1 && 
-                                hasBuildOrder(BuildAndExpandType.Postal))
+                                hasBuildOrder(BuildAndExpandType.LocalTransport))
                             {
                                 sendFood_buildPostal.Value1 = true;
                                 onPartSuccess();
@@ -1999,21 +1993,21 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                             }
                             //TwoBools fletcherPracticeWait_skillToHud_sound = TwoBools.False;
                             if (!fletcherPracticeWait_skillToHud_sound.Value1 &&
-                                player.hud.HasPin(new HudPin(XP.WorkExperienceType.Fletcher)))
+                                player.hud.HasPin(new HudPin(TechFieldType.Wood)))
                             {
                                 fletcherPracticeWait_skillToHud_sound.Value1 = true;
                                 onPartSuccess();
                             }
                             //TwoBools fletcherPracticeWait_progressToHud_sound = TwoBools.False;
-                            if (!fletcherPracticeWait_progressToHud_sound.Value1 &&
-                            player.hud.HasPin(new HudPin(XP.TechnologyTreeType.catapult)))
-                            {
-                                fletcherPracticeWait_progressToHud_sound.Value1 = true;
-                                onPartSuccess();
-                            }
+                            //if (!fletcherPracticeWait_progressToHud_sound.Value1 &&
+                            //player.hud.HasPin(new HudPin(XP.TechnologyTreeType.catapult)))
+                            //{
+                            //    fletcherPracticeWait_progressToHud_sound.Value1 = true;
+                            //    onPartSuccess();
+                            //}
                             //TwoBools fletcherPracticeWait_fletcherLevel2_sound = TwoBools.False;
                             if (!fletcherPracticeWait_fletcherLevel2_sound.Value1 &&
-                                city.cityExperienceLevels.levels_Fletcher.Max() >= XP.ExperienceLevel.Practitioner_2)
+                                city.cityExperienceLevels.levels_Wood.Max() >= XP.ExperienceLevel.Practitioner_2)
                             {
                                 fletcherPracticeWait_fletcherLevel2_sound.Value1 = true;
                                 onPartSuccess();
@@ -2391,7 +2385,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                         {
                             ////    ProduceMail,
                             //TwoBools produceMail_level2Armorer_sound = TwoBools.False;
-                            if (city.cityExperienceLevels.levels_CraftArmor.Max() >= XP.ExperienceLevel.Practitioner_2)
+                            if (city.cityExperienceLevels.levels_CraftMetal.Max() >= XP.ExperienceLevel.Practitioner_2)
                             {
                                 if (!produceMail_level2Armorer_sound.Value1)
                                 {

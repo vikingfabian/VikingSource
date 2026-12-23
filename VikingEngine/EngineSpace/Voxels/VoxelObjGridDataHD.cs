@@ -76,7 +76,23 @@ namespace VikingEngine.Voxels
                 }
             }
 
-            public void SetMaterialProperty(MaterialProperty toMaterial)
+        public void DeleteVolume(IntervalIntV3 inVolume)
+        {
+            IntVector3 pos = IntVector3.Zero;
+
+            for (pos.Y = inVolume.Min.Y; pos.Y <= inVolume.Max.Y; ++pos.Y)
+            {
+                for (pos.Z = inVolume.Min.Z; pos.Z <= inVolume.Max.Z; ++pos.Z)
+                {
+                    for (pos.X = inVolume.Min.X; pos.X <= inVolume.Max.X; ++pos.X)
+                    {
+                            Set(pos, BlockHD.EmptyBlock);
+                    }
+                }
+            }
+        }
+
+        public void SetMaterialProperty(MaterialProperty toMaterial)
             {
                 IntVector3 pos = IntVector3.Zero;
                 IntVector3 sz = Size;

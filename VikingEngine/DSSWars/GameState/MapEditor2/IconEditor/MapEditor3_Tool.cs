@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection.Emit;
 using System.Text;
+using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.DSSWars.Map.Map2;
 using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Map.Settings;

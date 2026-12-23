@@ -4,8 +4,6 @@ using System.Linq;
 using System.Text;
 using VikingEngine.HUD;
 using Microsoft.Xna.Framework;
-using VikingEngine.ToGG.MoonFall.Players;
-using VikingEngine.ToGG.HeroQuest.Players;
 
 namespace VikingEngine.ToGG.ToggEngine.Display2D
 {

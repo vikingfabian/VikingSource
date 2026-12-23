@@ -72,7 +72,7 @@ namespace VikingEngine.LootFest.GO.EnvironmentObj
             if (local)
             {
                 new GO.PickUp.MiningMithril(new GoArgs(image.position + Vector3.Up * 2f));
-                SoundLib.SmallSuccessSound.PlayFlat();
+                LfSoundLib.SmallSuccessSound.PlayFlat();
                 //LoadedSound.CraftSuccessful
             }
         }

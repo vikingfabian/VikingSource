@@ -434,59 +434,60 @@ namespace VikingEngine.Graphics
 
         public static VerticeDataColorTexture BuildVDFromPolygons(PolygonsAndTrianglesColor polygonsAndTriangles)
         {
+            int numPolygons = polygonsAndTriangles.NumPolygons;
+            int numTriangles = polygonsAndTriangles.NumTriangles;
+            int numCrossPolys = polygonsAndTriangles.NumCrossPolys;
+
             VerticeDataColorTexture verticeData;
             if (VerticeDataPool.TryPop(out verticeData))
             {
-                verticeData.recycle(polygonsAndTriangles.NumPolygons, polygonsAndTriangles.NumTriangles, polygonsAndTriangles.NumCrossPolys);
+                verticeData.recycle(numPolygons, numTriangles, numCrossPolys);
             }
             else
             {
-                verticeData = new VerticeDataColorTexture(polygonsAndTriangles.NumPolygons, polygonsAndTriangles.NumTriangles, polygonsAndTriangles.NumCrossPolys);//VerticeDataColorTexture(polygonsAndTriangles.NumPolygons, polygonsAndTriangles.NumTriangles);
+                verticeData = new VerticeDataColorTexture(numPolygons, numTriangles, numCrossPolys);
             }
 
+            VertexPositionColorTexture[] vertices = verticeData.Vertices.array;
             VerticeDrawOrderData drawOrder = verticeData.DrawData;
+            var polygons = polygonsAndTriangles.Polygons;
+            var crossPolygons = polygonsAndTriangles.CrossPolygons;
+
             int totalVerticeIx = 0;
             int indexDrawOrderPointer = 0;
 
-            for (int polyIx = 0; polyIx < polygonsAndTriangles.NumPolygons; polyIx++)
+            for (int polyIx = 0; polyIx < numPolygons; polyIx++)
             {
-                verticeData.SetVertice(totalVerticeIx++, polygonsAndTriangles.Polygons[polyIx].V0sw);
-                verticeData.SetVertice(totalVerticeIx++, polygonsAndTriangles.Polygons[polyIx].V1nw);//polygonsAndTriangles.GetPolygonVertex1_coltex(ref polyIx));
-                verticeData.SetVertice(totalVerticeIx++, polygonsAndTriangles.Polygons[polyIx].V2se);//polygonsAndTriangles.GetPolygonVertex2_coltex(ref polyIx));
-                verticeData.SetVertice(totalVerticeIx++, polygonsAndTriangles.Polygons[polyIx].V3ne);//polygonsAndTriangles.GetPolygonVertex3_coltex(ref polyIx));
-                
+                var poly = polygons[polyIx];
+                vertices[totalVerticeIx++] = poly.V0sw;
+                vertices[totalVerticeIx++] = poly.V1nw;
+                vertices[totalVerticeIx++] = poly.V2se;
+                vertices[totalVerticeIx++] = poly.V3ne;
+
+                int baseVerticeIx = polyIx * PolygonLib.VerticeCountPolygon;
                 for (int drawOrderIx = 0; drawOrderIx < NumDrawIxPerPoly; drawOrderIx++)
                 {
-                    drawOrder.SetDrawOrder(indexDrawOrderPointer, QuadIndexDrawOrder[drawOrderIx] + polyIx * PolygonLib.VerticeCountPolygon);
-                    indexDrawOrderPointer++;
+                    drawOrder.SetDrawOrder(indexDrawOrderPointer++, QuadIndexDrawOrder[drawOrderIx] + baseVerticeIx);
                 }
             }
 
-            for (int crossIx = 0; crossIx < polygonsAndTriangles.NumCrossPolys; crossIx++)
+            for (int crossIx = 0; crossIx < numCrossPolys; crossIx++)
             {
-                verticeData.SetVertice(totalVerticeIx++, polygonsAndTriangles.CrossPolygons[crossIx].centerVertex);
-                verticeData.SetVertice(totalVerticeIx++, polygonsAndTriangles.CrossPolygons[crossIx].rectangle.V0sw);
-                verticeData.SetVertice(totalVerticeIx++, polygonsAndTriangles.CrossPolygons[crossIx].rectangle.V1nw);//polygonsAndTriangles.GetPolygonVertex1_coltex(ref polyIx));
-                verticeData.SetVertice(totalVerticeIx++, polygonsAndTriangles.CrossPolygons[crossIx].rectangle.V2se);//polygonsAndTriangles.GetPolygonVertex2_coltex(ref polyIx));
-                verticeData.SetVertice(totalVerticeIx++, polygonsAndTriangles.CrossPolygons[crossIx].rectangle.V3ne);//polygonsAndTriangles.GetPolygonVertex3_coltex(ref polyIx));
+                var crossPoly = crossPolygons[crossIx];
+                var rect = crossPoly.rectangle;
+                vertices[totalVerticeIx++] = crossPoly.centerVertex;
+                vertices[totalVerticeIx++] = rect.V0sw;
+                vertices[totalVerticeIx++] = rect.V1nw;
+                vertices[totalVerticeIx++] = rect.V2se;
+                vertices[totalVerticeIx++] = rect.V3ne;
 
+                int baseVerticeIx = crossIx * PolygonLib.VerticeCountCrossPoly;
                 for (int drawOrderIx = 0; drawOrderIx < NumDrawIxPerCrossPoly; drawOrderIx++)
                 {
-                    drawOrder.SetDrawOrder(indexDrawOrderPointer++, CrossQuadIndexDrawOrder[drawOrderIx] + crossIx * PolygonLib.VerticeCountCrossPoly);
-                   
+                    drawOrder.SetDrawOrder(indexDrawOrderPointer++, CrossQuadIndexDrawOrder[drawOrderIx] + baseVerticeIx);
                 }
             }
-            //for (int triIx = 0; triIx < polygonsAndTriangles.NumTriangles; triIx++)
-            //{
-            //    for (int corner = 0; corner < PolygonLib.NumCornersTriangle; corner++)
-            //    {
-            //        verticeData.SetVertice(totalVerticeIx, polygonsAndTriangles.GetTriangleVertex(triIx, corner));
-            //        drawOrder.SetDrawOrder(indexDrawOrderPointer, totalVerticeIx);
-            //        totalVerticeIx++;
-            //        indexDrawOrderPointer++;
-            //    }
 
-            //}
             return verticeData;
         }
 

@@ -97,7 +97,7 @@ namespace VikingEngine.DSSWars.GameObject
         virtual public bool lowFood() { throw new NotImplementedException(); }
         public bool payGold(int cost)
         {
-            if (DssRef.storage.ruleset_instance.centralGold)
+            if (DssRef.storage.ruleset_instance.module_physicalGold)
             {
                 var faction = pfaction.GetFaction();
                 if (faction == null)
@@ -114,7 +114,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         public bool payGold(int cost, bool allowDept)
         {
-            if (DssRef.storage.ruleset_instance.centralGold)
+            if (DssRef.storage.ruleset_instance.module_physicalGold)
             {
                 var faction = pfaction.GetFaction();
                 if (faction == null)
@@ -138,7 +138,11 @@ namespace VikingEngine.DSSWars.GameObject
         {
             if (IsNetHosted || lastNetUpdate.belowTime_sec(20))
             {
-                DssRef.state.culling.InRender_Asynch(ref enterRender_overviewLayer_async, ref enterRender_detailLayer_async, maptilePos);
+                bool enterOverview = false;
+                bool enterDetail = false;
+                DssRef.state.culling.InRender_Asynch(ref enterOverview, ref enterDetail, maptilePos);
+                enterRender_overviewLayer_async = enterOverview;
+                enterRender_detailLayer_async = enterDetail;
             }
             else
             {
@@ -198,7 +202,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         public Map.MapData.SumTile4_4 Tile()
         {
-            return DssRef.world.tileGrid.Get(maptilePos);
+            return DssRef.world.sumtileGrid.Get(maptilePos);
         }
         public override void toButtonContent(RichBoxContent content, bool dark)
         {
@@ -219,31 +223,7 @@ namespace VikingEngine.DSSWars.GameObject
             content.Add(new RbText(myIndex.ToString(), dark ? HudLib.TitleColor_TypeName_Dark : HudLib.TitleColor_TypeName));
 
         }
-        virtual public void tagSprites(out SpriteName back, out SpriteName art)
-        {
-            back = Tag.TagBack();//Data.TagLib.BackSprite(tagBack);
-            art = Tag.TagArt();//Data.TagLib.ArtSprite(tagArt);
-        }
-        public bool tagToHud(RichBoxContent content)
-        {
-            tagSprites(out SpriteName back, out SpriteName art);
-            if (back != TagLib.NoBackSprite)
-            {
-                if (art == SpriteName.NO_IMAGE)
-                {
-                    content.Add(new RbImage(back));
-                }
-                else
-                {
-                    content.Add(new RbOverlapImage(
-                        new RbImage(back),
-                        art, Vector2.Zero, 0.8f));
-                }
-                return true;
-            }
-
-            return false;
-        }
+       
 
         public bool LocalMember
         {
@@ -279,7 +259,7 @@ namespace VikingEngine.DSSWars.GameObject
         {
             for (int i = 0; i < workerStatuses.Count; i++)
             {
-                ref WorkerStatus status = ref workerStatuses.Array[i];
+                ref WorkerStatus status = ref workerStatuses.array[i];
                 if (status.work > WorkType.Idle &&
                     Ref.TotalGameTimeSec > status.processTimeStartStampSec + status.processTimeLengthSec)
                 {

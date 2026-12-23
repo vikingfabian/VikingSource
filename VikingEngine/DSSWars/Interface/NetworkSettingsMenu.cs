@@ -147,17 +147,17 @@ namespace VikingEngine.DSSWars.Interface
 
             for (int i = 0; i < Ref.netsett.storedGamers.Count; i++)
             {
-                if (Ref.netsett.storedGamers.Array[i].ban == BanStatus.Banned)
+                if (Ref.netsett.storedGamers.array[i].ban == BanStatus.Banned)
                 {
                     count++;
                     content.newLine();
                     content.Add(new ArtButton(RbButtonStyle.Primary,
-                        new List<AbsRichBoxMember> { new RbText(Ref.netsett.storedGamers.Array[i].name) },
+                        new List<AbsRichBoxMember> { new RbText(Ref.netsett.storedGamers.array[i].name) },
                         new RbAction1Arg<int>((int selected) =>
                         {
-                            var m = Ref.netsett.storedGamers.Array[selected];
+                            var m = Ref.netsett.storedGamers.array[selected];
                             m.ban = BanStatus.None;
-                            Ref.netsett.storedGamers.Array[selected] = m;
+                            Ref.netsett.storedGamers.array[selected] = m;
                             DssRef.storage.Save(null);
                         }, i), new RbTooltip_Text(DssRef.lang.ClickToRemoveBan)));
                 }
@@ -663,7 +663,7 @@ namespace VikingEngine.DSSWars.Interface
                         HudLib.Label(content, DssRef.lang.Hud_Time_Minutes);
                         content.hspace();
                         RbDragButton.RbDragButtonGroup(content, new List<float> { 10, 30 }, new DragButtonSettings(5, 120, 5),
-                            Ref.netsett.warStartTimeProperty, true, host);
+                            Ref.netsett.warStartTimeProperty, true, null, host);
                         content.newParagraph();
                     }
                 }
@@ -678,7 +678,7 @@ namespace VikingEngine.DSSWars.Interface
                     HudLib.Label(content, DssRef.lang.Hud_Time_Minutes);
                     content.hspace();
                     RbDragButton.RbDragButtonGroup(content, new List<float> { 10, 30 }, new DragButtonSettings(5, 120, 5),
-                        Ref.netsett.warPreparationTimeProperty, true, host);
+                        Ref.netsett.warPreparationTimeProperty, true, null, host);
                     content.newParagraph();
                 }
 

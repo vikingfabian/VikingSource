@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using VikingEngine.Core.DSSWars.Data.GameSetup;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DSSWars;
+using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.GameObject;
+using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
 
@@ -11,33 +14,46 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
 {
     static class CityMapClaim2
     {
-        const int ClaimRadius_Campsite = 8;
-        const int ClaimRadius_Village = ClaimRadius_Campsite +2;
-        const int ClaimRadius_Town = ClaimRadius_Village +2;
-        const int ClaimRadius_Capital = ClaimRadius_Town + 2;
-
-
+        const double OutsideRegionRadiusMultiplier = 2.0;
         const float HeightDifferenceMaxEffect = MapHeight2.HeightY * 40;
 
         public static void CityClaim(City city)
         {
-            var pcity = new VikingEngine.DSSWars.GameObject.ObjectPointer.PCity(city.myIndex);
+            //var pcity = new PCity(city.myIndex);
 
-            IntVector2 center = WP.MaptileToSumTile(city.maptilePos);
-            float cityHeight = DssRef.world.subTileGrid.Get(city.maptilePos).groundY;
-            int radius = ClaimRadius(city.cityType);
-            int maxRadius = radius + 4;
+           // IntVector2 center = WP.MaptileToSumTile(city.maptilePos);
+            
+            int radius = DssRef.world.CitySizeSetup[(int)city.cityType].claimRadius_sum;
+
+            city.buildOutsideRegionRadius = MathExt.MultiplyInt(radius, OutsideRegionRadiusMultiplier) * SumTile4_4.TileWidth;
+
+            AreaClaim(city.maptilePos, radius, city);
+        }
+
+        public static void CityExpansionClaim(City city, TerrainBuildingType build, IntVector2 expansionMapTilePos)
+        {
+            int radius = CityHallSetup.ExpansionRadius(build);
+            AreaClaim(expansionMapTilePos, radius, city);
+        }
+
+        static void AreaClaim(IntVector2 mapTileCenter, int sumTileRadius, City city)
+        {
+            var pcity = city.Pointer();
+            IntVector2 center = WP.MaptileToSumTile(mapTileCenter);
+            float cityHeight = DssRef.world.subTileGrid.Get(mapTileCenter).groundY;
+
+            int maxRadius = sumTileRadius + 4;
             Rectangle2 maxArea = Rectangle2.FromCenterTileAndRadius(center, maxRadius);
             Grid2D_L<float> inflenceMap = new Grid2D_L<float>(maxArea);
 
             ForXYLoop setuploop = new ForXYLoop(Rectangle2.FromCenterTileAndRadius(center, 1));
             while (setuploop.Next())
             {
-                if (DssRef.world.tileGrid.TryGet(setuploop.Position, out var tile))
+                if (DssRef.world.sumtileGrid.TryGet(setuploop.Position, out var tile))
                 {
                     tile.pcity = pcity;
-                    DssRef.world.tileGrid.Set(setuploop.Position, tile);
-                    inflenceMap.Set_offset(setuploop.Position, radius -1);
+                    DssRef.world.sumtileGrid.Set(setuploop.Position, tile);
+                    inflenceMap.Set_offset(setuploop.Position, sumTileRadius - 1);
                 }
             }
 
@@ -52,12 +68,12 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
                         for (int i = 0; i < IntVector2.Dir8Array.Length; ++i)//foreach (var dir in IntVector2.Dir4Array)
                         {
                             IntVector2 npos = loop.Position + IntVector2.Dir8Array[i];
-                            if (DssRef.world.tileGrid.TryGet(npos, out var ntile))
+                            if (DssRef.world.sumtileGrid.TryGet(npos, out var ntile))
                             {
                                 if (ntile.pcity.IsEmpty() || ntile.pcity == pcity)
                                 {
                                     ntile.pcity = pcity;
-                                    DssRef.world.tileGrid.Set(npos, ntile);
+                                    DssRef.world.sumtileGrid.Set(npos, ntile);
 
                                     float height = WP.GroundY_SumTile(npos);
                                     float heightDiff = height - cityHeight;
@@ -84,7 +100,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
                 ForXYLoop loop = new ForXYLoop(maxArea);
                 while (loop.Next())
                 {
-                    if (DssRef.world.tileGrid.TryGet(loop.Position, out var tile))
+                    if (DssRef.world.sumtileGrid.TryGet(loop.Position, out var tile))
                     {
                         if (tile.pcity == pcity)
                         {
@@ -95,7 +111,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
                                 tile.IsBorderTile = false;
                                 foreach (var dir in IntVector2.Dir8Array)
                                 {
-                                    if ((DssRef.world.tileGrid.TryGet(loop.Position + dir, out var ntile) &&
+                                    if ((DssRef.world.sumtileGrid.TryGet(loop.Position + dir, out var ntile) &&
                                         ntile.pcity == pcity &&
                                         ntile.biomColorHeight > 1) == false)
                                     {
@@ -103,7 +119,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
                                         break;
                                     }
                                 }
-                                DssRef.world.tileGrid.Set(loop.Position, tile);
+                                DssRef.world.sumtileGrid.Set(loop.Position, tile);
 
                             }
                         }
@@ -113,45 +129,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
                 city.citySumTileArea.includeArea(sumArea);
             }
 
-            //ForXYLoop loop = new ForXYLoop(area);
-
-            //while (loop.Next())
-            //{
-            //    if (DssRef.world.tileGrid.TryGet(loop.Position, out var tile))
-            //    {
-            //        if (tile.pcity.IsEmpty())
-            //        {
-            //            tile.pcity = new GameObject.ObjectPointer.PCity(city.myIndex);
-            //            DssRef.world.tileGrid.Set(loop.Position, tile);
-            //        }
-            //    }
-            //}
-
-            //ForXYEdgeLoop outerEdge = new ForXYEdgeLoop(area);
-            //while (outerEdge.Next())
-            //{
-            //    if (DssRef.world.tileGrid.TryGet(outerEdge.Position, out var tile))
-            //    {
-            //        tile.IsBorderTile = true;
-            //        DssRef.world.tileGrid.Set(outerEdge.Position, tile);
-            //    }
-            //}
         }
 
-        static int ClaimRadius(CityType cityType)
-        {
-            switch (cityType)
-            {
-                default:
-                    return ClaimRadius_Campsite;
-                case CityType.Village:
-                    return ClaimRadius_Village;
-                case CityType.Town:
-                    return ClaimRadius_Town;
-                case CityType.Capital:
-                    return ClaimRadius_Capital;
-
-            }
-        }
     }
 }

@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Data.GameClient;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.Engine;
@@ -28,7 +29,9 @@ namespace VikingEngine.DSSWars.Players
         int netSharePinIndex = 0;
         public AbsHumanPlayer(Faction faction, bool newGame)
             : base(faction, newGame)
-        { }
+        {
+            faction.fogExplored = true;
+        }
 
         public AbsHumanPlayer()
             : base()
@@ -77,9 +80,9 @@ namespace VikingEngine.DSSWars.Players
             {
                 if (profile.flag != null)
                 {
-                    var flagTexture = profile.flag.flagDesign.CreateTexture(profile.flag);
-                    content.Add(new RbTexture(flagTexture, 1f, 0, 0.2f));
-                    //content.space();
+                    //var flagTexture = profile.flag.flagDesign.CreateTexture(profile.flag);
+                    //content.Add(new RbTexture(flagTexture, 1f, 0, 0.2f));
+                    content.Add(new RbSprite(profile.flag.GetOrCreateSprite(faction.myIndex), 1f, 0, 0.2f));
                 }
             }
             else if (faction.player != null)
@@ -185,7 +188,7 @@ namespace VikingEngine.DSSWars.Players
             var w = Ref.netSession.BeginWritingPacket(Network.PacketType.DssPinUpdate, Network.PacketReliability.Unrelyable, 
                 GetLocalPlayer().playerData.localPlayerIndex);
 
-            int pinsArrayLength = pins.Array.Length;
+            int pinsArrayLength = pins.array.Length;
             w.Write((ushort)pinsArrayLength);
             w.Write((ushort)netSharePinIndex);
             for (int i = 0; i < NetWriteMaxPins; ++i)
@@ -212,7 +215,7 @@ namespace VikingEngine.DSSWars.Players
             }
 
             netSharePinIndex += NetWriteMaxPins;
-            if (netSharePinIndex >= pins.Array.Length)
+            if (netSharePinIndex >= pins.array.Length)
             {
                 netSharePinIndex = 0;
             }           

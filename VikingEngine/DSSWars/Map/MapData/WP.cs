@@ -6,22 +6,18 @@ using System.Text;
 using VikingEngine.DSSWars;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Map.MapData;
+using VikingEngine.DSSWars.Map.MapLib;
 
-namespace VikingEngine.Core.DSSWars.Map.MapData
+namespace VikingEngine.DSSWars
 {
     /// <summary>
     /// Position helper
     /// </summary>
     static class WP
     {
-        //public const float TileDrawScale = 1f;
         public static readonly Vector2 TileScaleV2 = new Vector2(MapChunkData8_8.ModelScale);
         static readonly Vector2 TileHalfScaleV2 = TileScaleV2 * PublicConstants.Half;
 
-        //public bool InBound(Vector3 position)
-        //{ 
-        //    return DssRef.world.unitBounds.in
-        //}
         public static float SubTileHeight(Vector3 wp)
         {
             return DssRef.world.subTileGrid.Get(ToMapTilePos(wp)).groundY;
@@ -30,6 +26,12 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
         public static Vector2 ToWorldPosXZ(IntVector2 tile)
         {
             return tile.Vec * TileScaleV2;
+        }
+
+        public static bool EqualPosition(Vector3 wp, IntVector2 maptile)
+        {
+            return Math.Abs(wp.X * MapTile1_1.ModelScale_Inv - maptile.X) < 0.7f &&
+                Math.Abs(wp.Z * MapTile1_1.ModelScale_Inv - maptile.Y) < 0.7f;
         }
 
         public static Vector3 ChunkToWorldPos(IntVector2 tile, float y = 0)
@@ -42,20 +44,11 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
             return new IntVector2(pos.X * SumTile4_4.ModelScale_Inv, pos.Z * SumTile4_4.ModelScale_Inv);
         }
 
-        //public static IntVector2 ToTilePos(Vector2 pos)
-        //{
-        //    return new IntVector2(pos.X, pos.Y);
-        //}
-
         public static IntVector2 ToMapTilePos(Vector3 pos)
         {
             return new IntVector2(pos.X * MapTile1_1.ModelScale_Inv, pos.Z  * MapTile1_1.ModelScale_Inv);
         }
-        public static IntVector2 ToSubTilePos_Centered(IntVector2 tilePos)
-        {
-            return new IntVector2(tilePos.X * MapTile1_1.ModelScale_Inv + MapTile1_1.ModelScale_Inv_Half, tilePos.Y * MapTile1_1.ModelScale_Inv + MapTile1_1.ModelScale_Inv_Half);
-        }
-
+        
         public static IntVector2 ToSubTilePos_TopLeft(IntVector2 pos)
         {
             return new IntVector2(pos.X * MapTile1_1.ModelScale_Inv, pos.Y * MapTile1_1.ModelScale_Inv);
@@ -72,7 +65,11 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
         }
         public static Vector3 MaptileToWorldPosXZ(IntVector2 maptilePos)
         {
-            return new Vector3(maptilePos.X * MapTile1_1.ModelScale /*- WorldData.TileHalfWidth*/, 0, maptilePos.Y * MapTile1_1.ModelScale/* - WorldData.TileHalfWidth*/);
+            return new Vector3(maptilePos.X * MapTile1_1.ModelScale, 0, maptilePos.Y * MapTile1_1.ModelScale);
+        }
+        public static Vector2 MaptileToWorldPos_V2(IntVector2 maptilePos)
+        {
+            return new Vector2(maptilePos.X * MapTile1_1.ModelScale, maptilePos.Y * MapTile1_1.ModelScale);
         }
         public static Vector3 MaptileToWorldPosXYZ(IntVector2 maptilePos)
         {
@@ -84,14 +81,6 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
             return worldPos;
         }
 
-        //public static Vector3 SubtileToWorldPosXZ_Centered(IntVector2 subtilePos)
-        //{
-        //    return new Vector3(
-        //        (subtilePos.X + 0.5f )* MapTile1_1.ModelScale /*- WorldData.TileHalfWidth + MapTile1_1.SubTileHalfWidth*/,
-        //        0, 
-        //        (subtilePos.Y + 0.5f) * MapTile1_1.ModelScale /*- WorldData.TileHalfWidth + MapTile1_1.mod*/);
-        //}
-
         public static Vector3 WorldPosToClosestSubtile_Centered(Vector3 worldPos)
         {
             var subtile = ToMapTilePos(worldPos);
@@ -101,32 +90,13 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
             return worldPos;
         }
 
-        //public static Vector3 SubtileToWorldPosXZgroundY_Centered(IntVector2 subtilePos)
-        //{
-        //    var result = new Vector3(
-        //        subtilePos.X * MapTile1_1.ModelScale - WorldData.TileHalfWidth + MapTile1_1.SubTileHalfWidth,
-        //        0,
-        //        subtilePos.Y * MapTile1_1.ModelScale - WorldData.TileHalfWidth + MapTile1_1.SubTileHalfWidth);
-
-        //    if (DssRef.world.subTileGrid.TryGet(subtilePos, out MapTile1_1 subTile))
-        //    { 
-        //        result.Y = subTile.groundY;
-        //    }
-
-        //    return result;
-        //}
-
         public static Vector3 SubtileToWorldPosXZgroundY_Centered(IntVector2 subtilePos)
         {
             var result = new Vector3(
-               (subtilePos.X + 0.5f) * MapTile1_1.ModelScale,
+               subtilePos.X * MapTile1_1.ModelScale,
                0,
-               (subtilePos.Y + 0.5f) * MapTile1_1.ModelScale);
-            //var result = new Vector3(
-            //    subtilePos.X * MapTile1_1.ModelScale + MapTile1_1.SubTileHalfWidth,
-            //    0,
-            //    subtilePos.Y * MapTile1_1.ModelScale + MapTile1_1.SubTileHalfWidth);
-
+               subtilePos.Y * MapTile1_1.ModelScale);
+            
             if (DssRef.world.subTileGrid.TryGet(subtilePos, out MapTile1_1 subTile))
             {
                 result.Y = subTile.groundY;
@@ -134,30 +104,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
 
             return result;
         }
-
-        //public static IntVector2 MaptileToSumTile(IntVector2 subtilePos)
-        //{
-        //    //subtilePos.X = subtilePos.X / SumTile4_4.TileWidth;
-        //    //subtilePos.Y = (subtilePos.Y) / MapTile1_1.ModelScale_Inv;
-        //    return subtilePos / SumTile4_4.TileWidth;
-        //}
-
-        //public static Vector3 ChunkToMapPos(IntVector2 tile)
-        //{
-        //    return new Vector3(
-        //        tile.X * TileDrawScale,
-        //        DssRef.world.tileGrid.Get(tile).co .GroundY_aboveWater(),
-        //        tile.Y * TileDrawScale);
-        //}
-
-        //public static Vector3 ToSubTileWP_Centered(IntVector2 tilePos)
-        //{
-        //    return new Vector3(
-        //        tilePos.X * MapTile1_1.ModelScale + MapTile1_1.SubTileHalfWidth,
-        //        DssRef.world.subTileGrid.Get(tilePos).groundY,
-        //        tilePos.Y * MapTile1_1.ModelScale + MapTile1_1.SubTileHalfWidth);
-        //}
-        
+                
         /// <summary>
         /// Picks ground height from subtiles, not bound safe
         /// </summary>
@@ -166,6 +113,21 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
             return DssRef.world.subTileGrid.Get(
                 Convert.ToInt32(wp.X * MapTile1_1.ModelScale_Inv + 3.5f),
                 Convert.ToInt32(wp.Z * MapTile1_1.ModelScale_Inv + 3.5f)).groundY;
+        }
+
+        public static Vector3 SetGroundY(Vector3 wp)
+        {
+            if (DssRef.world.subTileGrid.TryGet(
+                Convert.ToInt32(wp.X * MapTile1_1.ModelScale_Inv),
+                Convert.ToInt32(wp.Z * MapTile1_1.ModelScale_Inv), out var tile))
+            {
+                wp.Y =  tile.groundY;
+                if (wp.Y < MapHeight2.WaterSurfaceY)
+                {
+                    wp.Y = MapHeight2.WaterSurfaceY;
+                }
+            }
+            return wp;
         }
 
         public static float GroundY_SumTile(IntVector2 sumTilePos)
@@ -273,6 +235,11 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
         {
             return mapTilePos / SumTile4_4.TileWidth;
         }
+
+        public static IntVector2 SumTileToMaptile(IntVector2 sumTilePos)
+        {
+            return sumTilePos * SumTile4_4.TileWidth;
+        }
         public static IntVector2 MaptileToSumTile_centered(IntVector2 mapTilePos)
         {
             return (mapTilePos + (SumTile4_4.TileWidth / 2)) / SumTile4_4.TileWidth;
@@ -280,6 +247,18 @@ namespace VikingEngine.Core.DSSWars.Map.MapData
         public static IntVector2 MaptileToChunk(IntVector2 mapTilePos)
         {
             return mapTilePos / MapChunkData8_8.TileWidth;
+        }
+
+        /// <summary>Converts a maptile rectangle to the chunks it touches. Callers must clamp with SetBounds(chunkGrid.Area).</summary>
+        public static Rectangle2 MaptileAreaToChunkArea(Rectangle2 maptileArea)
+        {
+            if (maptileArea.size.X <= 0 || maptileArea.size.Y <= 0)
+            {
+                return Rectangle2.Zero;
+            }
+            return Rectangle2.FromTwoTilePoints(
+                MaptileToChunk(maptileArea.pos),
+                MaptileToChunk(maptileArea.BottomRightTile));
         }
     }
 }
