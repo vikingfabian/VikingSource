@@ -118,6 +118,7 @@ Performance
 * The terrain shadow renderer now supports textures (Uygar "Agent" Yilmaz)
 * Fixed stuck game process on exit (Uygar "Agent" Yilmaz)
 * Reduced menu render calls (Uygar "Agent" Yilmaz)
+* Map tiles are rendered from center and out, and in paralell (Uygar "Agent" Yilmaz)
 * Flags are changed to linears arrays
 * Flag textures are only created once and share one big texture
 * Reduced the (RAM) memory size of resources
