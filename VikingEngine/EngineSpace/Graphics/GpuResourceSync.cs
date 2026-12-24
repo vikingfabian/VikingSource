@@ -16,6 +16,22 @@ namespace VikingEngine.Graphics
         private static readonly ConditionalWeakTable<GraphicsResource, FinalizeSentinel> tracked =
             new ConditionalWeakTable<GraphicsResource, FinalizeSentinel>();
         private static long drawFrame;
+        private static int mainThreadId;
+
+        public static void SetMainThread()
+        {
+            Volatile.Write(ref mainThreadId, Thread.CurrentThread.ManagedThreadId);
+        }
+
+        public static bool IsMainThread
+        {
+            get { return Thread.CurrentThread.ManagedThreadId == Volatile.Read(ref mainThreadId); }
+        }
+
+        public static long CurrentDrawFrame
+        {
+            get { return Interlocked.Read(ref drawFrame); }
+        }
 
         public static bool Enabled
         {
@@ -36,6 +52,10 @@ namespace VikingEngine.Graphics
                 var r = Interlocked.Exchange(ref res, null);
                 if (r != null && !r.IsDisposed)
                 {
+                    if (r is PixelTexture pt)
+                    {
+                        pt.RecordReleaseSite("FinalizeSentinel", false);
+                    }
                     pending.Enqueue((r, Interlocked.Read(ref drawFrame)));
                 }
             }
@@ -125,6 +145,10 @@ namespace VikingEngine.Graphics
             {
                 if (!res.IsDisposed)
                 {
+                    if (res is PixelTexture pt)
+                    {
+                        pt.RecordReleaseSite("Release", true);
+                    }
                     res.Dispose();
                 }
                 return;
@@ -132,6 +156,10 @@ namespace VikingEngine.Graphics
             GC.SuppressFinalize(res);
             if (!res.IsDisposed)
             {
+                if (res is PixelTexture pt)
+                {
+                    pt.RecordReleaseSite("Release", true);
+                }
                 pending.Enqueue((res, Interlocked.Read(ref drawFrame)));
             }
         }

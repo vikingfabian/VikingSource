@@ -65,6 +65,10 @@ namespace VikingEngine
                 }
             });
             
+            if (!string.IsNullOrEmpty(name))
+            {
+                _thread.Name = name;
+            }
             _thread.Start();
             _thread.Priority = priority;
         }
@@ -87,6 +91,14 @@ namespace VikingEngine
             if (!busyThread)
             {
                 resetEvent.Set(); // Signal the waiting thread
+            }
+        }
+
+        public void WakeUp()
+        {
+            if (!busyThread && !End())
+            {
+                resetEvent.Set();
             }
         }
         virtual protected void asynchAction()

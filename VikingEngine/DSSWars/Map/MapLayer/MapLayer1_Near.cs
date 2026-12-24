@@ -4,6 +4,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Map.MapModels;
 using VikingEngine.DSSWars.Players;
@@ -22,8 +23,17 @@ namespace VikingEngine.DSSWars.Map.MapLayer
         ConcurrentStack<DetailModelTile> tilePool = new ConcurrentStack<DetailModelTile>();
         SpottedArray<DetailModelTile> tiles;
 
-        const int MaxRemoveCount = 32;
+        const int MaxRemoveCount = 64;
+        const int TileBatchSize = 24;
+        const int MaxRecentersPerPass = 4;
         int MaxSychToRenderCount;
+        List<IntVector2> missingChunks = new List<IntVector2>(512);
+        DetailModelTile[] batchTiles = new DetailModelTile[TileBatchSize];
+        Map.MapData.MapChunkData8_8[] batchChunkData = new Map.MapData.MapChunkData8_8[TileBatchSize];
+        static readonly ParallelOptions TileGenParallelOptions = new ParallelOptions
+        {
+            MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 2, 6)
+        };
         public List<Graphics.PolygonColor> terrainPolygons = new List<Graphics.PolygonColor>(256);
         public List<Graphics.PolygonColor> waterEdgePolygons = new List<Graphics.PolygonColor>(64);
 
@@ -81,12 +91,17 @@ namespace VikingEngine.DSSWars.Map.MapLayer
         {
             updateWaterTexture();
 
+            int removedThisFrame = 0;
             var tilesC = tiles.counter();
             while (tilesC.Next())
             {
                 if (tilesC.sel.exitRender == DetailMapTileExitState.ExitRender)
                 {
-                    tilesC.sel.DeleteMe();
+                    if (removedThisFrame < MaxRemoveCount)
+                    {
+                        tilesC.sel.DeleteMe();
+                        ++removedThisFrame;
+                    }
                 }
                 else if (!PlatformSettings.LoadResourcesInBackground && tilesC.sel.renderState == DetailMapTileState.AddToRender)
                 {
@@ -147,6 +162,43 @@ namespace VikingEngine.DSSWars.Map.MapLayer
             pauseEvent.Set();
         }
 
+        internal static void SortChunksCenterOutward(List<IntVector2> chunks, IntVector2 center)
+        {
+            chunks.Sort((a, b) =>
+            {
+                int dxA = a.X - center.X;
+                int dyA = a.Y - center.Y;
+                int distA = dxA * dxA + dyA * dyA;
+
+                int dxB = b.X - center.X;
+                int dyB = b.Y - center.Y;
+                int distB = dxB * dxB + dyB * dyB;
+
+                int cmp = distA.CompareTo(distB);
+                if (cmp != 0)
+                {
+                    return cmp;
+                }
+                cmp = a.Y.CompareTo(b.Y);
+                if (cmp != 0)
+                {
+                    return cmp;
+                }
+                return a.X.CompareTo(b.X);
+            });
+        }
+
+        private static Rectangle2 GetClampedTerrainChunkArea(PlayerCulling p, WorldData world_sp)
+        {
+            var state = DssRef.state.culling.cullingStateA ? p.stateA : p.stateB;
+            Rectangle2 targetArea = state.terrainEnterArea.size.X > 0 && state.terrainEnterArea.size.Y > 0
+                ? state.terrainEnterArea
+                : state.enterArea;
+            Rectangle2 loopArea = WP.MaptileAreaToChunkArea(targetArea);
+            loopArea.SetBounds(world_sp.chunkGrid.Area);
+            return loopArea;
+        }
+
         public void asynchUpdate()
         {
             var world_sp = DssRef.world;
@@ -180,54 +232,158 @@ namespace VikingEngine.DSSWars.Map.MapLayer
                     if (DssRef.state.localPlayers[pIx].mapLayersManager.DoUpdateDetailLayer())
                     {
                         var p = DssRef.state.culling.players[pIx];
+                        int recenterCount = 0;
 
-                        var state = DssRef.state.culling.cullingStateA ? p.stateA : p.stateB;
-                        Rectangle2 loopArea = state.enterArea / Map.MapData.MapChunkData8_8.TileWidth;
-                        loopArea.size += 1;
-
-                        loopArea.SetBounds(world_sp.chunkBounds);
-
-                        if (loopArea.Area > 0)
+                        while (recenterCount <= MaxRecentersPerPass)
                         {
-                            ForXYLoop loop = new ForXYLoop(loopArea);
+                            Rectangle2 loopArea = GetClampedTerrainChunkArea(p, world_sp);
+                            if (loopArea.Area <= 0)
+                            {
+                                break;
+                            }
 
+                            missingChunks.Clear();
+                            ForXYLoop loop = new ForXYLoop(loopArea);
                             while (loop.Next())
                             {
-                                var tile = world_sp.chunkGrid.Get(loop.Position);
-
-                                if (!tile.hasTileInRender)
+                                if (!world_sp.chunkGrid.Get(loop.Position).hasTileInRender)
                                 {
-                                    tile.hasTileInRender = true;
-                                    tile.subtileVisualEdits = 0;
-                                    world_sp.chunkGrid.Set(loop.Position, tile);
+                                    missingChunks.Add(loop.Position);
+                                }
+                            }
 
-                                    DetailModelTile maptile;
-                                    if (!tilePool.TryPop(out maptile))
-                                    {
-                                        maptile = new DetailModelTile();
-                                    }
-                                    //maptile.add = true;
-                                    maptile.generateModel_async(loop.Position, tile);
-                                    maptile.renderState = DetailMapTileState.AddToRender;
-                                    if (PlatformSettings.LoadResourcesInBackground)
-                                    {
-                                        maptile.synchToRender();
-                                    }
-                                    tiles.Add(maptile);
+                            if (missingChunks.Count == 0)
+                            {
+                                break;
+                            }
 
-                                    if (++toRenderCount > MaxSychToRenderCount)
+                            IntVector2 initialCenter = loopArea.Center;
+                            SortChunksCenterOutward(missingChunks, initialCenter);
+
+                            int batchCount = 0;
+                            bool recenter = false;
+
+                            void flushBatch()
+                            {
+                                if (batchCount <= 0)
+                                {
+                                    return;
+                                }
+
+                                if (batchCount >= 3)
+                                {
+                                    Parallel.For(0, batchCount, TileGenParallelOptions, i =>
+                                    {
+                                        batchTiles[i].generateModel_async(batchTiles[i].chunkGrindex, batchChunkData[i]);
+                                    });
+                                }
+                                else
+                                {
+                                    for (int i = 0; i < batchCount; ++i)
+                                    {
+                                        batchTiles[i].generateModel_async(batchTiles[i].chunkGrindex, batchChunkData[i]);
+                                    }
+                                }
+
+                                if (PlatformSettings.LoadResourcesInBackground)
+                                {
+                                    using (GpuResourceSync.Acquire())
+                                    {
+                                        for (int i = 0; i < batchCount; ++i)
+                                        {
+                                            batchTiles[i].renderState = DetailMapTileState.AddToRender;
+                                            batchTiles[i].uploadGpuBuffers();
+                                            tiles.Add(batchTiles[i]);
+                                        }
+                                    }
+                                    for (int i = 0; i < batchCount; ++i)
+                                    {
+                                        batchTiles[i].finishAddToRender();
+                                        batchTiles[i] = null;
+                                    }
+                                }
+                                else
+                                {
+                                    for (int i = 0; i < batchCount; ++i)
+                                    {
+                                        batchTiles[i].renderState = DetailMapTileState.AddToRender;
+                                        tiles.Add(batchTiles[i]);
+                                        batchTiles[i] = null;
+                                    }
+                                }
+
+                                toRenderCount += batchCount;
+                                batchCount = 0;
+                            }
+
+                            for (int mIx = 0; mIx < missingChunks.Count; ++mIx)
+                            {
+                                Rectangle2 latestArea = GetClampedTerrainChunkArea(p, world_sp);
+                                IntVector2 chunkPos = missingChunks[mIx];
+                                if (!latestArea.IntersectTilePoint(chunkPos))
+                                {
+                                    continue;
+                                }
+
+                                var tile = world_sp.chunkGrid.Get(chunkPos);
+                                if (tile.hasTileInRender)
+                                {
+                                    continue;
+                                }
+
+                                tile.hasTileInRender = true;
+                                tile.subtileVisualEdits = 0;
+                                world_sp.chunkGrid.Set(chunkPos, tile);
+
+                                DetailModelTile maptile;
+                                if (!tilePool.TryPop(out maptile))
+                                {
+                                    maptile = new DetailModelTile();
+                                }
+                                maptile.chunkGrindex = chunkPos;
+                                batchTiles[batchCount] = maptile;
+                                batchChunkData[batchCount] = tile;
+                                batchCount++;
+
+                                if (batchCount == TileBatchSize)
+                                {
+                                    flushBatch();
+
+                                    Rectangle2 postBatchArea = GetClampedTerrainChunkArea(p, world_sp);
+                                    if (recenterCount < MaxRecentersPerPass && (postBatchArea.Center - initialCenter).SideLength() >= 2)
+                                    {
+                                        recenter = true;
+                                        break;
+                                    }
+
+                                    if (toRenderCount >= MaxSychToRenderCount)
                                     {
                                         pauseEvent.WaitOne(); // Wait until signaled
                                         toRenderCount = 0;
                                     }
                                 }
                             }
+
+                            if (batchCount > 0)
+                            {
+                                flushBatch();
+                                if (toRenderCount >= MaxSychToRenderCount)
+                                {
+                                    pauseEvent.WaitOne(); // Wait until signaled
+                                    toRenderCount = 0;
+                                }
+                            }
+
+                            if (!recenter)
+                            {
+                                break;
+                            }
+                            ++recenterCount;
                         }
                     }
                 }
 
                 oneSecondUpdate = false;
-                int removeCount = 0;
 
                 tileC.Reset();
                 while (tileC.Next())
@@ -235,12 +391,6 @@ namespace VikingEngine.DSSWars.Map.MapLayer
                     if (tileC.sel.exitRender == DetailMapTileExitState.Prepare)
                     {
                         tileC.sel.exitRender = DetailMapTileExitState.ExitRender;
-
-                        if (++removeCount > MaxRemoveCount)
-                        {
-                            pauseEvent.WaitOne(); // Wait until signaled
-                            removeCount = 0;
-                        }
                     }
                 }
             }

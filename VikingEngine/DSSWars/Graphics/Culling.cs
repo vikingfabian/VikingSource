@@ -115,11 +115,12 @@ namespace VikingEngine.DSSWars
             playerInDetailView = detailview;
 
             cullingStateA = !cullingStateA;
+            DssRef.state?.detailLayerThread?.WakeUp();
         }
 
         public void InRender_Asynch(ref bool enterRender_overviewLayer, ref bool enterRender_detailLayer, IntVector2 mapTilePos)
         {
-            if (DssRef.world.chunkGrid.TryGet(mapTilePos, out Map.MapData.MapChunkData8_8 tile))
+            if (DssRef.world.chunkGrid.TryGet(WP.MaptileToChunk(mapTilePos), out Map.MapData.MapChunkData8_8 tile))
             {
                 if (cullingStateA)
                 { GetRenderState_enter(ref tile.bits_renderStateA, ref enterRender_overviewLayer, ref enterRender_detailLayer); }
@@ -335,6 +336,7 @@ namespace VikingEngine.DSSWars
     {
         public Rectangle2 screenAreaRaw = Rectangle2.Zero;
         public Rectangle2 enterArea = Rectangle2.Zero;
+        public Rectangle2 terrainEnterArea = Rectangle2.Zero;
         public Rectangle2 exitArea = Rectangle2.Zero;
         public Rectangle2 attensionArea = Rectangle2.Zero;
         public Rectangle2 attensionArea_subTile = Rectangle2.Zero;
@@ -366,6 +368,7 @@ namespace VikingEngine.DSSWars
 
             screenAreaRaw = area;
             enterArea = enter;
+            terrainEnterArea = enter;
             
             EightBit bools = EightBit.FromStream(r);
             bools.Get(out detailLayer, out midLayer, out farLayer);
@@ -392,7 +395,10 @@ namespace VikingEngine.DSSWars
             }
 
             enterArea.SetBounds(DssRef.world.maptileBounds);
-            exitArea = enterArea;
+            terrainEnterArea = enterArea;
+            terrainEnterArea.AddRadius(1 * Map.MapData.MapChunkData8_8.TileWidth);
+
+            exitArea = terrainEnterArea;
             exitArea.AddRadius(1 * Map.MapData.MapChunkData8_8.TileWidth);
             attensionArea = enterArea;
             attensionArea.AddRadius(20 * Map.MapData.MapChunkData8_8.TileWidth);
@@ -401,10 +407,9 @@ namespace VikingEngine.DSSWars
 
             //Debug.Log(DebugLogType.MSG, "state " + (bStateA ? "A " : "B ") + screenArea.ToString());
 
-            var loopArea = exitArea;
-            loopArea.size += 1;
-
-            loopArea.SetBounds(DssRef.world.chunkBounds);
+            Rectangle2 loopArea = WP.MaptileAreaToChunkArea(exitArea);
+            loopArea.SetBounds(DssRef.world.chunkGrid.Area);
+            Rectangle2 enterChunkArea = WP.MaptileAreaToChunkArea(enterArea);
 
             if (loopArea.size.X > 0 && loopArea.size.Y > 0)
             {
@@ -414,7 +419,7 @@ namespace VikingEngine.DSSWars
                 while (loop.Next())
                 {
                     bool enterRender = false;
-                    if (enterArea.IntersectTilePoint(loop.Position))
+                    if (enterChunkArea.IntersectTilePoint(loop.Position))
                     {
                         enterRender = true;
                     }
@@ -441,10 +446,8 @@ namespace VikingEngine.DSSWars
         public void asynch_clearupdate(bool bStateA)
         {
             //Clear out previous render state
-            var loopArea = exitArea;
-            loopArea.size += 1;
-
-            loopArea.SetBounds(DssRef.world.chunkBounds);
+            Rectangle2 loopArea = WP.MaptileAreaToChunkArea(exitArea);
+            loopArea.SetBounds(DssRef.world.chunkGrid.Area);
 
             ForXYLoop loop = new ForXYLoop(loopArea);
             if (loopArea.Width > 0 && loopArea.Height > 0)

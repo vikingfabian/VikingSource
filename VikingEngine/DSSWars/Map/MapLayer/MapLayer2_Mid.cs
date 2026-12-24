@@ -108,6 +108,14 @@ namespace VikingEngine.DSSWars.Map.MapLayer
                 }
                 state_Processing_Sych_Complete = 1;
             }
+            else if (DssRef.state.PlayType() != GameState.PlayStateType.BattleLab)
+            {
+                foreach (var p in DssRef.state.localPlayers)
+                {
+                    p.factionPixelTexture?.texture?.FlushPendingUpload();
+                    p.minimapPixelTexture?.texture?.FlushPendingUpload();
+                }
+            }
         }
         public void HalfSecondUpdate()
         {
