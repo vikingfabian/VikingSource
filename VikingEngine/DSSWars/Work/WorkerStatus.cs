@@ -12,6 +12,7 @@ using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
+using VikingEngine.DSSWars.Interface;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Map.MapProcess;
@@ -20,6 +21,7 @@ using VikingEngine.DSSWars.Resource;
 using VikingEngine.DSSWars.XP;
 using VikingEngine.Graphics;
 using VikingEngine.HUD.RichBox;
+using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.LootFest.GO.Gadgets;
 
 
@@ -1238,13 +1240,18 @@ namespace VikingEngine.DSSWars.Work
                             edit = new EditSubTile(city.pfaction, true, subTileEnd, terrainFound, true, false, true, editCollection, false);
                             if (city.pfaction.TryGetLocalPlayer(out var player))
                             {
-                                Ref.update.AddSyncAction(() =>
+                                Ref.update.AddSyncAction(new SyncAction1Arg<IntVector2>( (IntVector2 tilePos) =>
                                 {
                                     IconName.Terrain(edit.value.mainTerrain, edit.value.subTerrain, out var icon, out var name);
                                     RichBoxContent content = new RichBoxContent();
-                                    content.icontext(icon, string.Format(DssRef.lang.Language_LabelAndText_Colon, "Land discovery", name));
+                                    content.icontext(icon, string.Format(DssRef.lang.Language_LabelAndText_Colon, ".Land discovery", name));
+                                    content.newLine();
+                                    var gotoButtonContent = new RichBoxContent();
+                                    MessageGroup_Ingame.ControllerInputIcons(player, gotoButtonContent);
+                                    gotoButtonContent.Add(new RbText(DssRef.lang.ObjectUi_ViewOnMap));
+                                    content.Add(new ArtButton( RbButtonStyle.Primary, gotoButtonContent, new RbAction1Arg<IntVector2>(player.gameControls.map.cameraFocusOnTile, tilePos)));
                                     player.hud.messages.Add(content, SoundLib.eventResourceFound.Play());
-                                });
+                                }, subTileEnd));
                             }
                         }
                         else

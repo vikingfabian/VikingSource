@@ -54,11 +54,11 @@ namespace VikingEngine.DSSWars
             return new IntVector2(pos.X * MapTile1_1.ModelScale_Inv, pos.Y * MapTile1_1.ModelScale_Inv);
         }
 
-        public static Rectangle2 ToSubTilePos(Rectangle2 area)
-        {
-            area *= MapTile1_1.ModelScale_Inv;
-            return area;
-        }
+        //public static Rectangle2 ToSubTilePos(Rectangle2 area)
+        //{
+        //    area *= MapTile1_1.ModelScale_Inv;
+        //    return area;
+        //}
         public static Vector3 MaptileToWorldPosXZ_TopLeft(IntVector2 maptilePos)
         {
             return new Vector3(maptilePos.X * MapTile1_1.ModelScale - MapTile1_1.ModelScaleHalf, 0, maptilePos.Y * MapTile1_1.ModelScale - MapTile1_1.ModelScaleHalf);
@@ -239,6 +239,12 @@ namespace VikingEngine.DSSWars
         public static IntVector2 SumTileToMaptile(IntVector2 sumTilePos)
         {
             return sumTilePos * SumTile4_4.TileWidth;
+        }
+
+        public static Rectangle2 SumTileToMaptileArea(Rectangle2 area)
+        {
+            area *= SumTile4_4.TileWidth;
+            return area;
         }
         public static IntVector2 MaptileToSumTile_centered(IntVector2 mapTilePos)
         {

@@ -30,13 +30,13 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
         {
             bool newSearch = cityIx != city.myIndex ||
                 !this.terrainType.EqualTerrain(terrainType);
-
+            //city.maptilePos
             if (newSearch)
             {
                 cityIx = city.myIndex;
                 this.terrainType = terrainType;
 
-                area = WP.ToSubTilePos(city.citySumTileArea);
+                area = WP.SumTileToMaptileArea(city.citySumTileArea);
 
                 currentPos = area.pos;
             }
@@ -58,6 +58,8 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
 
             return city.position;
         }
+
+        
 
         bool Next()
         {

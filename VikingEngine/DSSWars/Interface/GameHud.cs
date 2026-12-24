@@ -243,7 +243,23 @@ namespace VikingEngine.DSSWars.Interface
             }
             return miniMap != null;
         }
-
+        public bool DisplayInputHelpProperty(object tag, bool set, bool value)
+        {
+            if (set)
+            {
+                //foreach (var p in DssRef.state.localPlayers)
+                //{
+                player.hud.inputHelp.displayHelp = value;
+                player.hud.inputHelp.refreshUpdate(player);
+                //}
+                if (player.playerData.localPlayerIndex == 0)
+                {
+                    Ref.gamesett.displayInputHelp = value;
+                    Ref.gamesett.settingsHasChanged = true;
+                }
+            }
+            return player.hud.inputHelp.displayHelp;
+        }
         public void update(out bool refresh, bool allowInput)
         {
             //Debug.Log("game hud update");

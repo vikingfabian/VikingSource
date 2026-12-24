@@ -22,6 +22,8 @@ namespace VikingEngine.DSSWars.Interface
         List<SpriteName> iconsBuffer = new List<SpriteName>(3);
         public RichMenu menu;
         Graphics.Image bgTex;
+
+        public bool displayHelp = Ref.gamesett.displayInputHelp;
         public PlayerHud_InputHelp(LocalPlayer player, float bottom)
         {
             createMenu(player, bottom);
@@ -55,7 +57,7 @@ namespace VikingEngine.DSSWars.Interface
 
         public void refreshUpdate(LocalPlayer player)
         {
-            if (!player.hud.maximizedHud || !Ref.gamesett.displayInputHelp)
+            if (!player.hud.maximizedHud || !displayHelp)
             {
                 deleteMenu();
                 return;

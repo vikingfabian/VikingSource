@@ -91,7 +91,6 @@ namespace VikingEngine.DSSWars.Players
 
             Graphics.TopViewCamera lightcamera = camera.Clone();
             lightcamera.FieldOfView = 5;
-            //lightcamera.TiltX = MathHelper.PiOver2;
             player.playerData.view.LightCamera= lightcamera;
 
             controllerMode = player.gameControls.input.inputSource.ControllerMode;
@@ -102,7 +101,6 @@ namespace VikingEngine.DSSWars.Players
 
             if (controllerMode)
             {
-                //controllerPointer = new Image(SpriteName.cmdPointer, player.playerData.view.DrawAreaF.PercentToPosition(0.6f, 0.5f), Engine.Screen.SmallIconSizeV2, ImageLayers.Lay1, true);
                 controllerPointer = new Image(SpriteName.cmdPointer, CursorCenterPos(), Engine.Screen.SmallIconSizeV2, ImageLayers.Lay1, true);
             }
         }
@@ -127,6 +125,12 @@ namespace VikingEngine.DSSWars.Players
                 cameraFocus = new EmptyPoint(pos);
             }
         }
+
+        public void cameraFocusOnTile(IntVector2 mapTilePos)
+        {
+            cameraFocus = new EmptyPoint(WP.MaptileToWorldPosXZ(mapTilePos));        
+        }
+
         public void battleModeCamBound()
         {
             ZoomRange = MapLayerManager.MidToDetailZoomRange;
