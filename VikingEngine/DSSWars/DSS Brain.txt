@@ -125,6 +125,7 @@ Performance
 * Map saves are done in a square pattern for higher compression
 * Shadow distance option
 * One core is dedicated to the detailed tiles generating, and polygon generating is optimized
+* Tile chunks are larger to reduce render calls
 * Optimized pixel textures (like the minimap)
 
 Vulkan

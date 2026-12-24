@@ -159,11 +159,11 @@ namespace VikingEngine.DSSWars.Map.MapModels
                                 comTile.mapTile = DssRef.world.subTileGrid.Get(mapX, mapY);
 
                                 rnd.SetSeed(mapX * 3 + mapY * 11);
-                                
+
                                 Vector2 subTopLeft = new Vector2(
                                     topLeft.X + (x + sumx * SumTile4_4.TileWidth) * Map.MapData.MapTile1_1.ModelScale,
                                     topLeft.Y + (y + sumy * SumTile4_4.TileWidth) * Map.MapData.MapTile1_1.ModelScale);
-
+                                //Vector2 subTopLeft = new Vector2(mapX * Map.MapData.MapTile1_1.ModelScale, mapY * Map.MapData.MapTile1_1.ModelScale);
                                 bool bSurfacePolygonTexture = true;
                                 SurfaceTextureType surfacePolygonTexture = col.Texture;
                                 SpriteName surfaceSprite = SpriteName.NO_IMAGE;
@@ -449,9 +449,9 @@ namespace VikingEngine.DSSWars.Map.MapModels
         Vector3 topCenter(ref MapTile1_1 subTile, ref Vector2 subTopLeft)
         {
             return new Vector3(
-                 chunkGrindex.X + subTopLeft.X,
+                 chunkGrindex.X * MapChunkData8_8.ModelScale + subTopLeft.X,
                  subTile.groundY,
-                 chunkGrindex.Y + subTopLeft.Y);
+                 chunkGrindex.Y * MapChunkData8_8.ModelScale + subTopLeft.Y);
         }
 
         void surfaceTexture(MapTile1_1 subTile, Vector2 subTopLeft, Color tileColor, SurfaceTextureType textureType)

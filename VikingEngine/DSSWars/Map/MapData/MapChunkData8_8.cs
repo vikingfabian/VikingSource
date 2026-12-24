@@ -10,7 +10,7 @@ namespace VikingEngine.DSSWars.Map.MapData
     /// </summary>
     struct MapChunkData8_8
     {
-        public const int TileWidth = 8;
+        public const int TileWidth = 16;
         public const float ModelScale = MapTile1_1.ModelScale * TileWidth;
 
 
