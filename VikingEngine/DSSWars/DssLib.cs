@@ -336,10 +336,10 @@ namespace VikingEngine.DSSWars
     }
 
     enum FactionStartSize
-    { 
-        Full,
-        OneCity,
+    {
         Settler,
+        OneCity,
+        Full,
 
         NUM
     }

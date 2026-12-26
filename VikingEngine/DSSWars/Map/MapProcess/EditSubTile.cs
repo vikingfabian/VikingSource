@@ -131,7 +131,7 @@ namespace VikingEngine.DSSWars.Map.MapProcess
                 subTile.mainTerrain = value.mainTerrain;
                 subTile.subTerrain = value.subTerrain;
 
-                if (DssRef.state != null && DssRef.state.culling.insidePlayerAttension_sub(position))
+                if (DssRef.state != null && DssRef.state.culling != null && DssRef.state.culling.insidePlayerAttension_sub(position))
                 {
                     DssRef.world.chunkGrid.GetRef(WP.MaptileToChunk(position)).subtileVisualEdits++;
                 }

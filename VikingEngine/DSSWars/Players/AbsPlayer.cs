@@ -324,7 +324,22 @@ namespace VikingEngine.DSSWars.Players
         {   
         }
 
-        virtual public void onGameStart(bool newGame) { }
+        virtual public void onGameStart(bool newGame) 
+        {        
+            if (newGame && DssRef.storage.ruleset_instance.factionStartSize > FactionStartSize.Settler)
+            {
+                completeTech(Core.DSSWars.XP.TechTree.TechNodeType.CityHall_village);
+            }
+        }
+        protected void completeTech(Core.DSSWars.XP.TechTree.TechNodeType node)
+        {
+            SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
+            var f = pfaction.GetFaction();
+            while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
+            {
+                citySel.CompleteTechNode(node);
+            }
+        }
 
         abstract public bool IsLocal { get; }
 

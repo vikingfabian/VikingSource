@@ -7,11 +7,13 @@ using System.Reflection.Metadata;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.Interface.MapObjMenu;
 using VikingEngine.DSSWars.Map.MapLayer;
 using VikingEngine.DSSWars.Map.MapModels;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Presentation;
+using VikingEngine.DSSWars.Resource;
 using VikingEngine.Graphics;
 using VikingEngine.HUD;
 using VikingEngine.HUD.RichBox;
@@ -161,11 +163,12 @@ namespace VikingEngine.DSSWars.Interface
 
             var faction = player.pfaction.GetFaction();
             gold = faction.money.GetGold();
-            income = faction.GoldSecDiff();
+            income = faction.FactionPreviousIncome_Gold();
             workForce = faction.totalWorkForce;
             totalStrength = Convert.ToInt32(faction.militaryStrength);
-            foodAdd =  Convert.ToInt32(faction.foodProduction.displayValue_perMinute);
-            foodSub = Convert.ToInt32(faction.foodSpending.displayValue_perMinute);
+            ResourceChangeRate foodChange = DssRef.world.factionResourceOverviews[faction.resourceComponentStartIndex + CityResourceIndex.food].changeRate;
+            foodAdd =  Convert.ToInt32(foodChange.prevProduced);
+            foodSub = Convert.ToInt32(foodChange.prevConsumed);
             workForce = faction.totalWorkForce;
             diplomancyPoints = player.diplomaticPoints.Int();
             diplomacySoftMax = player.diplomaticPoints_softMax;
@@ -508,7 +511,7 @@ namespace VikingEngine.DSSWars.Interface
             content.newLine();
             content.Add(new RbText(DssRef.todoLang.Hud_TotalIncomePerMinute +":", HudLib.TitleColor_Label));
             content.hspace();
-            content.Add(new RbText(TextLib.LargeNumber(player.pfaction.GetFaction().GoldSecDiff())));
+            content.Add(new RbText(TextLib.LargeNumber(player.pfaction.GetFaction().FactionPreviousIncome_Gold())));
         }
 
         void diplomacyTip(RichBoxContent content, object tag)
@@ -566,16 +569,18 @@ namespace VikingEngine.DSSWars.Interface
         }
         void foodTip(RichBoxContent content, object tag)
         {
+            ResourceChangeRate foodChange = DssRef.world.factionResourceOverviews[player.pfaction.GetFaction().resourceComponentStartIndex + CityResourceIndex.food].changeRate;
+
             content.Add(new RbImage(SpriteName.WarsResource_FoodAdd));
             content.space();
-            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Info_TotalFoodProduction, Convert.ToInt32( player.pfaction.GetFaction().foodProduction.displayValue_perMinute)),
+            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Info_TotalFoodProduction, foodChange.prevProduced),
                 HudLib.AvailableColor));
 
             content.newLine();
 
             content.Add(new RbImage(SpriteName.WarsResource_FoodSub));
             content.space();
-            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Info_TotalFoodSpending, Convert.ToInt32(player.pfaction.GetFaction().foodSpending.displayValue_perMinute)),
+            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Info_TotalFoodSpending, foodChange.prevConsumed),
                 HudLib.NotAvailableColor));
 
             content.newLine();

@@ -203,7 +203,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls.Casual
                     recruitCost(city, out int men, out int gold);
                     if (faction.hasGold(gold, city) && city.workForce.amount >= men)
                     {
-                        faction.payGold(gold, true, city);
+                        faction.payGold(gold, true, city, Core.DSSWars.EntityComponent.EconomySource.CasualPay);
                         city.workForce.amount -= men;
                         payedRecruitCost = true;
                     }
@@ -254,7 +254,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls.Casual
 
                         if (faction.hasGold(gold, city))
                         {
-                            faction.payGold(gold, true, city);
+                            faction.payGold(gold, true, city, Core.DSSWars.EntityComponent.EconomySource.CasualPay);
                             payedBuildCost = true;
                         }
                     }

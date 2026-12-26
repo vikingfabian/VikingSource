@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using VikingEngine.Core.DSSWars.Data.GameSetup;
+using VikingEngine.Core.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
@@ -19,11 +20,18 @@ namespace VikingEngine.DSSWars
     partial class Faction
     {
         public Money money = new Money(4000);
-        Money storeMoney = Money.Zero;
+        //Money storeMoney = Money.Zero;
         Money previuosMoney = Money.Zero;
-        public MinuteStats foodProduction = new MinuteStats();
-        public MinuteStats foodSpending = new MinuteStats();
-        public int totalWorkForce, /*armyFoodUpkeep, */armyFoodImportCost, armyFoodBlackMarketCost;
+
+        /// <summary>
+        /// Ai descision helper
+        /// </summary>
+        public int FactionPreviousIncome_Gold()
+        {
+            return Convert.ToInt32((money.copper - previuosMoney.copper) * Money.CopperToGold);
+        }
+            
+        public int totalWorkForce, armyFoodImportCost, armyFoodBlackMarketCost;
         public SoldierUpkeep totalArmiesUpkeep = new SoldierUpkeep();
         public int embassyCount = 0;
 
@@ -68,10 +76,10 @@ namespace VikingEngine.DSSWars
             return militaryStrength + totalWorkForce / DssConst.SoldierGroup_DefaultCount;
         }
 
-        public long GoldSecDiff()
-        {
-            return storeMoney.GetGold() - previuosMoney.GetGold();
-        }
+        //public long GoldSecDiff()
+        //{
+        //    return storeMoney.GetGold() - previuosMoney.GetGold();
+        //}
 
         public void resourceTab(LocalPlayer player, RichBoxContent content)
         {
@@ -84,36 +92,6 @@ namespace VikingEngine.DSSWars
             content.newLine();
             for (ResourceGroupType resourceGroup = 0; resourceGroup < ResourceGroupType.Mint; resourceGroup++)//ResourcesSubTab resourcesSubTab = 0; resourcesSubTab <= ResourcesSubTab.Overview_Armor; ++resourcesSubTab)
             {
-
-                //var tabContent = new RichBoxContent();
-
-                //switch (resourceGroup)
-                //{
-                //    case ResourceGroupType.Resources:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Wood));
-                //        break;
-
-                //    case ResourceGroupType.Metals:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Iron));
-                //        break;
-                //    case ResourceGroupType.Weapons:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Sword));
-                //        break;
-
-                //    case ResourceGroupType.Projectile:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Bow));
-                //        break;
-
-                //    case ResourceGroupType.Armor:
-                //        tabContent.Add(new RbImage(SpriteName.cmdMailArmor));
-                //        break;
-
-                //    //case ResourcesSubTab.Stockpile_Resources:
-                //    //    tabContent.Add(new RbText(DssRef.lang.Resource_Tab_Stockpile));
-                //    //    tabContent.space();
-                //    //    tabContent.Add(new RbImage(SpriteName.WarsResource_Wood));
-                //    //    break;
-                //}
                 IconName.Tab(resourceGroup, out SpriteName groupIcon, out string groupName);
                 var subTab = new ArtButton(player.resourcesSubTab.resourceGroup == resourceGroup? RbButtonStyle.SubTabSelected : RbButtonStyle.SubTabNotSelected, 
                     new List<AbsRichBoxMember> { new RbImage(groupIcon) },
@@ -126,30 +104,6 @@ namespace VikingEngine.DSSWars
             }
 
             ItemResourceType[] items = ResourceLib.ResourceGroupList(player.resourcesSubTab.resourceGroup);
-
-            //switch (player.resourcesSubTab)
-            //{
-            //    case ResourcesSubTab.Overview_Resources:
-            //        items = City.MovableCityResource_Misc;
-            //        break;
-
-            //    case ResourcesSubTab.Overview_Metals:
-            //        items = City.MovableCityResource_Metals;
-            //        break;
-
-            //    case ResourcesSubTab.Overview_Weapons:
-            //        items = City.MovableCityResource_WeaponMelee;
-            //        break;
-
-            //    case ResourcesSubTab.Overview_Projectile:
-            //        items = City.MovableCityResource_WeaponRanged;
-            //        break;
-
-            //    case ResourcesSubTab.Overview_Armor:
-            //        items = City.MovableCityResource_Armor;
-            //        break;
-
-            //}
 
             
             CircleCounterUp lineCounter = new CircleCounterUp(1, 1);
@@ -170,66 +124,12 @@ namespace VikingEngine.DSSWars
         {
             player.resourcesSubTab.managementType = ResourceManagementType.Stockpile;
 
-            //switch (player.resourcesSubTab)
-            //{
-                
-            //    case ResourcesSubTab.Overview_Resources:
-            //    case ResourcesSubTab.Work_Resources:
-            //        player.resourcesSubTab = ResourcesSubTab.Stockpile_Resources;
-            //        break;
-
-            //    case ResourcesSubTab.Overview_Metals:
-            //    case ResourcesSubTab.Work_Metals:
-            //        player.resourcesSubTab = ResourcesSubTab.Stockpile_Metals;
-            //        break;
-
-            //    case ResourcesSubTab.Overview_Weapons:
-            //    case ResourcesSubTab.Work_Weapons:
-            //        player.resourcesSubTab = ResourcesSubTab.Stockpile_Weapons;
-            //        break;
-
-            //    case ResourcesSubTab.Overview_Projectile:
-            //    case ResourcesSubTab.Work_Projectile:
-            //        player.resourcesSubTab = ResourcesSubTab.Stockpile_Projectile;
-            //        break;
-
-            //    case ResourcesSubTab.Overview_Armor:
-            //    case ResourcesSubTab.Work_Armor:
-            //        player.resourcesSubTab = ResourcesSubTab.Stockpile_Armor;
-            //        break;
-            //}
-            
-
             content.newLine();
             content.h2(DssRef.lang.Resource_Tab_Stockpile, HudLib.TitleColor_Head);
             content.newLine();
 
             for (ResourceGroupType resourceGroup = 0; resourceGroup < ResourceGroupType.NUM; resourceGroup++)//ResourcesSubTab resourcesSubTab = ResourcesSubTab.Stockpile_Resources; resourcesSubTab <= ResourcesSubTab.Stockpile_Armor; ++resourcesSubTab)
             {
-                //var tabContent = new RichBoxContent();
-
-                //switch (resourceGroup)
-                //{
-                //    case ResourceGroup.:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Wood));
-                //        break;
-
-                //    case ResourcesSubTab.Stockpile_Metals:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Iron));
-                //        break;
-                //    case ResourcesSubTab.Stockpile_Weapons:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Sword));
-                //        break;
-
-                //    case ResourcesSubTab.Stockpile_Projectile:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Bow));
-                //        break;
-
-                //    case ResourcesSubTab.Stockpile_Armor:
-                //        tabContent.Add(new RbImage(SpriteName.cmdMailArmor));
-                //        break;
-
-                //}
                 IconName.Tab(resourceGroup, out var icon, out var name);
 
 
@@ -244,85 +144,21 @@ namespace VikingEngine.DSSWars
             }
 
             new StockPileMenu(content, null, this).toHud(player, player.resourcesSubTab.resourceGroup);
-            //ItemResourceType[] items = null;
-
-            //switch (player.resourcesSubTab)
-            //{
-            //    case ResourcesSubTab.Stockpile_Resources:
-            //        items = City.MovableCityResource_Misc;
-            //        break;
-
-            //    case ResourcesSubTab.Stockpile_Metals:
-            //        items = City.MovableCityResource_Metals;
-            //        break;
-
-            //    case ResourcesSubTab.Stockpile_Weapons:
-            //        items = City.MovableCityResource_WeaponMelee;
-            //        break;
-
-            //    case ResourcesSubTab.Stockpile_Projectile:
-            //        items = City.MovableCityResource_WeaponRanged;
-            //        break;
-
-            //    case ResourcesSubTab.Stockpile_Armor:
-            //        items = City.MovableCityResource_Armor;
-            //        break;
-
-            //}
-
-
-            ////CircleCounterUp lineCounter = new CircleCounterUp(1, 1);
-            //foreach (var item in items)
-            //{
-            //    //if (lineCounter.Next_IsReset())
-            //    //{
-            //    //    content.Add(new RbSeperationLine());
-            //    //}
-            //    int itemIndex = ItemPropertyColl.CityIndex(item);
-            //    ResourceOverview resource = DssRef.world.factionResourceOverviews[resourceComponentStartIndex + itemIndex];
-
-            //    resource.toMenu(content, item);
-            //}
+           
         }
 
         public void workTab(RichBoxContent content)
         {
             var p = player.GetLocalPlayer();
 
-            //if (p.resourcesSubTab < ResourcesSubTab.Work_Resources || p.resourcesSubTab > ResourcesSubTab.Work_Armor)
-            //{
-            //    p.resourcesSubTab = ResourcesSubTab.Work_Resources;
-            //}
             p.resourcesSubTab.managementType = ResourceManagementType.WorkPrio;
 
             content.h2(DssRef.lang.Work_OrderPrioTitle, HudLib.TitleColor_Head);
             content.newLine();
-            //for (ResourcesSubTab resourcesSubTab = ResourcesSubTab.Work_Resources; resourcesSubTab <= ResourcesSubTab.Work_Armor; ++resourcesSubTab)
-            //{
+            
             for (ResourceGroupType resourceGroup = 0; resourceGroup < ResourceGroupType.NUM; resourceGroup++)//ResourcesSubTab resourcesSubTab = ResourcesSubTab.Stockpile_Resources; resourcesSubTab <= ResourcesSubTab.Stockpile_Armor; ++resourcesSubTab)
             {
-                //var tabContent = new RichBoxContent();
-                ////string text = null;
-                //switch (resourcesSubTab)
-                //{
-                //    case ResourcesSubTab.Work_Resources:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Wood));
-                //        break;
-
-                //    case ResourcesSubTab.Work_Metals:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Iron));
-                //        break;
-                //    case ResourcesSubTab.Work_Weapons:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Sword));
-                //        break;
-                //    case ResourcesSubTab.Work_Projectile:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_Bow));
-                //        break;
-                //    case ResourcesSubTab.Work_Armor:
-                //        tabContent.Add(new RbImage(SpriteName.WarsResource_IronArmor));
-                //        break;
-                //}
-
+                
                 IconName.Tab(resourceGroup, out var icon, out var name);
 
                 var subTab = new ArtButton(p.resourcesSubTab.resourceGroup == resourceGroup ? RbButtonStyle.SubTabSelected : RbButtonStyle.SubTabNotSelected,
@@ -361,9 +197,6 @@ namespace VikingEngine.DSSWars
 
         public void refreshCityWork()
         {
-            //var cityCounter = cities.counter();
-            //while (cityCounter.Next())
-            //{
             SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
             while (citiesC.Next(ref cities, DssRef.world.cities, out City citySel))
             {
@@ -371,38 +204,20 @@ namespace VikingEngine.DSSWars
             }
         }
 
-        //public void tradeFollowFactionClick(ItemResourceType resourceType, City city)
-        //{
-        //    city.tradeTemplate.followFactionClick(resourceType, tradeTemplate);
-        //}
-
         public void workFollowFactionClick(WorkPriorityType prioType, City city)
         {
             city.workTemplate.followFactionClick(city, prioType, workTemplate);
         }
 
-        //public bool calcCost(int cost, ref int totalCost, City city) {
-        //    totalCost += cost;
-
-        //    if (DssRef.storage.centralGold)
-        //    {
-        //        return gold >= totalCost;
-        //    }
-        //    else
-        //    {
-        //        return city.gold >= totalCost;
-        //    }
-        //}
-
         public long GetGold(City city)
         {
             if (DssRef.storage.ruleset_instance.module_physicalGold)
             {
-                return money.GetGold();
+                return city.money.GetGold();
             }
             else
             {
-                return city.money.GetGold();
+                return money.GetGold();
             }
         }
 
@@ -415,11 +230,11 @@ namespace VikingEngine.DSSWars
 
             if (DssRef.storage.ruleset_instance.module_physicalGold)
             {
-                return money.GetGold() >= cost;
+                return mapObj.money.GetGold() >= cost;
             }
             else
             {
-                return mapObj.money.GetGold() >= cost;
+                return money.GetGold() >= cost;
             }
         }
 
@@ -427,28 +242,27 @@ namespace VikingEngine.DSSWars
         {
             if (DssRef.storage.ruleset_instance.module_physicalGold)
             {
-                return money >= cost;
-            }
-            else
-            {
                 return mapObj.money >= cost;
             }
-        }
-
-        public ref Money GetRefMoney(AbsMapObject mapObj)
-        {
-            if (DssRef.storage.ruleset_instance.module_physicalGold)
-            {
-                return ref money;
-            }
             else
             {
-                return ref mapObj.money;
+                return money >= cost;
             }
-
         }
 
-        public bool payGold(int cost, bool allowDept, AbsArmy city)
+        //public ref Money GetRefMoney(AbsMapObject mapObj)
+        //{
+        //    if (DssRef.storage.ruleset_instance.module_physicalGold)
+        //    {
+        //        return ref money;
+        //    }
+        //    else
+        //    {
+        //        return ref mapObj.money;
+        //    }
+        //}
+
+        public bool payGold(int cost, bool allowDept, AbsArmy mapObj, EconomySource economySource)
         {
 #if DEBUG
             if (player != null && player.IsLocalPlayer() && StartupSettings.EndlessResources)
@@ -456,50 +270,105 @@ namespace VikingEngine.DSSWars
                 return true;
             }
 #endif
-
+            bool result;
             if (DssRef.storage.ruleset_instance.module_physicalGold)
             { 
-                return money.PayGold(cost, allowDept);                
+                result = mapObj.money.PayGold(cost, allowDept);    
             }
             else
             {
-                return city.money.PayGold(cost, allowDept);                
+                result = money.PayGold(cost, allowDept);
             }
+
+            if (result)
+            {
+                if (mapObj.IsCity())
+                {
+                    DssRef.world.cityEconomy[mapObj.myIndex * EconomyMinuteStats.COUNT + (int)economySource].addGold(cost);
+                }
+                else
+                {
+                    var army = mapObj.GetArmy();
+                    if (economySource == EconomySource.ArmyTrade)
+                    {
+                        army.foodCosts_trade.addGold(cost);
+                    }
+                    else
+                    {
+                        army.foodCosts_blackmarket.addGold(cost);
+                    }
+                }
+            }
+            return result;
         }
-        public int payGold_MuchAsPossible(int cost, City city)
+
+        public bool pay(long copper, bool allowDept, AbsArmy mapObj, EconomySource economySource)
         {
+#if DEBUG
+            if (player != null && player.IsLocalPlayer() && StartupSettings.EndlessResources)
+            {
+                return true;
+            }
+#endif
+            bool result;
             if (DssRef.storage.ruleset_instance.module_physicalGold)
             {
-                return (int)money.payGold_MuchAsPossible(cost);//pay(ref gold);
+                result = mapObj.money.pay(copper, allowDept);
             }
             else
             {
-                return (int)city.money.payGold_MuchAsPossible(cost);
+                result = money.pay(copper, allowDept);
             }
 
-            //int pay(ref int gold)
-            //{
-            //    if (gold > 0)
-            //    {
-            //        int canPay = lib.SmallestValue(gold, cost);
-            //        gold-= canPay;
-            //        return canPay;
-            //    }
-            //    return 0;
-            //}
+            if (result)
+            {
+                if (mapObj.IsCity())
+                {
+                    DssRef.world.cityEconomy[mapObj.myIndex * EconomyMinuteStats.COUNT + (int)economySource].addGold(copper);
+                }
+                else
+                {
+                    var army = mapObj.GetArmy();
+                    if (economySource == EconomySource.ArmyTrade)
+                    {
+                        army.foodCosts_trade.addGold(copper);
+                    }
+                    else
+                    {
+                        army.foodCosts_blackmarket.addGold(copper);
+                    }
+                }
+            }
+            return result;
+        }
+
+        public int payGold_MuchAsPossible(int cost, City city, EconomySource economySource)
+        {
+            int payed;
+            if (DssRef.storage.ruleset_instance.module_physicalGold)
+            {
+                payed = (int)city.money.payGold_MuchAsPossible(cost);
+            }
+            else
+            {
+                payed = (int)money.payGold_MuchAsPossible(cost);
+            }
+            DssRef.world.cityEconomy[city.myIndex * EconomyMinuteStats.COUNT + (int)economySource].addGold(payed);
+            return payed;
         }
 
 
-        public void addGold(long value, City city)
+        public void addGold(long value, City city, EconomySource economySource)
         {
             if (DssRef.storage.ruleset_instance.module_physicalGold)
             {
+                city.money.AddGold(value);
+            }
+            else
+            { 
                 money.AddGold(value);
             }
-            else
-            { 
-                city.money.AddGold(value);        
-            }
+            DssRef.world.cityEconomy[city.myIndex * EconomyMinuteStats.COUNT + (int)economySource].addGold(value);
         }
 
         public void addGold_factionWide(int value)
@@ -520,7 +389,7 @@ namespace VikingEngine.DSSWars
 
         
 
-        public void resources_updateAsynch(float oneSecondUpdate, out float citiesMilitaryStrenght)
+        public void resources_updateAsynch(float oneSecondUpdate, bool oneMinute, out float citiesMilitaryStrenght)
         {
             int workForceCount = 0;
             
@@ -567,26 +436,25 @@ namespace VikingEngine.DSSWars
                     groups.sel.Upkeep(casual, ref armyUpkeep, ref moneyCarry);
                 }
                 
-                foodImport += armiesC.sel.foodCosts_import.displayValue_perMinute;
-                foodBlackMarket += armiesC.sel.foodCosts_blackmarket.displayValue_perMinute;
-
                 armiesC.sel.goldCarryCapacity = Convert.ToInt32(moneyCarry);
                 armiesC.sel.totalUpkeep = armyUpkeep;
                 _totalArmiesUpkeep += armyUpkeep;
 
-                if (oneSecondUpdate > 0)
+
+                if (oneMinute)
                 {
+                    //float copperUpkeep = armyUpkeep.copper;
                     
-                    float copperUpkeep = armyUpkeep.copper * oneSecondUpdate;
-                    money.PayUpkeep(copperUpkeep, true);
-                   
+                    //money.PayUpkeep(copperUpkeep, true);
+                    this.pay((long)armyUpkeep.copper, DssRef.storage.ruleset_instance.module_deptAndDeserters, 
+                        armiesC.sel, EconomySource.ArmyUpkeep);
 
                     if (DssRef.storage.ruleset_instance.module_foodAndWater && !casual)
                     {
-                        armiesC.sel.food -= armyUpkeep.food * oneSecondUpdate;
+                        armiesC.sel.food -= armyUpkeep.food;
                         if (armiesC.sel.food < 0 && armiesC.sel.conservedFood > 0)
                         {
-                            float rest = lib.SmallestValue(armiesC.sel.conservedFood, - armiesC.sel.food);
+                            float rest = lib.SmallestValue(armiesC.sel.conservedFood, -armiesC.sel.food);
                             armiesC.sel.conservedFood -= rest;
                             armiesC.sel.food += rest;
                         }
@@ -604,7 +472,10 @@ namespace VikingEngine.DSSWars
                             }
                         }
                     }
+                }
 
+                if (oneSecondUpdate > 0)
+                {
                     if (missingUpkeep)
                     {
                         armiesC.sel.missingUpkeepSeconds++;
@@ -686,9 +557,6 @@ namespace VikingEngine.DSSWars
                     }
                 }
 
-                ResourceChangeRate foodChange = DssRef.world.factionResourceOverviews[resourceComponentStartIndex + CityResourceIndex.food].changeRate;
-                foodProduction.add(foodChange.prevProduced);
-                foodSpending.add(foodChange.prevConsumed);
             }
 
             

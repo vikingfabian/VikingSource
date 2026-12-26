@@ -123,8 +123,23 @@ namespace VikingEngine.DSSWars.Build
 
             return false;
         }
+        public static bool TryMapGenerateBuild(PFaction pfaction, IntVector2 subTilePos, TerrainMainType mainType, int terrainSubType, int amount)
+        {
+            MapTile1_1 subTile;
+            if (DssRef.world.subTileGrid.TryGet(subTilePos, out subTile))
+            {
+                if (CanAutoBuildHere(ref subTile))
+                {
+                    subTile.SetType(mainType, terrainSubType, amount);
+                    EditSubTile edit = new EditSubTile(pfaction, true, subTilePos, subTile, true, false, true, false, false);
+                    edit.ExecuteEdit();
+                    return true;
+                }
+            }
 
-        
+            return false;
+        }
+
 
         public static BuildOption Get(BuildAndExpandType option)
         {

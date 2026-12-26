@@ -166,9 +166,6 @@ namespace VikingEngine.DSSWars.Map.MapLayer
                     DssRef.world.CrossMapTextureNeedsUpdate = true;
                 }
             }
-
-            player.playerData.view.Camera.NearPlane = current.nearPlane;//current.type < MapDetailLayerType.FactionColors3 ? 800 : 5000;
-            player.playerData.view.Camera.FarPlane = current.farPlane;
         }
         public void Update()
         {

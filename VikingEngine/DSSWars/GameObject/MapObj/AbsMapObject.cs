@@ -36,6 +36,10 @@ namespace VikingEngine.DSSWars.GameObject
 
         public IntVector2 maptilePos= IntVector2.NegativeOne;
         public TimeStamp lastNetUpdate = new TimeStamp();
+
+        /// <summary>
+        /// Ai descision helper
+        /// </summary>
         public int previousIncome_copp = 0;
         public Money money = new Money(0);
         public bool IsNetHosted = true;
@@ -95,39 +99,39 @@ namespace VikingEngine.DSSWars.GameObject
         }
 
         virtual public bool lowFood() { throw new NotImplementedException(); }
-        public bool payGold(int cost)
-        {
-            if (DssRef.storage.ruleset_instance.module_physicalGold)
-            {
-                var faction = pfaction.GetFaction();
-                if (faction == null)
-                {
-                    return false;
-                }
-                return faction.payGold(cost, false, null);
-            }
-            else
-            {
-                return money.PayGold(cost, false);
-            }
-        }
+        //public bool payGold(int cost)
+        //{
+        //    if (DssRef.storage.ruleset_instance.module_physicalGold)
+        //    {
+        //        var faction = pfaction.GetFaction();
+        //        if (faction == null)
+        //        {
+        //            return false;
+        //        }
+        //        return faction.payGold(cost, false, null);
+        //    }
+        //    else
+        //    {
+        //        return money.PayGold(cost, false);
+        //    }
+        //}
 
-        public bool payGold(int cost, bool allowDept)
-        {
-            if (DssRef.storage.ruleset_instance.module_physicalGold)
-            {
-                var faction = pfaction.GetFaction();
-                if (faction == null)
-                {
-                    return false;
-                }
-                return faction.payGold(cost, allowDept, null);
-            }
-            else
-            {
-                return money.PayGold(cost, allowDept);
-            }
-        }
+        //public bool payGold(int cost, bool allowDept)
+        //{
+        //    if (DssRef.storage.ruleset_instance.module_physicalGold)
+        //    {
+        //        var faction = pfaction.GetFaction();
+        //        if (faction == null)
+        //        {
+        //            return false;
+        //        }
+        //        return faction.payGold(cost, allowDept, null);
+        //    }
+        //    else
+        //    {
+        //        return money.PayGold(cost, allowDept);
+        //    }
+        //}
 
         virtual public bool rayCollision(Ray ray)
         {
