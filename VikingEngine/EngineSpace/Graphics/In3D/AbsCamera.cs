@@ -24,17 +24,13 @@ namespace VikingEngine.Graphics
 
     public abstract class AbsCamera : Mesh
     {
-        /* Constants */
         public const float StandardFOV = 45;
-
-        /* Statics */
         public static readonly IntervalF PlayerSettingsFOVBounds = new IntervalF(2, 120);
         public static readonly IntervalF ActualFOVBounds = new IntervalF(2, 179);
         private static readonly IntervalF TiltYBounds = new IntervalF(0.05f, MathHelper.Pi - 0.05f);
 
         private static int nextCamIndex = 0;
 
-        /* Properties */
         public Vector3 LookTarget
         {
             get { return lookTarget; }
@@ -166,34 +162,15 @@ namespace VikingEngine.Graphics
             get { return angle; }
             set { angle = Bound.Set(value, ActualFOVBounds.Min, ActualFOVBounds.Max); }
         }
-        //public float targetZoom
-        //{
-        //    get { return targetZoom; }
-        //    set
-        //    {
-        //        targetZoom = value;
-        //    }
-        //}
         public abstract CameraType CamType { get; }
         protected override bool drawable
         {
             get { return false; }
         }
         public Vector3 Forward { get { Vector3 dir = lookTarget - Position; dir.Normalize(); return dir; } }
-        //public override Vector3 Position
-        //{
-        //    get
-        //    {
-        //        return base.Position + positionOffset;
-        //    }
-        //    set
-        //    {
-        //        base.Position = value - positionOffset;
-        //    }
-        //}
+        
         public float CurrentZoom { get { return currentZoom; } set { currentZoom = targetZoom = value; } }
 
-        /* Fields */
         public BoundingFrustum Frustum = new BoundingFrustum(Matrix.Identity);
         public Matrix Projection;
         public Matrix ViewMatrix;
@@ -202,7 +179,6 @@ namespace VikingEngine.Graphics
         public float aspectRatio;
         public float NearPlane = 0.3f, FarPlane = 5000f;
         public RotationQuarterion BillBoard2DRotation;
-        //public Vector3 positionOffset;
 
         protected Vector2 tilt = Vector2.Zero;
         public Vector3 goalLookTarget = Vector3.Zero;
@@ -218,7 +194,6 @@ namespace VikingEngine.Graphics
 
         public int camIndex;
 
-        /* Constructors */
         public AbsCamera(float zoom, Vector2 tilt, float screenW, float screenH)
             : base()
         {
@@ -231,12 +206,6 @@ namespace VikingEngine.Graphics
             positionFromRotation();
             RecalculateMatrices();
         }
-
-        //virtual public void CopyPositionFrom(AbsCamera camera)
-        //{ 
-        //    position= camera.position;
-        //    currentZoom = camera.currentZoom;
-        //}
 
         public void setAspectRatio(float screenW, float screenH)
         {
@@ -262,7 +231,6 @@ namespace VikingEngine.Graphics
 
         public Ray CastRay(Vector2 globalScreenPos, Viewport view)
         {
-            //Vector2 localScreenPos = globalScreenPos - new Vector2(view.X, view.Y);
             Vector3 near = new Vector3(globalScreenPos, 0);
             Vector3 far = new Vector3(globalScreenPos, 1);
 
@@ -310,10 +278,8 @@ namespace VikingEngine.Graphics
 
         virtual public void RecalculateMatrices()
         {
-            Vector3 pos = Position;// + positionOffset;
-            Vector3 target = LookTarget;// + positionOffset;
-            //float near = NearPlane;
-            //float far = FarPlane;
+            Vector3 pos = Position;
+            Vector3 target = LookTarget;
 
             lookFocalOffset = 0.1f;
 

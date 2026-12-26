@@ -75,7 +75,7 @@ namespace VikingEngine.DSSWars.Resource
         public static void AiPurchaseWood(City city, Faction faction)
         {
             int count = 5;
-            if (faction.payGold(count * Cost_Wood, false, city))
+            if (faction.payGold(count * Cost_Wood, false, city, Core.DSSWars.EntityComponent.EconomySource.BlackMarket))
             {
                 city.AddGroupedResource(EntityComponent.CityResourceIndex.wood, count);
                 //city.res_wood.amount += count;
@@ -84,7 +84,7 @@ namespace VikingEngine.DSSWars.Resource
         public static bool AiPurchaseIron(City city, Faction faction)
         {
             int count = CraftBuildingLib.CraftSmith_IronUse;
-            if (faction.payGold(count * Cost_Iron, false, city))
+            if (faction.payGold(count * Cost_Iron, false, city, Core.DSSWars.EntityComponent.EconomySource.BlackMarket))
             {
                 city.AddGroupedResource(EntityComponent.CityResourceIndex.iron, count, false);
                 //city.res_iron.amount += count;

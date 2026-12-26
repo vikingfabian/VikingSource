@@ -155,16 +155,16 @@ namespace VikingEngine.DSSWars.GameObject
                             if (
                                 hasAmount < goalAmount &&
                                 cityAmount >= ItemPropertyColl.CarryFood &&
-                                faction.payGold(goldValue, false, this))
+                                faction.payGold(goldValue, false, this, Core.DSSWars.EntityComponent.EconomySource.ArmyTrade))
                             {
                                 int statusIx = getOrCreateFreeWorker();
                                 var status = workerStatuses[statusIx];
                                 //status.createWorkOrder(WorkType.TrossCityTrade, (int)foodType, 0, XP.WorkExperienceType.NUM_NONE, -1, city.maptilePos, null);
                                 status.createWorkOrder(WorkType.TrossCityTrade, (int)foodType, 0, TechFieldType.NUM_NONE, WorkPriorityType.NUM_NONE, -1, city.maptilePos, null);
-                                if (goldValue > 0)
-                                {
-                                    foodCosts_import.add(status.carry.amount);
-                                }
+                                //if (goldValue > 0)
+                                //{
+                                //    foodCosts_trade.add(status.carry.amount);
+                                //}
                                 workerStatuses[statusIx] = status;
 
                                 //Calc backorder 
@@ -224,9 +224,9 @@ namespace VikingEngine.DSSWars.GameObject
 
                 var cost = (int)Math.Ceiling(DssConst.FoodGoldValue_BlackMarket * (minBuffer - food - conservedFood));
 
-                if (payGold(cost, allowDept))
+                if (pfaction.GetFaction().payGold(cost, allowDept, this, Core.DSSWars.EntityComponent.EconomySource.BlackMarketFood))
                 {
-                    foodCosts_blackmarket.add(cost);
+                    //foodCosts_blackmarket.add(cost);
                     food = minBuffer;
                     conservedFood = 0;
                 }

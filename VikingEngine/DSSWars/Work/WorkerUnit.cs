@@ -356,6 +356,7 @@ namespace VikingEngine.DSSWars.Work
                                         case TerrainSubFoilType.TreeSoft:
                                         case TerrainSubFoilType.TreeHard:
                                             SoundLib.tree_falling.Play(model.position);
+                                            EditSubTile.OntileChange(status.subTileEnd);
                                             break;
 
                                         case TerrainSubFoilType.SmallStones:
@@ -365,7 +366,7 @@ namespace VikingEngine.DSSWars.Work
                                             }
                                             break;
                                     }
-                                    EditSubTile.OntileChange(status.subTileEnd);
+                                    
                                 }
                                 break;
                             case WorkType.Plant:

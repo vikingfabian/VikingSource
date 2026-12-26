@@ -113,7 +113,7 @@ namespace VikingEngine.DSSWars.Players
         public HashSet<ItemResourceType> armyFilterItems = new HashSet<ItemResourceType>();
         public UnitFilter armyFilterClasses = new UnitFilter();
         public MovingGroupsCollection movingGroupsCollection = null;
-
+        public bool viewEconomyRealtime = false;
         public TransportMenuSelection transportSel = new TransportMenuSelection();
         public ConscriptMenu2Selection conscriptSel = new ConscriptMenu2Selection();
         public bool transportMenuRoutesTab = true;
@@ -1017,7 +1017,7 @@ namespace VikingEngine.DSSWars.Players
                 //DssRef.state.events.TestNextEvent();
                 //DssRef.state.events.testTooPeacefulCheck();
                 //Ref.steam.StartRecording();
-                DssRef.state.NetworkReadPacket(new ReceivedPacket() { type = PacketType.DssFactionStatus });
+                //DssRef.state.NetworkReadPacket(new ReceivedPacket() { type = PacketType.DssFactionStatus });
                 }
                 else if (Input.Keyboard.KeyUpEvent(Microsoft.Xna.Framework.Input.Keys.Y))
                 {
@@ -2114,6 +2114,19 @@ namespace VikingEngine.DSSWars.Players
         public override string ToString()
         {
             return $"Local Player ({playerData.PublicName(LoadedFont.Regular)})";
+        }
+
+        
+
+        public bool EconomyRealtimeProperty(object tag, bool set, bool val)
+        {
+            if (set)
+            {
+                viewEconomyRealtime = val;
+
+            }
+
+            return viewEconomyRealtime;
         }
     }
 

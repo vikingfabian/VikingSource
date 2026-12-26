@@ -138,7 +138,7 @@ namespace VikingEngine.DSSWars.Conscript
             {
                 if (DssRef.storage.ruleset_instance.module_physicalGold)
                 {
-                    return faction.money.copper > 0 && (aggresive || faction.GoldSecDiff() > -(DssConst.UpkeepPerGuard_copp * Money.CopperToGold * 50));
+                    return faction.money.copper > 0 && (aggresive || faction.FactionPreviousIncome_Gold() > -(DssConst.UpkeepPerGuard_copp * Money.CopperToGold * 50));
                 }
                 else
                 {

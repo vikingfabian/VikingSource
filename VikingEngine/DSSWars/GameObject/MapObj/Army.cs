@@ -10,6 +10,7 @@ using System.Xml.Linq;
 using System.Xml.Xsl;
 using VikingEngine.Core.DSSWars.Data.GameClient;
 using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.EntityComponent;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Data;
@@ -65,9 +66,11 @@ namespace VikingEngine.DSSWars.GameObject
         public int missingUpkeepSeconds = 0;
         public float foodBuffer_minutes = 2f;
 
-        public MinuteStats foodCosts_import = new MinuteStats();
-        public MinuteStats foodCosts_blackmarket = new MinuteStats();
-
+        //public MinuteStats foodCosts_import = new MinuteStats();
+        //public MinuteStats foodCosts_blackmarket = new MinuteStats();
+        public EconomyMinuteStats upkeepCosts = new EconomyMinuteStats();
+        public EconomyMinuteStats foodCosts_trade = new EconomyMinuteStats();
+        public EconomyMinuteStats foodCosts_blackmarket = new EconomyMinuteStats();
         public int goldCarryCapacity = 0;
         
         public Army(Faction faction, IntVector2 startPosition)
@@ -478,7 +481,7 @@ namespace VikingEngine.DSSWars.GameObject
                 args.content.Add(new RbText(DssRef.lang.Resource_ConservedFood_Reserves +": " + TextLib.LargeNumber((int)conservedFood)));
                 args.content.Add(new RbText(" / " + TextLib.LargeNumber((int)bufferGoalConservedFood), HudLib.SecondaryTextColor));
 
-                args.content.icontext(SpriteName.rtsUpkeepTime, string.Format(DssRef.lang.ArmyHud_Food_Costs_X, TextLib.TwoDecimal(foodCosts_import.displayValue_perMinute + foodCosts_blackmarket.displayValue_perMinute)));
+                args.content.icontext(SpriteName.rtsUpkeepTime, string.Format(DssRef.lang.ArmyHud_Food_Costs_X, TextLib.TwoDecimal(foodCosts_trade.Gold + foodCosts_blackmarket.Gold)));
                 args.content.space();
                 HudLib.PerSecondInfo(args.player, args.content, true);
             }
@@ -1101,11 +1104,11 @@ namespace VikingEngine.DSSWars.GameObject
             {
                 if (oneMinute)
                 {
-                    foodCosts_import.minuteUpdate();
+                    foodCosts_trade.minuteUpdate();
                     foodCosts_blackmarket.minuteUpdate();
                 }
 
-                if (!DssRef.storage.ruleset_instance.module_physicalGold && time > 0)
+                    if (!DssRef.storage.ruleset_instance.module_physicalGold && time > 0)
                 {
                     var onCity = DssRef.world.sumtileGrid.Get(WP.MaptileToSumTile(maptilePos)).pcity.City();
 
@@ -1119,7 +1122,7 @@ namespace VikingEngine.DSSWars.GameObject
                             }
                             else if (money.GetGold() > goldCarryCapacity)
                             {
-                                faction.addGold(money.GetGold() - goldCarryCapacity, onCity);
+                                faction.addGold(money.GetGold() - goldCarryCapacity, onCity, Core.DSSWars.EntityComponent.EconomySource.ArmyTrade);
                                 money.SetGold(goldCarryCapacity);
                             }
                         }

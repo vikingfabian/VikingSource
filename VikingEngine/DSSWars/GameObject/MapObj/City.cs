@@ -11,13 +11,13 @@ using System.Reflection.Metadata;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Data.GameSetup;
 using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.Interface.MapObjMenu;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.Core.DSSWars.Map.MapProcess;
 using VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure;
 using VikingEngine.Core.DSSWars.Transport;
 using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
-using VikingEngine.Core.DSSWars.XP.TechTree;
-using VikingEngine.Core.EngineSpace.Engine.Extensions.Struct;
+
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Conscript;
@@ -49,7 +49,6 @@ using VikingEngine.LootFest;
 using VikingEngine.LootFest.Map;
 using VikingEngine.Network;
 using VikingEngine.SteamWrapping;
-using static Microsoft.CodeAnalysis.CSharp.SyntaxTokenParser;
 
 namespace VikingEngine.DSSWars.GameObject
 {
@@ -1592,16 +1591,7 @@ namespace VikingEngine.DSSWars.GameObject
             }
         }
 
-        public int income_oneMinUpdate(double incomeMultiplier)
-        {
-            CityEconomyData cityEconomy = new CityEconomyData(this);
-            
-            int income = GetCasual()? cityEconomy.IncomeAndUpkeep_Total_Casual() : cityEconomy.IncomeAndUpkeep_Total();
-            previousIncome_copp = income;
-            money.copper += income;
-
-            return income;
-        }
+        
 
         public override void asynchCullingUpdate(float time, bool bStateA)
         {
@@ -1624,8 +1614,11 @@ namespace VikingEngine.DSSWars.GameObject
             }
             else
             {
-                requirements &= resourceAmount(CityResourceIndex.food) > DssConst.ChildFoodRequirement &&
-                    homeUsers() < workersMax();
+                requirements &= homeUsers() < workersMax();
+                if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                {
+                    requirements &= resourceAmount(CityResourceIndex.food) > DssConst.ChildFoodRequirement;
+                }
             }
 
             if (requirements)
@@ -2504,61 +2497,61 @@ namespace VikingEngine.DSSWars.GameObject
                     ResourceLib.ResourceIconCountDisplay(this, ItemResourceType.Food_G, content);
 
                 }
-                content.newLine();
-                content.Add(new RbImage(SpriteName.rtsIncomeTime));
-                content.space();
-                content.Add(new RbText(DssRef.todoLang.Hud_TotalIncomePerMinute + ":", HudLib.TitleColor_Label));
-                content.hspace();
-                content.Add(new RbText(Money.CopperToGoldString_Large(cityEconomy.IncomeAndUpkeep_Total())));
+                //content.newLine();
+                //content.Add(new RbImage(SpriteName.rtsIncomeTime));
+                //content.space();
+                //content.Add(new RbText(DssRef.todoLang.Hud_TotalIncomePerMinute + ":", HudLib.TitleColor_Label));
+                //content.hspace();
+                //content.Add(new RbText(Money.CopperToGoldString_Large(cityEconomy.IncomeAndUpkeep_Total())));
 
-                {
-                    content.newLine();
-                    content.Add(new RbImage(SpriteName.rtsIncomeTime));
-                    content.space();
-                    content.Add(new RbImage(SpriteName.WarsWorker));
-                    content.space();
-                    content.Add(new RbText(DssRef.lang.Economy_TaxIncome + ":", HudLib.TitleColor_Label));
-                    content.hspace();
-                    content.Add(new RbText(Money.CopperToGoldString_Large(cityEconomy.taxIncome_copp)));
+                //{
+                //    content.newLine();
+                //    content.Add(new RbImage(SpriteName.rtsIncomeTime));
+                //    content.space();
+                //    content.Add(new RbImage(SpriteName.WarsWorker));
+                //    content.space();
+                //    content.Add(new RbText(DssRef.lang.Economy_TaxIncome + ":", HudLib.TitleColor_Label));
+                //    content.hspace();
+                //    content.Add(new RbText(Money.CopperToGoldString_Large(cityEconomy.taxIncome_copp)));
                     
-                    if (interactive)
-                    {
-                        content.space();
-                        HudLib.InfoButton(content, new RbTooltip(HudLib.taxInfo, this));
-                    }
-                }
-                if (!player.profile.casualControls)
-                {
-                    content.newLine();
-                    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-                    content.space();
-                    content.Add(new RbImage(SpriteName.WarsServiceMen));
-                    content.space();
-                    content.Add(new RbText(DssRef.lang.Economy_ServicemenUpkeep + ":", HudLib.TitleColor_Label));
-                    content.hspace();
-                    content.Add(new RbText(Money.CopperToGoldString_Dynamic(cityEconomy.servicemenUpkeep_copp)));
+                //    if (interactive)
+                //    {
+                //        content.space();
+                //        HudLib.InfoButton(content, new RbTooltip(HudLib.taxInfo, this));
+                //    }
+                //}
+                //if (!player.profile.casualControls)
+                //{
+                //    content.newLine();
+                //    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
+                //    content.space();
+                //    content.Add(new RbImage(SpriteName.WarsServiceMen));
+                //    content.space();
+                //    content.Add(new RbText(DssRef.lang.Economy_ServicemenUpkeep + ":", HudLib.TitleColor_Label));
+                //    content.hspace();
+                //    content.Add(new RbText(Money.CopperToGoldString_Dynamic(cityEconomy.servicemenUpkeep_copp)));
                     
-                    if (interactive)
-                    {
-                        content.space();
-                        HudLib.InfoButton(content, new RbTooltip(HudLib.servicemenUpkeepInfo));
-                    }
-                }
-                {
-                    content.newLine();
-                    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-                    content.space();
-                    content.Add(new RbImage(SpriteName.WarsGuard));
-                    content.space();
-                    content.Add(new RbText(DssRef.lang.Economy_GuardUpkeep + ":", HudLib.TitleColor_Label));
-                    content.hspace();
-                    content.Add(new RbText(Money.CopperToGoldString_Dynamic(cityEconomy.cityGuardUpkeep_copp)));
-                    if (interactive)
-                    {
-                        content.space();
-                        HudLib.InfoButton(content, new RbTooltip(HudLib.guardUpkeepInfo));
-                    }
-                }
+                //    if (interactive)
+                //    {
+                //        content.space();
+                //        HudLib.InfoButton(content, new RbTooltip(HudLib.servicemenUpkeepInfo));
+                //    }
+                //}
+                //{
+                //    content.newLine();
+                //    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
+                //    content.space();
+                //    content.Add(new RbImage(SpriteName.WarsGuard));
+                //    content.space();
+                //    content.Add(new RbText(DssRef.lang.Economy_GuardUpkeep + ":", HudLib.TitleColor_Label));
+                //    content.hspace();
+                //    content.Add(new RbText(Money.CopperToGoldString_Dynamic(cityEconomy.cityGuardUpkeep_copp)));
+                //    if (interactive)
+                //    {
+                //        content.space();
+                //        HudLib.InfoButton(content, new RbTooltip(HudLib.guardUpkeepInfo));
+                //    }
+                //}
 
                 if (interactive && !player.profile.casualControls)
                 {
@@ -2630,6 +2623,15 @@ namespace VikingEngine.DSSWars.GameObject
                 {
                     terrainStructure.miningOverviewHud(player, content);
                     new XP.TechnologyHud(player, this).technologyOverviewHud(content, faction);
+                }
+
+                if (!player.profile.casualControls)
+                {
+                    content.Add(new RbSeperationLine());
+                    content.newParagraph();
+                    content.h2(DssRef.lang.MenuTab_Economy, HudLib.TitleColor_Head2);                    
+                    new EconomyDisplay(player, this).ToHud(player, content);
+                    
                 }
 
                 tradeBetweenPlayers_toHud(player, content);
@@ -2828,6 +2830,7 @@ namespace VikingEngine.DSSWars.GameObject
 
             if (!city.GetCasual())
             {
+                if (DssRef.storage.ruleset_instance.module_foodAndWater)
                 {
                     bool available = city.resourceAmount(CityResourceIndex.food) > DssConst.ChildFoodRequirement;
                     content.newLine();
@@ -3281,39 +3284,39 @@ namespace VikingEngine.DSSWars.GameObject
         }
     }
 
-    struct BorderTile
-    {
-        public IntVector2 Position;
-        public int BorderToCityIndex;
+    //struct BorderTile
+    //{
+    //    public IntVector2 Position;
+    //    public int BorderToCityIndex;
 
-        public BorderTile(IntVector2 position, int borderToCityIndex)
-        {
-            this.Position = position;
-            this.BorderToCityIndex = borderToCityIndex;
-        }
-    }
+    //    public BorderTile(IntVector2 position, int borderToCityIndex)
+    //    {
+    //        this.Position = position;
+    //        this.BorderToCityIndex = borderToCityIndex;
+    //    }
+    //}
 
-    class CityPurchaseOption
-    {
-        public UnitBuildType unitType;
-        public bool available = true;
-        public int goldCost;
-        //TODO lägg till culture bonus för elit versioner
+    //class CityPurchaseOption
+    //{
+    //    public UnitBuildType unitType;
+    //    public bool available = true;
+    //    public int goldCost;
+    //    //TODO lägg till culture bonus för elit versioner
 
-        public void write(System.IO.BinaryWriter w)
-        {
-            w.Write(Debug.Byte_OrCrash((int)unitType));
-            w.Write(available);
-            w.Write(Debug.Ushort_OrCrash(goldCost));
-        }
+    //    public void write(System.IO.BinaryWriter w)
+    //    {
+    //        w.Write(Debug.Byte_OrCrash((int)unitType));
+    //        w.Write(available);
+    //        w.Write(Debug.Ushort_OrCrash(goldCost));
+    //    }
 
-        public void read(System.IO.BinaryReader r)
-        {
-            this.unitType = (UnitBuildType)r.ReadByte();
-            available=r.ReadBoolean();
-            goldCost = r.ReadUInt16();
-        }
-    }
+    //    public void read(System.IO.BinaryReader r)
+    //    {
+    //        this.unitType = (UnitBuildType)r.ReadByte();
+    //        available=r.ReadBoolean();
+    //        goldCost = r.ReadUInt16();
+    //    }
+    //}
 
     enum CityType
     {

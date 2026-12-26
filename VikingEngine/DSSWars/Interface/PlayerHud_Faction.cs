@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.Core.DSSWars.Interface.MapObjMenu;
+using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.Interface.MapObjMenu;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Resource;
@@ -49,6 +51,7 @@ namespace VikingEngine.DSSWars.Interface
 
         public void refreshUpdate(LocalPlayer player)
         {
+            var faction = player.pfaction.GetFaction();
             if (player.factionTab == MenuTab.NUM_NONE)
             {
                 deleteMenu();
@@ -72,16 +75,16 @@ namespace VikingEngine.DSSWars.Interface
                         break;
 
                     case MenuTab.Resources:
-                        player.pfaction.GetFaction().resourceTab(player, content);
+                        faction.resourceTab(player, content);
                         break;
 
                     case MenuTab.StockPile:
 
-                        player.pfaction.GetFaction().stockPileTab(player, content);
+                        faction.stockPileTab(player, content);
                         break;
 
                     case MenuTab.Work:
-                        player.pfaction.GetFaction().workTab(content);
+                        faction.workTab(content);
                         break;
 
                     //case MenuTab.Trade:
@@ -100,7 +103,7 @@ namespace VikingEngine.DSSWars.Interface
 
         void infoTab(LocalPlayer player)
         {
-           
+            var faction = player.pfaction.GetFaction();
             content.icontext(SpriteName.WarsDiplomaticPoint, string.Format(DssRef.lang.ResourceType_DiplomacyPoints_WithSoftAndHardLimit, player.diplomaticPoints.Int(), player.diplomaticPoints_softMax, player.diplomaticPoints.max));
             content.space();
             HudLib.InfoButton(content, new RbAction(() =>
@@ -125,8 +128,8 @@ namespace VikingEngine.DSSWars.Interface
             
             content.Add(new RbNewLine(true));
 
-            content.text(string.Format(DssRef.lang.Hud_CityCount, TextLib.LargeNumber(player.pfaction.GetFaction().cities.Count)));
-            content.text(string.Format(DssRef.lang.Hud_ArmyCount, TextLib.LargeNumber(player.pfaction.GetFaction().armies.Count)));
+            content.text(string.Format(DssRef.lang.Hud_CityCount, TextLib.LargeNumber(faction.cities.Count)));
+            content.text(string.Format(DssRef.lang.Hud_ArmyCount, TextLib.LargeNumber(faction.armies.Count)));
 
             content.ButtonDescription(player.gameControls.input.Build, DssRef.lang.Input_Build);
             content.ButtonDescription(player.gameControls.input.Copy, DssRef.lang.Hud_CopySetup);
@@ -139,170 +142,175 @@ namespace VikingEngine.DSSWars.Interface
         }
         void economyTab(LocalPlayer player)
         {
+            var faction = player.pfaction.GetFaction();
+            content.h2(DssRef.lang.MenuTab_Economy, HudLib.TitleColor_Head2);
+            new EconomyDisplay(player, faction).ToHud(player, content);
+            //var faction = player.pfaction.GetFaction();
             bool advanced = !player.profile.casualControls;
             bool food = advanced && DssRef.storage.ruleset_instance.module_foodAndWater;
-            content.h2(DssRef.lang.UnitType_Cities).overrideColor = HudLib.TitleColor_Label;
+            //content.h2(DssRef.lang.UnitType_Cities).overrideColor = HudLib.TitleColor_Label;
+            //ResourceChangeRate foodChange = DssRef.world.factionResourceOverviews[faction.resourceComponentStartIndex + CityResourceIndex.food].changeRate;
 
-            if (food)
-            {
-                content.newLine();
-                content.Add(new RbImage(SpriteName.WarsResource_FoodAdd));
-                content.space();
-                content.Add(new RbText(string.Format(DssRef.lang.Economy_ResourceProduction, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Food), player.pfaction.GetFaction().foodProduction.DisplayInt), HudLib.AvailableColor));
-                content.space();
-                HudLib.PerMinuteInfo(content);
-            }
-            if (food)
-            {
-                content.newLine();
-                content.Add(new RbImage(SpriteName.WarsResource_FoodSub));
-                content.space();
-                content.Add(new RbText(string.Format(DssRef.lang.Economy_ResourceSpending, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Food), player.pfaction.GetFaction().foodSpending.DisplayInt), HudLib.NotAvailableColor));
-                content.space();
-                HudLib.PerMinuteInfo(content);
-            }
-            
-            {
+            //if (food)
+            //{
+            //    content.newLine();
+            //    content.Add(new RbImage(SpriteName.WarsResource_FoodAdd));
+            //    content.space();
+            //    content.Add(new RbText(string.Format(DssRef.lang.Economy_ResourceProduction, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Food), foodChange.prevProduced), HudLib.AvailableColor));
+            //    content.space();
+            //    HudLib.PerMinuteInfo(content);
+            //}
+            //if (food)
+            //{
+            //    content.newLine();
+            //    content.Add(new RbImage(SpriteName.WarsResource_FoodSub));
+            //    content.space();
+            //    content.Add(new RbText(string.Format(DssRef.lang.Economy_ResourceSpending, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Food), foodChange.prevConsumed), HudLib.NotAvailableColor));
+            //    content.space();
+            //    HudLib.PerMinuteInfo(content);
+            //}
 
-                if (advanced)
-                {
-                    content.newParagraph();
-                }
-                else
-                {
-                    content.newLine();
-                }
+            //{
 
-                content.Add(new RbImage(SpriteName.rtsIncomeTime));
-                content.space();
-                content.Add(new RbImage(SpriteName.WarsWorker));
-                content.space();
-                var textCont = new RbText(string.Format(DssRef.lang.Language_LabelAndText_Colon, DssRef.lang.Economy_TaxIncome, Money.CopperToGoldString_Large(player.pfaction.GetFaction().citiesEconomy.taxIncome_copp)),
-                    HudLib.AvailableColor);
-                content.Add(textCont);
+            //    if (advanced)
+            //    {
+            //        content.newParagraph();
+            //    }
+            //    else
+            //    {
+            //        content.newLine();
+            //    }
 
-                content.space();
-                HudLib.InfoButton(content, new RbTooltip(HudLib.taxInfo));
+            //    content.Add(new RbImage(SpriteName.rtsIncomeTime));
+            //    content.space();
+            //    content.Add(new RbImage(SpriteName.WarsWorker));
+            //    content.space();
+            //    var textCont = new RbText(string.Format(DssRef.lang.Language_LabelAndText_Colon, DssRef.lang.Economy_TaxIncome, Money.CopperToGoldString_Large(faction.citiesEconomy.taxIncome_copp)),
+            //        HudLib.AvailableColor);
+            //    content.Add(textCont);
 
-            }
+            //    content.space();
+            //    HudLib.InfoButton(content, new RbTooltip(HudLib.taxInfo));
 
-            {
-                content.newLine();
-                content.Add(new RbImage(SpriteName.rtsIncomeTime));
-                content.space();
-                content.Add(new RbImage(SpriteName.WarsResource_GoldOre));
-                content.space();
-                var textCont = new RbText(string.Format(DssRef.lang.Economy_SoldResources, player.pfaction.GetFaction().CitySoldResources),
-                    HudLib.AvailableColor);
-                content.Add(textCont);
+            //}
 
-                content.space();
-                HudLib.PerMinuteInfo(content);
+            //{
+            //    content.newLine();
+            //    content.Add(new RbImage(SpriteName.rtsIncomeTime));
+            //    content.space();
+            //    content.Add(new RbImage(SpriteName.WarsResource_GoldOre));
+            //    content.space();
+            //    var textCont = new RbText(string.Format(DssRef.lang.Economy_SoldResources, faction.CitySoldResources),
+            //        HudLib.AvailableColor);
+            //    content.Add(textCont);
 
-            }
+            //    content.space();
+            //    HudLib.PerMinuteInfo(content);
 
-            if (advanced)
-            {
-                content.newLine();
-                content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-                content.space();
-                content.Add(new RbImage(SpriteName.WarsServiceMen));
-                content.space();
-                var textCont = new RbText(string.Format( DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Economy_ServicemenUpkeep, Money.CopperToGoldString_Dynamic(player.pfaction.GetFaction().citiesEconomy.servicemenUpkeep_copp)),
-                    HudLib.NotAvailableColor);
-                content.Add(textCont);
+            //}
 
-                content.space();
-                HudLib.InfoButton(content, new RbTooltip(HudLib.servicemenUpkeepInfo));
+            //if (advanced)
+            //{
+            //    content.newLine();
+            //    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
+            //    content.space();
+            //    content.Add(new RbImage(SpriteName.WarsServiceMen));
+            //    content.space();
+            //    var textCont = new RbText(string.Format( DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Economy_ServicemenUpkeep, Money.CopperToGoldString_Dynamic(faction.citiesEconomy.servicemenUpkeep_copp)),
+            //        HudLib.NotAvailableColor);
+            //    content.Add(textCont);
 
-            }
-            {
-                content.newLine();
-                content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-                content.space();
-                content.Add(new RbImage(SpriteName.WarsGuard));
-                content.space();
-                var textCont = new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Economy_GuardUpkeep, Money.CopperToGoldString_Dynamic(player.pfaction.GetFaction().citiesEconomy.cityGuardUpkeep_copp)),
-                    HudLib.NotAvailableColor);
-                content.Add(textCont);
+            //    content.space();
+            //    HudLib.InfoButton(content, new RbTooltip(HudLib.servicemenUpkeepInfo));
 
-                content.space();
-                HudLib.InfoButton(content, new RbTooltip(HudLib.guardUpkeepInfo));
+            //}
+            //{
+            //    content.newLine();
+            //    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
+            //    content.space();
+            //    content.Add(new RbImage(SpriteName.WarsGuard));
+            //    content.space();
+            //    var textCont = new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Economy_GuardUpkeep, Money.CopperToGoldString_Dynamic(faction.citiesEconomy.cityGuardUpkeep_copp)),
+            //        HudLib.NotAvailableColor);
+            //    content.Add(textCont);
 
-            }
+            //    content.space();
+            //    HudLib.InfoButton(content, new RbTooltip(HudLib.guardUpkeepInfo));
 
-            if (food)
-            {
-                content.newLine();
-                content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-                content.space();
-                content.Add(new RbText(string.Format(DssRef.lang.Economy_BlackMarketCostsForResource, DssRef.lang.Resource_TypeName_Food, Convert.ToInt32(player.pfaction.GetFaction().citiesEconomy.blackMarketCosts_Food_gold)), HudLib.NotAvailableColor));
-                //content.icontext(SpriteName.rtsUpkeepTime, string.Format(DssRef.lang.Economy_BlackMarketCostsForResource, DssRef.lang.Resource_TypeName_Food, Convert.ToInt32(player.faction.citiesEconomy.blackMarketCosts_Food_gold)));
-                content.space();
-                HudLib.PerMinuteInfo(content);
-            }
-            
-            if (DssLib.UseLocalTrading)
-            {
-                content.icontext(SpriteName.rtsIncomeTime, string.Format(DssRef.lang.Economy_LocalCityTrade_Export, player.pfaction.GetFaction().CityTradeExport));
-                content.space();
-                HudLib.PerMinuteInfo(content);
+            //}
 
-                content.icontext(SpriteName.rtsUpkeepTime, string.Format(DssRef.lang.Economy_LocalCityTrade_Import, player.pfaction.GetFaction().CityTradeImport));
-                content.space();
-                HudLib.PerMinuteInfo(content);
-            }
+            //if (food)
+            //{
+            //    content.newLine();
+            //    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
+            //    content.space();
+            //    content.Add(new RbText(string.Format(DssRef.lang.Economy_BlackMarketCostsForResource, DssRef.lang.Resource_TypeName_Food, Convert.ToInt32(faction.citiesEconomy.blackMarketCosts_Food_gold)), HudLib.NotAvailableColor));
+            //    //content.icontext(SpriteName.rtsUpkeepTime, string.Format(DssRef.lang.Economy_BlackMarketCostsForResource, DssRef.lang.Resource_TypeName_Food, Convert.ToInt32(player.faction.citiesEconomy.blackMarketCosts_Food_gold)));
+            //    content.space();
+            //    HudLib.PerMinuteInfo(content);
+            //}
+
+            ////if (DssLib.UseLocalTrading)
+            ////{
+            ////    content.icontext(SpriteName.rtsIncomeTime, string.Format(DssRef.lang.Economy_LocalCityTrade_Export, faction.CityTradeExport));
+            ////    content.space();
+            ////    HudLib.PerMinuteInfo(content);
+
+            ////    content.icontext(SpriteName.rtsUpkeepTime, string.Format(DssRef.lang.Economy_LocalCityTrade_Import, faction.CityTradeImport));
+            ////    content.space();
+            ////    HudLib.PerMinuteInfo(content);
+            ////}
 
 
-            
 
-            if (food)
-            {
-                content.newParagraph();
-                content.h2(DssRef.lang.UnitType_Armies).overrideColor = HudLib.TitleColor_Label;
-                {
-                    content.newLine();
-                    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-                    content.space();
-                    content.Add(new RbText(string.Format(DssRef.lang.Economy_ResourceSpending, TextLib.LargeFirstLetter(DssRef.lang.ResourceType_Gold), /*player.ConvertUpkeep(*/Money.ToGold(Convert.ToInt32( player.pfaction.GetFaction().totalArmiesUpkeep.copper))/*, out _))*/), HudLib.NotAvailableColor));
-                    content.space();
-                    HudLib.PerMinuteInfo(content);
-                }
 
-                {
-                    content.newLine();
-                    content.Add(new RbImage(SpriteName.WarsResource_FoodSub));
-                    content.space();
-                    content.Add(new RbText(string.Format(DssRef.lang.Economy_ResourceSpending, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Food), (int)player.pfaction.GetFaction().totalArmiesUpkeep.food/* player.ConvertUpkeep(player.faction.armyFoodUpkeep, out _))*/), HudLib.NotAvailableColor));
-                    content.space();
-                    HudLib.PerMinuteInfo(content);
-                }
-                {
-                    content.newLine();
-                    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-                    content.space();
-                    content.Add(new RbText(string.Format(DssRef.lang.Economy_ImportCostsForResource, DssRef.lang.Resource_TypeName_Food, Convert.ToInt32(player.pfaction.GetFaction().armyFoodImportCost)), HudLib.NotAvailableColor));
-                    content.space();
-                    HudLib.PerSecondInfo(player, content, true);
-                }
-                {
-                    content.newLine();
-                    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-                    content.space();
-                    content.Add(new RbText(string.Format(DssRef.lang.Economy_BlackMarketCostsForResource, DssRef.lang.Resource_TypeName_Food, Convert.ToInt32(player.pfaction.GetFaction().armyFoodBlackMarketCost)), HudLib.NotAvailableColor));
-                    content.space();
-                    HudLib.PerSecondInfo(player, content, true);
-                }
-            }
-            else
-            {
-                content.newLine();
-                content.Add(new RbImage(SpriteName.rtsUpkeepTime));
-                content.space();
-                content.Add(new RbText(string.Format(DssRef.lang.Economy_ResourceSpending, TextLib.LargeFirstLetter(DssRef.lang.ResourceType_Gold), TextLib.OneDecimal(Money.ToGoldF(player.pfaction.GetFaction().totalArmiesUpkeep.copper))/* TextLib.OneDecimal( player.ConvertUpkeep(player.faction.armyFoodUpkeep, out _)))*/), HudLib.NotAvailableColor));
-                content.space();
-                HudLib.PerMinuteInfo(content);
-            }
+            //if (food)
+            //{
+            //    content.newParagraph();
+            //    content.h2(DssRef.lang.UnitType_Armies).overrideColor = HudLib.TitleColor_Label;
+            //    {
+            //        content.newLine();
+            //        content.Add(new RbImage(SpriteName.rtsUpkeepTime));
+            //        content.space();
+            //        content.Add(new RbText(string.Format(DssRef.lang.Economy_ResourceSpending, TextLib.LargeFirstLetter(DssRef.lang.ResourceType_Gold), /*player.ConvertUpkeep(*/Money.ToGold(Convert.ToInt32( faction.totalArmiesUpkeep.copper))/*, out _))*/), HudLib.NotAvailableColor));
+            //        content.space();
+            //        HudLib.PerMinuteInfo(content);
+            //    }
+
+            //    {
+            //        content.newLine();
+            //        content.Add(new RbImage(SpriteName.WarsResource_FoodSub));
+            //        content.space();
+            //        content.Add(new RbText(string.Format(DssRef.lang.Economy_ResourceSpending, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Food), (int)faction.totalArmiesUpkeep.food/* player.ConvertUpkeep(player.faction.armyFoodUpkeep, out _))*/), HudLib.NotAvailableColor));
+            //        content.space();
+            //        HudLib.PerMinuteInfo(content);
+            //    }
+            //    {
+            //        content.newLine();
+            //        content.Add(new RbImage(SpriteName.rtsUpkeepTime));
+            //        content.space();
+            //        content.Add(new RbText(string.Format(DssRef.lang.Economy_ImportCostsForResource, DssRef.lang.Resource_TypeName_Food, Convert.ToInt32(faction.armyFoodImportCost)), HudLib.NotAvailableColor));
+            //        content.space();
+            //        HudLib.PerSecondInfo(player, content, true);
+            //    }
+            //    {
+            //        content.newLine();
+            //        content.Add(new RbImage(SpriteName.rtsUpkeepTime));
+            //        content.space();
+            //        content.Add(new RbText(string.Format(DssRef.lang.Economy_BlackMarketCostsForResource, DssRef.lang.Resource_TypeName_Food, Convert.ToInt32(faction.armyFoodBlackMarketCost)), HudLib.NotAvailableColor));
+            //        content.space();
+            //        HudLib.PerSecondInfo(player, content, true);
+            //    }
+            //}
+            //else
+            //{
+            //    content.newLine();
+            //    content.Add(new RbImage(SpriteName.rtsUpkeepTime));
+            //    content.space();
+            //    content.Add(new RbText(string.Format(DssRef.lang.Economy_ResourceSpending, TextLib.LargeFirstLetter(DssRef.lang.ResourceType_Gold), TextLib.OneDecimal(Money.ToGoldF(faction.totalArmiesUpkeep.copper))/* TextLib.OneDecimal( player.ConvertUpkeep(player.faction.armyFoodUpkeep, out _)))*/), HudLib.NotAvailableColor));
+            //    content.space();
+            //    HudLib.PerMinuteInfo(content);
+            //}
         }
         void toggleMenu(LocalPlayer player)
         {
@@ -351,7 +359,8 @@ namespace VikingEngine.DSSWars.Interface
 
         void progressTab(Players.LocalPlayer player)
         {
-            new XP.TechnologyHud(player, null).technologyHud(content, player.pfaction.GetFaction());
+            var faction = player.pfaction.GetFaction();
+            new XP.TechnologyHud(player, null).technologyHud(content, faction);
         }
         public bool updateMouseInput(ref bool mouseOver)
         {

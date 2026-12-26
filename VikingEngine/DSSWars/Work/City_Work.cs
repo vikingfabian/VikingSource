@@ -1372,11 +1372,6 @@ namespace VikingEngine.DSSWars.GameObject
 
             if (food.amount <= -10)
             {
-                //if (GetPlayer().IsLocalPlayer())
-                //{
-                //    lib.DoNothing();
-                //}
-
                 if (GetCasual())
                 {
                     food.amount = 100;
@@ -1386,7 +1381,7 @@ namespace VikingEngine.DSSWars.GameObject
                 int buyFood = -food.amount;
 
                 int cost = (int)(buyFood * DssConst.FoodGoldValue_BlackMarket);
-                pfaction.GetFaction().payGold(cost, true, this);
+                pfaction.GetFaction().payGold(cost, true, this, Core.DSSWars.EntityComponent.EconomySource.BlackMarketFood);
                 blackMarketCosts_food.add(cost);
                 food.amount += buyFood;
 

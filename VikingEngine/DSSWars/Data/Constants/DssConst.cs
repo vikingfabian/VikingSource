@@ -1,10 +1,6 @@
 ﻿
 
 using VikingEngine.DSSWars.GameObject;
-using System;
-using VikingEngine.ToGG.HeroQuest.Data;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Sentry;
 
 namespace VikingEngine.DSSWars
 {

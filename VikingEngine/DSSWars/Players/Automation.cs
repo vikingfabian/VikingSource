@@ -248,7 +248,7 @@ namespace VikingEngine.DSSWars.Players
             {
                 automationAction = AutomationAction.WaitForUpdate;
 
-                if (player.pfaction.TryGetFaction(out var f) && f.GoldSecDiff() > 0)
+                if (player.pfaction.TryGetFaction(out var f) && f.FactionPreviousIncome_Gold() > 0)
                 {
                     //var citiesC = player.faction.cities.counter();
                     for (CityType type = CityType.Capital; type >= CityType.Village; type--)

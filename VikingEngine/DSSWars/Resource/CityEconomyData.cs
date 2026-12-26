@@ -29,8 +29,7 @@ namespace VikingEngine.DSSWars.Resource
             taxIncome_copp = (int)tax(city, out _);
             servicemenUpkeep_copp = city.workingAndFreeServiceMen * DssConst.UpkeepPerServiceMan_copp;
             cityGuardUpkeep_copp = city.soldiersCount * DssConst.UpkeepPerGuard_copp;
-            animalPenUpkeep = city.PenFoodUpkeep_minute/* / TimeExt.MinuteInSeconds*/;
-            //nobelMenCosts_copp = DssConst.NobleHouseUpkeep_copp * city.buildingStructure.Nobelhouse_count;
+            animalPenUpkeep = city.PenFoodUpkeep_minute;
         }
 
         public float tax(City city, out float taxPerWorker_copp)
@@ -93,7 +92,6 @@ namespace VikingEngine.DSSWars.Resource
             workerCount += add.workerCount;
             servicemenUpkeep_copp += add.servicemenUpkeep_copp;
             cityGuardUpkeep_copp += add.cityGuardUpkeep_copp;
-            //nobelMenCosts_copp += add.nobelMenCosts_copp;
             blackMarketCosts_Food_gold += add.blackMarketCosts_Food_gold;
         }
     }

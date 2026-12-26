@@ -95,22 +95,11 @@ namespace VikingEngine.DSSWars.Resource
             
         }
 
-        public bool pay(Money cost, bool allowDept, AbsPlayer player)
+        public bool pay(long cost, bool allowDept)
         {
-#if DEBUG
-            if (player.IsLocalPlayer() && StartupSettings.EndlessResources)
+            if (allowDept || copper <= copper)
             {
-                return true;
-            }
-#endif
-            //if (player.pfaction == 72)
-            //{
-            //    lib.DoNothing();
-            //}
-
-            if (allowDept || cost.copper <= copper)
-            {
-                copper -= cost.copper;
+                copper -= copper;
                 return true;
             }
             return false;

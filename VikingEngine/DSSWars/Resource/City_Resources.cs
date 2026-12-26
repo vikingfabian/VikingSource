@@ -128,7 +128,7 @@ namespace VikingEngine.DSSWars.GameObject
                     case ItemResourceType.BronzeCoin:
                     case ItemResourceType.SilverCoin:
                     case ItemResourceType.ElfCoin:
-                        faction.addGold(add, this);
+                        faction.addGold(add, this, Core.DSSWars.EntityComponent.EconomySource.GoldAndCoins);
                         return;
 
                     case ItemResourceType.ServiceMen:
@@ -559,8 +559,8 @@ namespace VikingEngine.DSSWars.GameObject
         {
             if (pfaction.TryGetFactionAndPlayer(out var faction, out var player))
             {
-                ref Money money = ref faction.GetRefMoney(this);
-                if (money.pay(cost * count, false, player))
+                //ref Money money = ref faction.GetRefMoney(this);
+                if (faction.pay(cost.copper * count, false, this, Core.DSSWars.EntityComponent.EconomySource.BlackMarket))
                 {
                     AddGroupedResource(resourceType, count);
                     if (player.IsLocalPlayer())

@@ -63,7 +63,6 @@ namespace VikingEngine.DSSWars.GameObject
                     {
                         foreach (var pAlly in player.alliedFactions)
                         {
-                            //var f = DssRef.world.faction(m);
                             if (pAlly.TryGetFaction(out var f))
                             {
                                 RichBoxContent buttonContent = new RichBoxContent();

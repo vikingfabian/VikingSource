@@ -9,21 +9,5 @@ namespace VikingEngine.Core.DSSWars.Data
 
     }
 
-    enum EconomySource
-    { 
-        //Income
-        WorkerTax,
-        GoldAndCoins,
-        TradeSales,
-
-        //Costs
-        ServiceMen,
-        Armies,
-        BlackMarket,
-        BlackMarketFood,
-        CraftingCosts,
-
-        NUM,
-
-    }
+   
 }

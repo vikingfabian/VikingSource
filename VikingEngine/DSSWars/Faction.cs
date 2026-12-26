@@ -721,12 +721,22 @@ namespace VikingEngine.DSSWars
                     {
                         incomeMultiplier = player.GetRemotePlayer().incomeMultiplier;
                     }
-                }                
-
+                    
+                }
+                if (player.IsLocalPlayer() && minute)
+                {
+                    lib.DoNothing();
+                }
                 player.oneSecUpdate();
 
                 embassyCount = 0;
-                
+
+                if (minute)
+                {
+                    previuosMoney = money;
+                }
+
+
                 SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
                 while (citiesC.Next(ref cities, DssRef.world.cities, out City city))
                 {
@@ -738,8 +748,8 @@ namespace VikingEngine.DSSWars
                         if (minute)
                         {
                             income += city.income_oneMinUpdate(incomeMultiplier);
-                            citiesTotalCopper.copper += city.money.copper;
                         }
+                        citiesTotalCopper.copper += city.money.copper;
                     }
                     else
                     {
@@ -748,20 +758,19 @@ namespace VikingEngine.DSSWars
                     }
                 }
 
-                if (minute)
-                {
+                
                     if (DssRef.storage.ruleset_instance.module_physicalGold)
                     {
-                        money.copper += Convert.ToInt32(income);
-                    }
-                    else
-                    {
+                    //    money.copper += Convert.ToInt32(income);
+                    //}
+                    //else
+                    //{
                         money = citiesTotalCopper;
                     }
 
-                    previuosMoney = storeMoney;
-                    storeMoney = money;
-                }
+                    //previuosMoney = storeMoney;
+                    //storeMoney = money;
+                //}
 
                 if (cities.Count == 0 && !player.protectedFromDelete && Ref.netSession.IsHost)
                 {
@@ -790,11 +799,11 @@ namespace VikingEngine.DSSWars
         
         public void asynchGameObjectsUpdate(float time, float oneSecondUpdate, bool oneMinute)
         {
-            if (oneMinute)
-            {
-                foodProduction.minuteUpdate();
-                foodSpending.minuteUpdate();
-            }
+            //if (oneMinute)
+            //{
+            //    foodProduction.minuteUpdate();
+            //    foodSpending.minuteUpdate();
+            //}
 
             bool netHosted = IsNetHosted();
 
@@ -810,7 +819,7 @@ namespace VikingEngine.DSSWars
                 supply += armiesC.sel.armySupplyUse;
             }
             
-            resources_updateAsynch(oneSecondUpdate, out float citiesStrength);
+            resources_updateAsynch(oneSecondUpdate, oneMinute, out float citiesStrength);
 
             militaryStrength = armiesStrength + citiesStrength;
             UsedArmySupply = supply;

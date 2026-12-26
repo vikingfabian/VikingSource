@@ -53,11 +53,11 @@ namespace VikingEngine.DSSWars
             {
                 if (p.insidePlayerAttension(cullingStateA, subtilePos))
                 {
-                    return false;
+                    return true;
                 }
             }
 
-            return true;
+            return false;
         }
 
         public void asynch_update(float time)
@@ -424,7 +424,7 @@ namespace VikingEngine.DSSWars
                         enterRender = true;
                     }
 
-                    var tile = DssRef.world.chunkGrid.Get(loop.Position);
+                    ref var tile = ref DssRef.world.chunkGrid.GetRef(loop.Position);
                     //Debug.Log("Tile Get(A) " + loop.Position.ToString() + ", " + tile.ToString());
                     if (bStateA)
                     {
@@ -436,7 +436,6 @@ namespace VikingEngine.DSSWars
                         Culling.SetRenderState(ref tile.bits_renderStateB, !enterRender, enterRender, layer.DrawVeryFarLayer, layer.DrawNearLayer);
                         //if (value > tile.renderStateB) { tile.renderStateB = value; }
                     }
-                    DssRef.world.chunkGrid.Set(loop.Position, tile);
                     //Debug.Log("Tile Set(A) " + loop.Position.ToString() + ", " + tile.ToString());
 
                 }
@@ -455,7 +454,7 @@ namespace VikingEngine.DSSWars
 
                 while (loop.Next())
                 {
-                    var tile = DssRef.world.chunkGrid.Get(loop.Position);
+                    ref var tile = ref DssRef.world.chunkGrid.GetRef(loop.Position);
                     if (bStateA)
                     {
                         tile.bits_renderStateA = Culling.NoRender;
@@ -464,7 +463,6 @@ namespace VikingEngine.DSSWars
                     {
                         tile.bits_renderStateB = Culling.NoRender;
                     }
-                    DssRef.world.chunkGrid.Set(loop.Position, tile);
                 }
             }
         }

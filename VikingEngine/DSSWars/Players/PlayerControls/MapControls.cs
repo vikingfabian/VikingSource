@@ -78,11 +78,10 @@ namespace VikingEngine.DSSWars.Players
             camera = new TopViewCamera(MapLayerManager.StartZoom, 
                 new Vector2(MathHelper.PiOver2, MapLayerManager.NormalCamAngle),
                 player.playerData.view.DrawAreaF.Width, player.playerData.view.DrawAreaF.Height);
-            camera.FarPlane = 800;
-            
             camera.FieldOfView = 20;
             camera.UseTerrainCollisions = false;
             camera.zoomChaseLengthPercentage = 0.5f;
+            updateClipPlanes();
             panBounds = DssRef.world.unitBounds;
             hover = new Selection(player, true);
             selection = new Selection(player, false);
@@ -125,11 +124,25 @@ namespace VikingEngine.DSSWars.Players
                 cameraFocus = new EmptyPoint(pos);
             }
         }
-
         public void cameraFocusOnTile(IntVector2 mapTilePos)
         {
-            cameraFocus = new EmptyPoint(WP.MaptileToWorldPosXZ(mapTilePos));        
+            cameraFocus = new EmptyPoint(WP.MaptileToWorldPosXYZ(mapTilePos));
         }
+        public void setCameraPosition(Vector2 worldXZ)
+        {
+            camera.LookTargetXZ = worldXZ;
+            camera.clearGoalTarget();
+            onPan();
+        }
+        public void setCameraPos(IntVector2 maptile)
+        {
+            playerPointerPos = WP.MaptileToWorldPosXZ(maptile);
+            camera.LookTarget = playerPointerPos;
+            camera.clearGoalTarget();
+            cameraFocus = null;
+            onPan();
+        }
+        
 
         public void battleModeCamBound()
         {
@@ -719,7 +732,6 @@ namespace VikingEngine.DSSWars.Players
                 maxDistance_friend = 1.5f;
             }
 
-            //var nearMapObjects = DssRef.world.unitCollAreaGrid.MapControlsNearMapObjects(tilePosition, true);
             AbsMapObject closestObj = null;
             float closest = float.MaxValue;
             foreach (AbsMapObject m in nearMapObjects)
@@ -801,41 +813,13 @@ namespace VikingEngine.DSSWars.Players
             }
             else if (player.mapLayersManager.current.type == MapDetailLayerType.Layer1_Near)
             {
-                //var nearDetailUnits = DssRef.world.unitCollAreaGrid.MapControlsNearDetailUnits(tilePosition);
-
-                //foreach (var m in nearDetailUnits)
-                //{
-
-                //}
                 detailHoverUpdate();
             }
         }
         public bool armyMayAttackHoverObj()
         {
             return player.mayAttackObj(hover.obj as AbsMapObject);
-            //if (hover.obj != null)
-            //{
-            //    switch (hover.obj.gameobjectType())
-            //    {
-            //        case GameObjectType.City:
-            //            if (hover.obj.GetCity().cityType == CityType.UnClaimed)
-            //            {
-            //                return false;
-            //            }
-            //            break;
-            //        case GameObjectType.LocationPin:
-            //            return false;
-            //    }
-            //    //if (hover.obj.gameobjectType() == GameObjectType.City &&
-            //    //    hover.obj.GetCity().cityType == CityType.UnClaimed)
-            //    //{
-            //    //    return false;
-            //    //}
-            //    return hover.obj.pfaction.GetFaction() != player.pfaction.GetFaction();
-
-            //}
-
-            //return false;
+            
         }
 
 
@@ -941,23 +925,6 @@ namespace VikingEngine.DSSWars.Players
                     }
                     break;
 
-                //case SelectTileResult.School:
-                //    {
-                //        player.cityTab = MenuTab.Progress;
-                //        player.progressSubTab = ProgressSubTab.Schools;
-                //        selectedSubTile.city.selectedSchool = selectedSubTile.city.SchoolIxFromSubTile(selectedSubTile.subTilePos);
-                //    }
-                //    break;
-
-                //case SelectTileResult.ResearchCenter:
-                //case SelectTileResult.BookPress:
-                //    {
-                //        player.cityTab = MenuTab.Progress;
-                //        player.progressSubTab = ProgressSubTab.Research;
-                //        selectedSubTile.city.selectedResearchBuilding = selectedSubTile.city.ResearchIxFromSubTile(selectedSubTile.subTilePos);
-                //    }
-                //    break;
-
                 case SelectTileResult.CessPit:
                     {
                         player.cityTab = MenuTab.CessPit;
@@ -977,59 +944,9 @@ namespace VikingEngine.DSSWars.Players
         public void setHeadMenuFocus(bool set)
         {
             player.hud.setHeadMenuFocus(set);
-            //player.hud.displays.headDisplay.viewOutLine(set);
-
-            //if (set)
-            //{
-            //    //playerPointerPos = selection.obj.WorldPos();
-            //    player.hud.displays.beginMove(1);
-            //}
-            //else
-            //{
-            //    player.hud.displays.clearMoveSelection();
-            //}
-
-
-            //controllerPointer.Visible = !set;
-
-            //player.hud.needRefresh = true;
 
         }
         
-        //public void setObjectMenuFocus(bool set)
-        //{
-        //    //if (!set )//&& selection.obj.gameobjectType() == GameObjectType.City)
-        //    //{
-        //    //    return;
-        //    //}
-        //    if (controllerInput)
-        //    {
-
-        //        if (set && !selection.obj.CanMenuFocus())
-        //        {
-        //            return;
-        //        }
-
-        //        selection.menuFocus = set;
-        //        //player.hud.displays.objectDisplay.viewOutLine(set);
-
-        //        if (set)
-        //        {
-                    
-        //            //player.hud.displays.beginMove(1);
-        //        }
-        //        else
-        //        {
-        //            //player.hud.displays.clearMoveSelection();
-        //        }
-
-
-        //        controllerPointer.Visible = !set;
-
-        //        player.hud.needRefresh = true;
-        //    }
-        //}
-
         public bool clearSelection()
         {
             bool bClear = selection.clear();
@@ -1117,6 +1034,7 @@ namespace VikingEngine.DSSWars.Players
                 {
                     camera.CurrentZoom = targetZoom;
                 }
+                updateClipPlanes();
                 if (!controllerMode)
                 {
                     camera.positionFromRotation();
@@ -1341,10 +1259,14 @@ namespace VikingEngine.DSSWars.Players
         {
             if (cameraFocus != null)
             {   
-                Vector3 goal = cameraFocus.WorldPos();
-                
-                goal.Y = 0;
-                goal.Z += 0.5f;
+                Vector3 objPos = cameraFocus.WorldPos();
+                float cosY = (float)Math.Cos(camera.Tilt.Y);
+                float offset = Math.Abs(cosY) > 0.001f ? objPos.Y * ((float)Math.Sin(camera.Tilt.Y) / cosY) : 0f;
+
+                Vector3 goal = new Vector3(
+                    objPos.X - (float)Math.Cos(camera.Tilt.X) * offset,
+                    0f,
+                    objPos.Z - (float)Math.Sin(camera.Tilt.X) * offset);
                 Vector2 diff = new Vector2(goal.X - camera.LookTarget.X, goal.Z - camera.LookTarget.Z) ;
                 
                 if (VectorExt.HasValue(diff))
@@ -1403,21 +1325,7 @@ namespace VikingEngine.DSSWars.Players
             }
         }
 
-        public void setCameraPosition(Vector2 worldXZ)
-        {
-            camera.LookTargetXZ = worldXZ;
-            camera.clearGoalTarget();
-            onPan();
-        }
-
-        public void setCameraPos(IntVector2 maptile)
-        {
-            playerPointerPos = WP.MaptileToWorldPosXZ(maptile);
-            camera.LookTarget = playerPointerPos;
-            camera.clearGoalTarget();
-            cameraFocus = null;
-            onPan();
-        }
+        
 
         void onPan()
         {
@@ -1448,25 +1356,47 @@ namespace VikingEngine.DSSWars.Players
 
         private void updateCamera()
         {
-
-
-            //Vector3 camTarget = playerPointerPos;
-            //camTarget.Y = 0.1f;
-
-            //if ((camTarget - camera.LookTarget).Length() < 0.5f)
-            //{
-            //    camera.LookTarget = camTarget;
-            //}
-            //else
-            //{
-            //    camera.GoalLookTarget = camTarget;
-            //}
+            updateClipPlanes();
             camera.Time_Update(Ref.DeltaTimeMs);
-            //if (cameraFocus != null)
-            //{
-            //    onPan();
-            //}
+        }
 
+        float prevClipZoom = -1;
+        float prevClipAngle = -1;
+        void updateClipPlanes()
+        {
+            if (Math.Abs(prevClipZoom - camera.CurrentZoom) > 0.1f ||
+                Math.Abs(prevClipAngle - camera.TiltY) > 0.05f)
+            {
+                prevClipZoom = camera.CurrentZoom;
+                prevClipAngle = camera.TiltY;
+
+                const float MapMinY = -0.1f;
+                const float MapMaxY = 1f;
+
+                const float MinNearPlane = 0.2f;
+                const float MaxFarAngle = MathHelper.PiOver2 - 0.05f;
+                const float Margin = 0.5f;
+
+                float zoom = camera.CurrentZoom;
+                float tiltY = camera.TiltY;
+                float halfFov = MathHelper.ToRadians(camera.FieldOfView * 0.5f);
+
+                float camHeight = zoom * (float)Math.Cos(tiltY);
+
+                float nearAngle = tiltY - halfFov;
+                float nearDist = nearAngle <= 0f
+                    ? (camHeight - MapMaxY) * (float)Math.Cos(tiltY)
+                    : ((camHeight - MapMaxY) / (float)Math.Cos(nearAngle)) * (float)Math.Cos(nearAngle - tiltY);
+
+                float farAngle = Math.Min(tiltY + halfFov, MaxFarAngle);
+                float farDist = ((camHeight - MapMinY) / (float)Math.Cos(farAngle)) * (float)Math.Cos(farAngle - tiltY);
+
+                float near = Math.Max(MinNearPlane, nearDist - Margin);
+                float far = Math.Max(near + 1f, farDist + Margin);
+
+                camera.NearPlane = near;
+                camera.FarPlane = far;
+            }
         }
 
         public GameObjectType SelectionType
