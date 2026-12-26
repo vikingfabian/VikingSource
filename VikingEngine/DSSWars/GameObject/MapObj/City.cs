@@ -1232,19 +1232,19 @@ namespace VikingEngine.DSSWars.GameObject
 
                                     for (int trialIx = 0; trialIx < SubStartTrialCount; ++trialIx)
                                     {
-                                        IntVector2 subPos = topLeft;
-                                        subPos.X += Ref.peRnd.Int(Map.MapData.MapTile1_1.ModelScale_Inv);
-                                        subPos.Y += Ref.peRnd.Int(Map.MapData.MapTile1_1.ModelScale_Inv);
+                                        IntVector2 mapTile = topLeft;
+                                        mapTile.X += Ref.peRnd.Int(Map.MapData.MapTile1_1.ModelScale_Inv);
+                                        mapTile.Y += Ref.peRnd.Int(Map.MapData.MapTile1_1.ModelScale_Inv);
 
-                                        if (Build.BuildLib.TryAutoBuild(pfaction, subPos, TerrainMainType.Building, (int)TerrainBuildingType.WorkerHut, 1))
+                                        if (Build.BuildLib.TryMapGenerateBuild(pfaction, mapTile, TerrainMainType.Building, (int)TerrainBuildingType.WorkerHut, 1))
                                         {
                                             ++totalWorkerHutAndLevelCount;
 
                                             //Place farm curlutures
-                                            const int CulturesPerFarm = 10;
+                                            int CulturesPerFarm = DssRef.storage.ruleset_instance.module_foodAndWater? 10 : 0;
                                             int cultureCount = 0;
 
-                                            ForXYEdgeLoop farmLoop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(subPos, 1));
+                                            ForXYEdgeLoop farmLoop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(mapTile, 1));
                                             farmLoop.RandomPosition(true);
 
 
@@ -1260,7 +1260,7 @@ namespace VikingEngine.DSSWars.GameObject
                                                     sub = (int)TerrainSubFarmType.TreeApple;
                                                     maxAmount = TerrainContent.OrchardReady;
                                                     
-                                                    if (Build.BuildLib.TryAutoBuild(pfaction, farmLoop.Position, terrain, sub, Ref.peRnd.Int(1, maxAmount)))
+                                                    if (Build.BuildLib.TryMapGenerateBuild(pfaction, farmLoop.Position, terrain, sub, Ref.peRnd.Int(1, maxAmount)))
                                                     {
                                                         ++cultureCount;
                                                         if (cultureCount >= CulturesPerFarm)
@@ -1307,8 +1307,6 @@ namespace VikingEngine.DSSWars.GameObject
                     }
                     
                 });
-
-
 
             }
         }

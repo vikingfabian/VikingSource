@@ -1,6 +1,7 @@
 
 Change log:
 * Economy is now tracked for better stability
+* Repaired starter food/huts
 
 x adjust "all facts"
 

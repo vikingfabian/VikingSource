@@ -1377,6 +1377,7 @@ namespace VikingEngine.DSSWars.Players
                 {
                     completeTech(Core.DSSWars.XP.TechTree.TechNodeType.ironProduction);
                 }
+                
                 switch (profile.flag.factionFlavorType)
                 {
                     case FactionFlavorType.City:
@@ -1493,15 +1494,7 @@ namespace VikingEngine.DSSWars.Players
                 }
             }
 
-            void completeTech(Core.DSSWars.XP.TechTree.TechNodeType node)
-            {
-                SpottedPointerArrayCounter citiesC = new SpottedPointerArrayCounter();
-                var f = pfaction.GetFaction();
-                while (citiesC.Next(ref f.cities, DssRef.world.cities, out City citySel))
-                {
-                    citySel.CompleteTechNode(node);
-                }
-            }
+           
         }
 
         public override void oneSecUpdate()
