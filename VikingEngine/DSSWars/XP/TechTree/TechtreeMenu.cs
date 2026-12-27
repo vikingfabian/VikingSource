@@ -38,7 +38,7 @@ namespace VikingEngine.Core.DSSWars.XP.TechTree
 
             content.newParagraph();
             content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { 
-                new RbText("Generalized research") }, city.GeneralizedResearchProperty, new RbTooltip_Text(".Will research the low level tech first")));
+                new RbText("Generalized research") }, city.GeneralizedResearchProperty, new RbTooltip_Text(DssRef.todoLang.Tech_GeneralizedResearch_Description)));
 
             content.newParagraph();
             //if (DssRef.state.GodPowers() || StartupSettings.EndlessResources)

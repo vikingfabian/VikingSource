@@ -16,6 +16,7 @@ using VikingEngine.DSSWars.Resource;
 using VikingEngine.EngineSpace;
 using VikingEngine.Graphics;
 using VikingEngine.HUD.RichBox;
+using VikingEngine.LootFest;
 using VikingEngine.LootFest.Map.Terrain;
 using VikingEngine.ToGG.HeroQuest.GO;
 
@@ -1582,70 +1583,60 @@ namespace VikingEngine.DSSWars.Map.MapModels
                     foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_water, 1, wp, Map.MapData.MapTile1_1.ModelScale * 0.7f));
                     break;
                 case TerrainMineType.BogIron:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 3, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 3, wp, scale));
                     break;
                 case TerrainMineType.ClayPit:
                     //manMade = false;
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 10, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 10, wp, scale));
                     break;
                 
                 case TerrainMineType.IronOre:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 0, wp, scale) );
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 0, wp, scale) );
                     break;
                 case TerrainMineType.Coal:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 2, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 2, wp, scale));
                     break;
                 case TerrainMineType.TinOre:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 6, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 6, wp, scale));
                     break;                
                 case TerrainMineType.CopperOre:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 9, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 9, wp, scale));
                     break;                
                 case TerrainMineType.LeadOre:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 7, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 7, wp, scale));
                     break;
                 case TerrainMineType.SilverOre:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 4, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 4, wp, scale));
                     break;
                 case TerrainMineType.GoldOre:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 1, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 1, wp, scale));
                     break;
                 case TerrainMineType.Mithril:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 8, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 8, wp, scale));
                     break;
                 case TerrainMineType.Salt:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 11, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 11, wp, scale));
                     break;
                 case TerrainMineType.StoneBlock:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 13, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 13, wp, scale));
                     break;
                 case TerrainMineType.Sulfur:
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_mine, 5, wp, scale));
-                    digSite();
+                    foliageModels.Add(new FoliageModel(digSite(), 5, wp, scale));
                     break;
 
                 default:
                     throw new NotImplementedException();
-            }  
-            
-            void digSite()
+            }
+
+            VoxelModelName digSite()
             {
-                if (level > 0)
-                {
-                    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workerhut, 0, VectorExt.AddY( wp, 0.03f), Map.MapData.MapTile1_1.ModelScale * 0.6f));
-                }
+
+                //if (level > 0)
+                //{
+
+                //    foliageModels.Add(new FoliageModel(LootFest.VoxelModelName.city_workerhut, 0, VectorExt.AddY(wp, 0.03f), Map.MapData.MapTile1_1.ModelScale * 0.6f));
+                //}
+                return level > 0 ? VoxelModelName.city_mine_build : VoxelModelName.city_mine;
             }
         }
 

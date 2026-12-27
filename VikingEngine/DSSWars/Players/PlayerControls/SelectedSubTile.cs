@@ -370,6 +370,11 @@ namespace VikingEngine.DSSWars.Players
                         {
                             if (subTilePos != city.citySquareSubtilePos && subTilePos != city.maptilePos) //center tile is protected
                             {
+                                if (subTile.mainTerrain == TerrainMainType.Mine)
+                                {
+                                    return subTile.orient_variantOrLvl.Value2 > 0;
+                                }
+
                                 var buildingType = BuildLib.GetType(subTile.mainTerrain, subTile.subTerrain);
                                 if (buildingType != BuildAndExpandType.NUM_NONE)
                                 {

@@ -64,11 +64,11 @@ namespace VikingEngine.Core.DSSWars.Interface.MapObjMenu
             //CraftingCosts,
 
             source(EconomySource.WorkerTax, true, SpriteName.WarsWorker, DssRef.lang.Economy_TaxIncome);
-            source(EconomySource.GoldAndCoins, true, SpriteName.WarsBuild_Coinminter, ".Gold and coin minting");
+            source(EconomySource.GoldAndCoins, true, SpriteName.WarsBuild_Coinminter, DssRef.todoLang.Economy_GoldAndCoinMinting);
 #if DEBUG
-            source(EconomySource.TradeSales, true, SpriteName.WarsTrade, ".Trade sales (debug)");
+            source(EconomySource.TradeSales, true, SpriteName.WarsTrade, DssRef.todoLang.Economy_TradeSalesDebug);
 #endif
-            source(EconomySource.ArmyTrade, true, SpriteName.WarsTrade, ".Army trade");
+            source(EconomySource.ArmyTrade, true, SpriteName.WarsTrade, DssRef.todoLang.Economy_ArmyTrade);
 
             content.newParagraph();
             source(EconomySource.ServiceMen, false, SpriteName.WarsServiceMen, DssRef.lang.Economy_ServicemenUpkeep);

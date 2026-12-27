@@ -13,6 +13,17 @@ namespace VikingEngine.DSSWars.Build
         public static void Demolish(City city, IntVector2 subTilePos, bool editor)
         {
             var subTile = DssRef.world.subTileGrid.Get(subTilePos);
+
+            if (subTile.mainTerrain == TerrainMainType.Mine)
+            {
+                if (subTile.orient_variantOrLvl.Value2 > 0)
+                {
+                    subTile.orient_variantOrLvl.Value2 = 0;
+                    EditSubTile edit = new EditSubTile(city.pfaction, true, subTilePos, subTile, false, false, false, false, true);
+                    edit.Submit();
+                }
+            }
+
             var buildingType = BuildLib.GetType(subTile.mainTerrain, subTile.subTerrain);
             if (buildingType != BuildAndExpandType.NUM_NONE)
             {

@@ -127,6 +127,8 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
         public int WarElephantCage_count;
         public int OliphantCage_count;
 
+        
+
         public int wallCount;
 
         public int stakesCount;

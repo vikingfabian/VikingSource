@@ -136,6 +136,7 @@ Voxel editor
 * Updated the interface
 * Improved model loading speed
 * Added stamp empty blocks option
+* Added quick copy/clear of frames, repecting layers
 
 Other
 * 20 new songs added, made by Cosme Leites

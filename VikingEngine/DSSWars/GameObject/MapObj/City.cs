@@ -349,7 +349,10 @@ namespace VikingEngine.DSSWars.GameObject
                 }
                 catch (Exception ex)
                 {
-                    BlueScreen.ThreadException = ex;
+                    if (DssRef.world != null)
+                    {
+                        BlueScreen.ThreadException = ex;
+                    }                    
                 }
             });
 
@@ -2053,15 +2056,15 @@ namespace VikingEngine.DSSWars.GameObject
                        content.Add(new RbText(DssRef.todoLang.Work_DiminishingReturns, HudLib.InfoYellow_Light));
                        content.newParagraph();
                        
-                       HudLib.LabelAndText(content, SpriteName.WarsBuild_WaterWell, ".Water depth level", waterDepthLevel.Int().ToString());
-                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, string.Format(DssRef.lang.Language_CatergoryDashUndercategory, ".Depth per collect", DssRef.todoLang.BuildingType_WaterWell), TextLib.PlusMinusOneDecimal(DssConst.GroundWaterDepthAddPerCollect));
-                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, string.Format(DssRef.lang.Language_CatergoryDashUndercategory, ".Depth per collect", DssRef.todoLang.TerrainType_NaturalSpring), TextLib.PlusMinusOneDecimal(DssConst.GroundWaterDepthAddPerCollect_Spring));
+                       HudLib.LabelAndText(content, SpriteName.WarsBuild_WaterWell, DssRef.todoLang.WaterDepth_Level, waterDepthLevel.Int().ToString());
+                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.WaterDepth_PerCollect, DssRef.todoLang.BuildingType_WaterWell), TextLib.PlusMinusOneDecimal(DssConst.GroundWaterDepthAddPerCollect));
+                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, string.Format(DssRef.lang.Language_CatergoryDashUndercategory, DssRef.todoLang.WaterDepth_PerCollect, DssRef.todoLang.TerrainType_NaturalSpring), TextLib.PlusMinusOneDecimal(DssConst.GroundWaterDepthAddPerCollect_Spring));
 
-                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, ".Collect time per depth", TextLib.PlusMinus(DssConst.GroundWaterCollectTimePerDepthSec));
+                       HudLib.LabelAndText(content, SpriteName.NO_IMAGE, DssRef.todoLang.WaterDepth_CollectTimePerDepth, TextLib.PlusMinus(DssConst.GroundWaterCollectTimePerDepthSec));
                        content.space();
                        content.Add(new RbText(DssRef.todoLang.Info_SecondsDisplay, HudLib.InfoYellow_Light));
 
-                       HudLib.LabelAndText(content, SpriteName.WarsBuild_WaterWell, ".Depth refill speed", TextLib.OneDecimal(groundWaterRefillPerMinute));
+                       HudLib.LabelAndText(content, SpriteName.WarsBuild_WaterWell, DssRef.todoLang.WaterDepth_RefillSpeed, TextLib.OneDecimal(groundWaterRefillPerMinute));
                        content.space();
                        content.Add(new RbText(DssRef.lang.Hud_Time_ValuePerMinute, HudLib.InfoYellow_Light));
 
@@ -2498,10 +2501,10 @@ namespace VikingEngine.DSSWars.GameObject
             content.Add(new RbText(string.Format(DssRef.lang.CityHall_MaxSupportedWorkers, supportedWorkersString)));
             content.newLine();
             HudLib.BulletPoint(content);
-            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, ".Lords seat limit", nextSetup.maxExpansions)));
+            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.todoLang.CityHall_LordsSeatLimit, nextSetup.maxExpansions)));
             content.newLine();
             HudLib.BulletPoint(content);
-            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, ".Soldier quarters limit", nextSetup.maxSoldierQuarters.ValueString(false, false, null, DssRef.lang.Hud_NoLimit))));
+            content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.todoLang.CityHall_SoldierQuartersLimit, nextSetup.maxSoldierQuarters.ValueString(false, false, null, DssRef.lang.Hud_NoLimit))));
 
             content.newLine();
             HudLib.BulletPoint(content);

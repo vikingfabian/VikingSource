@@ -249,7 +249,7 @@ namespace VikingEngine.SteamWrapping
                     case EItemUpdateStatus.k_EItemUpdateStatusPreparingConfig:
                     case EItemUpdateStatus.k_EItemUpdateStatusPreparingContent:
                         //Console.WriteLine("Preparing files for upload...");
-                        content.text(".Preparing files...");
+                        content.text(DssRef.todoLang.Workshop_PreparingFiles);
                         break;
 
                     case EItemUpdateStatus.k_EItemUpdateStatusUploadingContent:
@@ -258,7 +258,7 @@ namespace VikingEngine.SteamWrapping
                         {
                             float progress = (float)bytesProcessed / bytesTotal * 100f;
                             //Console.WriteLine($"Uploading: {progress:0.0}% ({bytesProcessed}/{bytesTotal} bytes)");
-                            content.text($".Uploading: {progress:0.0}% ({bytesProcessed}/{bytesTotal} bytes)");
+                            content.text(string.Format(DssRef.todoLang.Workshop_UploadingProgress, TextLib.OneDecimal(progress), bytesProcessed, bytesTotal));
                         }
                         break;
 

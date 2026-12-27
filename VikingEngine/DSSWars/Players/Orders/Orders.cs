@@ -72,7 +72,7 @@ namespace VikingEngine.DSSWars.Players.Orders
             }
             return null;
         }
-
+        /// <returns>Has conflict</returns>
         public bool orderConflictingSubTile(IntVector2 subTilePos, bool removeConflict)
         {
             lock (orders)
@@ -97,16 +97,10 @@ namespace VikingEngine.DSSWars.Players.Orders
         {
             lock (orders)
             {
-                //Check for conflicting
                 for (int i = 0; i < orders.Count; ++i)
                 {
                     if (order.IsConflictingOrder(orders[i]))
                     {
-                        //if (onConflict == ActionOnConflict.Cancel)
-                        //{
-                        //    return;
-                        //}
-    
                         if (onConflict == ActionOnConflict.FollowTool)
                         {
                             if (addType == ToolAddType.Toggle ||
@@ -118,10 +112,6 @@ namespace VikingEngine.DSSWars.Players.Orders
                         }
 
                         return;
-                        //if (onConflict == ActionOnConflict.Toggle)
-                        //{
-                        //    return;
-                        //}
                     }
                 }
 

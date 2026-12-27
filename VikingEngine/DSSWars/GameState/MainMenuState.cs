@@ -677,7 +677,7 @@ namespace VikingEngine.DSSWars
                 HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember>() {
                             new RbTexture(DssRef.storage.flagStorage.selected.flagDesign.CreateTexture(DssRef.storage.flagStorage.selected)),//new RbImage(SpriteName.VoxelEditorColorCube, 0.9f),
                             new RbSpace(),
-                            new RbText(".Browse flags")}, false)) ,
+                            new RbText(DssRef.todoLang.Lobby_BrowseFlags)}, false)) ,
                 new RbAction2Arg<LocalPlayerStorage, int>(listAndEditFlag, playerData, 1), new RbTooltip_Text(DssRef.lang.FlagEditor_Description), !PlatformSettings.STEAM_DEMO){ fillWidth = false });
 
             content.newLine();
@@ -687,7 +687,7 @@ namespace VikingEngine.DSSWars
 
             content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(
                 HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember>() {
-                            new RbText(".Custom factions")}, false)) ,
+                            new RbText(DssRef.todoLang.Lobby_CustomFactions)}, false)) ,
                 new RbAction(()=> {
                     customFactionMenu = new CustomFactionMenu();
                 }), new RbTooltip_Text("Design your opponents"), !PlatformSettings.STEAM_DEMO){ fillWidth = false });
@@ -2150,7 +2150,7 @@ namespace VikingEngine.DSSWars
                 HudLib.AddMoreArrowToButton(new List<AbsRichBoxMember>() {
                             new RbTexture(flag.flagDesign.CreateTexture(flag)),//new RbImage(SpriteName.VoxelEditorColorCube, 0.9f),
                             new RbSpace(),
-                            new RbText(".Browse flags")}, false),
+                            new RbText(DssRef.todoLang.Lobby_BrowseFlags)}, false),
                 new RbAction2Arg<LocalPlayerStorage, int>(listAndEditFlag, playerData, 0), new RbTooltip_Text(DssRef.lang.FlagEditor_Description), !PlatformSettings.STEAM_DEMO)
             { fillWidth = false });
         }
@@ -2246,11 +2246,11 @@ namespace VikingEngine.DSSWars
             RichBoxContent content = new RichBoxContent();
             HudLib.returnButton(content, underMenu, true, null);
 
-            content.h2(".Retail", HudLib.TitleColor_Label2);
+            content.h2(DssRef.todoLang.ContentSource_Retail, HudLib.TitleColor_Label2);
            
             listFlags(DssRef.storage.flagStorage.defaultFlagDesigns);
 
-            content.h2(".User", HudLib.TitleColor_Label2);
+            content.h2(DssRef.todoLang.ContentSource_User, HudLib.TitleColor_Label2);
             
 
             if (flagStorageList == null)
@@ -2272,7 +2272,7 @@ namespace VikingEngine.DSSWars
 
             if (flagStorageList != null && Ref.steam.isInitialized)
             {
-                content.h2(".Workshop", HudLib.TitleColor_Label2);
+                content.h2(DssRef.todoLang.ContentSource_Workshop, HudLib.TitleColor_Label2);
                 listFlags(flagStorageList.workshopFlagDesigns);
 
                 Ref.steam.browseToHud(content, DssWorkshop.Flag_Tag);

@@ -42,7 +42,8 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
         public List<IntVector2> WaterCollect = new List<IntVector2>(8);
         //public List<IntVector2> BogIron = new List<IntVector2>(20);
         //public List<IntVector2> ClayPit = new List<IntVector2>(20);
-        public List<IntVector2> Mines = new List<IntVector2>(20);
+        public List<IntVector2> Mines_DigSites = new List<IntVector2>(20);
+        public List<IntVector2> Mines_unused = new List<IntVector2>(20);
         public List<IntVector2> CraftStation = new List<IntVector2>(20);
         public List<IntVector2> CoinMinting = new List<IntVector2>(2);
         //public List<IntVector2> EmptyLand = new List<IntVector2>(2);
@@ -284,7 +285,8 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
             WaterCollect.Clear();
             //BogIron.Clear();
             //ClayPit.Clear();
-            Mines.Clear();
+            Mines_DigSites.Clear();
+            Mines_unused.Clear();
             CraftStation.Clear();
             CoinMinting.Clear();
             //EmptyLand.Clear();
@@ -462,97 +464,149 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                                         break;
                                     case TerrainMineType.BogIron:
                                         ++terrainStructure.mineCount_bogIron;
-                                        //BogIron.Add(subTileLoop.Position);
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
 
                                     case TerrainMineType.ClayPit:
                                         ++terrainStructure.resourceCount_clay;
                                         //ClayPit.Add(subTileLoop.Position);
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                    
                                     case TerrainMineType.Coal:
                                         ++terrainStructure.mineCount_coal;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                     case TerrainMineType.IronOre:
                                         ++terrainStructure.mineCount_iron;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                     case TerrainMineType.TinOre:
                                         ++terrainStructure.mineCount_tin;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                     case TerrainMineType.CopperOre:
                                         ++terrainStructure.mineCount_copper;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                     case TerrainMineType.Sulfur:
                                         ++terrainStructure.mineCount_sulfur;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                     case TerrainMineType.LeadOre:
                                         ++terrainStructure.mineCount_lead;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                     case TerrainMineType.SilverOre:
                                         ++terrainStructure.mineCount_silver;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                     case TerrainMineType.GoldOre:
                                         ++terrainStructure.mineCount_gold;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                     case TerrainMineType.Salt:
                                         ++terrainStructure.mineCount_salt;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                     case TerrainMineType.StoneBlock:
                                         ++terrainStructure.mineCount_stoneblock;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                     case TerrainMineType.Mithril:
                                         ++terrainStructure.mineCount_mithril;
-                                        if (subTile.orient_variantOrLvl.Value2 > 0)
+                                        if (subTile.orient_variantOrLvl.Value2 == 0)
                                         {
-                                            Mines.Add(subTileLoop.Position);
+                                            Mines_unused.Add(subTileLoop.Position);
+                                        }
+                                        else
+                                        {
+                                            Mines_DigSites.Add(subTileLoop.Position);
                                         }
                                         break;
                                 }
@@ -1287,9 +1341,10 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                 }
 
             }
-
+            
             city.buildingStructure = buildingStructure;
             city.terrainStructure = terrainStructure;
+            city.terrainStructure.needDigSiteCount = Mines_unused.Count;
 
             if (city.HousingCount_Workers != housingCount_Workers && housingCount_Workers > 0)
             {

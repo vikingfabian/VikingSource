@@ -376,7 +376,7 @@ namespace VikingEngine.DSSWars.GameObject
 
         public override string TypeName()
         {
-            return ".Location Pin";
+            return DssRef.todoLang.LocationPin_TypeName;
         }
 
         public override string Name(out bool mayEdit)

@@ -213,7 +213,7 @@ namespace VikingEngine.DSSWars.Interface
                         {
                             //content.Add(new RbSeperationLine());
                             //content.newParagraph();
-                            //content.icontext(SpriteName.MissingImage, ".Terraform ground type", HudLib.InfoYellow_Light);
+                            //content.icontext(SpriteName.MissingImage, DssRef.todoLang.Ground_TerraformType, HudLib.InfoYellow_Light);
                             //var groundFromProp = GroundPropertiesLib.Get(subTile.subTile.groundType);
                             //var groundToProp = GroundPropertiesLib.Get(mustTerraform.Value);
                             //HudLib.LabelAndText(content, SpriteName.WarsConstructBuildingIcon, DssRef.lang.BuildHud_BuildTime, string.Format(DssRef.lang.Hud_Time_XSeconds, TextLib.PlusMinus(groundFromProp.TerraformFromTimeSec)));
@@ -395,15 +395,15 @@ namespace VikingEngine.DSSWars.Interface
                             content.hspace();
                             content.Add(new RbImage(SpriteName.WarsConstructBuildingIcon));
                             content.space();
-                            content.Add(new RbText(".Place Dig site to extract"));
+                            content.Add(new RbText(DssRef.todoLang.Mine_PlaceDigSiteToExtract));
                         }
                     }
                     if (prop.hasExtractLimit)
                     {
                             MinePropertiesLib.GetExtractionLevel(subTile.subTile.terrainAmount, out ExtractionLevel level, out float extractionLevelPerc, out int expectedExtractCount);
-                            content.text($".Extraction level: {level} ({extractionLevelPerc * 100}%)");
-                            content.text($".Expected extractions: {expectedExtractCount}");
-                            content.text($".(Resources total: {expectedExtractCount * prop.mineAmount})");
+                            content.text(string.Format(DssRef.todoLang.Mine_ExtractionLevel, level, extractionLevelPerc * 100));
+                            content.text(string.Format(DssRef.todoLang.Mine_ExpectedExtractions, expectedExtractCount));
+                            content.text(string.Format(DssRef.todoLang.Mine_ResourcesTotal, expectedExtractCount * prop.mineAmount));
                             break;
                     }
                     break;
@@ -630,7 +630,7 @@ namespace VikingEngine.DSSWars.Interface
         {
             content.Add(new RbSeperationLine());
             content.newParagraph();
-            content.icontext(SpriteName.MissingImage, ".Terraform ground type", HudLib.InfoYellow_Light);
+            content.icontext(SpriteName.MissingImage, DssRef.todoLang.Ground_TerraformType, HudLib.InfoYellow_Light);
             var groundFromProp = GroundPropertiesLib.Get(currentGroundType);
             var groundToProp = GroundPropertiesLib.Get(terraform);
             HudLib.LabelAndText(content, SpriteName.WarsConstructBuildingIcon, DssRef.lang.BuildHud_BuildTime, string.Format(DssRef.lang.Hud_Time_XSeconds, TextLib.PlusMinus(groundFromProp.TerraformFromTimeSec)));

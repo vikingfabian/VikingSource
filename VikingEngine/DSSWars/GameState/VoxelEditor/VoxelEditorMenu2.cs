@@ -230,11 +230,10 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
             }
             content.Add(new RbSeperationLine());
             content.newParagraph();
-            if (designer.copiedVoxels != null)
-            {
+            
                 content.newLine();
-                content.Add(new ArtButton( RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.Hud_Paste) }, new RbAction( designer.Paste)));
-            }
+                content.Add(new ArtButton( RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.Hud_Paste) }, new RbAction( designer.Paste), null, designer.copiedVoxels != null));
+            
 
             if (designer.drawCoordMaterial.HasMaterial())
             {
@@ -393,6 +392,22 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                     new RbText(TextLib.IndexToString(layerIx)) },
                     new RbAction1Arg<int>(selectLayer, layerIx, RbSoundType.Option)));
             }
+            content.newLine();
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                new RbOverlapImage(new RbImage(SpriteName.VoxelEditorFrame), SpriteName.EditorRemoveCross, Vector2.Zero) },
+                new RbAction(designer.ClearCurrentFrameAndLayer), new RbTooltip_Text(TextLib.BuildSentence(DssRef.todoLang.Editor_ClearFrame, DssRef.todoLang.Editor_LayerOnly))));
+            
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                new RbOverlapImage(new RbImage(SpriteName.VoxelEditorFrame), SpriteName.WarsHudIconCopy, Vector2.Zero) },
+                new RbAction(designer.CopyCurrentFrameAndLayer), new RbTooltip_Text(TextLib.BuildSentence(DssRef.todoLang.Editor_CopyFrame, DssRef.todoLang.Editor_LayerOnly))));
+
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                new RbOverlapImage(new RbImage(SpriteName.VoxelEditorFrame), SpriteName.WarsHudIconPaste, Vector2.Zero) },
+                new RbAction1Arg<bool>(designer.PasteCurrentFrameAndLayer, false), new RbTooltip_Text(TextLib.BuildSentence(DssRef.todoLang.Editor_PasteFrame, DssRef.todoLang.Editor_LayerOnly)), designer.copiedVoxels != null));
+            
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                new RbImage(SpriteName.EditorRemoveCross),  new RbOverlapImage(new RbImage(SpriteName.VoxelEditorFrame), SpriteName.WarsHudIconPaste, Vector2.Zero) },
+                new RbAction1Arg<bool>(designer.PasteCurrentFrameAndLayer, true), new RbTooltip_Text(TextLib.BuildSentence(DssRef.todoLang.Editor_ClearFrame, DssRef.todoLang.Editor_PasteFrame, DssRef.todoLang.Editor_LayerOnly)), designer.copiedVoxels != null));
 
             content.Add(new RbSeperationLine());
 
@@ -946,8 +961,8 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
             appearanceMaterials(FlagAndColor.LeaderCol, DssRef.lang.ProfileEditor_LeaderColor, content, link);
                 
             content.newLine();
-            appearanceMaterialsButton(true, BlockHD.JointUp, ".Joint up", content, link);
-            appearanceMaterialsButton(true, BlockHD.JointForward, ".Joint forward", content, link);
+            appearanceMaterialsButton(true, BlockHD.JointUp, DssRef.todoLang.Editor_JointUp, content, link);
+            appearanceMaterialsButton(true, BlockHD.JointForward, DssRef.todoLang.Editor_JointForward, content, link);
 
         }
         void appearanceMaterials(AppearanceMaterial mat, string type, RichBoxContent content, Action<BlockHD> link)
@@ -986,7 +1001,7 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
                     }, color, RbSoundType.Option)));
             }
             content.newLine();
-            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(".Gradient") }, designer.Settings.BgGradientProperty));
+            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.Editor_BgGradient) }, designer.Settings.BgGradientProperty));
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.lang.Editor_Settings_HideHUD) },
                 new RbAction(designer.LinkHideHUD)));
@@ -1066,7 +1081,7 @@ namespace VikingEngine.DSSWars.GameState.VoxelEditor
             content.newLine();
             allLayersChkBox(content);
             content.newLine();
-            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText( ".Replace all") }, new RbAction(designer.replaceAllMaterials)));
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.Editor_ReplaceAll) }, new RbAction(designer.replaceAllMaterials)));
 
             Refresh(content);
         }

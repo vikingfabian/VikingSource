@@ -19,9 +19,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
 
         public static void CityClaim(City city)
         {
-            //var pcity = new PCity(city.myIndex);
-
-           // IntVector2 center = WP.MaptileToSumTile(city.maptilePos);
+            
             
             int radius = DssRef.world.CitySizeSetup[(int)city.cityType].claimRadius_sum;
 

@@ -259,6 +259,7 @@ namespace VikingEngine.LootFest
         /*city_recruitment*/
         city_barracks,
         city_mine,
+        city_mine_build,
         interest_treasure,
 
         city_workstation,

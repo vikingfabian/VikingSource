@@ -64,51 +64,51 @@ namespace VikingEngine.DSSWars
                     break;
                 case Map.MapLib.GroundType.Fertile:
                     icon = SpriteName.DssMapTextureFertile;
-                    name = ".Fertile";
+                    name = DssRef.todoLang.Ground_FertileShort;
                     break;
                 case Map.MapLib.GroundType.Frost:
                     icon = SpriteName.DssMapTextureFrozen;
-                    name = ".Frost";
+                    name = DssRef.todoLang.Ground_Frost;
                     break;
                 case Map.MapLib.GroundType.Hardpan:
                     icon = SpriteName.DssMapTextureHardPan;
-                    name = ".Hardpan";
+                    name = DssRef.todoLang.Ground_Hardpan;
                     break;
                 case Map.MapLib.GroundType.MadeField:
                     icon = SpriteName.DssMapTextureFertile;
-                    name = ".Man made field";
+                    name = DssRef.todoLang.Ground_MadeField;
                     break;
                 case Map.MapLib.GroundType.MadeSolid:
                     icon = SpriteName.DssMapTextureMadeSolid;
-                    name = ".Man made solid";
+                    name = DssRef.todoLang.Ground_MadeSolid;
                     break;
                 case Map.MapLib.GroundType.Marsh:
                     icon = SpriteName.DssMapTextureSwamp;
-                    name = ".Marsh";
+                    name = DssRef.todoLang.Ground_Marsh;
                     break;
                 case Map.MapLib.GroundType.Mud:
                     icon = SpriteName.DssMapTextureMud;
-                    name = ".Mud";
+                    name = DssRef.todoLang.Ground_Mud;
                     break;
                 case Map.MapLib.GroundType.Rock:
                     icon = SpriteName.DssMapTextureRock1;
-                    name = ".Rock";
+                    name = DssRef.todoLang.Ground_Rock;
                     break;
                 case Map.MapLib.GroundType.Rootmat:
                     icon = SpriteName.DssMapTextureRootmat1;
-                    name = ".Rootmat";
+                    name = DssRef.todoLang.Ground_Rootmat;
                     break;
                 case Map.MapLib.GroundType.Rubble:
                     icon = SpriteName.DssMapTextureRubble1;
-                    name = ".Rubble";
+                    name = DssRef.todoLang.Ground_Rubble;
                     break;
                 case Map.MapLib.GroundType.SaltDesert:
                     icon = SpriteName.DssMapTextureFrozen;
-                    name = ".Salt desert";
+                    name = DssRef.todoLang.Ground_SaltDesert;
                     break;
                 case Map.MapLib.GroundType.Sand:
                     icon = SpriteName.DssMapTextureSand;
-                    name = ".Sand";
+                    name = DssRef.todoLang.Ground_Sand;
                     break;
 
             }
@@ -1154,7 +1154,7 @@ namespace VikingEngine.DSSWars
                     break;
 
                 case Data.CityCulture.Notarius:
-                    title = ".Notarius";
+                    title = DssRef.todoLang.CityCulture_Notarius;
                     description = "Fast scroll production";
                     break;
 
@@ -1236,7 +1236,7 @@ namespace VikingEngine.DSSWars
 
                 case ResourceManagementType.WorkCount:
                     managementIcon = SpriteName.WarsIcon_WorkQueueTotal;
-                    managementName = ".Max worker count";
+                    managementName = DssRef.todoLang.Work_WorkerCount;
                     break;
 
                 case ResourceManagementType.Delivery:
@@ -1273,7 +1273,7 @@ namespace VikingEngine.DSSWars
 
                 case ResourceGroupType.Equipment:
                     groupIcon = SpriteName.WarsResource_Toolkit;
-                    groupName = ".Equipment";
+                    groupName = DssRef.todoLang.WarsResourceGroup_Equipment;
                     break;
 
                 case ResourceGroupType.Weapons:

@@ -180,12 +180,7 @@ namespace VikingEngine.DSSWars
             cities.Add(city);
 
             city.NewCitySetup(this, null);
-            //if (CurrentCityComponentCount() <= cities.Count)
-            //{
-            //    ExpandCityComponents(cities.Count * 2);
-            //}
-
-            //unitCollAreaGrid.add(city);
+            
 
             if (runTime)
             {

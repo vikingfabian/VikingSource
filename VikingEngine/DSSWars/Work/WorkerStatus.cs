@@ -1244,7 +1244,7 @@ namespace VikingEngine.DSSWars.Work
                                 {
                                     IconName.Terrain(edit.value.mainTerrain, edit.value.subTerrain, out var icon, out var name);
                                     RichBoxContent content = new RichBoxContent();
-                                    content.icontext(icon, string.Format(DssRef.lang.Language_LabelAndText_Colon, ".Land discovery", name));
+                                    content.icontext(icon, string.Format(DssRef.lang.Language_LabelAndText_Colon, DssRef.todoLang.Work_LandDiscovery, name));
                                     content.newLine();
                                     var gotoButtonContent = new RichBoxContent();
                                     MessageGroup_Ingame.ControllerInputIcons(player, gotoButtonContent);

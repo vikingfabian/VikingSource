@@ -633,7 +633,7 @@ namespace VikingEngine.DSSWars.GameObject
 
                     //if (fuelSafeGuard)
                     //{
-                    foreach (var pos in CityStructureProcess.WorkInstance.Mines)
+                    foreach (var pos in CityStructureProcess.WorkInstance.Mines_DigSites)
                     {
                         bool bNeedMore = true;
                         WorkPriorityType prioType = WorkPriorityType.NUM_NONE;

@@ -65,6 +65,8 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
         public int mineCount_stoneblock;
         public int resourceCount_clay;
 
+        public int needDigSiteCount;
+
         public int wildAnimalCount_Fowl;
         public int wildAnimalCount_Boar;
         public int wildAnimalCount_Dog;

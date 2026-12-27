@@ -23,7 +23,7 @@ namespace VikingEngine.Voxels
         public int? lockEndFrame = null;
         public CircleCounter currentFrame = new CircleCounter(0);
         public string name = "VoxProj" + Ref.rnd.Int(9999).ToString();
-        //public VoxelObjGridDataAnimHD mergedLayers = null;
+        
 
         /// <summary>
         /// Low index = top layer = override bottom layers
@@ -63,9 +63,7 @@ namespace VikingEngine.Voxels
         {
             this.drawLimits = drawLimits;
             layers = new ListWithSelection<VoxLayer>();
-            addLayer(true, false);
-            //animationFrames = new VoxelObjGridDataAnimHD();
-            //animationFrames.Frames = new List<VoxelObjGridDataHD> { new VoxelObjGridDataHD(drawLimits.Max) };
+            addLayer(true, false);            
         }
 
         public VoxelProject(VoxelObjGridDataAnimHD loadedModel)
@@ -238,6 +236,20 @@ namespace VikingEngine.Voxels
                 return true;
             }
             return false;
+        }
+
+        public void ClearCurrentFrameAndLayer()
+        {
+            layers.Selected().animationFrames.Frames[currentFrame.Value].Clear();
+        }
+        public VoxelObjGridDataHD CopyCurrentFrameAndLayer()
+        {
+            VoxelObjGridDataHD clone = layers.Selected().animationFrames.Frames[currentFrame.Value].Clone();
+            return clone;
+        }
+        public void PasteCurrentFrameAndLayer(VoxelObjListDataHD frame)
+        {
+            layers.Selected().animationFrames.Frames[currentFrame.Value].AddVoxels(frame.Voxels);
         }
 
         public void moveFrame(MoveFrameType type)

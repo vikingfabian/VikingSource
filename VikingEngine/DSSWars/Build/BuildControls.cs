@@ -16,6 +16,7 @@ using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Defence;
 using VikingEngine.DSSWars.EntityComponent;
 using VikingEngine.DSSWars.GameObject;
+using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.GameState.MapEditor2.DetailEditor;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
@@ -31,6 +32,7 @@ using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.LootFest.Players;
 using VikingEngine.Sound;
 using VikingEngine.ToGG;
+using VikingEngine.ToGG.HeroQuest.Data.Condition;
 using VikingEngine.ToGG.HeroQuest.Display;
 
 
@@ -484,6 +486,31 @@ namespace VikingEngine.DSSWars.Build
                 return true;
             }
         }
+        public void autoPlaceDigSite()
+        {
+            city.terrainStructure.needDigSiteCount = 0;
+
+            Task.Factory.StartNew(() =>
+            {
+                try
+                {
+                    CityStructureProcess cityStructure = new CityStructureProcess();
+                    cityStructure.update(DssRef.world, city, 0);
+                    var priority = city.workTemplate.Get(WorkPriorityType.buildOrders).value;
+                    //List<BuildOrder> buildOrders = new List<BuildOrder>(cityStructure.Mines_unused.Count);
+                    foreach (var pos in cityStructure.Mines_unused)
+                    {
+                        player.orders.addOrder(player.playerData.localPlayerIndex,
+                            new BuildOrder(priority, true, city, pos, null, BuildAndExpandType.DigSite_Lvl1, false),
+                            ActionOnConflict.Cancel, ToolAddType.Add, false);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    BlueScreen.ThreadException = ex;
+                }
+            });
+        }
         public void autoPlaceBuilding(City city, int count)
         {
             AutoPlaceBuilding(city, placeBuildingType, city.workTemplate.Get(WorkPriorityType.buildOrders).value, count);
@@ -799,10 +826,17 @@ namespace VikingEngine.DSSWars.Build
 
                    
                     content.newParagraph();
-                    autoBuildButton(content, DssRef.lang.Build_AutoPlace, 1, buildOpt);
-                    if (buildOpt != null && !buildOpt.uniqueBuilding)
+                    if (placeBuildingType == BuildAndExpandType.DigSite_Lvl1)
                     {
-                        autoBuildButton(content, string.Format(DssRef.lang.Hud_XTimes, 4), 4, buildOpt);
+                        autoBuildMinesButton(content);
+                    }
+                    else
+                    {
+                        autoBuildButton(content, DssRef.lang.Build_AutoPlace, 1, buildOpt);
+                        if (buildOpt != null && !buildOpt.uniqueBuilding)
+                        {
+                            autoBuildButton(content, string.Format(DssRef.lang.Hud_XTimes, 4), 4, buildOpt);
+                        }
                     }
 
                     content.newLine();
@@ -903,10 +937,7 @@ namespace VikingEngine.DSSWars.Build
 
         void autoBuildButton(RichBoxContent content, string caption, int count, BuildOption buildOpt)
         {
-            //int max = city.MaxBuildQueue();
-
-            //if (max >= count)
-            //{
+            
             int current = player.orders.buildQueue(city);
 
             content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(caption) },
@@ -914,7 +945,12 @@ namespace VikingEngine.DSSWars.Build
                 {
                     autoPlaceBuilding(city, count);
                 }, RbSoundType.Buy), null, buildOpt != null && buildOpt.blueprint.meetsRequirements(city)));
-            //}
+           
+        }
+        void autoBuildMinesButton(RichBoxContent content)
+        {
+            content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(string.Format( DssRef.lang.Language_CatergoryDashUndercategory, DssRef.lang.Build_AutoPlace, DssRef.todoLang.Build_AllMines) + $" ({city.terrainStructure.needDigSiteCount})") },
+                new RbAction(autoPlaceDigSite, RbSoundType.Buy), null, city.terrainStructure.needDigSiteCount > 0));
         }
 
         void buildTabToHud(RichBoxContent content)
@@ -1124,7 +1160,7 @@ namespace VikingEngine.DSSWars.Build
                 {
                     case SpecialBuildRequirement.PlacedOnMines:
                         HudLib.BulletPoint(content);
-                        content.Add(new RbText(".Place on mine locations"));
+                        content.Add(new RbText(DssRef.todoLang.Build_PlaceOnMineLocations));
                         break;
 
                     case SpecialBuildRequirement.FoodStorage:
@@ -1307,7 +1343,7 @@ namespace VikingEngine.DSSWars.Build
                             BuildAndExpandType.GreatHall,
                         };
 
-                    HudLib.Label(content, ".Will replace");
+                    HudLib.Label(content, DssRef.todoLang.Build_WillReplace);
                     foreach (var m in replace)
                     {
                         var building = BuildLib.Get(m);

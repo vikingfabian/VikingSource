@@ -57,7 +57,10 @@ namespace VikingEngine.Voxels
 
         public VoxelObjListDataHD copiedVoxels = null;
         public VoxelObjListDataHD selectedVoxels = new VoxelObjListDataHD(new List<VoxelHD>());
-        
+
+       
+
+
         protected bool templateSent = false;
         protected AbsDesignMenuSystem_Base absMenuSystem;
         public bool inGameEditor;
@@ -121,7 +124,24 @@ namespace VikingEngine.Voxels
                 startUpdateVoxelObj(false);
             }
         }
-
+        public void ClearCurrentFrameAndLayer()
+        {
+            storeUndoableAction(false, false);
+            voxelProject.ClearCurrentFrameAndLayer();
+            startUpdateVoxelObj(false);
+        }
+        public void CopyCurrentFrameAndLayer()
+        {
+            copiedVoxels = new VoxelObjListDataHD(voxelProject.CopyCurrentFrameAndLayer());
+        }
+        public void PasteCurrentFrameAndLayer(bool clear)
+        {
+            storeUndoableAction(false, false);
+            voxelProject.ClearCurrentFrameAndLayer();
+            voxelProject.PasteCurrentFrameAndLayer(copiedVoxels);
+            startUpdateVoxelObj(false);
+        }
+        
         public void NewBlockPosEvent(IntVector3 newCoord, IntVector3 posDiff)
         {
             drawTools.NewBlockPosEvent(newCoord, posDiff);

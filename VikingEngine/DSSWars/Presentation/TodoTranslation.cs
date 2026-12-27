@@ -142,11 +142,87 @@ namespace VikingEngine.DSSWars.Presentation
         public string Work_DiminishingReturns => "Diminishing returns. The more you collect, the slower the work will become.";
         public string Editor_StampEmpty => "Stamp empty blocks";
 
+        public string Editor_ClearFrame => "Clear frame";
+        public string Editor_CopyFrame => "Copy frame content";
+        public string Editor_PasteFrame => "Paste frame content";
+        public string Editor_LayerOnly => "Layer only";
+
+
         public string Transport_Title => "Transport";
         public string Local_Transport => "Local transport";
         public string Merchant_Transport => "Merchant transport";
         public string Armed_Transport => "Armed transport";
         public string IncreaseXCapacityWithY => "Increase {0} capacity with {1}";
+        public string Transport_MoveTotalWeight => "Move total weight";
+
+        public string Build_AllMines => "All mines";
+        public string Build_PlaceOnMineLocations => "Place on mine locations";
+        public string Build_WillReplace => "Will replace";
+        public string BuildingType_ScriberDesk_Description => "Export knowledge to other cities";
+
+        public string WaterDepth_Level => "Water depth level";
+        public string WaterDepth_PerCollect => "Depth per collect";
+        public string WaterDepth_CollectTimePerDepth => "Collect time per depth";
+        public string WaterDepth_RefillSpeed => "Depth refill speed";
+
+        public string CityHall_LordsSeatLimit => "Lords seat limit";
+        public string CityHall_SoldierQuartersLimit => "Soldier quarters limit";
+
+        public string LocationPin_TypeName => "Location Pin";
+
+        public string Lobby_BrowseFlags => "Browse flags";
+        public string Lobby_CustomFactions => "Custom factions";
+        public string ContentSource_Retail => "Retail";
+        public string ContentSource_User => "User";
+        public string ContentSource_Workshop => "Workshop";
+
+        public string Editor_JointUp => "Joint up";
+        public string Editor_JointForward => "Joint forward";
+        public string Editor_BgGradient => "Gradient";
+        public string Editor_ReplaceAll => "Replace all";
+
+        public string Hud_RepeatCount => "Repeat count";
+        public string Work_SelectResourceManagement => "Select resource management";
+        public string Work_WorkerCountTitle => "Worker count";
+        public string Work_LandDiscovery => "Land discovery";
+        public string Work_WriteScrolls => "Write scrolls";
+
+        public string Economy_GoldAndCoinMinting => "Gold and coin minting";
+        public string Economy_TradeSalesDebug => "Trade sales (debug)";
+        public string Economy_ArmyTrade => "Army trade";
+
+        public string Mine_PlaceDigSiteToExtract => "Place Dig site to extract";
+        public string Mine_ExtractionLevel => "Extraction level: {0} ({1}%)";
+        public string Mine_ExpectedExtractions => "Expected extractions: {0}";
+        public string Mine_ResourcesTotal => "(Resources total: {0})";
+
+        public string Ground_TerraformType => "Terraform ground type";
+        public string Ground_FertileShort => "Fertile";
+        public string Ground_Frost => "Frost";
+        public string Ground_Hardpan => "Hardpan";
+        public string Ground_MadeField => "Man made field";
+        public string Ground_MadeSolid => "Man made solid";
+        public string Ground_Marsh => "Marsh";
+        public string Ground_Mud => "Mud";
+        public string Ground_Rock => "Rock";
+        public string Ground_Rootmat => "Rootmat";
+        public string Ground_Rubble => "Rubble";
+        public string Ground_Sand => "Sand";
+
+        public string CityCulture_Notarius => "Notarius";
+        public string WarsResourceGroup_Equipment => "Equipment";
+        public string MenuTab_Mix => "Mix";
+
+        public string Conscript_Ability_SlaughterCavalry => "Slaughter Cavalry";
+        public string Conscript_Ability_MountedBonus => "Mounted bonus damage";
+        public string Conscript_Ability_SwordWeakness => "Sword Weakness";
+        public string Resource_Weight => "Weight";
+
+        public string Tech_GeneralizedResearch_Description => "Will research the low level tech first";
+        public string Settings_ShadowDistance => "Shadow distance";
+
+        public string Workshop_PreparingFiles => "Preparing files...";
+        public string Workshop_UploadingProgress => "Uploading: {0}% ({1}/{2} bytes)";
 
 
     }

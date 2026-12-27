@@ -218,6 +218,7 @@ namespace VikingEngine.DSSWars
             loadVoxelModel(VoxelModelName.war_town_factory, false);
             loadVoxelModel(VoxelModelName.war_workerhut, false);
             loadVoxelModel(VoxelModelName.city_mine, false);
+            loadVoxelModel(VoxelModelName.city_mine_build, false);
             loadVoxelModel(VoxelModelName.interest_treasure, false);
             loadVoxelModel(VoxelModelName.city_workstation, false);
             loadVoxelModel(VoxelModelName.city_meatstation, false);

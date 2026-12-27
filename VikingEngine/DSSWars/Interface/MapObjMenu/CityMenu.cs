@@ -1408,7 +1408,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
             IconName.Tab(tab, out SpriteName categoryIcon, out string category);
             //IconName.Tab(tab.resourceGroup, out SpriteName tabIcon, out string tabName);
 
-            content.text(".Select resource management", HudLib.TitleColor_Action);
+            content.text(DssRef.todoLang.Work_SelectResourceManagement, HudLib.TitleColor_Action);
             content.newParagraph();
             content.Add(new RbBeginTitle());
             content.Add(new RbImage(categoryIcon));
@@ -1560,7 +1560,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                     break;
 
                 case ResourceManagementType.WorkCount:
-                    content.h2(".Worker count", HudLib.TitleColor_Head);
+                    content.h2(DssRef.todoLang.Work_WorkerCountTitle, HudLib.TitleColor_Head);
                     new WorkerLimitMenu(content, city, city.pfaction.GetFaction()).toHud(player, player.resourcesSubTab.resourceGroup);
                     break;
 

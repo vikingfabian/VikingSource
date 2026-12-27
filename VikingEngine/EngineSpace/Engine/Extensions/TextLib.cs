@@ -432,6 +432,21 @@ namespace VikingEngine
             }
         }
 
+
+        public static string BuildSentence(params string[] strings)
+        {
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < strings.Length; i++)
+            {
+                builder.Append(strings[i]);
+                builder.Append('.');
+                if (i < strings.Length - 1)
+                {
+                    builder.Append(' ');
+                }
+            }
+            return builder.ToString();
+        }
         //    public static string SplitToMultiLine2(string text, LoadedFont font, float fontSize, float lineWidth,
         //float inSpaceFirstRow = 0f, List<string> linesOut = null)
         //    {

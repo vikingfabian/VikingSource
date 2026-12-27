@@ -64,7 +64,7 @@ namespace VikingEngine
         public InputMap keyboardMap;
         public bool ModelLightShaderEffect = true;
 
-        public float shadowDistancePerc = 0.3f;
+        public float shadowDistancePerc = 0.5f;
         public bool renderShadows = true;
 
         public ThreeOptions farViewDistance = ThreeOptions.High;
@@ -1034,7 +1034,7 @@ namespace VikingEngine
             if (renderShadows)
             {
                 content.newLine();
-                HudLib.Label(content, ".Shadow distance"); content.space();
+                HudLib.Label(content, DssRef.todoLang.Settings_ShadowDistance); content.space();
                 content.Add(new RbImage(SpriteName.MenuIconPerformanceCold));
                 content.hspace();
                 RbDragButton.RbDragButtonGroup(content, new List<float> { 10 }, new DragButtonSettings(0, 100, 1),

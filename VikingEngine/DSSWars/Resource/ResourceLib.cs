@@ -325,16 +325,16 @@ namespace VikingEngine.DSSWars.Resource
                             name = DssRef.lang.Conscript_Ability_AntiCavalry;
                             break;
                         case SoldierAbility.SlaughterCavalry:
-                            name = ".Slaughter Cavalry";
+                            name = DssRef.todoLang.Conscript_Ability_SlaughterCavalry;
                             break;
                         case SoldierAbility.MountedBonus:
-                            name = ".Mounted bonus damage";
+                            name = DssRef.todoLang.Conscript_Ability_MountedBonus;
                             break;
                         case SoldierAbility.AntiPlateArmor:
                             name = DssRef.todoLang.Conscript_Ability_AntiPlate;
                             break;
                         case SoldierAbility.SwordWeakness:
-                            name = ".Sword Weakness";
+                            name = DssRef.todoLang.Conscript_Ability_SwordWeakness;
                             break;
                         case SoldierAbility.ArrowWeakness:
                             name = DssRef.todoLang.Conscript_Ability_ArrowWeakness;
@@ -405,7 +405,7 @@ namespace VikingEngine.DSSWars.Resource
                     content.Add(new RbText(storeText, HudLib.SecondaryTextColor));
                 }
 
-                HudLib.LabelAndText(content, SpriteName.WarsIconWeight, ".Weight", TextLib.TwoDecimal(properties.weight));
+                HudLib.LabelAndText(content, SpriteName.WarsIconWeight, DssRef.todoLang.Resource_Weight, TextLib.TwoDecimal(properties.weight));
 
             }
 

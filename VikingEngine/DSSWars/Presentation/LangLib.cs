@@ -896,7 +896,7 @@ namespace VikingEngine.DSSWars.Presentation
                     return DssRef.lang.MenuTab_Progress;
                 case MenuTab.Mix:
                     description = "All info compressed to one place";
-                    return ".Mix";
+                    return DssRef.todoLang.MenuTab_Mix;
 
                 case MenuTab.Help:
                     description = null;

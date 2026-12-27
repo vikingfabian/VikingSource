@@ -130,11 +130,6 @@ namespace VikingEngine.DSSWars.Map.MapProcess
             {
                 subTile.mainTerrain = value.mainTerrain;
                 subTile.subTerrain = value.subTerrain;
-
-                if (DssRef.state != null && DssRef.state.culling != null && DssRef.state.culling.insidePlayerAttension_sub(position))
-                {
-                    DssRef.world.chunkGrid.GetRef(WP.MaptileToChunk(position)).subtileVisualEdits++;
-                }
             }
 
             if (editGround)
@@ -155,6 +150,11 @@ namespace VikingEngine.DSSWars.Map.MapProcess
             if (editOrientVariant)
             {
                 subTile.orient_variantOrLvl = value.orient_variantOrLvl;
+            }
+
+            if (DssRef.state != null && DssRef.state.culling != null && DssRef.state.culling.insidePlayerAttension_sub(position))
+            {
+                DssRef.world.chunkGrid.GetRef(WP.MaptileToChunk(position)).subtileVisualEdits++;
             }
 
             if (netShare && Ref.netSession.InMultiplayerSession)

@@ -146,7 +146,7 @@ namespace VikingEngine.Core.DSSWars.Transport
                             player.transportSel.route = Bound.SetRollover(player.transportSel.route + next, 0, city.transportRoutes.Count - 1);
                         });
 
-                    HudLib.Label(content, SpriteName.WarsIconWeight, ".Move total weight");
+                    HudLib.Label(content, SpriteName.WarsIconWeight, DssRef.todoLang.Transport_MoveTotalWeight);
                     content.newLine();
                     RbDragButton.RbDragButtonGroup(content, new List<float> { 4, 16, 128 }, new DragButtonSettings(TransportRoute.MinCapacity, TransportRoute.MaxCapacity, 1),
                         getSetWeightCapacity, true);
