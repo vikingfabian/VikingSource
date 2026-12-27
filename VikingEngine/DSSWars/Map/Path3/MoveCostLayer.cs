@@ -38,8 +38,8 @@ namespace VikingEngine.DSSWars.Map.Path3
             this.size = size;
             cost_n_ne_e_se = new MoveCost[size.Area() * StoredDirections];
 
-            tileToWpStart.X = 0;//tileWidth * 0.5f;
-            tileToWpStart.Z = 0;//tileWidth * 0.5f;
+            tileToWpStart.X = tileWidth * 0.5f * MapTile1_1.ModelScale;
+            tileToWpStart.Z = tileWidth * 0.5f * MapTile1_1.ModelScale;
 
             tileToWp.X = tileWidth * MapTile1_1.ModelScale;
             tileToWp.Z = tileWidth * MapTile1_1.ModelScale;

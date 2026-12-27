@@ -105,33 +105,43 @@ namespace VikingEngine.DSSWars.Map.Path
             nodeGrid = new Grid2D_L<DetailPathNode>(area.size);
         }
 
+        Rectangle2 calcArea(IntVector2 center)
+        {
+            Rectangle2 result = Rectangle2.FromCenterTileAndRadius(center, MaxTileRadius);
+            Rectangle2 subtileLimit = DssRef.world.subTileGrid.Area;
+            subtileLimit.AddRadius(-1);
+            result.SetBounds(subtileLimit);
+            return result;
+        }
+
         public void ApplyParentPath(IntVector2 center, LayerWalkingPathResult parentPath)
         {
             if (parentPath != null)
             {
-                area = Rectangle2.FromCenterTileAndRadius(center, MaxTileRadius);
+                area = calcArea(center);
 
                 const int ParentTileScale = MoveCostLayer.Layer2TileWidth;
+
+                var thunnelNode = DetailPathNode.Thunnel;
+                thunnelNode.ThunnelRunId = _currentRunId;
 
                 foreach (var node in parentPath.nodes)
                 {
                     IntVector2 pos = node.position * ParentTileScale - area.pos;
                     IntVector2 end = pos + ParentTileScale;
 
-                    IntVector2 testPos = WP.ToMapTilePos(node.wp);
-
                     for (int y = pos.Y; y < end.Y; y++)
                     {
                         for (int x = pos.X; x < end.X; x++)
                         {
-                            nodeGrid.TrySet(pos, DetailPathNode.Thunnel);
+                            nodeGrid.TrySet(new IntVector2(x, y), thunnelNode);
                         }
                     }
                 }
             }
         }
 
-        public DetailWalkingPathResult FindPath(IntVector2 center, Rotation1D startDir, IntVector2 goal, bool startAsShip, bool endAsShip, bool isTravelNode)
+        public DetailWalkingPathResult FindPath(IntVector2 center, Rotation1D startDir, IntVector2 goal, bool startAsShip, bool endAsShip, bool isTravelNode, Path3Thread thread = null)
         {
             // Short-circuit if already at target, out of bounds, or outside max local search radius.
             if (center == goal ||
@@ -148,10 +158,7 @@ namespace VikingEngine.DSSWars.Map.Path
             {
 #endif
 
-            area = Rectangle2.FromCenterTileAndRadius(center, MaxTileRadius);
-            Rectangle2 subtileLimit = DssRef.world.subTileGrid.Area;
-            subtileLimit.AddRadius(-1);
-            area.SetBounds(subtileLimit);
+            area = calcArea(center);
             
             DetailPathNode startNode = new DetailPathNode(center, conv.ToDir8_INT(startDir), startAsShip, _currentRunId);
             {
@@ -175,29 +182,49 @@ namespace VikingEngine.DSSWars.Map.Path
 
             while (true)
             {
-                // Expand neighbors not yet visited in this run.
+                // Expand neighbors not yet closed in this run, allowing relaxation for cheaper paths.
                 for (int dir = 0; dir < 8; dir++)
                 {
                     IntVector2 pos = IntVector2.Dir8Array[dir] + currentNode.Position;
-                    IntVector2 gridPos = pos - area.pos;
-                    if (area.IntersectTilePoint(pos) && nodeGrid.Get(gridPos).RunId != _currentRunId)
+                    if (area.IntersectTilePoint(pos))
                     {
-                        DetailPathNode node = new DetailPathNode(pos, dir, DssRef.world, currentNode, goal, endAsShip, _currentRunId);
+                        IntVector2 gridPos = pos - area.pos;
+                        var existing = nodeGrid.Get(gridPos);
+                        bool visited = existing.RunId == _currentRunId;
+                        if (!visited || !existing.closed)
+                        {
+                            DssRef.world.EnsureLayer4Tile(thread, pos / MoveCostLayer.Layer4TileWidth);
 
-                        // Enqueue neighbor with (TotalCost, Heuristic) priority.
-                        open.Enqueue(node, (node.Value, node.Heuristic));
-                        nodeGrid.Set(gridPos, node);
+                            float thunnel = existing.ThunnelRunId == _currentRunId ? existing.thunnelValue : 0f;
+                            DetailPathNode node = new DetailPathNode(pos, dir, DssRef.world, currentNode, goal, endAsShip, _currentRunId, thunnel);
+                            if (!visited || node.moveCost < existing.moveCost)
+                            {
+                                node.ThunnelRunId = existing.ThunnelRunId;
+                                open.Enqueue(node, (node.Value, node.Heuristic));
+                                nodeGrid.Set(gridPos, node);
+                            }
+                        }
                     }
                 }
 
-                // Break if open is empty.
-                if (open.Count == 0)
+                // Dequeue lowest cost non-closed candidate.
+                bool foundNext = false;
+                while (open.Count > 0)
+                {
+                    var candidate = open.Dequeue();
+                    var stored = nodeGrid.Get(candidate.Position.X - area.pos.X, candidate.Position.Y - area.pos.Y);
+                    if (stored.RunId != _currentRunId || !stored.closed)
+                    {
+                        currentNode = candidate;
+                        foundNext = true;
+                        break;
+                    }
+                }
+
+                if (!foundNext)
                 {
                     break;
                 }
-
-                // Dequeue lowest cost candidate.
-                currentNode = open.Dequeue();
 
                 currentNode.closed = true;
                 nodeGrid.Set(currentNode.Position.X - area.pos.X, currentNode.Position.Y - area.pos.Y, currentNode);
@@ -491,12 +518,13 @@ namespace VikingEngine.DSSWars.Map.Path
         public float Heuristic;
         public float Value;
         public float thunnelValue;
-        float moveCost;
+        public float moveCost;
 
         public IntVector2 Position;
         public IntVector2 PreviousPosition;
 
         public int RunId;
+        public int ThunnelRunId;
         public bool closed;
         public bool waterTile;
         public bool ship;
@@ -517,12 +545,13 @@ namespace VikingEngine.DSSWars.Map.Path
             waterTile = ship;
         }
 
-        public DetailPathNode(IntVector2 pos, int dir8, WorldData world, DetailPathNode parent, IntVector2 goalPos, bool endAsShip, int runId)
+        public DetailPathNode(IntVector2 pos, int dir8, WorldData world, DetailPathNode parent, IntVector2 goalPos, bool endAsShip, int runId, float thunnelValue = 0f)
         {
             Position = pos;
             this.dir8 = dir8;
             PreviousPosition = parent.Position;
             RunId = runId;
+            this.thunnelValue = thunnelValue;
             closed = false;
 
             if (lib.IsEven(dir8))
@@ -540,6 +569,10 @@ namespace VikingEngine.DSSWars.Map.Path
             }
 
             MoveCost moveCostTile = world.moveLayer0.Get(pos);
+            if (moveCostTile.land <= 0f && moveCostTile.water <= 0f)
+            {
+                moveCostTile = world.subTileGrid.Get(pos).GetMoveCost();
+            }
             //MapTile1_1 subtile = world.subTileGrid.Get(pos);
             //moveCost *= //subtile.TerrainBlockMultipleValue();
 
@@ -565,7 +598,7 @@ namespace VikingEngine.DSSWars.Map.Path
 
             Heuristic = (pos - goalPos).Length() * MoveCostStraight;
 
-            const float DistanceToGoalWeight = 1.5f;
+            const float DistanceToGoalWeight = 0.58f;
             Heuristic *= DistanceToGoalWeight;
             this.Value = moveCost + Heuristic + thunnelValue;
         }

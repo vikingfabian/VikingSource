@@ -13,7 +13,6 @@ namespace VikingEngine.DSSWars
         public Grid2D_L<MoveCost> moveLayer0;
         public MoveCostLayer moveLayer2;
         public MoveCostLayer4 moveLayer4;
-
         
         public void InitMoveCostLayers()
         {
@@ -25,7 +24,44 @@ namespace VikingEngine.DSSWars
         public float TerrainSpeedMultiplier(IntVector2 mapTilePos, bool isShip)
         {
             var movecost = moveLayer0.Get(mapTilePos);
-            return 1f / (isShip? movecost.water : movecost.land);
+            float cost = isShip ? movecost.water : movecost.land;
+            if (cost <= 0f)
+            {
+                movecost = subTileGrid.Get(mapTilePos).GetMoveCost();
+                cost = isShip ? movecost.water : movecost.land;
+            }
+            return 1f / cost;
+        }
+
+        public void OnSubTileMoveCostChanged(IntVector2 subTilePos, Map.MapData.MapTile1_1 subTile)
+        {
+            if (moveLayer4 == null)
+            {
+                return;
+            }
+
+            IntVector2 lay4 = subTilePos / MoveCostLayer.Layer4TileWidth;
+            
+                moveLayer0.Set(subTilePos, subTile.GetMoveCost());
+                if (moveLayer4.tileStatus.InBounds(lay4))
+                {
+                    moveLayer4.tileStatus.Set(lay4, MoveCostLayer4.TileStatus_NeedUpdate);
+                }
+           
+        }
+
+        public void EnsureLayer4Tile(Path3Thread thread, IntVector2 lay4tile)
+        {
+            if (moveLayer4.tileStatus.TryGet(lay4tile, out var status))
+            {
+                if (status == MoveCostLayer4.TileStatus_Initialized)
+                {
+                    return;
+                }
+                
+                generateLayer4Tile(thread, lay4tile);
+                
+            }
         }
 
         public LayerPathFinding GetLayerPath(int layer)
@@ -51,18 +87,14 @@ namespace VikingEngine.DSSWars
 
         public void checkNeedUpdate(Path3Thread thread, IntVector2 lay4tile_start, IntVector2 lay4tile_end)
         {
-            if ((moveLayer4.tileStatus.TryGet(lay4tile_start, out var startStatus) && startStatus <= MoveCostLayer4.TileStatus_NeedUpdate) ||
-                (moveLayer4.tileStatus.TryGet(lay4tile_end, out var endStatus) && endStatus <= MoveCostLayer4.TileStatus_NeedUpdate))
-            {
-                Rectangle2 refreshArea = Rectangle2.FromCenterTileAndRadius(lay4tile_start, 2);
-                refreshArea.includeTileAndRadius(lay4tile_end, 1);
-                refreshArea.SetBounds(moveLayer4.tileStatus.Area);
+            Rectangle2 refreshArea = Rectangle2.FromTwoTilePoints(lay4tile_start, lay4tile_end);
+            refreshArea.AddRadius(2);
+            refreshArea.SetBounds(moveLayer4.tileStatus.Area);
 
-                ForXYLoop loop = new ForXYLoop(refreshArea);
-                while (loop.Next())
-                {
-                    generateLayer4Tile(thread, loop.Position);
-                }
+            ForXYLoop loop = new ForXYLoop(refreshArea);
+            while (loop.Next())
+            {
+                EnsureLayer4Tile(thread, loop.Position);
             }
         }
 
@@ -86,8 +118,8 @@ namespace VikingEngine.DSSWars
             IntVector2 pos = IntVector2.Zero;
 
             //Layer 0 and 1
-            float expensivePathAdd = 0.3f;
-            float cheapPathAdd = 0.7f;
+            float expensivePathAdd = 0.15f;
+            float cheapPathAdd = 0.85f;
 
             MoveCost path1, path2;
             int lay1IndexStart = 0;
@@ -250,6 +282,7 @@ namespace VikingEngine.DSSWars
                 moveLayer4.Set(lay4PosIx, MoveCostLayer.Dir_DiagonalSouthEast, MoveCost.Total(ref path1, ref path2, cheapPathAdd, expensivePathAdd));
             }
 
+            System.Threading.Thread.MemoryBarrier();
             status = MoveCostLayer4.TileStatus_Initialized;
         }
     }

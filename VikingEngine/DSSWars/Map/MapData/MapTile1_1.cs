@@ -509,10 +509,13 @@ namespace VikingEngine.DSSWars.Map.MapData
             MoveCost result = TerrainCost();
             if (IsLand())
             {
-                var ground = GroundPropertiesLib.Get(groundType);
-                result.land *= ground.moveCost;
-                result.badMountTerrain |= ground.badMountTerrain;
-                result.natureTerrain |= groundType == GroundType.Rootmat;
+                if (mainTerrain != TerrainMainType.Road)
+                {
+                    var ground = GroundPropertiesLib.Get(groundType);
+                    result.land *= ground.moveCost;
+                    result.badMountTerrain |= ground.badMountTerrain;
+                    result.natureTerrain |= groundType == GroundType.Rootmat;
+                }
 
                 if (heightValue >= MapHeight2.MountainStarHeight)
                 {

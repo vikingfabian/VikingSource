@@ -65,15 +65,33 @@ namespace VikingEngine.DSSWars.Map.Path3
             if (tileLength > MoveCostLayer.Layer4TileWidth * 2)
             {
                 LayerPathFinding path = DssRef.world.GetLayerPath(4);
-                lay4Path = path.FindPath(DssRef.world.moveLayer4, MoveCostLayer.WpToLay4(start), startDir, MoveCostLayer.WpToLay4(goal), startAsShip, endAsShip);
+                try
+                {
+                    lay4Path = path.FindPath(DssRef.world.moveLayer4, MoveCostLayer.WpToLay4(start), startDir, MoveCostLayer.WpToLay4(goal), startAsShip, endAsShip, this);
+                }
+                finally
+                {
+                    DssRef.world.ReturnToPool(path);
+                }
             }
 
             LayerWalkingPathResult lay2Path = null;
             //if (tileLength > MoveCostLayer.Layer2TileWidth * 2)
             {
                 LayerPathFinding path = DssRef.world.GetLayerPath(2);
-                path.ApplyParentPath(lay4Path);
-                lay2Path = path.FindPath(DssRef.world.moveLayer2, MoveCostLayer.WpToLay2(start), startDir, MoveCostLayer.WpToLay2(goal), startAsShip, endAsShip);
+                try
+                {
+                    path.ApplyParentPath(lay4Path);
+                    lay2Path = path.FindPath(DssRef.world.moveLayer2, MoveCostLayer.WpToLay2(start), startDir, MoveCostLayer.WpToLay2(goal), startAsShip, endAsShip, this);
+                }
+                finally
+                {
+                    DssRef.world.ReturnToPool(path);
+                    if (lay4Path != null)
+                    {
+                        DssRef.world.ReturnToPool(lay4Path);
+                    }
+                }
             }
 
             return lay2Path;
@@ -81,11 +99,17 @@ namespace VikingEngine.DSSWars.Map.Path3
         public DetailWalkingPathResult FindDetailPath(LayerWalkingPathResult parentPath, Vector3 start, Vector3 goal, Rotation1D startDir, bool startAsShip, bool endAsShip, bool isTravelNode)
         {
             DetailPathFinding detailPath = DssRef.world.GetDetailPathFromPool();
-            detailPath.ApplyParentPath(WP.ToMapTilePos(start), parentPath);
+            try
+            {
+                detailPath.ApplyParentPath(WP.ToMapTilePos(start), parentPath);
 
-            var result = detailPath.FindPath(WP.ToMapTilePos(start), startDir, WP.ToMapTilePos(goal),
-                    startAsShip, endAsShip, isTravelNode);
-            return result;
+                return detailPath.FindPath(WP.ToMapTilePos(start), startDir, WP.ToMapTilePos(goal),
+                        startAsShip, endAsShip, isTravelNode, this);
+            }
+            finally
+            {
+                DssRef.world.ReturnToPool(detailPath);
+            }
         }
     }
     class Path3Thread_Player : Path3Thread

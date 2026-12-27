@@ -137,6 +137,11 @@ namespace VikingEngine.DSSWars.Map.MapProcess
                 subTile.groundType = value.groundType;
             }
 
+            if (editTerrain || editGround)
+            {
+                DssRef.world.OnSubTileMoveCostChanged(position, subTile);
+            }
+
             if (editAmount)
             {
                 subTile.terrainAmount = value.terrainAmount;

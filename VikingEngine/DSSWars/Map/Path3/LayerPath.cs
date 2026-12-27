@@ -13,7 +13,7 @@ namespace VikingEngine.DSSWars.Map.Path3
     {
         public const int MaxNodeLength = 30000;
 
-        List<LayerPathNode> open = new List<LayerPathNode>();
+        PriorityQueue<LayerPathNode, (float Value, float Heuristic)> open = new PriorityQueue<LayerPathNode, (float, float)>();
 
         Grid2D_L<LayerPathNode> nodeGrid;
 
@@ -44,13 +44,13 @@ namespace VikingEngine.DSSWars.Map.Path3
                     {
                         for (int x = pos.X; x < end.X; x++)
                         {
-                            nodeGrid.Set(pos, LayerPathNode.Thunnel);
+                            nodeGrid.TrySet(new IntVector2(x, y), LayerPathNode.Thunnel);
                         }
                     }
                 }
             }
         }
-        public LayerWalkingPathResult FindPath(MoveCostLayer layer, IntVector2 center, int startDir, IntVector2 goal, bool startAsShip, bool endAsShip)
+        public LayerWalkingPathResult FindPath(MoveCostLayer layer, IntVector2 center, int startDir, IntVector2 goal, bool startAsShip, bool endAsShip, Path3Thread thread = null)
         {
             /*
             * Path finding algorithm
@@ -79,46 +79,43 @@ namespace VikingEngine.DSSWars.Map.Path3
             //bool endAsShip = DssRef.world.tileGrid.Get(goal).IsWater();
             LayerPathNode currentNode = startNode;
             int numLoops = 0;
+            int toLay4Div = layer.layer == 2 ? MoveCostLayer.Lay2WidthOnLay4 : 1;
+
             while (true)
             {
                 for (int dir = 0; dir < 8; dir++)
                 {
                     IntVector2 pos = IntVector2.Dir8Array[dir] + currentNode.Position;
-                    if (nodeGrid.TryGet(pos, out var tile) && !tile.HasValue)
+                    if (nodeGrid.TryGet(pos, out var tile) && !tile.closed)
                     {
-                        //add a node to open list
-                        LayerPathNode node = new LayerPathNode(pos, dir, layer, currentNode, goal, endAsShip);
-                        open.Add(node);
-                        nodeGrid.Set(pos, node);
-                    }
-                }
+                        DssRef.world.EnsureLayer4Tile(thread, toLay4Div == 1 ? pos : pos / toLay4Div);
 
-                var lowValue = float.MaxValue;
-                var lowHeuristic = float.MaxValue;
-                int lowIndex = -1;
-                for (int i = 0; i < open.Count; i++)
-                {
-                    if (Math.Abs(open[i].Value - lowValue) < 0.5f)
-                    {
-                        // Pick the node that is closer to the goal
-                        if (open[i].Heuristic < lowHeuristic)
+                        // Add or relax node in open list
+                        LayerPathNode node = new LayerPathNode(pos, dir, layer, currentNode, goal, endAsShip, tile.thunnelValue);
+                        if (!tile.HasValue || node.gCost < tile.gCost)
                         {
-                            lowHeuristic = open[i].Heuristic;
-                            lowIndex = i;
+                            open.Enqueue(node, (node.Value, node.Heuristic));
+                            nodeGrid.Set(pos, node);
                         }
                     }
-                    else if (open[i].Value < lowValue)
+                }
+
+                bool foundNext = false;
+                while (open.Count > 0)
+                {
+                    var candidate = open.Dequeue();
+                    var stored = nodeGrid.Get(candidate.Position);
+                    if (!stored.closed && candidate.gCost <= stored.gCost)
                     {
-                        lowValue = open[i].Value;
-                        lowHeuristic = open[i].Heuristic; // Store H
-                        lowIndex = i;
+                        currentNode = candidate;
+                        foundNext = true;
+                        break;
                     }
                 }
 
-                if (open.Count > 1)
+                if (!foundNext)
                 {
-                    currentNode = open[lowIndex];
-                    open.RemoveAt(lowIndex);
+                    break;
                 }
 
                 currentNode.closed = true;
@@ -428,6 +425,7 @@ namespace VikingEngine.DSSWars.Map.Path3
 
         public float Value;
         public float thunnelValue;
+        public float gCost;
 
         /// <summary>
         /// Distance to goal
@@ -453,16 +451,18 @@ namespace VikingEngine.DSSWars.Map.Path3
             HasValue = true;
             closed = true;
 
+            gCost = 0;
             Value = 0;
             PreviousPosition = pos;
             waterTile = ship;
         }
 
-        public LayerPathNode(IntVector2 pos, int dir8, MoveCostLayer layer, LayerPathNode parent, IntVector2 goalPos, bool endAsShip)
+        public LayerPathNode(IntVector2 pos, int dir8, MoveCostLayer layer, LayerPathNode parent, IntVector2 goalPos, bool endAsShip, float thunnelValue = 0f)
         {
             this.Position = pos;
             this.dir8 = dir8;
             this.PreviousPosition = parent.Position;
+            this.thunnelValue = thunnelValue;
             closed = false;
 
             moveCost = layer.Get_dir8(pos, dir8);
@@ -480,32 +480,29 @@ namespace VikingEngine.DSSWars.Map.Path3
             ship = parent.ship;
             waterTile = moveCost.water < moveCost.land;
 
-            Value = ship? moveCost.water : moveCost.land;
-            if (ship != waterTile && Value > layer.MaxMoveCost)
+            float stepCost = ship ? moveCost.water : moveCost.land;
+            if (ship != waterTile && stepCost > layer.MaxMoveCost)
             {
                 //Must ship convert
                 ship = waterTile;
-                Value = ship ? moveCost.water : moveCost.land;
+                stepCost = ship ? moveCost.water : moveCost.land;
                 if (waterTile == endAsShip)
                 {//wanted convert
-                    Value -= 2 * layer.defaultMoveCost;
+                    stepCost = Math.Max(0f, stepCost - 2 * layer.defaultMoveCost);
                 }
                 else
                 {
-                    Value += MoveCostStraight * 16 * layer.defaultMoveCost;
+                    stepCost += MoveCostStraight * 16 * layer.defaultMoveCost;
                 }
             }
 
-            //moveCost += parent.moveCost;
-            moveCost.land += parent.moveCost.land;
-            moveCost.water += parent.moveCost.water;
+            gCost = parent.gCost + stepCost;
 
             Heuristic = (pos - goalPos).Length();
 
-            const float DistanceToGoalWeight = 1.5f;
+            const float DistanceToGoalWeight = 0.6f;
             Heuristic *= DistanceToGoalWeight * layer.defaultMoveCost;
-            //this.Value = moveCost + Heuristic;
-            Value += Heuristic + thunnelValue;
+            Value = gCost + Heuristic + thunnelValue;
 
             HasValue = true;
         }
