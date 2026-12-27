@@ -6,6 +6,7 @@ using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.Interface.MapObjMenu;
 using VikingEngine.Core.DSSWars.Resource;
 using VikingEngine.Core.DSSWars.Transport;
+using VikingEngine.Core.DSSWars.UserGeneratedContent.CityProfile;
 using VikingEngine.Core.DSSWars.XP.TechTree;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.Data;
@@ -89,7 +90,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
 
             if (city.automateCity && !player.profile.casualControls) 
             {
-                city.CityDetailsHud(false, player, menu, content);
+                cityInfoPage(city, false, player, menu, content);
             }
             else
             {
@@ -152,7 +153,7 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                 switch (player.cityTab)
                 {
                     case MenuTab.Info:
-                        city.CityDetailsHud(false, player, menu, content);
+                        cityInfoPage(city, false, player, menu, content);
                         break;
 
                     case MenuTab.Resources:
@@ -212,6 +213,593 @@ namespace VikingEngine.DSSWars.Interface.MapObjMenu
                         break;
                     case MenuTab.Casual_Build:
                         CasualBuild.ToHud(player, content, city);
+
+                        break;
+                }
+            }
+        }
+
+        public static void cityInfoPage(City city, bool minimal, LocalPlayer player, RichMenu menu, RichBoxContent content)
+        {
+            Faction faction = city.pfaction.GetFaction();
+            bool interactive = player.pfaction == city.pfaction;
+
+            if (faction == null)
+            {
+                //Unclaimed view
+
+                if (!player.profile.casualControls)
+                {
+                    content.Add(new RbSeperationLine());
+
+                    content.h2(DssRef.lang.Action_PlaceSettlement, HudLib.TitleColor_Head2);
+
+                    content.newLine();
+                    HudLib.BulletPoint(content);
+                    content.Add(new RbImage(SpriteName.WarsCityHall));
+                    content.hspace();
+                    content.Add(new RbText(DssRef.lang.Tutorial_SelectACity));
+
+                    content.newLine();
+                    HudLib.BulletPoint(content);
+                    content.Add(new RbImage(SpriteName.WarsHudTabSelected));
+                    content.hspace();
+                    content.Add(new RbText(string.Format(DssRef.lang.Tutorial_SelectTabX, DssRef.lang.Conscription_Title)));
+
+                    content.newLine();
+                    HudLib.BulletPoint(content);
+                    content.Add(new RbImage(SpriteName.WarsSettlerAdd));
+                    content.hspace();
+                    content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Tutorial_ClickButton, DssRef.lang.UnitType_Settler)));
+
+                    content.newLine();
+                    HudLib.BulletPoint(content);
+                    content.Add(new RbImage(SpriteName.WarsMobilityIcon));
+                    content.hspace();
+                    content.Add(new RbText(string.Format(DssRef.lang.Tutorial_MoveXToY, DssRef.lang.UnitType_Settler, DssRef.lang.UnitType_UnclaimedLand)));
+
+                    content.newLine();
+                    HudLib.BulletPoint(content);
+                    content.Add(new RbText(string.Format(DssRef.lang.Language_ItemCount_Colon, DssRef.lang.Tutorial_ClickButton, DssRef.lang.Action_PlaceSettlement)));
+
+                    content.newParagraph();
+                    content.Add(new RbSeperationLine());
+                    city.waterToHud(content, false);
+                    city.terrainStructure.miningOverviewHud(player, content);
+                }
+            }
+            else if (minimal)
+            {
+                content.Add(new RbImage(SpriteName.WarsWorker));
+                content.space(0.5f);
+                content.Add(new RbText(TextLib.LargeNumber(city.workForce.amount)));
+
+                if (interactive)
+                {
+                    content.Add(new RbText("/" + city.HousingCount_Workers.ToString(), HudLib.SecondaryTextColor));
+                    if (city.children() == 0)
+                    {
+                        content.Add(new RbText("!", HudLib.NotAvailableColor));
+                    }
+                    int warningCount = 0;
+
+                    if (city.WorkerStats_IdleCount >= 10)
+                    {
+                        HudLib.BulletSeperationPoint(content);
+                        content.Add(new RbImage(SpriteName.WarsIcon_WorkQueueIdle));
+                        content.hspace();
+                        content.Add(new RbText(city.WorkerStats_IdleCount.ToString()));
+                        warningCount++;
+                    }
+
+
+                    HudLib.BulletSeperationPoint(content);
+                    content.Add(new RbImage(SpriteName.WarsStrengthIcon));
+                    content.space(0.5f);
+                    content.Add(new RbText(TextLib.OneDecimal(city.strengthValue)));
+
+                    content.Add(new RbLockLine(true));
+                    {
+                        if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                        {
+                            lowResource(ItemResourceType.Water_G, 1);
+                            lowResource(ItemResourceType.Food_G);
+                        }
+                        lowResource(ItemResourceType.Wood_G);
+                        lowResource(ItemResourceType.FineWood_G);
+                        lowResource(ItemResourceType.Stone_G);
+                        lowResource(ItemResourceType.SkinLinen_G);
+                        lowResource(ItemResourceType.Fuel_G);
+                        lowResource(ItemResourceType.Iron_G);
+                        lowResource(ItemResourceType.ServiceMen, 5);
+                    }
+                    content.Add(new RbLockLine(false));
+
+                    void lowResource(ItemResourceType resourceType, int low = 10)
+                    {
+                        var res = city.GetGroupedResource(resourceType);
+                        if (res.amount <= low && warningCount < 3)
+                        {
+                            HudLib.BulletSeperationPoint(content);
+                            IconName.Item(resourceType, out var icon, out _);
+                            content.Add(new RbImage(icon));
+                            content.space(0.5f);
+                            content.Add(new RbText(res.amount.ToString(), res.amount <= 0 ? HudLib.NotAvailableColor : null));
+                            warningCount++;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                if (interactive && !player.profile.casualControls)
+                {
+                    if (city.automateCity)
+                    {
+                        content.newParagraph();
+                    }
+                    else
+                    {
+                        content.newLine();
+                    }
+
+                    if (city.automateCity || player.tutorial == null || player.tutorial.AdvisorMode())
+                    {
+                        content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> {
+                            new RbImage(SpriteName.WarsHudIconCityProfile),
+                               new RbSpace(0.5f),
+                            new RbText("City profile")
+                            }, new RbAction2Arg<string, StackOption>(menu.OpenMenu, CityProfileMenu.ProfilesMenu, StackOption.Stack),
+
+                            new RbTooltip_Text("Premade city settings")));
+                    }
+
+                    if (city.automateCity)
+                    {
+                        content.newLine();
+                        HudLib.Label(content, DssRef.lang.Automation_AutomationFocus);
+
+                        content.newLine();
+                        foreach (var focus in MapObjMenu.AvailableAutomationFocuses)
+                        {
+                            SpriteName sprite = SpriteName.NO_IMAGE;
+                            string caption = null;
+                            switch (focus)
+                            {
+                                case AutomationFocus.NoFocus:
+                                    caption = DssRef.lang.Hud_None;
+                                    break;
+                                case AutomationFocus.Food:
+                                    sprite = SpriteName.WarsResource_Food;
+                                    caption = TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_Food);
+                                    break;
+                                case AutomationFocus.Grow:
+                                    sprite = SpriteName.WarsBuild_WorkerHuts;
+                                    caption = DssRef.lang.Automation_AutomationFocus_Grow;
+                                    break;
+                                case AutomationFocus.Export:
+                                    sprite = SpriteName.WarsBuild_Postal;
+                                    caption = DssRef.lang.Automation_AutomationFocus_Export;
+                                    break;
+                                case AutomationFocus.Military:
+                                    sprite = SpriteName.WarsBuild_Barracks;
+                                    caption = DssRef.lang.Automation_AutomationFocus_War;
+                                    break;
+                            }
+
+                            var buttonContent = new List<AbsRichBoxMember>(3);
+                            if (sprite != SpriteName.NO_IMAGE)
+                            {
+                                buttonContent.Add(new RbImage(sprite));
+                                buttonContent.Add(new RbSpace(0.5f));
+                            }
+                            buttonContent.Add(new RbText(caption));
+
+                            var button = new ArtOption(city.automationFocus == focus,
+                                buttonContent,
+                                new RbAction(() =>
+                                {
+                                    city.automationFocus = focus;
+                                    city.nextAutoConscriptTime.setTimeFromNow(DssConst.TrainingTimeSec_Basic);
+                                }, RbSoundType.Option),
+                                new RbTooltip(automationToolTip, focus));
+
+                            content.Add(button);
+                        }
+
+                        switch (city.automationFocus)
+                        {
+                            case AutomationFocus.Export:
+                                content.newParagraph();
+                                HudLib.Label(content, DssRef.lang.Automation_AutomationFocus_Export);
+                                content.newLine();
+                                for (ExportAutoType type = 0; type < ExportAutoType.NUM; type++)
+                                {
+
+                                    var optionContent = new List<AbsRichBoxMember>(4);
+                                    if (type == ExportAutoType.Resources)
+                                    {
+                                        optionContent.Add(new RbImage(SpriteName.WarsResource_RawFood));
+                                        optionContent.Add(new RbImage(SpriteName.WarsResource_Wood));
+                                        optionContent.Add(new RbImage(SpriteName.WarsResource_Stone));
+                                        optionContent.Add(new RbSpace());
+                                        optionContent.Add(new RbText(DssRef.lang.WarsResourceGroup_Resources, HudLib.SubOptionTextColor));
+                                    }
+                                    else
+                                    {
+                                        optionContent.Add(new RbImage(SpriteName.WarsResource_Bow));
+                                        optionContent.Add(new RbImage(SpriteName.WarsResource_Sword));
+                                        optionContent.Add(new RbImage(SpriteName.WarsResource_PaddedArmor));
+                                        optionContent.Add(new RbSpace());
+                                        optionContent.Add(new RbText(DssRef.lang.WarsResourceGroup_Weapons, HudLib.SubOptionTextColor));
+                                    }
+
+                                    var button = new ArtOption(type == city.exportAutoType,
+                                       optionContent,
+                                       new RbAction1Arg<ExportAutoType>((ExportAutoType type) =>
+                                       {
+                                           city.exportAutoType = type;
+                                       }, type, RbSoundType.Option), null);
+
+                                    content.Add(button);
+                                }
+                                break;
+                            case AutomationFocus.Military:
+                                content.newParagraph();
+
+                                armyTypeOption(SpriteName.WarsSoldierMan, DssRef.lang.Hud_Mixed, ArmyType.Mix);
+                                armyTypeOption(SpriteName.WarsArmy, DssRef.lang.Conscript_Soldiers_ArmyType, ArmyType.ArmyMen);
+                                armyTypeOption(SpriteName.WarsGuard, DssRef.lang.Conscript_Soldiers_GuardType, ArmyType.CityGuard);
+
+
+                                void armyTypeOption(SpriteName sprite, string caption, ArmyType armyType)
+                                {
+                                    content.Add(new ArtOption(city.warAutoArmyType == armyType,
+                                        new List<AbsRichBoxMember> {
+                                        new RbImage(sprite),
+                                        new RbSpace(0.5f),
+                                        new RbText(caption) },
+                                        new RbAction1Arg<ArmyType>((ArmyType selected)=> { city.warAutoArmyType = selected; }, armyType, RbSoundType.Option)));
+                                }
+                                
+
+                                HudLib.Label(content, DssRef.lang.CityAutomation_SoldierQuality);
+                                content.newLine();
+                                for (WarAutoQuality quality = 0; quality < WarAutoQuality.NUM; quality++)
+                                {
+                                    string caption;
+                                    switch (quality)
+                                    {
+                                        default:
+                                            caption = DssRef.lang.Hud_Low;
+                                            break;
+                                        case WarAutoQuality.Medium:
+                                            caption = DssRef.lang.Hud_Medium;
+                                            break;
+                                        case WarAutoQuality.High:
+                                            caption = DssRef.lang.Hud_High;
+                                            break;
+                                    }
+
+                                    var button = new ArtOption(quality == city.warAutoQuality,
+                                       new List<AbsRichBoxMember>
+                                       {
+                                            new RbText(caption, HudLib.SubOptionTextColor),
+                                       },
+                                       new RbAction1Arg<WarAutoQuality>((WarAutoQuality quality) =>
+                                       {
+                                           city.warAutoQuality = quality;
+                                       }, quality, RbSoundType.Option), new RbTooltip(AutoConscriptLib.autoWarQualityToolTip, quality));
+
+                                    content.Add(button);
+                                }
+                                content.newParagraph();
+                                HudLib.Label(content, DssRef.lang.CityAutomation_SoldierWeaponType);
+                                content.newLine();
+                                for (WarAutoWeaponType weaponType = 0; weaponType < WarAutoWeaponType.NUM; weaponType++)
+                                {
+                                    string caption;
+                                    SpriteName icon;
+                                    switch (weaponType)
+                                    {
+                                        default:
+                                            icon = SpriteName.NO_IMAGE;
+                                            caption = DssRef.lang.WarsResourceGroup_AllWeaponTypes;
+                                            break;
+                                        case WarAutoWeaponType.Melee:
+                                            icon = SpriteName.WarsResource_Sword;
+                                            caption = DssRef.lang.WarsResourceGroup_MeleeHandWeapons;
+                                            break;
+                                        case WarAutoWeaponType.Ranged:
+                                            icon = SpriteName.WarsResource_Bow;
+                                            caption = DssRef.lang.WarsResourceGroup_RangedHandWeapons;
+                                            break;
+                                        case WarAutoWeaponType.Warmachine:
+                                            icon = SpriteName.WarsResource_Ballista;
+                                            caption = DssRef.lang.WarsResourceGroup_Warmachines;
+                                            break;
+                                    }
+
+                                    List<AbsRichBoxMember> buttonContent = new List<AbsRichBoxMember>(3);
+                                    if (icon != SpriteName.NO_IMAGE)
+                                    {
+                                        buttonContent.Add(new RbImage(icon));
+                                        buttonContent.Add(new RbSpace(0.5f));
+                                    }
+                                    buttonContent.Add(new RbText(caption, HudLib.SubOptionTextColor));
+
+                                    var button = new ArtOption(weaponType == city.warAutoWeaponType,
+                                       buttonContent,
+                                       new RbAction1Arg<WarAutoWeaponType>((WarAutoWeaponType weaponType) =>
+                                       {
+                                           city.warAutoWeaponType = weaponType;
+                                       }, weaponType, RbSoundType.Option));
+
+                                    content.Add(button);
+                                }
+
+                                break;
+                        }
+
+                        content.Add(new RbSeperationLine());
+
+                    }
+                }
+
+                if (interactive)
+                {
+
+                    HudLib.LabelAndText(content, SpriteName.WarsWorkerAdd, DssRef.lang.ResourceType_Children, city.children().ToString());
+                    content.space();
+                    if (interactive)
+                    {
+                        HudLib.InfoButton(content, new RbTooltip(city.childrenTooltip, city));
+                    }
+
+                    HudLib.LabelAndText(content, SpriteName.WarsUnitIcon_Immigrant, DssRef.lang.Hud_Immigrants, city.immigrants.Int().ToString());
+                    content.Add(new RbTab(0.4f));
+                    content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
+                    content.space();
+                    content.Add(new RbImage(SpriteName.WarsBuild_Tent));
+                    content.space();
+                    content.Add(new RbText(city.buildingStructure.ImmigrationTent_count.ToString()));
+                    content.space();
+                    if (interactive)
+                    {
+                        HudLib.InfoButton(content, new RbTooltip(city.immigrantsTooltip, city));
+                    }
+                }
+
+                HudLib.LabelAndText(content, SpriteName.WarsWorker, DssRef.lang.ResourceType_Workers, city.workForce.amount.ToString());
+                content.Add(new RbTab(0.4f));
+                content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
+                content.space();
+                content.Add(new RbImage(SpriteName.WarsBuild_WorkerHuts));
+                content.space();
+                content.Add(new RbText(city.HousingCount_Workers.ToString()));
+                content.space();
+                HudLib.InfoButton(content, new RbTooltip(city.workerTooltip));
+
+
+                HudLib.LabelAndText(content, SpriteName.WarsGuard, DssRef.lang.Hud_GuardCount, city.soldiersCount.ToString());
+
+                if (!player.profile.casualControls)
+                {
+                    content.Add(new RbTab(0.4f));
+                    content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
+                    content.space();
+                    content.Add(new RbImage(SpriteName.WarsBuild_GuardOffice));
+                    content.space();
+                    content.Add(new RbText(city.HousingCount_Guard.ToString()));
+                }
+
+                if (!player.profile.casualControls)
+                {
+                    HudLib.LabelAndText(content, SpriteName.WarsServiceMen, DssRef.lang.ResourceType_ServiceMen, city.freeServiceMen.amount.ToString());
+                    content.Add(new RbTab(0.4f));
+                    content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
+                    content.space();
+                    content.Add(new RbImage(SpriteName.WarsServiceMenTotal));
+                    content.space();
+                    content.Add(new RbText(city.TotalServiceMen().ToString()));
+
+
+                    HudLib.LabelAndText(content, SpriteName.WarsNobelman, TextLib.LargeFirstLetter(DssRef.lang.Resource_TypeName_NobelMen), city.freeNobelMen.amount.ToString());
+                    content.Add(new RbTab(0.4f));
+                    content.Add(new RbImage(SpriteName.warsBulletSeperationPoint));
+                    content.space();
+                    content.Add(new RbImage(SpriteName.WarsBuild_Nobelhouse));
+                    content.space();
+                    content.Add(new RbText(city.HousingCount_NobelMen.ToString()));
+                }
+
+                CityEconomyData cityEconomy = new CityEconomyData(city);
+                HudLib.LabelAndText(content, SpriteName.WarsStrengthIcon, DssRef.lang.Hud_StrengthRating, TextLib.OneDecimal(city.strengthValue));
+
+
+                if (!interactive)
+                {
+                    content.newLine();
+                    ResourceLib.ResourceIconCountDisplay(city, ItemResourceType.Food_G, content);
+
+                }
+
+                if (interactive && !player.profile.casualControls)
+                {
+                    content.newLine();
+                    content.Add(new RbImage(SpriteName.WarsResource_RawFoodRemove));
+                    content.space();                    
+                    content.Add(new RbImage(SpriteName.WarsBuild_PigPen));
+                    content.space();
+                    content.Add(new RbText(DssRef.lang.Economy_AnimalPenUpkeep + ":", HudLib.TitleColor_Label));
+
+                    HudLib.BulletSeperationPoint(content);
+                    content.Add(new RbImage(SpriteName.WarsResource_RawFood));
+                    content.hspace();
+                    content.Add(new RbText(cityEconomy.animalPenUpkeep.rawFood.ToString()));
+
+                    HudLib.BulletSeperationPoint(content);
+                    content.Add(new RbImage(SpriteName.WarsResource_RawMeat));
+                    content.hspace();
+                    content.Add(new RbText(cityEconomy.animalPenUpkeep.meat.ToString()));
+
+                    if (!city.PenUpkeep_IsPayed)
+                    {
+                        content.space(2);
+                        content.Add(new ArtButton(RbButtonStyle.Outline, new List<AbsRichBoxMember> { new RbImage(SpriteName.WarsResource_FoodEmpty) },
+                            null, new RbTooltip((RichBoxContent content, object tag) => {
+                                content.h2(DssRef.lang.Message_CannotPayUpkeep, HudLib.NotAvailableColor);
+                                content.text(DssRef.lang.Animals_ProductionStop);
+
+                                content.Add(new RbSeperationLine() { thick = true });
+                                content.newParagraph();
+                                ResourceLib.FullResourceInfo(city.pfaction.GetFaction(), city, ItemResourceType.RawFood_G, content);
+                                content.Add(new RbSeperationLine() { thick = true });
+                                content.newParagraph();
+                                ResourceLib.FullResourceInfo(city.pfaction.GetFaction(), city, ItemResourceType.Meat, content);
+                            })));
+                    }
+                }
+
+                {
+                    content.newLine();
+                    content.Add(new RbImage(SpriteName.WarsHammerAdd));
+                    content.space();
+                    content.Add(new RbText(DssRef.lang.WorkQueue_Title + ":", HudLib.TitleColor_Label));
+                    content.hspace();
+                    content.Add(new RbText(city.WorkerStats_WorkQueueLength.ToString()));
+
+                    HudLib.BulletSeperationPoint(content);
+                    content.Add(new RbImage(SpriteName.WarsWorker));
+                    content.hspace();
+                    content.Add(new RbText((city.WorkerStats_TotalUnits - city.WorkerStats_IdleCount).ToString()));
+
+                    content.space();
+
+                    content.Add(new RbImage(SpriteName.WarsIcon_WorkQueueIdle));
+                    content.hspace();
+                    content.Add(new RbText(city.WorkerStats_IdleCount.ToString()));
+
+                    content.space();
+                    HudLib.InfoButton(content, new RbTooltip(city.workQueueInfo));
+                }
+
+                if (!player.profile.casualControls && city.cityType > CityType.Campsite)
+                {
+                    city.cultureToHud(player, content, interactive);
+                    Data.Biome.biomeToHud(city.cityBiome, player, content, interactive);
+                }
+
+                if (!player.profile.casualControls)
+                {
+                    city.terrainStructure.miningOverviewHud(player, content);
+                    //new XP.TechnologyHud(player, city).technologyOverviewHud(content, faction);
+                }
+
+                if (!player.profile.casualControls)
+                {
+                    content.Add(new RbSeperationLine());
+                    content.newParagraph();
+                    content.h2(DssRef.lang.MenuTab_Economy, HudLib.TitleColor_Head2);                    
+                    new EconomyDisplay(player, city).ToHud(player, content);
+                    
+                }
+
+                city.tradeBetweenPlayers_toHud(player, content);
+            }
+
+
+            void automationToolTip(RichBoxContent content, object tag)
+            {
+                AutomationFocus focus = (AutomationFocus)tag;
+                switch (focus)
+                {
+                    case AutomationFocus.NoFocus:
+                        content.Add(new RbText(DssRef.lang.Automation_AutomationFocus_NoFocus_Description, HudLib.InfoYellow_Light));
+                        break;
+
+                    case AutomationFocus.Food:
+                        content.Add(new RbText(DssRef.lang.Automation_AutomationFocus_WillProduce, HudLib.TitleColor_Label));
+
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.space();
+                        content.Add(new RbImage(SpriteName.WarsBuild_WheatFarms));
+                        content.space();
+                        content.Add(new RbText(string.Format(DssRef.lang.BuildingType_ResourceFarm, DssRef.lang.Resource_TypeName_Wheat)));
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.space();
+                        content.Add(new RbImage(SpriteName.WarsBuild_Cook));
+                        content.space();
+                        content.Add(new RbText(DssRef.lang.BuildingType_Cook));
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.space();
+                        content.Add(new RbImage(SpriteName.WarsBuild_CoalPit));
+                        content.space();
+                        content.Add(new RbText(DssRef.lang.BuildingType_CoalPit));
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.space();
+                        content.Add(new RbImage(SpriteName.WarsResource_Food));
+                        content.space();
+                        content.Add(new RbText(DssRef.lang.Resource_TypeName_Food));
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.space();
+                        content.Add(new RbImage(SpriteName.WarsBuild_Postal));
+                        content.space();
+                        content.Add(new RbText(DssRef.lang.BuildingType_Postal));
+                        break;
+
+                    case AutomationFocus.Export:
+                        content.Add(new RbText(DssRef.lang.Automation_AutomationFocus_WillProduce, HudLib.TitleColor_Label));
+
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.space();
+                        content.Add(new RbImage(SpriteName.WarsBuild_Postal));
+                        content.space();
+                        content.Add(new RbText(DssRef.lang.BuildingType_Postal));
+                        
+                        break;
+
+                    case AutomationFocus.Military:
+                        content.Add(new RbText(DssRef.lang.Automation_AutomationFocus_WillProduce, HudLib.TitleColor_Label));
+
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.space();
+                        content.Add(new RbImage(SpriteName.WarsBuild_SoldierBarracks));
+                        content.space();
+                        content.Add(new RbText(DssRef.lang.BuildingType_SoldierBarracks));
+
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.space();
+                        content.Add(new RbImage(SpriteName.WarsSoldierIcon));
+                        content.space();
+                        content.Add(new RbText(DssRef.lang.UnitType_Soldier));
+
+                        break;
+
+                    case AutomationFocus.Grow:
+                        content.Add(new RbText(DssRef.lang.Automation_AutomationFocus_WillProduce, HudLib.TitleColor_Label));
+
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.space();
+                        content.Add(new RbImage(SpriteName.WarsBuild_WorkerHuts));
+                        content.space();
+                        content.Add(new RbText(DssRef.lang.BuildingType_WorkerHut));
+
+                        content.newLine();
+                        HudLib.BulletPoint(content);
+                        content.space();
+                        content.Add(new RbImage(SpriteName.WarsBuild_WheatFarms));
+                        content.space();
+                        content.Add(new RbText(DssRef.lang.Resource_TypeName_Wheat));
 
                         break;
                 }
