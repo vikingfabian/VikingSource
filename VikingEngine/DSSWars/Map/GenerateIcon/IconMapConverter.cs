@@ -20,7 +20,7 @@ namespace VikingEngine.DSSWars.Map.Map2
 
         public void ConvertIcon(IconMapGenerator generator)
         {
-            world = new WorldData(generator.iconWorldScaledUp.metaData, generator.generateSettings);
+            world = new WorldData(generator.iconWorld.metaData, generator.generateSettings);
 
             Parallel.For(0, generator.iconWorldScaledUp.iconGrid.Size.X, x =>
             {

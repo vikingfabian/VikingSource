@@ -67,9 +67,9 @@ namespace VikingEngine.DSSWars.Map.Map2
         {
             int version = r.ReadInt32();
 
-            metaData = new WorldMetaData(Ref.rnd.Ushort(), new MapLib.MapScale(MapSizeCategory.Medium), -1);
-            
-            iconGrid = new Grid2D_L<GenTile>(IntVector2.FromReadUshort(r));
+            metaData = new WorldMetaData(Ref.rnd.Ushort(), new MapLib.MapScale(IntVector2.FromReadUshort(r) * MapLib.MapScale.IconToWorldScale), -1);
+            iconGrid = new Grid2D_L<GenTile>(metaData.mapScale.Size(true));
+
             for (int i = 0; i < iconGrid.array.Length; i++)
             {
                 iconGrid.array[i].readIcon(r);

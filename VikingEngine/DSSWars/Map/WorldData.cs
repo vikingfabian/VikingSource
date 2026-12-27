@@ -308,7 +308,12 @@ namespace VikingEngine.DSSWars
         public WorldData(WorldMetaData metaData, Map2GenerateSettings generateSettings/*, bool customEditorMap*/)//ushort seed, MapSize size)
             : this()
         {
+            //if (customEditorMap)
+            //{
+            //    metaData.mapScale = generateSettings.mapScale;
+            //}
             this.metaData = metaData;
+            
             //if (generateSettings.storage.customSeed)
             //{ 
             //    metaData.worldId.seed = generateSettings.storage.seed;

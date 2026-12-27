@@ -50,7 +50,7 @@ x Official workshop content is available for download
 Fog of war
 * The fog dont represent eye sight like most games, instead its the area you receive information from
 * Idle armies will scout the surrounding area
-x Share information with diplomatic relations
+* Share information with diplomatic relations
 
 City profiles (prototype)
 * Premade setups for cities, will replace the automatic city button
@@ -74,7 +74,7 @@ Tech tree 2.0
 * This also replaces worker XP restrictions, that have been removed.
 * Worker XP have been simplified to follow the six research fields.
 * The old tech share between cities have been replaced with scroll trading
-X The tech buildings (school, research center, book press) are simplified to always work towards a common tech field.
+* The tech buildings (school, research center, book press) are simplified to always work towards a common tech field.
 
 Delivery 2.0 (prototype)
 * A new tycoon style delivery where you add routes.

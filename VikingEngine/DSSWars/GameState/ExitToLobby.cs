@@ -12,7 +12,7 @@ namespace VikingEngine.DSSWars.GameState
         int updateCount = 0;
         protected int waitUpdatesCount;
         Texture2D bgTex = null;
-        public MapGenerator_BackgroundLoading mapBackgroundLoading;
+        public MapBackgroundLoading mapBackgroundLoading;
         bool startLoadingMap;
 
         public ExitToLobby(bool quick, bool startLoadingMap = true)
@@ -24,8 +24,6 @@ namespace VikingEngine.DSSWars.GameState
             Ref.lobby?.disconnect(null);
 
             DssRef.storage.Save(null);
-            
-            //Input.Mouse.RestoreDefault();//Input.Mouse.Visible = true;
         }
         void load_asynch()
         {

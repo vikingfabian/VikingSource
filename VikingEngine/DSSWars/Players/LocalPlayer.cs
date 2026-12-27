@@ -2046,26 +2046,8 @@ namespace VikingEngine.DSSWars.Players
 
             automation.oneSecondUpdate();
 
-            /*
-            if (mercenaryMarket.value < MercenaryMarketSoftLock1)
-            {
-                mercenaryMarket.value += MercenaryMarketAddPerSec_Speed1;
-            }
-            else
-            {
-                mercenaryMarket.value += MercenaryMarketAddPerSec_Speed2;
-            }
-            */
-
-            //hud.oneSecondUpdate(this);
         }
 
-        //public override void AutoExpandType(City city, out bool work, out Build.BuildAndExpandType farm, out bool intelligent)
-        //{
-        //    intelligent = true;
-        //    city.AutoExpandType(out work, out farm);
-        //}
-       
         public bool IsLocalHost()
         {
             return playerData.localPlayerIndex == 0;

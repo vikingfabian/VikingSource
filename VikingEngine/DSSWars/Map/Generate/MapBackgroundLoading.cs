@@ -37,10 +37,10 @@ namespace VikingEngine.DSSWars.Map.Generate
         WorldDataStorage storage;
         protected LoadingState loadingState = 0;
         public bool aborting = false;
-        bool abortCompleted = false;
+        //bool abortCompleted = false;
 
-        TimeStamp abortTime;
-        TimeStamp abortCompleteTime;
+        //TimeStamp abortTime;
+        //TimeStamp abortCompleteTime;
 
 
         public Map2.IconMapGenerator dataGenerate = null;
@@ -51,6 +51,8 @@ namespace VikingEngine.DSSWars.Map.Generate
         CancellationTokenSource tokenSource;
         public SaveStateMeta loadMeta;
         public Map2GenerateSettings generateSettings;
+
+        public bool customMap = false;
 
         public MapBackgroundLoading()
         { }
@@ -87,7 +89,6 @@ namespace VikingEngine.DSSWars.Map.Generate
 
             if (GenerateNewMap())
             {
-
                 loadingState = LoadingState.StorageDone;
                 generateLoopUntilSuccess(loadMeta, Map2Pass.All, false);
             }
@@ -288,7 +289,7 @@ namespace VikingEngine.DSSWars.Map.Generate
         public void Abort()
         { 
             aborting = true;
-            abortTime = TimeStamp.Now();
+            //abortTime = TimeStamp.Now();
 
             if (storage != null)
             {

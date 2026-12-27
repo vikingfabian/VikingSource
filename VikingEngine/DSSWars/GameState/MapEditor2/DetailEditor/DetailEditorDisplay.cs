@@ -35,7 +35,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.DetailEditor
 
         public void refresh(RichBoxContent content)
         {
-            content.h1("Map editor - detail", HudLib.TitleColor_Head);
+            content.h1(DssRef.todoLang.Lobby_Editor_MapEditorDetail, HudLib.TitleColor_Head);
 
             content.newParagraph();
 
@@ -72,20 +72,20 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.DetailEditor
             switch (tab)
             {
                 case DetailEditorTab.File:
-                    content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText("Revert to Icon") },
+                    content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.MapEditor_RevertToIcon) },
                         new RbAction(() => {
                             new StartIconEditor(DssRef.world);
                         }), null));
                     break;
 
                 case DetailEditorTab.Tiles:
-                    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText("Edit height") }, tool.editHeightProperty));
+                    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.MapEditor_EditHeight) }, tool.editHeightProperty));
                     if (tool.editHeight)
                     {
                         content.newLine();
-                        content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText("Set") }, tool.setHeightProperty));
+                        content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.MapEditor_Set) }, tool.setHeightProperty));
                         content.newLine();
-                        HudLib.Label(content, "Height");
+                        HudLib.Label(content, DssRef.todoLang.MapEditor_Height);
                         content.Add(new RbTab(0.25f));
                         if (tool.setHeight)
                         {
@@ -98,7 +98,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.DetailEditor
                     }
                     content.Add(new RbSeperationLine());
                     content.newParagraph();
-                    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText("Edit ground type") }, tool.editGroundTypeProperty));
+                    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.MapEditor_EditGroundType) }, tool.editGroundTypeProperty));
 
                     if (tool.editGroundType)
                     {
@@ -124,12 +124,12 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.DetailEditor
                             }, cityPaintTool)));
                     }
                     content.newLine();
-                    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText("Include buildings") }, tool.IncludeBuildingsProperty));
+                    content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.MapEditor_IncludeBuildings) }, tool.IncludeBuildingsProperty));
 
                     if (tool.cityPaintTool == CityPaintTool.CityAdd)
                     {
                         content.newLine();
-                        HudLib.Label(content, "City size");
+                        HudLib.Label(content, DssRef.todoLang.MapEditor_CitySize);
                         content.newLine();
                         for (CityType cityType = CityType.Campsite; cityType < CityType.NUM; cityType++)
                         {

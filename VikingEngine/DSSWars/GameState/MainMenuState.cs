@@ -47,10 +47,8 @@ namespace VikingEngine.DSSWars
     class MainMenuState : AbsDssState
     {
         static bool FirstTimeLoad = true;
-        //Interface.MenuSystem menuSystem;
         LeaderboardMenu leaderboardMenu;
         MapBackgroundLoading mapBackgroundLoading;
-        //NetworkLobby netLobby = new NetworkLobby();
         GameTimer emitTimer = new GameTimer(0.1f);
 
         Texture2D bgTex;
@@ -60,10 +58,9 @@ namespace VikingEngine.DSSWars
         bool controllerStartGameUpdate = false;
         Graphics.TextG maploading;
         StartGameMode startGameMode = StartGameMode.Play;
-        InputActionType mappingFor;
+        //InputActionType mappingFor;
 
         VectorRect underMenuArea;
-        //RichMenu richmenu;
         const float MenuBgOpacity = 0.9f;
         const float ButtonTextTabbing = 0.15f;
 
@@ -163,7 +160,7 @@ namespace VikingEngine.DSSWars
             }
             else if (Ref.steam.isInitialized && FirstTimeLoad)
             {
-                viewLobbyTutorial = true;//networkTutorial();
+                viewLobbyTutorial = true;
                 
             }
 
@@ -656,13 +653,24 @@ namespace VikingEngine.DSSWars
             content.h1(DssRef.lang.Lobby_Category_Editor, HudLib.TitleColor_Head);
 
             content.newLine();
-            //content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(new List<AbsRichBoxMember>() {
-            //                new RbImage(SpriteName.WarsMapIcon, 0.9f),
-            //                new RbSpace(),
-            //                new RbText(DssRef.lang.Lobby_Editor_MapEditor) }),
-            //    new RbAction(mapIconEditor), null, !PlatformSettings.STEAM_DEMO));
-            content.Button("Map editor - icon", new RbAction(mapIconEditor), null, true);
-            content.Button("Map editor - detail", new RbAction(startMapEditorDetail), null, true);
+
+            content.Add(new ArtButton(RbButtonStyle.Primary,
+                HudLib.AddLockOnDemo(
+                    new List<AbsRichBoxMember>() {
+                    new RbImage(SpriteName.WarsMapIcon, 0.9f),
+                    new RbSpace(),
+                    new RbText(DssRef.todoLang.Lobby_Editor_MapEditorIcon) }
+                ), new RbAction(mapIconEditor), new RbTooltip_Text(DssRef.todoLang.Lobby_Editor_MapEditorIcon_Description), true));
+
+            content.newLine();
+            content.Add(new ArtButton(RbButtonStyle.Primary,
+                HudLib.AddLockOnDemo(
+                    new List<AbsRichBoxMember>() {
+                    new RbImage(SpriteName.WarsMapIcon, 0.9f),
+                    new RbSpace(),                    
+                    new RbText(DssRef.todoLang.Lobby_Editor_MapEditorDetail) }
+                ), new RbAction(startMapEditorDetail), new RbTooltip_Text(DssRef.todoLang.Lobby_Editor_MapEditorDetail_Description), true));
+
 
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Primary, HudLib.AddLockOnDemo(new List<AbsRichBoxMember>() {
@@ -690,7 +698,7 @@ namespace VikingEngine.DSSWars
                             new RbText(DssRef.todoLang.Lobby_CustomFactions)}, false)) ,
                 new RbAction(()=> {
                     customFactionMenu = new CustomFactionMenu();
-                }), new RbTooltip_Text("Design your opponents"), !PlatformSettings.STEAM_DEMO){ fillWidth = false });
+                }), new RbTooltip_Text(DssRef.todoLang.Lobby_CustomFactions_Description), !PlatformSettings.STEAM_DEMO){ fillWidth = false });
 
                 
             underMenu.Refresh(content);
@@ -1695,9 +1703,9 @@ namespace VikingEngine.DSSWars
 
             GameStorage defaultOptions = new GameStorage(false);
 
-            WorldData customWorld = mapBackgroundLoading?.WorldData();
+            //WorldData customWorld = mapBackgroundLoading?.WorldData();
 
-            bool continueCustomMap = customWorld !=null && customWorld.metaData.customEditorMap;
+            bool continueCustomMap = mapBackgroundLoading != null && mapBackgroundLoading.customMap;//customWorld !=null && customWorld.metaData.customEditorMap;
             if (continueCustomMap)
             {
                 content.newLine();
@@ -2268,7 +2276,7 @@ namespace VikingEngine.DSSWars
                 new RbSpace(0.5f),
                 new RbImage(SpriteName.WarsHudIconEditor),
                 new RbSpace(0.5f),
-                new RbText("Create new") }, new RbAction2Arg<FlagAndColor, bool>(openFlagEditor, null, false)));
+                new RbText(DssRef.todoLang.Hud_CreateNew) }, new RbAction2Arg<FlagAndColor, bool>(openFlagEditor, null, false)));
 
             if (flagStorageList != null && Ref.steam.isInitialized)
             {
@@ -2280,7 +2288,7 @@ namespace VikingEngine.DSSWars
                 content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember>{
                     new RbImage(SpriteName.WarsHudIconReset),
                     new RbSpace(0.5f),
-                    new RbText("Reload")},
+                    new RbText(DssRef.todoLang.Hud_Reload)},
                     new RbAction(() =>
                     {
                         flagStorageList.Load2(this, playerData, listFlags_0Player_1Editor_2CFaction);
@@ -2341,7 +2349,7 @@ namespace VikingEngine.DSSWars
             content.Add(new RbBeginTitle(1));
             content.Add(new RbTexture(texture));
             content.hspace();
-            content.Add(new RbText("Edit options", HudLib.TitleColor_Head));
+            content.Add(new RbText(DssRef.todoLang.Hud_EditOptions, HudLib.TitleColor_Head));
             content.text(flag.metaData.id.ToString(), HudLib.SecondaryTextColor);
 
             content.newParagraph();
@@ -2383,7 +2391,7 @@ namespace VikingEngine.DSSWars
                 new RbSpace(0.5f),
                 new RbImage(SpriteName.WarsHudIconEditor),
                 new RbSpace(0.5f),
-                new RbText("Edit as copy") }, new RbAction2Arg<FlagAndColor, bool>(openFlagEditor, flag, true), null));
+                new RbText(DssRef.todoLang.Hud_EditAsCopy) }, new RbAction2Arg<FlagAndColor, bool>(openFlagEditor, flag, true), null));
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
                 new RbImage(SpriteName.EditorRemoveCross),
@@ -2406,11 +2414,11 @@ namespace VikingEngine.DSSWars
             if (Ref.steam.isInitialized)
             {
                 content.newParagraph();
-                content.h2("Steam Workshop", HudLib.TitleColor_Head2);
+                content.h2(DssRef.todoLang.Workshop_SteamWorkshop, HudLib.TitleColor_Head2);
                 content.newLine();
                 content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember> {
                     new RbImage(SpriteName.WarsHudIconExport),
-                    new RbSpace(0.5f),new RbText("Upload") },
+                    new RbSpace(0.5f),new RbText(DssRef.todoLang.Workshop_Upload) },
                 new RbAction(() =>
                 {
                     arraylib.RemoveLast(underMenu.menuStack);
@@ -3330,7 +3338,7 @@ namespace VikingEngine.DSSWars
                         new RbImage(SpriteName.SteamIcon),
                         new RbSpace(0.5f),
                         new RbImage(SpriteName.WarsHudIconExport),                        
-                    }, new RbAction(savemeta.uploadSteamWorkshop), new RbTooltip_Text("Upload to Steam workshop")));
+                    }, new RbAction(savemeta.uploadSteamWorkshop), new RbTooltip_Text(DssRef.todoLang.Workshop_UploadToSteam)));
                 }
 
                 content.Add(new ArtButton(RbButtonStyle.Secondary, new List<AbsRichBoxMember>{
@@ -3344,7 +3352,7 @@ namespace VikingEngine.DSSWars
 
 
                 content.newParagraph();
-                content.h2("Steam workshop", HudLib.TitleColor_Head2);
+                content.h2(DssRef.todoLang.Workshop_SteamWorkshop, HudLib.TitleColor_Head2);
                 Ref.steam.browseToHud(content, DssWorkshop.Save_Tag);
 
                 if (arraylib.HasMembers(workshopItems))
@@ -3380,7 +3388,7 @@ namespace VikingEngine.DSSWars
             content.Add(new ArtButton(RbButtonStyle.Primary, new List<AbsRichBoxMember>{
                     new RbImage(SpriteName.WarsHudIconReset),
                     new RbSpace(0.5f),
-                    new RbText("Reload")},
+                    new RbText(DssRef.todoLang.Hud_Reload)},
                    new RbAction(DssRef.storage.meta.RefreshSaveMeta)));
 
             

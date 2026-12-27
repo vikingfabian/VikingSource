@@ -48,14 +48,24 @@ namespace VikingEngine.DSSWars
                 //bool hasCrossMap = false;
                 foreach (var p in DssRef.state.localPlayers)
                 {
-                    
-                    var armiesC = p.pfaction.GetFaction().armies.counter();
-                    while (armiesC.Next())
+                    armiesView(p.pfaction);
+
+                    lock (p.alliedFactions)
                     {
-                        async_fog_addViewPoint(WP.ToSumTilePos(armiesC.sel.position), armiesC.sel.fogViewRadius(), FogOfWarView_Full, 0.75f, 0.9f, !fullRefresh && p.cullingTileArea.IntersectPoint(armiesC.sel.maptilePos));
+                        foreach (var ally in p.alliedFactions)
+                        {
+                            armiesView(ally);
+                        }
                     }
 
-                    // = p.mapLayer() != Map.MapLayer.MapDetailLayerType.Layer1_Near;
+                    void armiesView(PFaction pfaction)
+                    {
+                        var armiesC = pfaction.GetFaction().armies.counter();
+                        while (armiesC.Next())
+                        {
+                            async_fog_addViewPoint(WP.ToSumTilePos(armiesC.sel.position), armiesC.sel.fogViewRadius(), FogOfWarView_Full, 0.75f, 0.9f, !fullRefresh && p.cullingTileArea.IntersectPoint(armiesC.sel.maptilePos));
+                        }
+                    }
                 }
 
                 if (fullRefresh)

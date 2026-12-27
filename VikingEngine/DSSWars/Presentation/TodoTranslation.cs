@@ -172,6 +172,7 @@ namespace VikingEngine.DSSWars.Presentation
 
         public string Lobby_BrowseFlags => "Browse flags";
         public string Lobby_CustomFactions => "Custom factions";
+        public string Lobby_CustomFactions_Description => "Design your opponents";
         public string ContentSource_Retail => "Retail";
         public string ContentSource_User => "User";
         public string ContentSource_Workshop => "Workshop";
@@ -223,6 +224,63 @@ namespace VikingEngine.DSSWars.Presentation
 
         public string Workshop_PreparingFiles => "Preparing files...";
         public string Workshop_UploadingProgress => "Uploading: {0}% ({1}/{2} bytes)";
+        public string Workshop_SteamWorkshop => "Steam Workshop";
+        public string Workshop_Upload => "Upload";
+        public string Workshop_UploadToSteam => "Upload to Steam workshop";
+
+        public string Hud_EditOptions => "Edit options";
+        public string Hud_EditAsCopy => "Edit as copy";
+        public string Hud_CreateNew => "Create new";
+        public string Hud_Reload => "Reload";
+
+        public string Lobby_Editor_MapEditorIcon => "Map editor - icon";
+        public string Lobby_Editor_MapEditorIcon_Description => "Fast generating of worlds. Load heightmaps. Paint terrain.";
+        public string Lobby_Editor_MapEditorDetail => "Map editor - detail";
+        public string Lobby_Editor_MapEditorDetail_Description => "Edit a complete map. Place cities and buildings.";
+
+        public string Hud_Play => "Play";
+        public string Hud_Storage => "Storage";
+        public string Hud_Load => "Load";
+        public string Workshop_Browse => "Browse";
+        public string Workshop_ListSubscriptions => "List subscriptions";
+
+        public string MapEditor_SpaceBetween => "Space between";
+        public string MapEditor_PercentageFill => "Percentage fill";
+        public string MapEditor_PostProcessMap => "Post process map";
+        public string MapEditor_RevertToIcon => "Revert to icon";
+        public string MapEditor_OpenDetailEditor => "Open: Map editor - detail";
+        public string MapEditor_NewMap => "New map";
+        public string MapEditor_Tab_Paint => "Paint";
+        public string MapEditor_Tab_HeightMap => "Height map";
+        public string MapEditor_Tab_Processing => "Processing";
+        public string MapEditor_AdjustPlane => "Adjust plane";
+        public string MapEditor_FromHeight => "From height";
+        public string MapEditor_ToHeight => "To height";
+        public string MapEditor_AdjustHeight => "Adjust height";
+        public string MapEditor_LoadHeightMapTexture => "Load a height map texture";
+        public string MapEditor_SupportedFiles => "Supported files: {0}.";
+        public string MapEditor_SelectHeightMap => "Select height map";
+        public string MapEditor_OffsetX => "Offset X";
+        public string MapEditor_OffsetY => "Offset Y";
+        public string MapEditor_FitCanvasToHeightMap => "Fit canvas to heightmap";
+        public string MapEditor_TopHeight => "Top height";
+        public string MapEditor_BottomHeight => "Bottom height";
+        public string MapEditor_Fill => "Fill";
+        public string MapEditor_Connect => "Connect";
+        public string MapEditor_PaintTools => "Paint tools";
+        public string MapEditor_Canvas => "Canvas";
+        public string MapEditor_Clear => "Clear";
+        public string MapEditor_PenSize => "Pen size";
+        public string MapEditor_Height => "Height";
+        public string MapEditor_SetHeight => "Set height";
+        public string MapEditor_Flatness => "Flatness";
+        public string MapEditor_PenShape => "Pen shape";
+        public string MapEditor_Noise => "Noise";
+        public string MapEditor_EditHeight => "Edit height";
+        public string MapEditor_Set => "Set";
+        public string MapEditor_EditGroundType => "Edit ground type";
+        public string MapEditor_IncludeBuildings => "Include buildings";
+        public string MapEditor_CitySize => "City size";
 
 
     }

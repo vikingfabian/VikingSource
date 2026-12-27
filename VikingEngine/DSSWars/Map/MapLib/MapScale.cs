@@ -51,6 +51,15 @@ namespace VikingEngine.DSSWars.Map.MapLib
             this.sizeCategory = sizeCategory;
         }
 
+        public MapScale(IntVector2 mapSize)
+        {
+            this.sizeCategory = CustomMapSizeToSize(mapSize, out bCustomSize);
+            if (bCustomSize)
+            {
+                customMapSize = mapSize;
+            }
+        }
+
         public void write(System.IO.BinaryWriter w)
         {
             w.Write(bCustomSize);
