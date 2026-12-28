@@ -8,7 +8,6 @@ namespace VikingEngine.EngineSpace.Graphics.DrawProcess
 {
     class FilmGrainEffect
     {
-        //public const bool EnableFilmGrain = true;
         const float FilmGrainStrength = 0.02f;
         const float FilmGrainSize = 4f;
         const float FilmGrainPanScale = 0.85f;
@@ -43,11 +42,7 @@ namespace VikingEngine.EngineSpace.Graphics.DrawProcess
         public void Apply(RenderTarget2D source, AbsCamera camera)
         {
 
-            //if (Ref.draw.ActivePlayerScreens.Count > 0)
-            //{
-                //var cam = Ref.draw.ActivePlayerScreens[0].view.Camera;
-                //if (cam != null)
-                //{
+           
                     Vector2 lookTarget = camera.LookTargetXZ;
                     if (hasPrevCameraLookTarget)
                     {
@@ -59,14 +54,11 @@ namespace VikingEngine.EngineSpace.Graphics.DrawProcess
                     }
                     prevCameraLookTarget = lookTarget;
                     hasPrevCameraLookTarget = true;
-                //}
-            //}
-
+           
             var graphicsDevice = Engine.Draw.graphicsDeviceManager.GraphicsDevice;
             graphicsDevice.SetRenderTarget(source);
             graphicsDevice.Viewport = Engine.Draw.defaultViewport;
 
-            //effect.Parameters["TexelSize"]?.SetValue(new Vector2(1f / source.Width, 1f / source.Height));
             effect.Parameters["GrainOffset"]?.SetValue(panOffset);
 
             var spriteBatch = Ref.draw.spriteBatch;
@@ -81,9 +73,5 @@ namespace VikingEngine.EngineSpace.Graphics.DrawProcess
             spriteBatch.End();
         }
 
-        //public void DeleteMe()
-        //{
-        //    VikingEngine.Graphics.GpuResourceSync.Release(sceneRenderTarget);
-        //}
     }
 }

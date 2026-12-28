@@ -9,6 +9,7 @@ using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
+using VikingEngine.DSSWars.Map.MapProcess;
 
 namespace VikingEngine.Core.DSSWars.Map.MapProcess
 {
@@ -36,6 +37,8 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
 
         static void AreaClaim(IntVector2 mapTileCenter, int sumTileRadius, City city)
         {
+            bool runtime = DssRef.state != null && DssRef.state.isReady;
+
             var pcity = city.Pointer();
             IntVector2 center = WP.MaptileToSumTile(mapTileCenter);
             float cityHeight = DssRef.world.subTileGrid.Get(mapTileCenter).groundY;
@@ -102,14 +105,34 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
                     {
                         IntVector2 mapPos = new IntVector2(startPos.X + x, startPos.Y + y);
                         ref var maptile = ref DssRef.world.subTileGrid.GetRef(mapPos);
+                        bool clearTerrain = false;
                         switch (maptile.mainTerrain)
                         {
                             case TerrainMainType.AnimalPen:
-
+                                clearTerrain = maptile.subTerrain >= (int)TerrainSubAnimalPenType.FowlHabitat;
                                 break;
                             case TerrainMainType.Building:
-
+                                clearTerrain = maptile.subTerrain == (int)TerrainBuildingType.TrappersHut;
+                                var city = pcity.City();
+                                lock (city.trapperLocations.array)
+                                {
+                                    city.trapperLocations.Remove(new UshortVector2(mapPos));
+                                }
                                 break;
+                        }
+                        if (clearTerrain)
+                        {
+                            if (runtime)
+                            {
+                                var setTo = maptile;
+                                setTo.SetType(TerrainMainType.DefaultLand, 0, 0);
+                                EditSubTile editTile = new EditSubTile(city.pfaction, pcity.City().pfaction.TryGetLocalPlayer(out _), mapPos, setTo, true, false, false, false, false);                                
+                                editTile.Submit();
+                            }
+                            else
+                            {
+                                maptile.SetType(TerrainMainType.DefaultLand, 0, 0);
+                            }
                         }
                     }
                 }
