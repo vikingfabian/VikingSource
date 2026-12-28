@@ -50,6 +50,7 @@ namespace VikingEngine.DSSWars
         public const int WaterEffectLayer = 3;
 
         ShadowProcessor shadowProcessor = new ShadowProcessor();
+        FilmGrainEffect filmGrain = new FilmGrainEffect();
         //OceanProcess oceanProcess;
         public DrawGame()
             : base()
@@ -67,6 +68,8 @@ namespace VikingEngine.DSSWars
             {
                 CreateMainTarget(true);
             }
+
+            //filmGrain.GetSceneTarget(MainRenderTarget);
         }
 
         public void initMapShaders()
@@ -88,6 +91,7 @@ namespace VikingEngine.DSSWars
         {
             base.DeleteMe();
             Graphics.GpuResourceSync.Release(overviewMapTarget);
+            filmGrain.DeleteMe();
         }
 
         bool renderShadows(float perc) 
@@ -137,6 +141,8 @@ namespace VikingEngine.DSSWars
                 }
             }
 
+            //var sceneTarget = filmGrain.GetSceneTarget(MainRenderTarget);
+
             graphicsDeviceManager.GraphicsDevice.SetRenderTarget(MainRenderTarget);
             graphicsDeviceManager.GraphicsDevice.Clear(ClrColor);
 
@@ -181,8 +187,14 @@ namespace VikingEngine.DSSWars
             //    DssRef.state.localPlayers[cameraIndex].bUpdateDetailLayer = DssRef.state.localPlayers[cameraIndex].bUnitDetailLayer_buffer;
             //}
 
-
             graphicsDeviceManager.GraphicsDevice.Viewport = defaultViewport;
+
+
+            if (Ref.gamesett.filmGrainPostProcess && ActivePlayerScreens.Count == 1)
+            {
+                filmGrain.Apply(MainRenderTarget, ActivePlayerScreens[0].view.Camera);
+            }
+            
             Draw2d(0);
 
             //shadowProcessor.DrawDebug();

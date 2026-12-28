@@ -14,8 +14,6 @@ namespace VikingEngine.EngineSpace.Graphics.DrawProcess
         public RenderTarget2D _shadowMap;
         public Effect shader;
         
-        
-
         // Shadow map resolution
         private int _shadowMapSize = 2048;
 

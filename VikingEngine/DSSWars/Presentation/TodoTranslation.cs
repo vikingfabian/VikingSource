@@ -221,6 +221,7 @@ namespace VikingEngine.DSSWars.Presentation
 
         public string Tech_GeneralizedResearch_Description => "Will research the low level tech first";
         public string Settings_ShadowDistance => "Shadow distance";
+        public string Settings_FilmGrain => "Film grain";
 
         public string Workshop_PreparingFiles => "Preparing files...";
         public string Workshop_UploadingProgress => "Uploading: {0}% ({1}/{2} bytes)";

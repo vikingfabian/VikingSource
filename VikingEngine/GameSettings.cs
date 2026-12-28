@@ -28,7 +28,7 @@ namespace VikingEngine
     {
         public static FileCheck FileCheck;
 
-        const int Version = 41;
+        const int Version = 42;
         const string FileName = "technicalsettings";
         const string FileEnd = ".set";
 
@@ -66,6 +66,7 @@ namespace VikingEngine
 
         public float shadowDistancePerc = 0.5f;
         public bool renderShadows = true;
+        public bool filmGrainPostProcess = true;
 
         public ThreeOptions farViewDistance = ThreeOptions.High;
         public bool fadeMapLayers = true;
@@ -198,6 +199,7 @@ namespace VikingEngine
             w.Write(displayMainHud_default);
             w.Write(displayMiniMap_default);
 
+            w.Write(filmGrainPostProcess);
 
             Debug.WriteCheck(w);
         }
@@ -343,6 +345,10 @@ namespace VikingEngine
                 displayInputHelp = r.ReadBoolean();
                 displayMainHud_default = r.ReadBoolean();
                 displayMiniMap_default = r.ReadBoolean();
+            }
+            if (version >= 42)
+            {
+                filmGrainPostProcess =  r.ReadBoolean();
             }
             Debug.ReadCheck(r);
 
@@ -570,6 +576,16 @@ namespace VikingEngine
             }
 
             return waterFoam;
+        }
+        public bool filmGrainProperty(object tag, bool set, bool val)
+        {
+            if (set)
+            {
+                filmGrainPostProcess = val;
+                settingsHasChanged = true;
+            }
+
+            return filmGrainPostProcess;
         }
 
         public float brightnessProperty(object tag, bool set, float value)
@@ -1079,6 +1095,10 @@ namespace VikingEngine
                 content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.Settings_ModelLight) },
                     modelLightProperty));
             }
+            content.newLine();
+            content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.Settings_FilmGrain) },
+                filmGrainProperty));
+
             content.newLine();
             content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(Ref.langOpt.Settings_ModelWaterFoam) },
                 waterFoamProperty));
