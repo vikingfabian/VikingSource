@@ -45,7 +45,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 
             display = new IconEditorDisplay(this);
             tool = new IconEditor_Tool(this);
-            map = new MapTextureDisplay(display.topRight);
+            map = new MapTextureDisplay(display.topRight, false);
             new Interface.EditorBackground();
 
             if (revertWorld != null)

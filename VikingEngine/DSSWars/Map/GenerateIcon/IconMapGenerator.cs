@@ -805,7 +805,11 @@ namespace VikingEngine.DSSWars.Map.Map2
         }
         public void processTexturePixels()
         {
-            IconWorldData icon = ActiveIconWorld;
+            processTexturePixels(ActiveIconWorld);
+        }
+            
+        public void processTexturePixels(IconWorldData icon)
+        {
             var dataGrid = icon.iconGrid;
 
             Parallel.For(0, dataGrid.Size.X, x =>

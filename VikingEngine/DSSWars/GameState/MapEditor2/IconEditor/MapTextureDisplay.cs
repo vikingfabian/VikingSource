@@ -10,6 +10,7 @@ using VikingEngine.DSSWars.Map.Map2;
 using VikingEngine.DSSWars.Map.MapModels;
 using VikingEngine.HUD.RichBox;
 using VikingEngine.LootFest.GO.WeaponAttack;
+using VikingEngine.Physics;
 
 namespace VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor
 {
@@ -23,18 +24,39 @@ namespace VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor
         private const int MaxPreviewTextureSize = 4096;
         private int _iconSampleStep = 1;
         private bool _isTextureOwned = false;
-        private readonly Graphics.ImageAdvanced _image;
+        private readonly Graphics.ImageAdvanced _image, _fog = null;
         private Vector2 _textureSize;
         private float _zoom = 1;
         private readonly Vector2 _topLeft;
         public float Scale = 1;
         public FactionPixelTexture _texture;
 
-        public MapTextureDisplay(Vector2 pos)
+        //bool hiddenMap;
+
+        public MapTextureDisplay(Vector2 pos, bool hiddenMap)
         {
+
             _topLeft = pos;
             _texture = new FactionPixelTexture(-1, false, FactionMapFilter.Terrain);
-            _image = new Graphics.ImageAdvanced(SpriteName.NO_IMAGE, pos, Vector2.One, ImageLayers.Lay8, false);
+            _image = new Graphics.ImageAdvanced(SpriteName.NO_IMAGE, pos, Vector2.One, ImageLayers.Lay8, false, !hiddenMap);
+            if (hiddenMap)
+            {
+                _fog = new Graphics.ImageAdvanced(SpriteName.NO_IMAGE, pos, Vector2.One, ImageLayers.Lay7, false);
+                new Timer.AsynchActionTrigger(() => {
+                    var bgTex = Ref.main.Content.Load<Texture2D>(DssLib.ContentDir + "unknown map small");
+                    _fog.Texture = bgTex;
+                    _fog.SetFullTextureSource();
+                }, true);
+            }
+        }
+
+        public void removeFog()
+        {
+            if (_fog != null && _fog.Visible)
+            {
+                _fog.Visible = false;
+                _image.AddToRender();
+            }
         }
 
         public void ResetPos()
@@ -52,28 +74,29 @@ namespace VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor
                 }
                 _image.position -= input.move.directionAndTime * 4f;
 
-                //zoom = Bound.Set(zoom + input.ZoomValue() * -0.014f * zoom, 0.25f, 4f);
-                //Todo: adjust the position when zooming
-                // 1. Store the zoom before modifying it
+              
                 float oldZoom =_zoom;
 
                 _zoom = Bound.Set(_zoom + input.ZoomValue() * -0.014f * _zoom, 0.25f, 4f);
 
-                // 2. Adjust the position when zooming
+               
                 if (_zoom != oldZoom)
                 {
                     float zoomRatio = _zoom / oldZoom;
 
-                    // Use your framework's actual mouse position property here.
-                    // (Based on your Input.Mouse.MoveDistance, it's likely Input.Mouse.Position)
                     var mousePos = Input.Mouse.Position;
-
-                    // Offset the image position so that the point under the mouse stays fixed
                     _image.position = mousePos - (mousePos - _image.position) * zoomRatio;
                 }
 
             }
             _image.size = _textureSize * _zoom * Scale;
+
+            if (_fog != null)
+            {
+                _fog.position = _image.position;
+                _fog.size = _image.size;
+
+            }
         }
 
         public bool PointerToTilePos(Vector2 pointer, IntVector2 tileSize, out IntVector2 tilePos)
@@ -106,9 +129,10 @@ namespace VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor
            
             _image.Texture = _texture.texture;
             _image.SetFullTextureSource();
-            _textureSize = new Vector2(_texture.texture.Width, _texture.texture.Height);
+            
             Scale = 1;
-            _image.size = _textureSize * _zoom * Scale;
+            _textureSize = new Vector2(_texture.texture.Width, _texture.texture.Height);
+            //_image.size = _textureSize * _zoom * Scale;
             _image.Visible = true;
         }
 
@@ -123,9 +147,10 @@ namespace VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor
             _isTextureOwned = false;
             _image.Texture = map.texture;
             _image.SetFullTextureSource();
-            _textureSize = new Vector2(_texture.texture.Width, _texture.texture.Height);
+            
             Scale = 4;
-            _image.size = _textureSize * _zoom * Scale;
+            _textureSize = new Vector2(_texture.texture.Width, _texture.texture.Height);
+            //_image.size = _textureSize * _zoom * Scale;
             _image.Visible = true;
         }
 
@@ -150,7 +175,8 @@ namespace VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor
             // Use the logical grid size so on-screen size and tile picking are unchanged
             _textureSize = gridSize.Vec;
             Scale = 2;
-            _image.size = _textureSize * _zoom * Scale;
+
+            //_image.size = _textureSize * _zoom * Scale;
             _image.Visible = true;
         }
 

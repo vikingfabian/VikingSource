@@ -8,6 +8,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Data.Sound;
+using VikingEngine.Core.DSSWars.GameState;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameState;
 using VikingEngine.DSSWars.Map.Generate;
@@ -54,6 +55,8 @@ namespace VikingEngine.DSSWars
                 loading.Update();
                 loadingStatusText.TextString = loading.ProgressString();
 
+                
+
                 if (loading.Complete())
                 {
                     onLoadComplete();
@@ -81,13 +84,14 @@ namespace VikingEngine.DSSWars
         PlayState state = null;
         SaveStateMeta loadMeta;
         bool host;
-        
-        public StartGame(bool host, /*NetworkLobby netLobby,*/ SaveStateMeta loadMeta, MapBackgroundLoading loading)
+        bool pickStart;
+        public StartGame(bool host, SaveStateMeta loadMeta, MapBackgroundLoading loading)
             :base()
         {
             DssRef.settings.playType = PlayStateType.Play;
             this.host = host;
             this.loadMeta = loadMeta;
+            pickStart = loadMeta == null;
 
             var pStorage = DssRef.storage.localPlayers[0];
             if (DssRef.storage.profileStorage.profiles[pStorage.profileIndex].casualControls)
@@ -247,23 +251,16 @@ namespace VikingEngine.DSSWars
 
                 if (loading == null)
                 {
-                    //Ref.netSession.LobbyPublicity = Network.LobbyPublicity.Public;
                     loading = new MapBackgroundLoading(null as SaveStateMeta);
                 }
 
                 this.loading = loading;
-                //this.netLobby = netLobby;
 
                 Ref.lobby.startCreateLobby(true);
             }
             else
             {
                 joinRequest();
-                //if (Ref.netSession.Host() != null)
-                //{
-                //    var w = Ref.netSession.BeginWritingPacket(Network.PacketType.DssJoined_WantWorld,
-                //        Network.PacketReliability.Reliable, Ref.netSession.Host().Id);
-                //}
             }
         }
 
@@ -281,6 +278,12 @@ namespace VikingEngine.DSSWars
         public override void Time_Update(float time)
         {
             base.Time_Update(time);
+
+            if (pickStart && loading.IconComplete())
+            {
+                new PickStartScene(loading);
+            }
+
             if (!host)
             {
                 if (joinRequestTime.secPassed(3))
@@ -299,7 +302,7 @@ namespace VikingEngine.DSSWars
 
         protected override void onLoadComplete()
         {
-            if (state == null)
+            if (state == null && !pickStart)
             {
                 state = new PlayState(host, loadMeta, null);
             }

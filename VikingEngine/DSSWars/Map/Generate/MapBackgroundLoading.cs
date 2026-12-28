@@ -319,6 +319,15 @@ namespace VikingEngine.DSSWars.Map.Generate
             }
         }
 
+        public bool IconComplete()
+        {
+            if (aborting)
+            {
+                return false;
+            }
+            return dataGenerate != null && dataGenerate.currentPass >= Map2Pass.NUM;
+        }
+
         public bool Complete()
         {
             if (aborting)
