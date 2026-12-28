@@ -255,6 +255,7 @@ namespace VikingEngine.DSSWars.Map.Generate
                                 postGenerate = new Map2PostGenerate(dataGenerate.mapBuilder.world);
                                 //postGenerate.placeTerrain();
                                 new GenerateMapTileContent(dataGenerate.mapBuilder.world).placeTerrain();
+
                                 postGenerate.citiesAndFactionsSetup(dataGenerate.generateSettings, this);
 
                                 loadingState++;

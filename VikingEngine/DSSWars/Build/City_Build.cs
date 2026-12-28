@@ -11,12 +11,13 @@ namespace VikingEngine.DSSWars.GameObject
     //AUTO BUILD
     partial class City
     {
+        public List2<UshortVector2> trapperLocations = new List2<UshortVector2>(0);
         public bool executeBuildEffectsOnCity(bool build, IntVector2 subPos, ref MapTile1_1 subTile, TerrainMainType mainType, int subType)
         {
-            if (!build)
-            {
-                lib.DoNothing();
-            }
+            //if (!build)
+            //{
+            //    lib.DoNothing();
+            //}
             switch (mainType)
             {
                 case TerrainMainType.Building:
@@ -133,16 +134,7 @@ namespace VikingEngine.DSSWars.GameObject
                                     destroyBarracks(subPos);
                                 }
                                 break;
-                            //case TerrainBuildingType.KnightsBarracks:
-                            //    if (build)
-                            //    {
-                            //        Ref.update.AddSyncAction(new SyncAction2Arg<IntVector2, Build.BuildAndExpandType>(addBarracks, subPos, Build.BuildAndExpandType.KnightsBarracks));
-                            //    }
-                            //    else
-                            //    {
-                            //        destroyBarracks(subPos);
-                            //    }
-                            //    break;
+                            
                             case TerrainBuildingType.GunBarracks:
                                 if (build)
                                 {
@@ -163,7 +155,19 @@ namespace VikingEngine.DSSWars.GameObject
                                     destroyBarracks(subPos);
                                 }
                                 break;
-
+                            case TerrainBuildingType.TrappersHut:
+                                lock (trapperLocations.array)
+                                {
+                                    if (build)
+                                    {
+                                        trapperLocations.Add(new UshortVector2(subPos));
+                                    }
+                                    else
+                                    {
+                                        trapperLocations.Remove(new UshortVector2(subPos));
+                                    }
+                                }
+                                break;
                             //case TerrainBuildingType.LocalTransport:
                             //    if (build)
                             //    {

@@ -267,7 +267,8 @@ namespace VikingEngine.DSSWars.Build
                 SpriteName.WarsBuild_Trapper, DssRef.lang.BuildingType_TrapperHut, DssRef.lang.BuildingType_TrapperHut_Description,
                 CraftBuildingLib.TrapperHut, TechNodeType.Trapper, false,
                 BuildCategoryTab.Farming, BuildFilterTag.Farm, BuildFilterTag.Animals, BuildFilterTag.NUM_NONE,
-                MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default);
+                MapPaintToolCategory.Default, DssConst.WorkTime_Building_Default)
+            { buildInArea = BuildInAreaOptions.OutsideOnly, };
 
             new BuildOption(BuildAndExpandType.Cook, TerrainMainType.Building, (int)TerrainBuildingType.Work_Cook, BuildingGroundRequirement.BuildLight,
                 SpriteName.WarsBuild_Cook, DssRef.lang.BuildingType_Cook, DssRef.lang.BuildingType_Cook_Description,

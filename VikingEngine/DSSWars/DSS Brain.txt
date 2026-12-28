@@ -1,6 +1,9 @@
 
 Change log:
 * 
+X animal capture
+X detail editor
+X 
 
 x adjust "all facts"
 
@@ -145,6 +148,7 @@ Other
 * Build and craft work will reserve items to avoid negative numbers (it is not perfect) 
 * Truce timer is pinned to hud
 * Made the dark horde slow and idle
+* Animals are captured outside the city region
 * All animal pens have double upkeep, and predators have meat upkeep
 * Saves are now in two categories, quicksaves and named saves. Quick saves now share a list of 20 saves before being recycled. 
 * Made it possible to repair broken meta files

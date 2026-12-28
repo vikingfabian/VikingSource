@@ -523,6 +523,129 @@ namespace VikingEngine //VECTOR
         }
     }
 
+    public struct UshortVector2 : IBinaryIOobj
+    {
+        public ushort X;
+        public ushort Y;
+        public UshortVector2(ushort unit)
+        { X = unit; Y = unit; }
+        public UshortVector2(int x, int y)
+        { X = (ushort)x; Y = (ushort)y; }
+        public UshortVector2(ushort x, ushort y)
+        { X = x; Y = y; }
+        public UshortVector2(IntVector2 fromVec)
+        { X = (ushort)fromVec.X; Y = (ushort)fromVec.Y; }
+        public static readonly UshortVector2 Zero = new UshortVector2(0, 0);
+        public static readonly UshortVector2 One = new UshortVector2(1, 1);
+        public Vector2 Vec
+        {
+            get
+            {
+                Vector2 ret = Vector2.Zero;
+                ret.X = X;
+                ret.Y = Y;
+                return ret;
+            }
+            set
+            {
+                X = (ushort)value.X;
+                Y = (ushort)value.Y;
+            }
+        }
+        public IntVector2 IntV2
+        {
+            get
+            {
+                IntVector2 ret = IntVector2.Zero;
+                ret.X = X;
+                ret.Y = Y;
+                return ret;
+            }
+            set
+            {
+                X = (ushort)value.X;
+                Y = (ushort)value.Y;
+            }
+        }
+        public static UshortVector2 operator +(UshortVector2 value1, UshortVector2 value2)
+        {
+            value1.X += value2.X;
+            value1.Y += value2.Y;
+            return value1;
+        }
+        public static UshortVector2 operator -(UshortVector2 value1, UshortVector2 value2)
+        {
+            value1.X -= value2.X;
+            value1.Y -= value2.Y;
+            return value1;
+        }
+        public static UshortVector2 operator -(UshortVector2 value1, int value2)
+        {
+            value1.X -= (ushort)value2;
+            value1.Y -= (ushort)value2;
+            return value1;
+        }
+        public static bool operator ==(UshortVector2 value1, UshortVector2 value2)
+        {
+            return value1.X == value2.X && value1.Y == value2.Y;
+        }
+        public static bool operator !=(UshortVector2 value1, UshortVector2 value2)
+        {
+            return value1.X != value2.X || value1.Y != value2.Y;
+        }
+        public void Add(IntVector2 add)
+        {
+            X = (ushort)(X + add.X);
+            Y = (ushort)(Y + add.Y);
+        }
+        public override bool Equals(object obj)
+        {
+            UshortVector2 other = (UshortVector2)obj;
+            return other.X == X && other.Y == Y;
+        }
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
+        }
+        public override string ToString()
+        {
+            return "{" + X.ToString() + "," + Y.ToString() + "}";
+        }
+        public float Length()
+        {
+            return Vec.Length();
+        }
+        /// <summary>
+        /// Returns the longest side
+        /// </summary>
+        public ushort SideLength()
+        {
+            return X > Y ? X : Y;
+        }
+        public ushort SideLength(UshortVector2 point)
+        {
+            int dx = Math.Abs(point.X - X);
+            int dy = Math.Abs(point.Y - Y);
+            return (ushort)(dx > dy ? dx : dy);
+        }
+
+        public void write(System.IO.BinaryWriter w)
+        {
+            w.Write(X); w.Write(Y);
+        }
+        public void read(System.IO.BinaryReader r)
+        {
+            X = r.ReadUInt16();
+            Y = r.ReadUInt16();
+        }
+        public static UshortVector2 FromStream(System.IO.BinaryReader r)
+        {
+            UshortVector2 result = UshortVector2.Zero;
+            result.read(r);
+            return result;
+        }
+    }
+
 
     
    

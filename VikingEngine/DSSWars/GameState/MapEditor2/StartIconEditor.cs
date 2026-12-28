@@ -35,7 +35,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2
                 Ref.music.stop(false);
 
                 
-                new MapEditor2_Scene(revertWorld);
+                new IconEditorScene(revertWorld);
                        
             }
         }

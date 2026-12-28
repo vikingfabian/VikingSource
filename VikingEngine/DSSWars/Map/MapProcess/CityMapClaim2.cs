@@ -49,8 +49,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
             {
                 if (DssRef.world.sumtileGrid.TryGet(setuploop.Position, out var tile))
                 {
-                    tile.pcity = pcity;
-                    DssRef.world.sumtileGrid.Set(setuploop.Position, tile);
+                    ClaimTile(setuploop.Position, tile, pcity);
                     inflenceMap.Set_offset(setuploop.Position, sumTileRadius - 1);
                 }
             }
@@ -70,8 +69,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
                             {
                                 if (ntile.pcity.IsEmpty() || ntile.pcity == pcity)
                                 {
-                                    ntile.pcity = pcity;
-                                    DssRef.world.sumtileGrid.Set(npos, ntile);
+                                    ClaimTile(npos, ntile, pcity);
 
                                     float height = WP.GroundY_SumTile(npos);
                                     float heightDiff = height - cityHeight;
@@ -87,6 +85,31 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
                                     inflenceMap.Set_offset(npos, Math.Max(totalInflence, prevInf));
                                 }
                             }
+                        }
+                    }
+                }
+            }
+
+            void ClaimTile(IntVector2 pos, SumTile4_4 tile, PCity pcity)
+            {
+                tile.pcity = pcity;
+                DssRef.world.sumtileGrid.Set(pos, tile);
+
+                IntVector2 startPos = pos * SumTile4_4.TileWidth;
+                for (int y = 0; y < SumTile4_4.TileWidth; ++y)
+                {
+                    for (int x = 0; x < SumTile4_4.TileWidth; ++x)
+                    {
+                        IntVector2 mapPos = new IntVector2(startPos.X + x, startPos.Y + y);
+                        ref var maptile = ref DssRef.world.subTileGrid.GetRef(mapPos);
+                        switch (maptile.mainTerrain)
+                        {
+                            case TerrainMainType.AnimalPen:
+
+                                break;
+                            case TerrainMainType.Building:
+
+                                break;
                         }
                     }
                 }
@@ -128,6 +151,8 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess
             }
 
         }
+
+        
 
     }
 }

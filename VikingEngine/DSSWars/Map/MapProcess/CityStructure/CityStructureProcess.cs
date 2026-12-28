@@ -52,8 +52,8 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
         public List<IntVector2> WoodCutter = new List<IntVector2>(20);
         public List<IntVector2> StoneCutter = new List<IntVector2>(20);
 
-        public List<IntVector2> WildAnimals = new List<IntVector2>(8);
-        public List<IntVector2> TrapperHuts = new List<IntVector2>(8);
+        //public List<IntVector2> WildAnimals = new List<IntVector2>(8);
+        //public List<IntVector2> TrapperHuts = new List<IntVector2>(8);
 
 
         //int nobelHouseCount = 0;
@@ -298,8 +298,8 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
             fuelSpots = 0;
             foodspots = 0;
 
-            WildAnimals.Clear();
-            TrapperHuts.Clear();
+            //WildAnimals.Clear();
+            //TrapperHuts.Clear();
             LandSurvey.Clear();
 
             int serviceMenHousing = 0;
@@ -955,11 +955,11 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                                         ++buildingStructure.CessPit_count;
                                         break;
 
-                                    case TerrainBuildingType.TrappersHut:
-                                        ++buildingStructure.TrapperHut_count;
-                                        BuildingPosition.Set(ref buildingPosition.TrapperHut_pos, ref subTileLoop.Position); 
-                                        TrapperHuts.Add(subTileLoop.Position);
-                                        break;
+                                    //case TerrainBuildingType.TrappersHut:
+                                    //    ++buildingStructure.TrapperHut_count;
+                                    //    BuildingPosition.Set(ref buildingPosition.TrapperHut_pos, ref subTileLoop.Position); 
+                                    //    TrapperHuts.Add(subTileLoop.Position);
+                                    //    break;
 
                                     
 
@@ -1013,65 +1013,7 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
                                         BuildingPosition.Set(ref buildingPosition.PigPen_pos, ref subTileLoop.Position); 
                                         //buildingPosition.PigPen_pos = subTileLoop.Position; //Old
                                         break;
-                                    case TerrainSubAnimalPenType.FowlHabitat:
-                                        ++terrainStructure.wildAnimalCount_Fowl;
-                                        if (subTile.terrainAmount >= TerrainContent.FowlGrowth.harvestReady)
-                                        {
-                                            WildAnimals.Add(subTileLoop.Position);
-                                        }
-                                        break;
-                                    case TerrainSubAnimalPenType.BoarHabitat:
-                                        ++terrainStructure.wildAnimalCount_Boar;
-                                        if (subTile.terrainAmount >= TerrainContent.BoarGrowth.harvestReady)
-                                        {
-                                            WildAnimals.Add(subTileLoop.Position);
-                                        }
-                                        break;
-                                    case TerrainSubAnimalPenType.DogHabitat:
-                                        ++terrainStructure.wildAnimalCount_Dog;
-                                        if (subTile.terrainAmount >= TerrainContent.DogGrowth.harvestReady)
-                                        {
-                                            WildAnimals.Add(subTileLoop.Position);
-                                        }
-                                        break;
-                                    case TerrainSubAnimalPenType.OxHabitat:
-                                        ++terrainStructure.wildAnimalCount_Ox;
-                                        if (subTile.terrainAmount >= TerrainContent.OxenGrowth.harvestReady)
-                                        {
-                                            WildAnimals.Add(subTileLoop.Position);
-                                        }
-                                        break;
-                                    case TerrainSubAnimalPenType.PonyHabitat:
-                                        ++terrainStructure.wildAnimalCount_Pony;
-                                        if (subTile.terrainAmount >= TerrainContent.PonyGrowth.harvestReady)
-                                        {
-                                            WildAnimals.Add(subTileLoop.Position);
-                                        }
-                                        break;
-
-                                    case TerrainSubAnimalPenType.WolfHabitat:
-                                        ++terrainStructure.wildAnimalCount_Wolf;
-                                        if (subTile.terrainAmount >= TerrainContent.WolfGrowth.harvestReady)
-                                        {
-                                            WildAnimals.Add(subTileLoop.Position);
-                                        }
-                                        break;
-
-                                    case TerrainSubAnimalPenType.CatHabitat:
-                                        ++terrainStructure.wildAnimalCount_Cat;
-                                        if (subTile.terrainAmount >= TerrainContent.WildCatGrowth.harvestReady)
-                                        {
-                                            WildAnimals.Add(subTileLoop.Position);
-                                        }
-                                        break;
-
-                                    case TerrainSubAnimalPenType.ElephantHabitat:
-                                        ++terrainStructure.wildAnimalCount_Elephant;
-                                        if (subTile.terrainAmount >= TerrainContent.ElephantGrowth.harvestReady)
-                                        {
-                                            WildAnimals.Add(subTileLoop.Position);
-                                        }
-                                        break;
+                                    
                                     case TerrainSubAnimalPenType.OxenPen:
                                         ++buildingStructure.OxenPen_count;
                                         ++foodspots;
@@ -1321,26 +1263,116 @@ namespace VikingEngine.Core.DSSWars.Map.MapProcess.CityStructure
             checkPenUpkeep(city);
 
             buildingStructure.SuggestedTrapperPos = IntVector2.Zero;
-
-            foreach (var pos in WildAnimals)
+            if (city.trapperLocations.Count > 0)
             {
-                bool inTrapperRange = false;
-                foreach (var trapPos in TrapperHuts)
+                HashSet<IntVector2> wildAnimalPos_hash = new HashSet<IntVector2>();
+                for (int i = 0; i < city.trapperLocations.Count; ++i)
                 {
-                    if (pos.SideLength(trapPos) <= DssConst.TrapperHutRadius)
+                    subTileLoop = new ForXYLoop(Rectangle2.FromCenterTileAndRadius(city.trapperLocations.array[i].IntV2, DssConst.TrapperHutRadius));
+                    while (subTileLoop.Next())
                     {
-                        AnimalPens.Add(pos);
-                        inTrapperRange = true;
-                        break;
+                        MapTile1_1 subTile = world.subTileGrid.Get(subTileLoop.Position);
+                        if (subTile.mainTerrain == TerrainMainType.AnimalPen)
+                        {
+                            switch ((TerrainSubAnimalPenType)subTile.subTerrain)
+                            {
+                                case TerrainSubAnimalPenType.FowlHabitat:
+                                    ++terrainStructure.wildAnimalCount_Fowl;
+                                    if (subTile.terrainAmount >= TerrainContent.FowlGrowth.harvestReady)
+                                    {
+                                        wildAnimalPos(subTileLoop.Position);
+                                    }
+                                    break;
+                                case TerrainSubAnimalPenType.BoarHabitat:
+                                    ++terrainStructure.wildAnimalCount_Boar;
+                                    if (subTile.terrainAmount >= TerrainContent.BoarGrowth.harvestReady)
+                                    {
+                                        wildAnimalPos(subTileLoop.Position);
+                                    }
+                                    break;
+                                case TerrainSubAnimalPenType.DogHabitat:
+                                    ++terrainStructure.wildAnimalCount_Dog;
+                                    if (subTile.terrainAmount >= TerrainContent.DogGrowth.harvestReady)
+                                    {
+                                        wildAnimalPos(subTileLoop.Position);
+                                    }
+                                    break;
+                                case TerrainSubAnimalPenType.OxHabitat:
+                                    ++terrainStructure.wildAnimalCount_Ox;
+                                    if (subTile.terrainAmount >= TerrainContent.OxenGrowth.harvestReady)
+                                    {
+                                        wildAnimalPos(subTileLoop.Position);
+                                    }
+                                    break;
+                                case TerrainSubAnimalPenType.PonyHabitat:
+                                    ++terrainStructure.wildAnimalCount_Pony;
+                                    if (subTile.terrainAmount >= TerrainContent.PonyGrowth.harvestReady)
+                                    {
+                                        wildAnimalPos(subTileLoop.Position);
+                                    }
+                                    break;
+
+                                case TerrainSubAnimalPenType.WolfHabitat:
+                                    ++terrainStructure.wildAnimalCount_Wolf;
+                                    if (subTile.terrainAmount >= TerrainContent.WolfGrowth.harvestReady)
+                                    {
+                                        wildAnimalPos(subTileLoop.Position);
+                                    }
+                                    break;
+
+                                case TerrainSubAnimalPenType.CatHabitat:
+                                    ++terrainStructure.wildAnimalCount_Cat;
+                                    if (subTile.terrainAmount >= TerrainContent.WildCatGrowth.harvestReady)
+                                    {
+                                        wildAnimalPos(subTileLoop.Position);
+                                    }
+                                    break;
+
+                                case TerrainSubAnimalPenType.ElephantHabitat:
+                                    ++terrainStructure.wildAnimalCount_Elephant;
+                                    if (subTile.terrainAmount >= TerrainContent.ElephantGrowth.harvestReady)
+                                    {
+                                        wildAnimalPos(subTileLoop.Position);
+                                    }
+                                    break;
+                            }
+
+                            void wildAnimalPos(IntVector2 pos)
+                            {
+                                if (!wildAnimalPos_hash.Contains(pos))
+                                {
+                                    wildAnimalPos_hash.Add(pos);
+                                    AnimalPens.Add(pos);
+                                    if (Ref.peRnd.ChanceF(0.5f))
+                                    {
+                                        buildingStructure.SuggestedTrapperPos = pos + arraylib.RandomListMember(IntVector2.Dir4Array) * Ref.rnd.Int(2, 4);
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
-
-                if (!inTrapperRange && Ref.peRnd.ChanceF(0.5f))
-                {
-                    buildingStructure.SuggestedTrapperPos = pos + arraylib.RandomListMember(IntVector2.Dir4Array) * Ref.rnd.Int(2, 4);
-                }
-
             }
+            
+            //foreach (var pos in WildAnimals)
+            //{
+            //    bool inTrapperRange = false;
+            //    foreach (var trapPos in TrapperHuts)
+            //    {
+            //        if (pos.SideLength(trapPos) <= DssConst.TrapperHutRadius)
+            //        {
+            //            AnimalPens.Add(pos);
+            //            inTrapperRange = true;
+            //            break;
+            //        }
+            //    }
+
+            //    if (!inTrapperRange && Ref.peRnd.ChanceF(0.5f))
+            //    {
+            //        buildingStructure.SuggestedTrapperPos = pos + arraylib.RandomListMember(IntVector2.Dir4Array) * Ref.rnd.Int(2, 4);
+            //    }
+
+            //}
             
             city.buildingStructure = buildingStructure;
             city.terrainStructure = terrainStructure;

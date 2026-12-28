@@ -16,37 +16,35 @@ using VikingEngine.DSSWars.Map.Map2;
 using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.Engine;
 using VikingEngine.HUD.RichBox;
-using VikingEngine.LootFest.GO.Characters.Monsters;
-using VikingEngine.PJ.Joust;
-using static VikingEngine.PJ.Bagatelle.BagatellePlayState;
 
 namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 {
-    class MapEditor2_Scene : AbsDssState, IStreamIOCallback
+    class IconEditorScene : AbsDssState, IStreamIOCallback
     {
         public IconWorldDataMeta iconMeta = new IconWorldDataMeta();
-        public MapEditor2Display display;
+        public IconEditorDisplay display;
         MessageGroup_Editor messages;
-        public MapEditor3_Tool tool;
+        public IconEditor_Tool tool;
         bool loadingState = false;
         public IconMapGenerator generator = new IconMapGenerator();
-        
+
         public MapTextureDisplay map;
+
         //public bool iconState = true;
-        public MapEditHistory editHistory = new MapEditHistory();
+        public IconEditorHistory editHistory = new IconEditorHistory();
         public IconMapStorage storage = new IconMapStorage();
 
         List<InputMap> controller;
 
         public ProcessState process = ProcessState.None;
 
-        public MapEditor2_Scene(WorldData revertWorld)
+        public IconEditorScene(WorldData revertWorld)
             : base()
         {
             messages = new MessageGroup_Editor();
 
-            display = new MapEditor2Display(this);
-            tool = new MapEditor3_Tool(this);
+            display = new IconEditorDisplay(this);
+            tool = new IconEditor_Tool(this);
             map = new MapTextureDisplay(display.topRight);
             new Interface.EditorBackground();
 

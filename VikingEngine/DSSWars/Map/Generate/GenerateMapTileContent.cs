@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Map.MapData;
 using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars;
+using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
 using VikingEngine.DSSWars.Map.Settings;
@@ -15,8 +16,8 @@ namespace VikingEngine.Core.DSSWars.Map.Generate
     class GenerateMapTileContent
     {
         WorldData world;
-        List<IntVector2> mineLocations = new List<IntVector2>(1024);
-        List<IntVector2> animalSpawns = new List<IntVector2>(1024);
+        //List<IntVector2> mineLocations = new List<IntVector2>(1024);
+        //List<IntVector2> animalSpawns = new List<IntVector2>(1024);
         SimplexNoise2D noiseMap;
         int mineLocationsCount;
         public GenerateMapTileContent(WorldData world)
@@ -103,9 +104,10 @@ namespace VikingEngine.Core.DSSWars.Map.Generate
                         }
                     }
 
-                    if (groundType.animalSpawn && world.rnd.Chance(0.012))
+                    if (groundType.animalSpawn && world.rnd.Chance(0.0004))
                     {
                         //animalSpawns.Add(new IntVector2(x, y));
+                        animalSpawn(new IntVector2(x, y), ref cTile);
                     }
                 }
                 else
@@ -131,7 +133,89 @@ namespace VikingEngine.Core.DSSWars.Map.Generate
                 return waterBottomNoise > 0;
             }
 
+            void animalSpawn(IntVector2 pos, /*BiomType biom, */ref CombinedTile cTile)
+            {
+                //SumTile4_4 tile = world.tileGrid.Get(WP.SubtileToTilePos(pos));
+                //var biome = world.cities[tile.CityIndex].cityBiome;
 
+                double rnd = world.rnd.Double();
+
+                TerrainSubAnimalPenType animal = TerrainSubAnimalPenType.NUM_NONE;
+
+                switch (cTile.sumTile.biom1)
+                {
+                    case BiomType.Frozen:
+                        if (rnd < 0.3)
+                        {
+                            animal = TerrainSubAnimalPenType.OxHabitat;
+                        }
+                        else
+                        {
+                            animal = TerrainSubAnimalPenType.BoarHabitat;
+                        }
+                        break;
+                    case BiomType.Green:
+                        if (rnd < 0.1)
+                        {
+                            animal = TerrainSubAnimalPenType.CatHabitat;
+                        }
+                        else if (rnd < 0.8)
+                        {
+                            animal = TerrainSubAnimalPenType.BoarHabitat;
+                        }
+                        break;
+                    case BiomType.YellowDry:
+                    case BiomType.RedDry:
+                        if (rnd < 0.5)
+                        {
+                            animal = TerrainSubAnimalPenType.ElephantHabitat;
+                        }
+                        else
+                        {
+                            animal = TerrainSubAnimalPenType.PonyHabitat;
+                        }
+                        break;
+                    case  BiomType.DarkLands:
+                        if (rnd < 0.5)
+                        {
+                            animal = TerrainSubAnimalPenType.WolfHabitat;
+                        }
+                        else
+                        {
+                            animal = TerrainSubAnimalPenType.DogHabitat;
+                        }
+                        break;
+                    default:
+                        if (rnd < 0.1)
+                        {
+                            animal = TerrainSubAnimalPenType.DogHabitat;
+                        }
+                        else if (rnd < 0.4)
+                        {
+                            animal = TerrainSubAnimalPenType.FowlHabitat;
+                        }
+                        else if (rnd < 0.6)
+                        {
+                            animal = TerrainSubAnimalPenType.BoarHabitat;
+                        }
+                        else if (rnd < 0.8)
+                        {
+                            animal = TerrainSubAnimalPenType.OxHabitat;
+                        }
+                        else
+                        {
+                            animal = TerrainSubAnimalPenType.PonyHabitat;
+                        }
+                        break;
+                }
+
+                if (animal != TerrainSubAnimalPenType.NUM_NONE)
+                {
+                    //var subTile = world.subTileGrid.Get(pos);
+                    cTile.mapTile.SetType(TerrainMainType.AnimalPen, (int)animal, 1);
+                    //world.subTileGrid.Set(pos, subTile);
+                }
+            }
         }
     }
 }

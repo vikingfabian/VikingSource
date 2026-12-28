@@ -53,18 +53,18 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 
     
 
-    class MapEditor2Display
+    class IconEditorDisplay
     {
         public Map2GeneratorTab tab = 0;
         public RichMenu menu;
-        MapEditor2_Scene state;
+        IconEditorScene state;
         public Vector2 topRight;
         public ImageGroup2D loadingDisplay;
         static readonly List<float> MapSizeAdd = new List<float> { 8, 64, 1024 };
 
         Map2GeneratorSubTab subTab = Map2GeneratorSubTab.Generate;
 
-        public MapEditor2Display(MapEditor2_Scene state)
+        public IconEditorDisplay(IconEditorScene state)
         { 
             this.state = state;
             var area = Screen.SafeArea;

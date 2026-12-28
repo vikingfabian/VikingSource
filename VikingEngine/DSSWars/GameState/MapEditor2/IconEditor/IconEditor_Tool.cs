@@ -67,9 +67,9 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
         };
     }
 
-    class MapEditor3_Tool
+    class IconEditor_Tool
     {
-        MapEditor2_Scene scene;
+        IconEditorScene scene;
         bool bPaintKeyDown = false;
         public IntVector2 prevTilePos;
 
@@ -149,7 +149,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
         EngineSpace.Maths.SimplexNoise2D noiseMap;
         NoiseOptions noiseOpt;
 
-        public MapEditor3_Tool(MapEditor2_Scene scene)
+        public IconEditor_Tool(IconEditorScene scene)
         { 
             this.scene = scene;
             noiseMap = new EngineSpace.Maths.SimplexNoise2D(Ref.rnd.Ushort());

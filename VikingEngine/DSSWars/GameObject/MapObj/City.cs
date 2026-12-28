@@ -715,23 +715,23 @@ namespace VikingEngine.DSSWars.GameObject
 
                 writeWorkerStatuses(w, false, -1);
 
-                lock (conscriptBuildings)
-                {
-                    w.Write((ushort)conscriptBuildings.Count);
-                    foreach (var barracks in conscriptBuildings)
-                    {
-                        barracks.writeGameState(w);
-                    }
-                }
+                //lock (conscriptBuildings)
+                //{
+                //    w.Write((ushort)conscriptBuildings.Count);
+                //    foreach (var barracks in conscriptBuildings)
+                //    {
+                //        barracks.writeGameState(w);
+                //    }
+                //}
 
-                lock (deliveryServices)
-                {
-                    w.Write((ushort)deliveryServices.Count);
-                    foreach (var delivery in deliveryServices)
-                    {
-                        delivery.writeGameState(w);
-                    }
-                }
+                //lock (deliveryServices)
+                //{
+                //    w.Write((ushort)deliveryServices.Count);
+                //    foreach (var delivery in deliveryServices)
+                //    {
+                //        delivery.writeGameState(w);
+                //    }
+                //}
 
                 lock (schoolBuildings)
                 {
@@ -806,6 +806,12 @@ namespace VikingEngine.DSSWars.GameObject
 
                 Debug.WriteCheck(w);
 
+                w.Write((ushort)trapperLocations.Count);
+                for (int i = 0; i < trapperLocations.Count; ++i)
+                {
+                    trapperLocations.array[i].write(w);
+                }
+
             }
             catch (Exception e)
             {
@@ -833,28 +839,28 @@ namespace VikingEngine.DSSWars.GameObject
             readWorkerStatuses(r, false, -1, subversion);
 
             refreshCitySize();
-            conscriptBuildings.Clear();
-            int conscriptBuildingsCount = r.ReadUInt16();
-            for (int i = 0; i < conscriptBuildingsCount; i++)
-            {
-                var barrack = new Conscript.BarracksStatus();
-                barrack.readGameState(this, r, subversion);
-                //check doublette
-                if (!hasConscriptId(barrack.idAndPosition))
-                {
-                    conscriptBuildings.Add(barrack);
-                }
-            }
+            //conscriptBuildings.Clear();
+            //int conscriptBuildingsCount = r.ReadUInt16();
+            //for (int i = 0; i < conscriptBuildingsCount; i++)
+            //{
+            //    var barrack = new Conscript.BarracksStatus();
+            //    barrack.readGameState(this, r, subversion);
+            //    //check doublette
+            //    if (!hasConscriptId(barrack.idAndPosition))
+            //    {
+            //        conscriptBuildings.Add(barrack);
+            //    }
+            //}
             
            
-            deliveryServices.Clear();
-            int deliveryServicesCount = r.ReadUInt16();
-            for (int i = 0; i < deliveryServicesCount; i++)
-            {
-                DeliveryStatus status = new Delivery.DeliveryStatus();
-                status.readGameState(r, subversion);
-                deliveryServices.Add(status);
-            }
+            //deliveryServices.Clear();
+            //int deliveryServicesCount = r.ReadUInt16();
+            //for (int i = 0; i < deliveryServicesCount; i++)
+            //{
+            //    DeliveryStatus status = new Delivery.DeliveryStatus();
+            //    status.readGameState(r, subversion);
+            //    deliveryServices.Add(status);
+            //}
 
 
             schoolBuildings.Clear();
@@ -926,6 +932,13 @@ namespace VikingEngine.DSSWars.GameObject
                 transportRoutes.Add(route);
             }
             Debug.ReadCheck(r);
+
+            trapperLocations.Count = r.ReadUInt16();
+            trapperLocations.EnsureCapacity(trapperLocations.Count);
+            for (int i = 0; i < trapperLocations.Count; ++i)
+            {
+                trapperLocations.array[i].read(r);
+            }
         }
                 
 
