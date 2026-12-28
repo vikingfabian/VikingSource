@@ -1,9 +1,9 @@
 
 Change log:
 * 
-X animal capture
+
 X detail editor
-X 
+X game start pos
 
 x adjust "all facts"
 
@@ -35,6 +35,7 @@ A new high performance path finding algorithm with four hierarchy levels.
 * Is better adapted to handle terrain and walls.
 * Can handle a more detailed map.
 * Will use roads
+* Terrain can have hindering effect on specific units, ex: stone rubble hinders mounted units
 
 Map editor 2.0
 * New map generator built for much more control over both map generation and map editing.
@@ -42,6 +43,11 @@ Map editor 2.0
 * Icon editor: Allows fast editing in 1/16 scale
 * Height map: Load images and use them to generate the world
 * Detail editor: Full control to change any tile on the map
+
+Future proof
+* The map data is prepared for building rotation, building art variants and damage. (For future updates)
+* And the ability to build on water.
+* And could path differently, ex: light units could sneak through forest
 
 Custom faction
 * Design the ai factions you play against
@@ -130,6 +136,10 @@ Performance
 * One core is dedicated to the detailed tiles generating, and polygon generating is optimized
 * Tile chunks are larger to reduce render calls
 * Optimized pixel textures (like the minimap)
+
+Graphics
+* Graphical post process effect (film grain)
+* Dynamic render depth for for better Z order of models, however a downside with the map can cut off at edges
 
 Vulkan
 * DSS now runs on Vulkan, which is more performant and modern than OpenGL (Uygar "Agent" Yilmaz)

@@ -91,7 +91,7 @@ namespace VikingEngine.DSSWars
         {
             base.DeleteMe();
             Graphics.GpuResourceSync.Release(overviewMapTarget);
-            filmGrain.DeleteMe();
+            //filmGrain.DeleteMe();
         }
 
         bool renderShadows(float perc) 

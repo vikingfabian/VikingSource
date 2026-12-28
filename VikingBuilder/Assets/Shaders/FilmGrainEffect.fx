@@ -5,8 +5,15 @@ float2 GrainOffset;
 float GrainStrength;
 float GrainSize;
 float BlurRadius;
+float EdgeBlurRadius;
 float3 TintColor;
 float TintStrength;
+float EdgeTintStrength;
+float EdgeDarkenStrength;
+
+// Normalized radial distance from center (0.0 = center, 1.0 = edge midpoint, ~1.414 = corner)
+static const float EdgeStartRadius = 0.75;
+static const float EdgeEndRadius = 1.265;
 
 #if OPENGL
 
@@ -83,8 +90,16 @@ float4 FilmGrainPS(VertexShaderOutput input) : SV_TARGET
 {
     float2 uv = input.TexCoord;
 
-    // 1. Slight 5-tap optical softness / blur
-    float2 offset = TexelSize * BlurRadius;
+    // Radial screen-edge mask (0 in center region, ramping smoothly to 1 at edges/corners; no sqrt needed)
+    float2 centered = (uv - 0.5) * 2.0;
+    float r2 = dot(centered, centered);
+    float edgeMask = smoothstep(EdgeStartRadius * EdgeStartRadius, EdgeEndRadius * EdgeEndRadius, r2);
+
+    float localBlurRadius = lerp(BlurRadius, EdgeBlurRadius, edgeMask);
+    float localTintStrength = lerp(TintStrength, EdgeTintStrength, edgeMask);
+
+    // 1. 5-tap optical softness / blur (ramps up toward screen edges)
+    float2 offset = TexelSize * localBlurRadius;
     float3 c0 = SAMPLE_SCREEN(uv).rgb;
     float3 c1 = SAMPLE_SCREEN(uv + float2(-offset.x, -offset.y)).rgb;
     float3 c2 = SAMPLE_SCREEN(uv + float2( offset.x, -offset.y)).rgb;
@@ -92,14 +107,17 @@ float4 FilmGrainPS(VertexShaderOutput input) : SV_TARGET
     float3 c4 = SAMPLE_SCREEN(uv + float2( offset.x,  offset.y)).rgb;
     float3 color = c0 * 0.52 + (c1 + c2 + c3 + c4) * 0.12;
 
-    // 2. Pull colors slightly toward a common grayish-blue tone
+    // 2. Pull colors toward grayish-blue tone (ramps up toward screen edges)
     float luma = dot(color, float3(0.2126, 0.7152, 0.0722));
     float tintLuma = max(dot(TintColor, float3(0.2126, 0.7152, 0.0722)), 0.001);
     float3 normalizedTint = TintColor / tintLuma;
     float3 harmonized = lerp(luma * normalizedTint, TintColor, 0.25);
-    color = lerp(color, harmonized, TintStrength);
+    color = lerp(color, harmonized, localTintStrength);
 
-    // 3. Modern 35mm film grain (static, tracks camera pan, midtone-weighted)
+    // 3. Vignette edge darkening (35mm optical falloff)
+    color *= saturate(1.0 - edgeMask * EdgeDarkenStrength);
+
+    // 4. Modern 35mm film grain (static, tracks camera pan, midtone-weighted)
     float2 pixelPos = uv / max(TexelSize, float2(0.00001, 0.00001)) + GrainOffset;
     float2 grainCell = floor(pixelPos / max(GrainSize, 0.5));
     float3 grain = filmGrainNoise(grainCell);

@@ -8,15 +8,18 @@ namespace VikingEngine.EngineSpace.Graphics.DrawProcess
 {
     class FilmGrainEffect
     {
-        public const bool EnableFilmGrain = true;
+        //public const bool EnableFilmGrain = true;
         const float FilmGrainStrength = 0.02f;
         const float FilmGrainSize = 4f;
         const float FilmGrainPanScale = 0.85f;
-        const float FilmBlurRadius = 0.5f;
+        const float FilmBlurRadius = 0.35f;
+        const float FilmEdgeBlurRadius = 1.6f;
         static readonly Vector3 FilmTintColor = new Vector3(0.8f, 0.9f, 1f);
-        const float FilmTintStrength = 0.06f;
+        const float FilmTintStrength = 0.04f;
+        const float FilmEdgeTintStrength = 0.4f;
+        const float FilmEdgeDarkenStrength = 0.25f;
 
-        RenderTarget2D sceneRenderTarget;
+        //RenderTarget2D sceneRenderTarget;
         Effect effect;
 
         Vector2 panOffset;
@@ -26,6 +29,15 @@ namespace VikingEngine.EngineSpace.Graphics.DrawProcess
         public FilmGrainEffect()
         {
             effect = Engine.LoadContent.LoadShader("FilmGrainEffect");
+            effect.Parameters["TexelSize"]?.SetValue(new Vector2(1f / Engine.Screen.Width, 1f / Engine.Screen.Height));
+            effect.Parameters["GrainStrength"]?.SetValue(FilmGrainStrength);
+            effect.Parameters["GrainSize"]?.SetValue(FilmGrainSize);
+            effect.Parameters["BlurRadius"]?.SetValue(FilmBlurRadius);
+            effect.Parameters["EdgeBlurRadius"]?.SetValue(FilmEdgeBlurRadius);
+            effect.Parameters["TintColor"]?.SetValue(FilmTintColor);
+            effect.Parameters["TintStrength"]?.SetValue(FilmTintStrength);
+            effect.Parameters["EdgeTintStrength"]?.SetValue(FilmEdgeTintStrength);
+            effect.Parameters["EdgeDarkenStrength"]?.SetValue(FilmEdgeDarkenStrength);
         }
 
         public void Apply(RenderTarget2D source, AbsCamera camera)
@@ -54,13 +66,8 @@ namespace VikingEngine.EngineSpace.Graphics.DrawProcess
             graphicsDevice.SetRenderTarget(source);
             graphicsDevice.Viewport = Engine.Draw.defaultViewport;
 
-            effect.Parameters["TexelSize"]?.SetValue(new Vector2(1f / source.Width, 1f / source.Height));
+            //effect.Parameters["TexelSize"]?.SetValue(new Vector2(1f / source.Width, 1f / source.Height));
             effect.Parameters["GrainOffset"]?.SetValue(panOffset);
-            effect.Parameters["GrainStrength"]?.SetValue(FilmGrainStrength);
-            effect.Parameters["GrainSize"]?.SetValue(FilmGrainSize);
-            effect.Parameters["BlurRadius"]?.SetValue(FilmBlurRadius);
-            effect.Parameters["TintColor"]?.SetValue(FilmTintColor);
-            effect.Parameters["TintStrength"]?.SetValue(FilmTintStrength);
 
             var spriteBatch = Ref.draw.spriteBatch;
             spriteBatch.Begin(
@@ -74,9 +81,9 @@ namespace VikingEngine.EngineSpace.Graphics.DrawProcess
             spriteBatch.End();
         }
 
-        public void DeleteMe()
-        {
-            VikingEngine.Graphics.GpuResourceSync.Release(sceneRenderTarget);
-        }
+        //public void DeleteMe()
+        //{
+        //    VikingEngine.Graphics.GpuResourceSync.Release(sceneRenderTarget);
+        //}
     }
 }

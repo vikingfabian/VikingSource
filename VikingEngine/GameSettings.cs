@@ -1098,6 +1098,8 @@ namespace VikingEngine
             content.newLine();
             content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.Settings_FilmGrain) },
                 filmGrainProperty));
+            content.space();
+            content.Add(new RbImage(SpriteName.MenuIconPerformanceHot));
 
             content.newLine();
             content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(Ref.langOpt.Settings_ModelWaterFoam) },
