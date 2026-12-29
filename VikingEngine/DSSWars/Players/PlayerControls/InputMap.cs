@@ -29,7 +29,6 @@ namespace VikingEngine.DSSWars
         public IButtonMap Controller_ObjectMenuToggle;
         public IButtonMap Controller_Faction;
         public IButtonMap ControllerMessageClick;
-        //public IButtonMap Execute;
         public IButtonMap StopStart;
         public IButtonMap Copy;
         public IButtonMap Paste;

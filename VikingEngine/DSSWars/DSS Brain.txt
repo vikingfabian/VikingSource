@@ -5,7 +5,6 @@ Change log:
 
 X detail editor
 X game start pos
-X black market eats gold
 x dont reload map in main menu
 
 
