@@ -296,6 +296,7 @@ namespace VikingEngine.DSSWars.Players
 
         public void assignPlayer(int playerindex, int numPlayers, bool newGame)
         {
+           
             var pStorage = DssRef.storage.localPlayers[playerindex];
             var profile = DssRef.storage.profileStorage.profiles[pStorage.profileIndex];
             if (DssRef.state.PlayType() == PlayStateType.Play && DssRef.state.playstate().recolor.HasValue)
@@ -338,6 +339,8 @@ namespace VikingEngine.DSSWars.Players
             }
 
             new GameControls(this, input);
+
+            Input.Mouse.AddPlayer(playerData, numPlayers, gameControls.input.moveCursor, gameControls.input.menuInput.cursor);
 
             new GameHud(this, numPlayers);
 

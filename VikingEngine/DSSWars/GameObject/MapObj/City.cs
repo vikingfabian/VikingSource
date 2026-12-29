@@ -1215,174 +1215,7 @@ namespace VikingEngine.DSSWars.GameObject
             return 40000 + HousingCount_Workers * 10;
         }
       
-        const int WorkerHutsPerTile = 4;
-        const int WorkerHutsPerTile_MaxLevel = WorkerHutsPerTile * HutMaxLevel;
-        public const int WorkersPerTile = DssConst.HousingCount_WorkerHut * WorkerHutsPerTile * HutMaxLevel;
-        public const int HutMaxLevel = 2;
-        int totalWorkerHutAndLevelCount = 0;
-        public void refreshWorkerSubtiles()
-        {
-           
-            int goalDisplayCount = WorkersToModelsCount(HallSetup().startWorkForceHousing);
-            if (goalDisplayCount > totalWorkerHutAndLevelCount)
-            {
-                Task.Factory.StartNew(() =>
-                {
-                    try
-                    {
-                        ForXYEdgeLoop edgeLoop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(WP.MaptileToSumTile(maptilePos), 2));
-                        edgeLoop.RandomPosition(true);
-
-                        int maxLoops = 10000;
-
-                        while (goalDisplayCount > totalWorkerHutAndLevelCount)
-                        {
-                            if (edgeLoop.Next())
-                            {
-
-                                if (DssRef.world.sumtileGrid.TryGet(edgeLoop.Position, out SumTile4_4 t) &&
-                                        t.pcity.cityIndex == myIndex)
-                                {
-                                    const int SubStartTrialCount = 4;
-                                    IntVector2 topLeft = WP.SumTileToMaptile(edgeLoop.Position);
-
-                                    for (int trialIx = 0; trialIx < SubStartTrialCount; ++trialIx)
-                                    {
-                                        IntVector2 mapTile = topLeft;
-                                        mapTile.X += Ref.peRnd.Int(Map.MapData.MapTile1_1.ModelScale_Inv);
-                                        mapTile.Y += Ref.peRnd.Int(Map.MapData.MapTile1_1.ModelScale_Inv);
-
-                                        if (Build.BuildLib.TryMapGenerateBuild(pfaction, mapTile, TerrainMainType.Building, (int)TerrainBuildingType.WorkerHut, 1))
-                                        {
-                                            ++totalWorkerHutAndLevelCount;
-
-                                            //Place farm curlutures
-                                            int CulturesPerFarm = DssRef.storage.ruleset_instance.module_foodAndWater? 10 : 0;
-                                            int cultureCount = 0;
-
-                                            ForXYEdgeLoop farmLoop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(mapTile, 1));
-                                            farmLoop.RandomPosition(true);
-
-
-                                            while (cultureCount < CulturesPerFarm)
-                                            {
-                                                while (farmLoop.Next())
-                                                {
-                                                    TerrainMainType terrain;
-                                                    int sub;
-                                                    int maxAmount;
-                                                    
-                                                    terrain = TerrainMainType.Farm;
-                                                    sub = (int)TerrainSubFarmType.TreeApple;
-                                                    maxAmount = TerrainContent.OrchardReady;
-                                                    
-                                                    if (Build.BuildLib.TryMapGenerateBuild(pfaction, farmLoop.Position, terrain, sub, Ref.peRnd.Int(1, maxAmount)))
-                                                    {
-                                                        ++cultureCount;
-                                                        if (cultureCount >= CulturesPerFarm)
-                                                        {
-                                                            break;
-                                                        }
-                                                    }
-                                                }
-
-                                                farmLoop.ExpandRadius();
-                                                farmLoop.RandomPosition(true);
-
-                                                if (--maxLoops < 0)
-                                                {
-                                                    return;
-                                                }
-                                            }
-
-                                            if (goalDisplayCount <= totalWorkerHutAndLevelCount)
-                                            {
-                                                return;
-                                            }
-                                        }
-                                    }
-                                }
-
-                            }
-                            else
-                            {
-                                edgeLoop.ExpandRadius();
-                                edgeLoop.RandomPosition(true);
-                            }
-
-
-                            if (--maxLoops < 0)
-                            {
-                                return;
-                            }
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        BlueScreen.ThreadException = ex;
-                    }
-                    
-                });
-
-            }
-        }
-
-        static int WorkersToModelsCount(int workers)
-        {
-            return (int)Math.Floor(workers / (double)DssConst.HousingCount_WorkerHut);
-        }
-
-        public void onWorkHutBuild(bool build_notDestroy, int size)
-        {
-            if (build_notDestroy)
-            {
-                HousingCount_Workers += size;
-            }
-            else
-            {
-                HousingCount_Workers -= size;
-            }
-        }
-
-        public void onServiceHouseBuild(bool build_notDestroy, bool large)
-        {
-            int count = large ? DssConst.HousingCount_ServiceHouse_Large : DssConst.HousingCount_ServiceHouse_Small;
-            if (build_notDestroy)
-            {
-                freeServiceMen.amount += count;
-                workingAndFreeServiceMen += count;
-            }
-            else
-            {
-                freeServiceMen.amount -= count;
-                workingAndFreeServiceMen -= count;
-            }
-        }
-
-        public void onGuardHouseBuild(bool build_notDestroy, bool large)        
-        {
-            int count = large ? DssConst.HousingCount_GuardsOffice_Large : DssConst.HousingCount_GuardsOffice_Small;
-            if (build_notDestroy)
-            {
-                HousingCount_Guard += count;
-            }
-            else
-            {
-                HousingCount_Guard -= count;
-            }
-        }
-
-        public void onNobelHouseBuild(bool build_notDestroy, int count)
-        {
-            if (build_notDestroy)
-            {
-                HousingCount_NobelMen += count;
-            }
-            else
-            {
-                HousingCount_NobelMen -= count;
-            }
-        }
+        
 
         public double MaxDamages()
         {
@@ -1489,19 +1322,42 @@ namespace VikingEngine.DSSWars.GameObject
 
         void initEconomy(WorldData world)
         {
+            
+            money.AddCopper(500);
+
+            var setup = HallSetup();
+            HousingCount_Workers = setup.startWorkForceHousing;
+            workForce.amount = (int)(HousingCount_Workers * 0.75);
+            HousingCount_Guard += setup.defaultGuardHousing;
+
+            casualCityProfile.maxHuts = MathExt.MultiplyInt(groundWaterRefillPerMinute, 2.5);
+
+            defaultResourceBuffer(world);
+
+            int startWater, startWood, startLinnen, startFood;
+            if (cityType == CityType.Campsite)
             {
-                money.AddCopper(500);
+                startWater = 60;
+                startWood = 120;
+                startLinnen = 120;
+                startFood = 120;
+            }
+            else
+            {
+                startWater = 10;
+                startWood = 20;
+                startLinnen = 20;
+                startFood = 200;
+            }
 
-                var setup = HallSetup();
-                HousingCount_Workers = setup.startWorkForceHousing;
-                workForce.amount = (int)(HousingCount_Workers * 0.75);
-                HousingCount_Guard += setup.defaultGuardHousing;
-
-                casualCityProfile.maxHuts = MathExt.MultiplyInt(groundWaterRefillPerMinute, 2.5);
-
-                defaultResourceBuffer(world);
-            }            
-        }        
+            world.cityResouces[resourceComponentStartIndex + CityResourceIndex.water].amount = startWater;
+            world.cityResouces[resourceComponentStartIndex + CityResourceIndex.wood].amount = startWood;
+            world.cityResouces[resourceComponentStartIndex + CityResourceIndex.stone].amount = 20;
+            world.cityResouces[resourceComponentStartIndex + CityResourceIndex.Brick].amount = 20;
+            world.cityResouces[resourceComponentStartIndex + CityResourceIndex.food].amount = startFood;
+            world.cityResouces[resourceComponentStartIndex + CityResourceIndex.skinLinnen].amount = startLinnen;
+            world.cityResouces[resourceComponentStartIndex + CityResourceIndex.iron].amount = 20;
+        }
 
         public void onFoundCity()
         {
@@ -1541,11 +1397,11 @@ namespace VikingEngine.DSSWars.GameObject
         }
 
      
-        public bool hasNeededAreaSize()
-        {
-            int maxFit = WorkersPerTile * HutMaxLevel * areaSize;
-            return HousingCount_Workers + 2 <= maxFit;
-        }
+        //public bool hasNeededAreaSize()
+        //{
+        //    int maxFit = WorkersPerTile * HutMaxLevel * areaSize;
+        //    return HousingCount_Workers + 2 <= maxFit;
+        //}
 
         void createOverViewModel()
         {

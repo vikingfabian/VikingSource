@@ -86,7 +86,10 @@ namespace VikingEngine.Core.DSSWars.Map.Generate
                          
                         city.createBuildingSubtiles(world, templateCollection);
 
-                        city.refreshWorkerSubtiles();
+                        if (city.cityType > CityType.Campsite)
+                        {
+                            city.refreshWorkerSubtiles();
+                        }
                     }
                     catch (Exception ex)
                     {

@@ -559,7 +559,6 @@ namespace VikingEngine.DSSWars.GameObject
         {
             if (pfaction.TryGetFactionAndPlayer(out var faction, out var player))
             {
-                //ref Money money = ref faction.GetRefMoney(this);
                 if (faction.pay(cost.copper * count, false, this, Core.DSSWars.EntityComponent.EconomySource.BlackMarket))
                 {
                     AddGroupedResource(resourceType, count);

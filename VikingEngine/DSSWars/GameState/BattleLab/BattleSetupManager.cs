@@ -1,23 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using VikingEngine.DSSWars.Conscript;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.Players;
-using VikingEngine.DSSWars.Resource;
-using VikingEngine.Engine;
 using VikingEngine.EngineSpace.HUD.RichBox.Artistic;
 using VikingEngine.HUD.RichBox.Artistic;
 using VikingEngine.HUD.RichBox;
 
 using VikingEngine.HUD.RichMenu;
-using VikingEngine.DSSWars.Interface;
-using VikingEngine.LootFest.Players;
 using VikingEngine.Timer;
-using VikingEngine.DSSWars.Presentation;
-using VikingEngine.Core.DSSWars.Map.MapData;
 
 namespace VikingEngine.DSSWars.GameState.BattleLab
 {
@@ -37,11 +28,13 @@ namespace VikingEngine.DSSWars.GameState.BattleLab
         public void beginBattleSetup()
         {
             LocalPlayer player = DssRef.state.LocalHost();
-            beginBattleSetup(WP.ToSumTilePos(DssRef.state.culling.players[player.playerData.localPlayerIndex].MapCenter));
+            beginBattleSetup(WP.ToMapTilePos(DssRef.state.culling.players[player.playerData.localPlayerIndex].MapCenter));
         }
 
         public void beginBattleSetup(IntVector2 center)
         {
+            const int StartDistFromCenter = 8;
+
             LocalPlayer player = DssRef.state.LocalHost();
             Ref.SetPause(true);
             StartState = false;
@@ -76,10 +69,8 @@ namespace VikingEngine.DSSWars.GameState.BattleLab
             enemyFac.hasDeserters = false;
             DssRef.world.diplomacy.declareWar(player.pfaction, enemyFac.pfaction, false);
 
-            //IntVector2 position = WP.ToTilePos(DssRef.state.culling.players[player.playerData.localPlayerIndex].MapCenter);//mapConttilePosition;
-
             {
-                var army = player.pfaction.GetFaction().NewArmy(VectorExt.AddX(center, -2));
+                var army = player.pfaction.GetFaction().NewArmy(VectorExt.AddX(center, -StartDistFromCenter));
                 friendlyArmy = army;
                 army.rotation = playerRot;
                 army.food = float.MaxValue / 8;
@@ -87,7 +78,7 @@ namespace VikingEngine.DSSWars.GameState.BattleLab
                 army.armyColumnWidth = 6;
             }
 
-            IntVector2 enemyTile = VectorExt.AddX(center, 2);
+            IntVector2 enemyTile = VectorExt.AddX(center, StartDistFromCenter);
             if (enemyFac.IsNetHosted())
             {
                 var army = enemyFac.NewArmy(enemyTile);
@@ -212,32 +203,6 @@ namespace VikingEngine.DSSWars.GameState.BattleLab
 
         public void addSoldier(int count, ConscriptProfile conscript, int toPlayer)
         {
-
-            //SoldierConscriptProfile SoldierProfile = new SoldierConscriptProfile()
-            //{
-            //    conscript = conscript,
-            //};
-
-            //for (int i = 0; i < count; ++i)
-            //{
-            //    if (toPlayer != EnemyPlayer)
-            //    {
-            //        new SoldierGroup(friendlyArmy, SoldierProfile, friendlyArmy.position);
-            //    }
-            //    if (toPlayer != HumanPlayer)
-            //    {
-            //        new SoldierGroup(enemyArmy, SoldierProfile, enemyArmy.position);
-            //    }
-            //}
-
-            //if (toPlayer != EnemyPlayer)
-            //{
-            //    friendlyArmy.setAsStartArmy();
-            //}
-            //if (toPlayer != HumanPlayer)
-            //{
-            //    enemyArmy?.setAsStartArmy();
-            //}
 
             if (toPlayer != EnemyPlayer)
             {

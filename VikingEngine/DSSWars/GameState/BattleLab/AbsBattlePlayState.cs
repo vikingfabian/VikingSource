@@ -13,7 +13,7 @@ namespace VikingEngine.DSSWars.GameState.BattleLab
 {
     abstract class AbsBattlePlayState : AbsPlayState
     {
-        bool isReady = false;
+        //bool isReady = false;
 
         public AbsBattlePlayState()
             : base()
@@ -34,7 +34,7 @@ namespace VikingEngine.DSSWars.GameState.BattleLab
             new GameTime();
             HudLib.Init();
 
-            prePlayerInit();
+            prePlayerInit(1);
             initPlayers();
             postPlayerInit();
             initScenario();

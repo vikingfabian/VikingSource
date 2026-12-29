@@ -186,7 +186,7 @@ namespace VikingEngine.DSSWars
             switch (factiontype)
             {
                 default:
-                    if (player.profile.flag.moralSide == MoralSide.Dark)
+                    if (player != null && player.profile.flag.moralSide == MoralSide.Dark)
                     {
                         return SpeakTerms.SpeakTermsN1_Bad;
                     }

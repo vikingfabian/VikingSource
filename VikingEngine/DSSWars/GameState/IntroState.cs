@@ -150,8 +150,7 @@ namespace VikingEngine.DSSWars
 
             ItemPropertyColl.Init();
             MinePropertiesLib.Init();
-            dataProcessPart++;
-            WorkLib.Init();
+            
             
             dataProcessPart++;
 //#endif

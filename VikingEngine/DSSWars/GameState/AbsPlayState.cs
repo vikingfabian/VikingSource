@@ -1,12 +1,8 @@
+using Microsoft.Xna.Framework;
 using Steamworks;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml.Linq;
 using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.DSSWars.Build;
 using VikingEngine.DSSWars.Data;
@@ -21,17 +17,18 @@ using VikingEngine.DSSWars.Map.Path;
 using VikingEngine.DSSWars.Map.Path3;
 using VikingEngine.DSSWars.Players;
 using VikingEngine.DSSWars.Resource;
+using VikingEngine.DSSWars.Work;
 using VikingEngine.DSSWars.XP;
 using VikingEngine.Engine;
 using VikingEngine.Graphics;
 using VikingEngine.Input;
-using VikingEngine.LootFest.GO.Characters.CastleEnemy;
 using VikingEngine.Network;
 
 namespace VikingEngine.DSSWars.GameState
 {
     abstract class AbsPlayState : AbsDssState
     {
+        public bool casualControls;
         public bool isReady = false;
         public bool hasManorLords = false;
         public WorldResources resources = new WorldResources();
@@ -75,13 +72,12 @@ namespace VikingEngine.DSSWars.GameState
 
         public AbsPlayState() 
             :base() 
-        {
-            
+        {            
             remotePlayers = new SpottedArray<Players.RemotePlayer>();
             remotePlayersCounter = new SpottedArrayCounter<RemotePlayer>(remotePlayers);
             InitBuildOptions.InitRuleSet();
-            DssRef.state = this;
-            
+            WorkLib.Init();
+            DssRef.state = this;            
         }
 
         virtual protected void onGameStart(bool newGame)
@@ -125,15 +121,22 @@ namespace VikingEngine.DSSWars.GameState
             new AsynchUpdateable_TryCatch(asyncMapBorders, "DSS map borders update", 59, System.Threading.ThreadPriority.Lowest);
         }
 
-        protected void prePlayerInit()
+        protected void prePlayerInit(int playerCount)
         {
             XpLib.Unlock = new TechnologyUnlock(DssRef.storage.ruleset_instance.setting_techMulti);
             DssRef.storage.profileStorage.refreshProfiles();
             MapObjMenu.InitGame();
+
+           
         }
 
         protected void postPlayerInit()
         {
+            for (var i = 0; i < localPlayers.Count; ++i)
+            {
+                casualControls |= localPlayers[i].profile.casualControls;
+            }
+
             DssRef.ambience.gameStart();
             culling = new Culling();
 
