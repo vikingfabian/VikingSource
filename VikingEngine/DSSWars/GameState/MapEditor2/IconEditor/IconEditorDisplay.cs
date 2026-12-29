@@ -257,10 +257,10 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
                 switch (state.process)
                 {
                     case ProcessState.Loading:
-                        content.text("Loading...");
+                        content.text(DssRef.lang.Hud_Loading);
                         break;
                     case ProcessState.Saving:
-                        content.text("Saving...");
+                        content.text(DssRef.todoLang.Hud_Saving);
                         break;
                 }
                 
@@ -276,7 +276,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
 
         private void tab_file(RichBoxContent content)
         {
-            content.h2("Setup", HudLib.TitleColor_Head2);
+            content.h2(DssRef.todoLang.Hud_Setup, HudLib.TitleColor_Head2);
             content.newLine();
             content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.lang.MapGenerator_Terrain_CustomSize) }, state.generator.generateSettings.CustomSizeProperty));
 

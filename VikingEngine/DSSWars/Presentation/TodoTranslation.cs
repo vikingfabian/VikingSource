@@ -242,6 +242,8 @@ namespace VikingEngine.DSSWars.Presentation
         public string Hud_Play => "Play";
         public string Hud_Storage => "Storage";
         public string Hud_Load => "Load";
+        public string Hud_Saving => "Saving...";
+        public string Hud_Setup => "Setup";
         public string Workshop_Browse => "Browse";
         public string Workshop_ListSubscriptions => "List subscriptions";
 
@@ -282,6 +284,10 @@ namespace VikingEngine.DSSWars.Presentation
         public string MapEditor_EditGroundType => "Edit ground type";
         public string MapEditor_IncludeBuildings => "Include buildings";
         public string MapEditor_CitySize => "City size";
+
+        public string PickStart_Title => "Pick start location";
+        public string PickStart_PickRandom => "Pick random";
+        public string PickStart_RevealMap => "Reveal map";
 
 
     }

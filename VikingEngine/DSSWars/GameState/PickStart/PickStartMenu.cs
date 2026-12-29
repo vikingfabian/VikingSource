@@ -41,14 +41,14 @@ namespace VikingEngine.Core.DSSWars.GameState.PickStart
         {
             RichBoxContent content = new RichBoxContent();
 
-            content.h1("Pick start location", HudLib.TitleColor_Head);
+            content.h1(DssRef.todoLang.PickStart_Title, HudLib.TitleColor_Head);
 
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Primary,
-                new List<AbsRichBoxMember> { new RbText("Pick random") }, null));
+                new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.PickStart_PickRandom) }, null));
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Secondary,
-                new List<AbsRichBoxMember> { new RbText("Reveal map") }, null));
+                new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.PickStart_RevealMap) }, null));
 
             content.newParagraph();
             content.Add(new ArtButton(RbButtonStyle.Primary,
