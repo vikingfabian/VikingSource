@@ -372,7 +372,9 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             content.newParagraph();
             content.Add(new RbSeperationLine());
             content.Add(new ArtButton(RbButtonStyle.Primary,
-                new List<AbsRichBoxMember> { new RbText(DssRef.lang.Lobby_ExitGame) }, new RbAction(exit)));
+                new List<AbsRichBoxMember> {
+                   new RbImage(SpriteName.WarsHudIconExit, 0.7f),
+                    new RbSpace(0.5f),new RbText(DssRef.lang.Lobby_ExitGame) }, new RbAction(exit)));
         }
         public void beginEditName()
         {
@@ -678,7 +680,9 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.IconEditor
             if (bNoise)
             {
                 content.newLine();
-                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.MapEditor_Noise) },state.tool.noiseProperty, null));
+                content.Add(new ArtCheckbox(new List<AbsRichBoxMember> { 
+                    
+                    new RbText(DssRef.todoLang.MapEditor_Noise) },state.tool.noiseProperty, null));
             }
         }
 

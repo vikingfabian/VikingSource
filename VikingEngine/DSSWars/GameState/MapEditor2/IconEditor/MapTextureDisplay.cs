@@ -26,7 +26,7 @@ namespace VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor
         private bool _isTextureOwned = false;
         private readonly Graphics.ImageAdvanced _image, _fog = null;
         private Vector2 _textureSize;
-        private float _zoom = 1;
+        public float _zoom = 1;
         private readonly Vector2 _topLeft;
         public float Scale = 1;
         public FactionPixelTexture _texture;
@@ -114,6 +114,11 @@ namespace VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor
         public Vector2 TileToScreenPos(IntVector2 tilePos, IntVector2 tileSize)
         {
            return _image.Area.PercentToPosition(tilePos.Vec / tileSize.Vec);
+        }
+
+        public VectorRect area()
+        {
+            return _image.Area;
         }
 
         public void Generate()

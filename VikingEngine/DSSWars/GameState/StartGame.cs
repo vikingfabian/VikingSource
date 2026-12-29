@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Data.Sound;
 using VikingEngine.Core.DSSWars.GameState;
+using VikingEngine.Core.DSSWars.GameState.PickStart;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameState;
 using VikingEngine.DSSWars.Map.Generate;

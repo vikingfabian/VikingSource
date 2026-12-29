@@ -123,8 +123,4 @@
     <InternalsVisibleTo Include="VikingEngine.Tests" />
     <InternalsVisibleTo Include="VikingEngine.Benchmarks" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="DSSWars\GameState\PickStart\" />
-  </ItemGroup>
 </Project>
