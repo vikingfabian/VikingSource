@@ -10,6 +10,7 @@ using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Map.Generate;
+using VikingEngine.PJ.Joust;
 
 namespace VikingEngine.Core.DSSWars.Map.Generate
 {
@@ -27,25 +28,39 @@ namespace VikingEngine.Core.DSSWars.Map.Generate
 
         public async void citiesAndFactionsSetup(Map2GenerateSettings generateSettings, MapBackgroundLoading backgroundLoading)
         {
-            world.init_FactionComponents(0);
-            world.Init_CityComponents(world.cities.Count);
-
-            var citiesC = world.cities.counter();
-            while (citiesC.Next())
+            Task.Factory.StartNew(async () =>
             {
-                citiesC.sel.NewCitySetup(world, cityCultureCollection);
-                if (backgroundLoading.aborting)
+                try
                 {
-                    return;
+                    removeBadCityGround();
                 }
-            }
+                catch (Exception ex)
+                {
+                    BlueScreen.ThreadException = ex;
 
-            factionStartAreas(world.metaData.mapScale.GetSizeCategory(),
-                DssRef.storage.ruleset.factionStartSize != FactionStartSize.Full,
-                generateSettings);
+                }
+            });
 
-            placeCityBuildings();
+            
+                world.init_FactionComponents(0);
+                world.Init_CityComponents(world.cities.Count);
 
+                var citiesC = world.cities.counter();
+                while (citiesC.Next())
+                {
+                    citiesC.sel.NewCitySetup(world, cityCultureCollection);
+                    if (backgroundLoading.aborting)
+                    {
+                        return;
+                    }
+                }
+
+                factionStartAreas(world.metaData.mapScale.GetSizeCategory(),
+                    DssRef.storage.ruleset.factionStartSize != FactionStartSize.Full,
+                    generateSettings);
+
+                placeCityBuildings();
+            
         }
 
         
@@ -83,6 +98,38 @@ namespace VikingEngine.Core.DSSWars.Map.Generate
 
             // Wait for all tasks to complete
             await Task.WhenAll(tasks);
+        }
+
+        void removeBadCityGround()
+        {
+            const int Radius = 16;
+            const int FadeRadius = Radius + 6;
+
+            var citiesC = world.cities.counter();
+            while (citiesC.Next())
+            {
+                var area = Rectangle2.FromCenterTileAndRadius(citiesC.sel.maptilePos, FadeRadius);
+                ForXYLoop loop = new ForXYLoop(area);
+                while (loop.Next())
+                {
+                    float r = (loop.Position - citiesC.sel.maptilePos).Length();
+                    if (r < Radius || (r < FadeRadius && Ref.rnd.Chance(0.5)))
+                    {
+                        ref var tile = ref world.subTileGrid.GetRef(loop.Position);
+                        if (tile.IsLand())
+                        {
+                            switch (tile.groundType)
+                            {
+                                case VikingEngine.DSSWars.Map.MapLib.GroundType.Frost:
+                                case VikingEngine.DSSWars.Map.MapLib.GroundType.Marsh:
+                                case VikingEngine.DSSWars.Map.MapLib.GroundType.Sand:
+                                    tile.groundType = VikingEngine.DSSWars.Map.MapLib.GroundType.Default;
+                                    break;
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         void factionStartAreas(MapSizeCategory mapSize, bool oneCity, Map2GenerateSettings generateSettings)
