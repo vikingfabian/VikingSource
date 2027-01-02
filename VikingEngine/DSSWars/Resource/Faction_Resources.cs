@@ -419,7 +419,7 @@ namespace VikingEngine.DSSWars
             float foodImport = 0;
             float foodBlackMarket = 0;
 
-            bool casual = player.profile.casualControls;
+            bool casual = player != null && player.profile.casualControls;
             SoldierUpkeep _totalArmiesUpkeep = new SoldierUpkeep();
             var armiesC = armies.counter();
             while (armiesC.Next())

@@ -51,7 +51,7 @@ namespace VikingEngine.DSSWars
     partial class PlayState : AbsPlayState
     {
         public int nextGroupId = 0;
-        public bool casualControls;
+        
 
         TechnologyManager technologyManager = new TechnologyManager();
         
@@ -122,7 +122,7 @@ namespace VikingEngine.DSSWars
             new Event.GameTime();
             HudLib.Init();
 
-            prePlayerInit();
+            prePlayerInit(DssRef.storage.playerCount);
 
             var playerFaction = new Faction(DssRef.world, FactionType.Player);
             DssRef.world.factions.array[0] = playerFaction;
@@ -137,8 +137,6 @@ namespace VikingEngine.DSSWars
             {
                 var pdata = localPlayers[i].playerData;
                 Mouse.AddPlayer(pdata, playerCount, localPlayers[i].gameControls.input.moveCursor, localPlayers[i].gameControls.input.menuInput.cursor);
-
-                //localPlayers[i].initPlayerToPlayer(i, playerCount);
             }
 
             postPlayerInit();
@@ -163,7 +161,7 @@ namespace VikingEngine.DSSWars
             new Event.GameTime();
             HudLib.Init();
 
-            prePlayerInit();
+            prePlayerInit(DssRef.storage.playerCount);
             //Ref.rnd.SetSeed(DssRef.world.metaData.seed);
             initPlayers(newGame, pointers);
 
@@ -360,14 +358,14 @@ namespace VikingEngine.DSSWars
                 }
             }
 
-            for (var i = 0; i < playerCount; ++i)
-            {
-                var pdata = localPlayers[i].playerData;
-                Mouse.AddPlayer(pdata, playerCount, localPlayers[i].gameControls.input.moveCursor, localPlayers[i].gameControls.input.menuInput.cursor);
-                
-                casualControls |= localPlayers[i].profile.casualControls;
-                
-            }
+            //for (var i = 0; i < playerCount; ++i)
+            //{
+            //    //    var pdata = localPlayers[i].playerData;
+            //    //    Mouse.AddPlayer(pdata, playerCount, localPlayers[i].gameControls.input.moveCursor, localPlayers[i].gameControls.input.menuInput.cursor);
+
+            //    casualControls |= localPlayers[i].profile.casualControls;
+
+            //}
 
             if (newGame && DssRef.difficulty.setting_gameMode == GameModeMainType.QuickMatch)
             {

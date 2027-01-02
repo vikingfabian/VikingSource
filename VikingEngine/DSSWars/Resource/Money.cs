@@ -97,9 +97,9 @@ namespace VikingEngine.DSSWars.Resource
 
         public bool pay(long cost, bool allowDept)
         {
-            if (allowDept || copper <= copper)
+            if (allowDept || cost <= copper)
             {
-                copper -= copper;
+                copper -= cost;
                 return true;
             }
             return false;

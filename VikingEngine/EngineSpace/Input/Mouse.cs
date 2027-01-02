@@ -15,8 +15,7 @@ namespace VikingEngine.Input
         static MouseState previousMouseState;
         static MouseState currentMouseState;
         public static Vector2 MoveDistance;
-        public static Vector2 RealMoveDistance;
-        //static MainGame main;
+        public static Vector2 RealMoveDistance;      
         static bool swapLeftRightButtons = false;
 
         static MouseInstance mouse;

@@ -45,7 +45,7 @@ namespace VikingEngine.DSSWars.GameState.MapEditor2.DetailEditor
             new GameTime();
             HudLib.Init();
 
-            prePlayerInit();
+            prePlayerInit(1);
             initPlayers();
             postPlayerInit();
             //initScenario();

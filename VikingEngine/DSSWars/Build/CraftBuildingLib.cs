@@ -1322,7 +1322,7 @@ namespace VikingEngine.DSSWars.Build
                   1,
                   new UseResource[]
                   {
-                    new UseResource(ItemResourceType.Brick, 20),
+                    new UseResource(ItemResourceType.Stone_G, 20),
                   },
                   TechFieldType.Casting
                );

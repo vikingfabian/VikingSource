@@ -1,11 +1,13 @@
 
 Change log:
-* pick start location
+* pick start location (prototype)
+* fixed purchases
+* shit filter :)
 
+x start pick conflicts with story ai start
 X detail editor
 X game start pos
-
-x adjust "all facts"
+x dont reload map in main menu
 
 
 # MAP 2.0 UPDATE #

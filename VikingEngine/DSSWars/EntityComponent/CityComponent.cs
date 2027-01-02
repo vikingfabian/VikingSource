@@ -272,20 +272,7 @@ namespace VikingEngine.DSSWars
             Array.Resize(ref cityEconomy, EconomyMinuteStats.COUNT * cityCount);
 
 
-            int startWood, startLinnen, startFood;
-            if (DssRef.storage.ruleset.factionStartSize == FactionStartSize.Settler)
-            {
-                startWood = 120;
-                startLinnen = 120;
-                startFood = 120;
-            }
-            else
-            {
-                startWood = 20;
-                startLinnen = 20;
-                startFood = 200;
-            }
-
+            
             for (int i = 0; i < cityWork.Length; i++)
             {
                 cityWork[i] = new WorkPriority(0);
@@ -299,13 +286,6 @@ namespace VikingEngine.DSSWars
                 {
                     cityResouces[resStartIndex + resourceIx] = new GroupedResource();
                 }
-
-                cityResouces[resStartIndex + CityResourceIndex.wood].amount = startWood;
-                cityResouces[resStartIndex + CityResourceIndex.fuel].amount = 100;
-                cityResouces[resStartIndex + CityResourceIndex.stone].amount = 20;
-                cityResouces[resStartIndex + CityResourceIndex.food].amount = startFood;
-                cityResouces[resStartIndex + CityResourceIndex.skinLinnen].amount = startLinnen;
-                cityResouces[resStartIndex + CityResourceIndex.iron].amount = 20;
 
                 resStartIndex += CityResourceIndex.COUNT;
 

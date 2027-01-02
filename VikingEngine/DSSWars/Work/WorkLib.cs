@@ -21,60 +21,77 @@ namespace VikingEngine.DSSWars.Work
 
         public static WorkPriorityType[][] ViewOrder_Group_Work;
 
+
         public static void Init()
         {
             ViewOrder_Group_Work = new WorkPriorityType[(int)ResourceGroupType.NUM][];
+            
+            bool includeFood = DssRef.storage == null || DssRef.storage.ruleset_instance.module_foodAndWater;
 
-            ViewOrder_Group_Work[(int)ResourceGroupType.Resources] = new WorkPriorityType[]
+            var resourcesWork = new List<WorkPriorityType>(22)
             {
-        WorkPriorityType.move,
-        WorkPriorityType.collectWater,
-        WorkPriorityType.wood,
-        WorkPriorityType.stone,
-        WorkPriorityType.collectClay,
-        WorkPriorityType.miningBrick,
-        WorkPriorityType.craftBrick,
-        WorkPriorityType.farmFood,
-        WorkPriorityType.farmRawFood,
-        WorkPriorityType.miningSalt,
-        WorkPriorityType.farmfuel,
-        WorkPriorityType.farmlinen,
-        WorkPriorityType.craftFood,
-        WorkPriorityType.craftConservedFood,
-        WorkPriorityType.craftFuel,
-        WorkPriorityType.craftBeer,
-        WorkPriorityType.craftCoolingFluid,
-        WorkPriorityType.craftContainer,
-      WorkPriorityType.WriteTechScrolls,
-        WorkPriorityType.autoBuild,
-        WorkPriorityType.buildOrders
+                WorkPriorityType.move,
+                WorkPriorityType.collectWater,
+                WorkPriorityType.wood,
+                WorkPriorityType.stone,
+                WorkPriorityType.collectClay,
+                WorkPriorityType.miningBrick,
+                WorkPriorityType.craftBrick,
             };
+            if (includeFood)
+            {
+                resourcesWork.Add(WorkPriorityType.farmFood);
+            }
+            resourcesWork.AddRange(new[]
+            {
+                WorkPriorityType.farmRawFood,
+                WorkPriorityType.miningSalt,
+                WorkPriorityType.farmfuel,
+                WorkPriorityType.farmlinen,
+            });
+            if (includeFood)
+            {
+                resourcesWork.Add(WorkPriorityType.craftFood);
+                resourcesWork.Add(WorkPriorityType.craftConservedFood);
+            }
+            resourcesWork.AddRange(new[]
+            {
+                WorkPriorityType.craftFuel,
+                WorkPriorityType.craftBeer,
+                WorkPriorityType.craftCoolingFluid,
+                WorkPriorityType.craftContainer,
+                WorkPriorityType.WriteTechScrolls,
+                WorkPriorityType.autoBuild,
+                WorkPriorityType.buildOrders,
+            });
+
+            ViewOrder_Group_Work[(int)ResourceGroupType.Resources] = resourcesWork.ToArray();
 
             ViewOrder_Group_Work[(int)ResourceGroupType.Metals] = new WorkPriorityType[]
             {
                 WorkPriorityType.landSurveyingInsideBorders,
-                //WorkPriorityType.landSurveyingOutsideBorders,
-        WorkPriorityType.bogiron,
-        WorkPriorityType.miningIron,
-        WorkPriorityType.miningTin,
-        WorkPriorityType.miningCopper,
-        WorkPriorityType.miningLead,
-        WorkPriorityType.miningSilver,
-        WorkPriorityType.miningGold,
-        WorkPriorityType.miningMithril,
-        WorkPriorityType.miningSulfur,
-        WorkPriorityType.miningCoal,
-        WorkPriorityType.smeltIron,
-        WorkPriorityType.smeltTin,
-        WorkPriorityType.smeltCopper,
-        WorkPriorityType.smeltLead,
-        WorkPriorityType.smeltSilver,
-        WorkPriorityType.smeltGold,
-        WorkPriorityType.craftBronze,
-        WorkPriorityType.craftCastIron,
-        WorkPriorityType.craftBloomeryIron,
-        WorkPriorityType.craftSteel,
-        WorkPriorityType.craftMithril
+                
+                WorkPriorityType.bogiron,
+                WorkPriorityType.miningIron,
+                WorkPriorityType.miningTin,
+                WorkPriorityType.miningCopper,
+                WorkPriorityType.miningLead,
+                WorkPriorityType.miningSilver,
+                WorkPriorityType.miningGold,
+                WorkPriorityType.miningMithril,
+                WorkPriorityType.miningSulfur,
+                WorkPriorityType.miningCoal,
+                WorkPriorityType.smeltIron,
+                WorkPriorityType.smeltTin,
+                WorkPriorityType.smeltCopper,
+                WorkPriorityType.smeltLead,
+                WorkPriorityType.smeltSilver,
+                WorkPriorityType.smeltGold,
+                WorkPriorityType.craftBronze,
+                WorkPriorityType.craftCastIron,
+                WorkPriorityType.craftBloomeryIron,
+                WorkPriorityType.craftSteel,
+                WorkPriorityType.craftMithril
             };
             ViewOrder_Group_Work[(int)ResourceGroupType.Equipment] = new WorkPriorityType[]
             {

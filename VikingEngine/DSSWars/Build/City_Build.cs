@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Map.MapData;
+using VikingEngine.DebugExtensions;
 using VikingEngine.DSSWars.Delivery;
 using VikingEngine.DSSWars.Map.MapData;
 using VikingEngine.DSSWars.Map.MapLib;
+using VikingEngine.DSSWars.Map.MapProcess;
 using VikingEngine.DSSWars.Resource;
 
 namespace VikingEngine.DSSWars.GameObject
@@ -423,6 +425,193 @@ namespace VikingEngine.DSSWars.GameObject
             }
             mustTerraform = null;
             return false;
+        }
+
+        
+        
+        public void refreshWorkerSubtiles()
+        {
+            //const int HutMaxLevel = 2;
+            //const int WorkerHutsPerTile = 4;
+        //    const int WorkerHutsPerTile_MaxLevel = WorkerHutsPerTile * HutMaxLevel;
+        ///*public*/ const int WorkersPerTile = DssConst.HousingCount_WorkerHut * WorkerHutsPerTile * HutMaxLevel;
+        /*public*/ 
+
+        int totalWorkerHutAndLevelCount = 0;
+
+            bool campSite = cityType == CityType.Campsite; 
+            int goalDisplayCount = WorkersToModelsCount(campSite, HallSetup().startWorkForceHousing);
+            //if (goalDisplayCount > totalWorkerHutAndLevelCount)
+            {
+                Task.Factory.StartNew(() =>
+                {
+                    try
+                    {
+                        ForXYEdgeLoop edgeLoop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(WP.MaptileToSumTile(maptilePos), 2));
+                        edgeLoop.RandomPosition(true);
+
+                        int maxLoops = 10000;
+
+                        while (goalDisplayCount > totalWorkerHutAndLevelCount)
+                        {
+                            if (edgeLoop.Next())
+                            {
+
+                                if (DssRef.world.sumtileGrid.TryGet(edgeLoop.Position, out SumTile4_4 t) &&
+                                        t.pcity.cityIndex == myIndex)
+                                {
+                                    const int SubStartTrialCount = 4;
+                                    IntVector2 topLeft = WP.SumTileToMaptile(edgeLoop.Position);
+
+                                    for (int trialIx = 0; trialIx < SubStartTrialCount; ++trialIx)
+                                    {
+                                        IntVector2 mapTile = topLeft;
+                                        mapTile.X += Ref.peRnd.Int(Map.MapData.MapTile1_1.ModelScale_Inv);
+                                        mapTile.Y += Ref.peRnd.Int(Map.MapData.MapTile1_1.ModelScale_Inv);
+
+                                        if (Build.BuildLib.TryMapGenerateBuild(pfaction, mapTile, TerrainMainType.Building, (int)(campSite? TerrainBuildingType.WorkerTent : TerrainBuildingType.WorkerHut), 1))
+                                        {
+                                            ++totalWorkerHutAndLevelCount;
+
+                                            //Place farm curlutures
+                                            int orchardsPerFarm = 0;
+                                            if (campSite)
+                                            {
+                                                orchardsPerFarm = 4;
+                                            }
+                                            else if (DssRef.storage.ruleset_instance.module_foodAndWater)
+                                            {
+                                                orchardsPerFarm = 6;
+                                            }
+
+                                            int cultureCount = 0;
+
+                                            ForXYEdgeLoop farmLoop = new ForXYEdgeLoop(Rectangle2.FromCenterTileAndRadius(mapTile, 1));
+                                            farmLoop.RandomPosition(true);
+
+
+                                            while (cultureCount < orchardsPerFarm)
+                                            {
+                                                while (farmLoop.Next())
+                                                {
+                                                    TerrainMainType terrain;
+                                                    int sub;
+                                                    int maxAmount;
+
+                                                    terrain = TerrainMainType.Farm;
+                                                    sub = (int)TerrainSubFarmType.TreeApple;
+                                                    maxAmount = TerrainContent.OrchardReady;
+
+                                                    if (Build.BuildLib.TryMapGenerateBuild(pfaction, farmLoop.Position, terrain, sub, Ref.peRnd.Int(1, maxAmount)))
+                                                    {
+                                                        ++cultureCount;
+                                                        if (cultureCount >= orchardsPerFarm)
+                                                        {
+                                                            break;
+                                                        }
+                                                    }
+                                                }
+
+                                                farmLoop.ExpandRadius();
+                                                farmLoop.RandomPosition(true);
+
+                                                if (--maxLoops < 0)
+                                                {
+                                                    return;
+                                                }
+                                            }
+
+                                            if (goalDisplayCount <= totalWorkerHutAndLevelCount)
+                                            {
+                                                return;
+                                            }
+                                        }
+                                    }
+                                }
+
+                            }
+                            else
+                            {
+                                edgeLoop.ExpandRadius();
+                                edgeLoop.RandomPosition(true);
+                            }
+
+
+                            if (--maxLoops < 0)
+                            {
+                                return;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        BlueScreen.ThreadException = ex;
+                    }
+
+                });
+
+            }
+        }
+
+        static int WorkersToModelsCount(bool campSite, int workers)
+        {
+            if (campSite)
+            {
+                return 1;
+            }
+            return (int)Math.Floor(workers / (double)DssConst.HousingCount_WorkerHut);
+        }
+
+        public void onWorkHutBuild(bool build_notDestroy, int size)
+        {
+            if (build_notDestroy)
+            {
+                HousingCount_Workers += size;
+            }
+            else
+            {
+                HousingCount_Workers -= size;
+            }
+        }
+
+        public void onServiceHouseBuild(bool build_notDestroy, bool large)
+        {
+            int count = large ? DssConst.HousingCount_ServiceHouse_Large : DssConst.HousingCount_ServiceHouse_Small;
+            if (build_notDestroy)
+            {
+                freeServiceMen.amount += count;
+                workingAndFreeServiceMen += count;
+            }
+            else
+            {
+                freeServiceMen.amount -= count;
+                workingAndFreeServiceMen -= count;
+            }
+        }
+
+        public void onGuardHouseBuild(bool build_notDestroy, bool large)
+        {
+            int count = large ? DssConst.HousingCount_GuardsOffice_Large : DssConst.HousingCount_GuardsOffice_Small;
+            if (build_notDestroy)
+            {
+                HousingCount_Guard += count;
+            }
+            else
+            {
+                HousingCount_Guard -= count;
+            }
+        }
+
+        public void onNobelHouseBuild(bool build_notDestroy, int count)
+        {
+            if (build_notDestroy)
+            {
+                HousingCount_NobelMen += count;
+            }
+            else
+            {
+                HousingCount_NobelMen -= count;
+            }
         }
     }
 }

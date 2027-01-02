@@ -1489,8 +1489,8 @@ namespace VikingEngine.DSSWars
         }
         void startBattleLab()
         {
-            mapBackgroundLoading?.Abort();
-            new StartBattleLab();
+            //mapBackgroundLoading?.Abort();
+            new StartBattleLab(mapBackgroundLoading);
         }
 
         void loadMod()

@@ -956,7 +956,7 @@ namespace VikingEngine.DSSWars.Players.PlayerControls
                 DssRef.world.sumtileGrid.TryGet(map.sumtilePosition, out var tile))
             {
                 var city = tile.pcity.City();
-                if (city.pfaction == player.pfaction)
+                if (city != null && city.pfaction == player.pfaction)
                 {
                     mapSelect(city);
                 }
