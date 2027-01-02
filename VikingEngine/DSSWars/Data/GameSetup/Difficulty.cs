@@ -26,6 +26,11 @@ namespace VikingEngine.DSSWars.Data
         public const int ModulePerc_NoPause = 25;
 
         public const int TinyMapSize_DifficultyAdd = -25;
+        public const int RevealMap_DifficultyAdd = -25;
+        public const int RandomStart_DifficultyAdd = 25;
+
+
+
 
         public const int DefaultOption = 2;
 
@@ -36,9 +41,10 @@ namespace VikingEngine.DSSWars.Data
         
         public AiAggressivity aiAggressivity = AiAggressivity.Medium;
         public BossSize bossSize = BossSize.Medium;
+        public PickStartOptionType pickStartOpt = PickStartOptionType.Unknown;
         
         //public BossTimeSettings bossTimeSettings = BossTimeSettings.Normal;
-        
+
         public int aiEconomyLevel = 1;
         public double aiEconomyMultiplier = 1.0;
         public int aiDelayTimeSec = 0;
@@ -222,19 +228,7 @@ namespace VikingEngine.DSSWars.Data
             {
                 result += ModulePerc_NoPause;
             }
-            //switch (setting_gameMode)
-            //{
-            //    case GameModeMainType.QuickBoss:
-            //        result += GameRuleset.QuickBossOptions_Time_Difficulty[DssRef.storage.ruleset.QuickBossTimeOption].Value2;
-            //        break;
-            //    case GameModeMainType.FullStory:
-            //        result += 50;
-            //        break;
-            //    case GameModeMainType.Peaceful:
-            //        result -= 50;
-            //        break;
-            //}
-
+           
             var wsize = DssRef.storage.ruleset.mapSize.GetSizeCategory();
             if (Ref.gamestate is PlayState && DssRef.world != null)
             {
@@ -244,6 +238,19 @@ namespace VikingEngine.DSSWars.Data
             if (wsize <= MapSizeCategory.Tiny)
             {
                 result += TinyMapSize_DifficultyAdd;
+            }
+
+            switch (pickStartOpt)
+            { 
+                case PickStartOptionType.Random:
+                    result += RandomStart_DifficultyAdd;
+                    break;
+                case PickStartOptionType.RevealMap:
+                    result += RevealMap_DifficultyAdd;
+                    break;
+                case PickStartOptionType.Hidden:
+                    result += 0;
+                    break;
             }
 
             return Convert.ToInt32(result);
@@ -568,6 +575,16 @@ namespace VikingEngine.DSSWars.Data
         Spectator,
         QuickMatch,
         QuickBoss,
+        NUM
+    }
+
+    enum PickStartOptionType
+    {
+        Hidden,
+        Random,
+        RevealMap,
+
+        Unknown,
         NUM
     }
     //enum AiResourceMultiplyType

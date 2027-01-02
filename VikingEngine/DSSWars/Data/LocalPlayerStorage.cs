@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.Players.Profile;
 using VikingEngine.Input;
 
@@ -10,6 +11,7 @@ namespace VikingEngine.DSSWars.Data
 {
     class LocalPlayerStorage
     {
+        public PCity startCity = PCity.Empty;
         public InputSource prevInputSource = InputSource.Empty;
         public InputSource inputSource;
         public int controllerIndex = 0;

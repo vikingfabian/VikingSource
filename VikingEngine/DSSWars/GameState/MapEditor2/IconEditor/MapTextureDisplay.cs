@@ -59,6 +59,11 @@ namespace VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor
             }
         }
 
+        public bool IsRevealed()
+        {
+            return _fog == null || !_fog.Visible;
+        }
+
         public void ResetPos()
         {
             _image.position = _topLeft;

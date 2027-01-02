@@ -13,7 +13,7 @@ namespace VikingEngine.Core.DSSWars.GameState.PickStart
         Graphics.RectangleLines rectangleImage;
         Vector2 percCenter;
 
-        City city;
+        public City city;
 
         public PickStartOption(Vector2 percCenter, City city)
         {

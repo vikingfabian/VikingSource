@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using VikingEngine.DSSWars;
+using VikingEngine.DSSWars.GameObject;
 using VikingEngine.DSSWars.GameState;
 using VikingEngine.Engine;
 using VikingEngine.HUD.RichBox;
@@ -15,8 +16,11 @@ namespace VikingEngine.Core.DSSWars.GameState.PickStart
     {
         public RichMenu menu;
         public Vector2 topRight;
-        public PickStartMenu()
+
+        PickStart.PickStartScene scene;
+        public PickStartMenu(PickStart.PickStartScene scene)
         {
+            this.scene = scene; 
             var area = Screen.SafeArea;
             area.Width = Screen.IconSize * 8;
 
@@ -45,10 +49,10 @@ namespace VikingEngine.Core.DSSWars.GameState.PickStart
 
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Primary,
-                new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.PickStart_PickRandom) }, null));
+                new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.PickStart_PickRandom) }, new RbAction1Arg<City>(scene.PickStart, null)));
             content.newLine();
             content.Add(new ArtButton(RbButtonStyle.Secondary,
-                new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.PickStart_RevealMap) }, null));
+                new List<AbsRichBoxMember> { new RbText(DssRef.todoLang.PickStart_RevealMap) }, new RbAction(scene.RevealMap)));
 
             content.newParagraph();
             content.Add(new ArtButton(RbButtonStyle.Primary,

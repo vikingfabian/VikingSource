@@ -327,7 +327,11 @@ namespace VikingEngine.DSSWars
                     }
                     else
                     {
-                        startFaction = DssRef.world.getPlayerAvailableFaction2(localPlayers, i == 0, false);
+                        startFaction = DssRef.world.playerFactionFromMapSelect(i);
+                        if (startFaction == null)
+                        {
+                            startFaction = DssRef.world.getPlayerAvailableFaction2(localPlayers, i == 0, false);
+                        }
                         local = new Players.LocalPlayer(startFaction, newGame);
                         localPlayers.Add(local);
                     }

@@ -1123,54 +1123,15 @@ namespace VikingEngine.DSSWars
             
             return centerArea;
         }
-
-        //public Faction getPlayerAvailableFaction(bool firstPlayer, bool dropIn, List<Players.LocalPlayer> players)
-        //{
-        //    const int MultiPlayerDistance = GenerateMap.HeadCityNeededFreeRadius * 8;
-
-        //    Rectangle2 centerArea = CenterArea();
-
-        //    int loops = 0;
-        //    while (true)
-        //    {
-        //        Faction result = factions.GetRandom(Ref.rnd);
-                
-        //        if (result.availableForPlayer && dropInCheck(result) && result.mainCity != null &&
-        //            (centerArea.IntersectPoint(result.mainCity.tilePos) || loops >= 1000))
-        //        {
-        //            if (firstPlayer || loops >= 1000)
-        //            {
-        //                return result;
-        //            }
-        //            else if (!result.HasPlayerNeighbor() && 
-        //                players[0].faction.mainCity.distanceTo(result.mainCity) <= MultiPlayerDistance)
-        //            {
-        //                return result;
-        //            }
-        //            ++loops;
-        //        }
-
-        //        if (++loops > 10000)
-        //        {
-        //            throw new EndlessLoopException("getPlayerAvailableFaction");
-        //        }
-
-        //        if (loops == 100 || loops == 200 || loops == 300 || loops == 400 || loops == 500)
-        //        {
-        //            centerArea.AddRadius(20);
-        //        }
-        //    }
-
-        //    bool dropInCheck(Faction faction)
-        //    {
-        //        if (dropIn)
-        //        {
-        //            return faction.isAlive;
-        //        }
-        //        return true;
-        //    }
-        //}
-
+        public Faction playerFactionFromMapSelect(int playerIndex)
+        {
+            var city = DssRef.storage.localPlayers[playerIndex].startCity.City();
+            if (city!= null)
+            {
+                return city.pfaction.GetFaction();
+            }
+            return null;
+        }
         public Faction getPlayerAvailableFaction2(List<Players.LocalPlayer> players, bool firstPlayer, bool dropIn)
         {
             int MultiPlayerDistance = MathExt.MultiplyInt(HeadCityNeededFreeRadius, 1.75f * Ref.netsett.PlayerSpacing + 1.5f);

@@ -1,22 +1,11 @@
 ﻿using Microsoft.Xna.Framework;
 using Steamworks;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 using VikingEngine.Core.DSSWars.Data.Sound;
-using VikingEngine.Core.DSSWars.GameState;
 using VikingEngine.Core.DSSWars.GameState.PickStart;
 using VikingEngine.DSSWars.Data;
 using VikingEngine.DSSWars.GameState;
 using VikingEngine.DSSWars.Map.Generate;
-using VikingEngine.LootFest.GO.Characters.CastleEnemy;
 using VikingEngine.Network;
-using VikingEngine.ToGG.HeroQuest;
-using static VikingEngine.PJ.Bagatelle.BagatellePlayState;
 
 namespace VikingEngine.DSSWars
 {
@@ -85,7 +74,7 @@ namespace VikingEngine.DSSWars
         PlayState state = null;
         SaveStateMeta loadMeta;
         bool host;
-        bool pickStart;
+        public bool pickStart;
         public StartGame(bool host, SaveStateMeta loadMeta, MapBackgroundLoading loading)
             :base()
         {
@@ -282,7 +271,7 @@ namespace VikingEngine.DSSWars
 
             if (pickStart && loading.IconComplete())
             {
-                new PickStartScene(loading);
+                new PickStartScene(host, loading);
             }
 
             if (!host)

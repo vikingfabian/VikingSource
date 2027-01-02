@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.Text;
 using VikingEngine.Core.DSSWars.GameState.MapEditor2.IconEditor;
 using VikingEngine.DSSWars;
+using VikingEngine.DSSWars.Data;
+using VikingEngine.DSSWars.GameObject;
+using VikingEngine.DSSWars.GameObject.ObjectPointer;
 using VikingEngine.DSSWars.GameState;
 using VikingEngine.DSSWars.Map.Generate;
 using VikingEngine.DSSWars.Map.Map2;
@@ -12,6 +15,7 @@ namespace VikingEngine.Core.DSSWars.GameState.PickStart
 {
     class PickStartScene : AbsDssState
     {
+        bool host;
         MapBackgroundLoading loading;
         MapTextureDisplay map;
         IconMapGenerator icon;
@@ -21,11 +25,12 @@ namespace VikingEngine.Core.DSSWars.GameState.PickStart
         List2<PickStartOption> startOptions;
         PickStartMenu menu;
 
-        public PickStartScene(MapBackgroundLoading loading)
+        public PickStartScene(bool host, MapBackgroundLoading loading)
             :base()
         {
-            menu = new PickStartMenu();
+            menu = new PickStartMenu(this);
 
+            this.host = host;
             this.loading = loading;
             icon = loading.dataGenerate;
             icon.processTexturePixels(icon.iconWorld); //todo skip
@@ -66,10 +71,10 @@ namespace VikingEngine.Core.DSSWars.GameState.PickStart
         {
             base.Time_Update(time);
 
-            if (Input.Keyboard.KeyDownEvent(Microsoft.Xna.Framework.Input.Keys.Space))
-            {
-                map.removeFog();
-            }
+            //if (Input.Keyboard.KeyDownEvent(Microsoft.Xna.Framework.Input.Keys.Space))
+            //{
+            //    map.removeFog();
+            //}
 
             bool mouseOverHud = false;
 
@@ -80,15 +85,49 @@ namespace VikingEngine.Core.DSSWars.GameState.PickStart
                 foreach (var input in controller)
                 {
                     map.UserInput(input, mouseOverHud);
-                }
 
-                var area = map.area();
-                foreach (var opt in startOptions)
-                {
-                    opt.update(area, out bool mouseOverOption);
-                        
+
+                    //PickStartOption startOption = null;
+                    var area = map.area();
+                    foreach (var opt in startOptions)
+                    {
+                        opt.update(area, out bool mouseOverOption);
+                        if (mouseOverOption && input.mouseSelect.DownEvent)
+                        {
+                            PickStart(opt.city);
+                            return;
+                        }
+                    }
                 }
             }
+        }
+
+        public void RevealMap()
+        {
+            map.removeFog();
+        }
+        public void PickStart(City city)
+        {
+            PCity startCity = city == null? PCity.Empty: city.Pointer();
+            for (int i = 0; i < DssRef.storage.playerCount; i++)
+            {
+                DssRef.storage.localPlayers[i].startCity = startCity;
+            }
+
+            if (map.IsRevealed())
+            {
+                DssRef.difficulty.pickStartOpt = PickStartOptionType.RevealMap;
+            }
+            else if (city != null)
+            {
+                DssRef.difficulty.pickStartOpt = PickStartOptionType.Hidden;                
+            }
+            else
+            {
+                DssRef.difficulty.pickStartOpt = PickStartOptionType.Random;
+            }
+
+            new StartGame(host, null, loading) { pickStart = false };
         }
     }
 }
